@@ -1,12 +1,14 @@
 package com.ailamp.app
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.view.View
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -15,6 +17,7 @@ import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import com.chaquo.python.Python
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +27,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.io.IOException
 
@@ -46,13 +50,18 @@ internal class VoiceChatPanel(
     private val prompt = view.findViewById<TextView>(R.id.voice_chat_prompt)
     private val replyScroll = view.findViewById<ScrollView>(R.id.voice_chat_reply_scroll)
     private val answer = view.findViewById<TextView>(R.id.voice_chat_answer)
-    private val avatar = view.findViewById<View>(R.id.voice_chat_avatar)
+    private val avatar = view.findViewById<ImageView>(R.id.voice_chat_avatar)
     private val inputWave = view.findViewById<VoiceWaveView>(R.id.voice_chat_input_wave)
     private val outputWave = view.findViewById<VoiceWaveView>(R.id.voice_chat_output_wave)
     private val microphone = view.findViewById<ImageButton>(R.id.voice_chat_mic)
     private val sendButton = view.findViewById<ImageButton>(R.id.voice_chat_send)
     private val autoSend = view.findViewById<SwitchCompat>(R.id.voice_chat_autosend)
     private val replyMode = view.findViewById<ImageButton>(R.id.voice_chat_text_mode)
+    private data class VoiceProfile(val agentName: String?, val avatar: Bitmap?, val userName: String?)
+
+    private var profileLoad: Job? = null
+    private var agentName: String? = null
+    private var userName: String? = null
     private var chatId: String? = null
     private var createdChatId: String? = null
     private var speech: SpeechRecognizer? = null
@@ -100,11 +109,35 @@ internal class VoiceChatPanel(
 
     fun open(chat: String?) {
         chatId = chat
+        agentName = null
+        userName = null
         view.isVisible = true
         showRecording()
+        avatar.setImageResource(R.drawable.voice_agent_avatar)
+        profileLoad?.cancel()
+        profileLoad = scope.launch {
+            val profile = withContext(Dispatchers.IO) { readVoiceProfile() }
+            if (!isOpen || profile == null) return@launch
+            agentName = profile.agentName
+            userName = profile.userName
+            profile.avatar?.let(avatar::setImageBitmap)
+            updateHeading()
+        }
+    }
+
+    private fun readVoiceProfile(): VoiceProfile? = try {
+        val values = Python.getInstance().getModule("start_gateway")
+            .callAttr("read_agent_voice_profile").asList()
+        val name = values[0]?.toJava(String::class.java)?.takeIf(String::isNotBlank)
+        val bitmap = values[1]?.toJava(ByteArray::class.java)?.let(::decodeAgentAvatar)
+        VoiceProfile(name, bitmap, values[2]?.toJava(String::class.java))
+    } catch (_: RuntimeException) {
+        null
     }
 
     fun close(): String? {
+        profileLoad?.cancel()
+        profileLoad = null
         val newChat = createdChatId
         createdChatId = null
         chatId = null
@@ -248,6 +281,20 @@ internal class VoiceChatPanel(
         sendButton.isEnabled = visibleText.isNotBlank() && !sendAfterRecognition
     }
 
+    private fun updateHeading() {
+        val name = if (response.isVisible) agentName else userName
+        if (name != null) {
+            heading.text = activity.getString(R.string.voice_named_speaker, name)
+        } else {
+            val label = when {
+                response.isVisible -> R.string.voice_assistant
+                agentName != null -> R.string.voice_me
+                else -> R.string.voice_user
+            }
+            heading.setText(label)
+        }
+    }
+
     private fun showRecording() {
         stopSpeaking()
         undoNotice?.dismiss()
@@ -258,7 +305,7 @@ internal class VoiceChatPanel(
         sendButton.isVisible = true
         replyMode.isVisible = false
         view.setBackgroundColor(ContextCompat.getColor(activity, R.color.shell_surface))
-        heading.setText(R.string.voice_user)
+        updateHeading()
         showStatus("")
         renderDraft()
     }
@@ -290,7 +337,7 @@ internal class VoiceChatPanel(
         sendButton.isVisible = false
         replyMode.isVisible = true
         view.setBackgroundColor(ContextCompat.getColor(activity, R.color.voice_answer_surface))
-        heading.setText(R.string.voice_assistant)
+        updateHeading()
         waiting = true
         reply = ""
         replyScroll.scrollTo(0, 0)

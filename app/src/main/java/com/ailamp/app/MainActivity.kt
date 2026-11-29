@@ -26,7 +26,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
@@ -72,12 +71,15 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val MANAGEMENT_OPEN = "agent_management_open"
         private const val SETTINGS_OPEN = "shell_settings_open"
+        private const val PROFILE_SETUP_PENDING = "profile_setup_pending"
         private const val WEBUI_URL_STATE = "webui_url"
         private const val WEBUI_URL = "http://localhost:8766/webui/"
         private val appLanguages = listOf("en" to "English", "ru" to "Русский", "pl" to "Polski")
         private val exportInProgress = AtomicBoolean(false)
         private val exportProgress = MutableStateFlow<ExportProgress?>(null)
     }
+
+    private val firstRunPreferences by lazy { getSharedPreferences("first_run", MODE_PRIVATE) }
 
     private val exportDestination = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip")
@@ -96,6 +98,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var onModelKeyDocument: ((Uri) -> Unit)? = null
+    private val modelKeyDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val receiveDocument = onModelKeyDocument
+        onModelKeyDocument = null
+        if (uri != null) receiveDocument?.invoke(uri)
+    }
+
+    internal fun pickModelKey(receiveDocument: (Uri) -> Unit) {
+        onModelKeyDocument = receiveDocument
+        modelKeyDocument.launch(arrayOf("*/*"))
+    }
+
     private val agentEditor = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             lastChatId = null
@@ -108,8 +122,13 @@ class MainActivity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK) openVoiceChat()
     }
 
+    private var webAudioRequest: PermissionRequest? = null
     private val voicePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (voiceChat.isOpen) {
+        val request = webAudioRequest
+        webAudioRequest = null
+        if (request != null) {
+            if (granted) request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else request.deny()
+        } else if (voiceChat.isOpen) {
             if (granted) voiceChat.startListening()
             else voiceChat.showPermissionError()
         }
@@ -134,7 +153,6 @@ class MainActivity : AppCompatActivity() {
     private var lastChatId: String? = null
     private var gatewayCheckJob: Job? = null
     private var exportProgressJob: Job? = null
-    private val AUDIO_PERMISSION_CODE = 1001
     private val healthClient = OkHttpClient.Builder()
         .callTimeout(2, TimeUnit.SECONDS)
         .connectTimeout(2, TimeUnit.SECONDS)
@@ -187,10 +205,18 @@ class MainActivity : AppCompatActivity() {
         agentManagement = findViewById(R.id.agent_management)
         findViewById<View>(R.id.agent_management_back).setOnClickListener { showAgentManagement(false) }
         val actions = listOf(
+            R.id.agent_management_user_profile to {
+                startActivity(Intent(this, AgentProfileActivity::class.java)
+                    .putExtra(AgentProfileActivity.EDIT_USER, true))
+            },
+            R.id.agent_management_assistant_profile to {
+                startActivity(Intent(this, AgentProfileActivity::class.java))
+            },
             R.id.agent_management_export to { chooseExportDestination() },
             R.id.agent_management_import to {
                 importSource.launch(arrayOf("application/zip", "application/octet-stream"))
             },
+            R.id.agent_management_model to { openModelSetup() },
             R.id.agent_management_configs to { openAgentEditor(AgentEditorActivity.CONFIGS) },
             R.id.agent_management_prompts to { openAgentEditor(AgentEditorActivity.PROMPTS) },
         ).map { (id, action) ->
@@ -236,10 +262,17 @@ class MainActivity : AppCompatActivity() {
                 if (bridge == null) onFinished(false) else bridge.speakVoiceReply(text, onFinished)
             },
         )
-        requestAudioPermission()
-        startNanobotGateway()
-        val previousPage = savedInstanceState?.getString(WEBUI_URL_STATE)?.takeIf(::isNanobotPage)
-        waitForGateway(previousPage ?: WEBUI_URL)
+        val pending = firstRunPreferences.getBoolean(PROFILE_SETUP_PENDING, false)
+        if (pending) setShellMenuEnabled(false)
+        if (File(filesDir, "nanobot/config.json").exists()) {
+            startNanobotGateway()
+            val previousPage = savedInstanceState?.getString(WEBUI_URL_STATE)?.takeIf(::isNanobotPage)
+            waitForGateway(previousPage ?: WEBUI_URL)
+        } else if (pending) {
+            openModelSetup(firstRun = true)
+        } else {
+            openFirstRunIntro()
+        }
     }
 
     private fun handleMenuItem(item: MenuItem) {
@@ -337,6 +370,64 @@ class MainActivity : AppCompatActivity() {
         drawerLayout.systemGestureExclusionRects = listOf(
             Rect((width - edgeWidth).coerceAtLeast(0), 0, width, minOf(edgeHeight, drawerLayout.height))
         )
+    }
+
+    private fun openFirstRunIntro(returning: Boolean = false) {
+        setShellMenuEnabled(false)
+        showFirstRunIntro(returning) {
+            firstRunPreferences.edit().putBoolean(PROFILE_SETUP_PENDING, true).apply()
+            openModelSetup(firstRun = true)
+        }
+    }
+
+    private fun openModelSetup(firstRun: Boolean = false) {
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                showModelSetup(firstRun, onSaved = {
+                    if (firstRun) {
+                        startNanobotGateway()
+                        waitForGateway()
+                    } else {
+                        showAgentManagement(false)
+                        restartGatewayAndOpenChat()
+                    }
+                }, onSkip = {
+                    firstRunPreferences.edit().remove(PROFILE_SETUP_PENDING).apply()
+                    openFirstRunIntro(returning = true)
+                })
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                if (!isDestroyed) {
+                    Toast.makeText(this@MainActivity, R.string.model_setup_failed, Toast.LENGTH_LONG).show()
+                    if (firstRun) {
+                        startup.isVisible = true
+                        startupProgress.isVisible = false
+                        startupTitle.setText(R.string.model_setup_title)
+                        startupRetry.isVisible = true
+                        startupRetry.setOnClickListener { openModelSetup(firstRun = true) }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun restartGatewayAndOpenChat() {
+        startupProgress.isVisible = true
+        startupTitle.setText(R.string.app_starting)
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    Python.getInstance().getModule("start_gateway")
+                        .callAttr("restart_gateway", filesDir.absolutePath)
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w("AI-Lamp", "Gateway restart failed (${error.javaClass.simpleName})")
+            }
+            if (!isDestroyed) waitForGateway()
+        }
     }
 
     private fun openAgentEditor(section: String) {
@@ -465,18 +556,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun requestAudioPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.RECORD_AUDIO),
-                AUDIO_PERMISSION_CODE
-            )
-        }
-    }
-
     private fun setupWebView() {
         ttsBridge = TtsBridge(this) { isSpeaking ->
             runOnUiThread {
@@ -574,13 +653,23 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPermissionRequest(request: PermissionRequest?) {
                 request ?: return
-                val origin = request.origin.toString()
-
-                if (!origin.startsWith("http://localhost:8766")) {
+                val origin = request.origin
+                if (origin.scheme != "http" || origin.host != "localhost" || origin.port != 8766 ||
+                    PermissionRequest.RESOURCE_AUDIO_CAPTURE !in request.resources || webAudioRequest != null) {
                     request.deny()
                     return
                 }
-                request.grant(request.resources)
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) ==
+                    PackageManager.PERMISSION_GRANTED) {
+                    request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                } else {
+                    webAudioRequest = request
+                    voicePermission.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest?) {
+                if (request == webAudioRequest) webAudioRequest = null
             }
         }
 
@@ -604,11 +693,13 @@ class MainActivity : AppCompatActivity() {
             waitForGateway(page)
         }
 
+        val needsProfile = firstRunPreferences.getBoolean(PROFILE_SETUP_PENDING, false)
         gatewayCheckJob = CoroutineScope(Dispatchers.Main).launch {
             val loaded = withTimeoutOrNull(60_000) {
                 var committed = false
                 while (!committed) {
                     if (withContext(Dispatchers.IO) { gatewayIsReady() }) {
+                        if (needsProfile) return@withTimeoutOrNull true
                         startupTitle.setText(R.string.app_loading)
                         if (webView.url?.let(::isNanobotPage) == true) {
                             // A fragment-only navigation would not commit a new document.
@@ -629,7 +720,15 @@ class MainActivity : AppCompatActivity() {
             } == true
             pageCommit = null
             blankPage = null
-            if (loaded) {
+            if (loaded && needsProfile) {
+                startupProgress.isVisible = false
+                startupTitle.setText(R.string.intro_personalize)
+                showFirstRunProfile { saved ->
+                    firstRunPreferences.edit().remove(PROFILE_SETUP_PENDING).apply()
+                    setShellMenuEnabled(true)
+                    if (saved) restartGatewayAndOpenChat() else waitForGateway(page)
+                }
+            } else if (loaded) {
                 startup.isVisible = false
             } else {
                 webView.stopLoading()
@@ -765,17 +864,5 @@ class MainActivity : AppCompatActivity() {
         ttsBridge?.destroy()
         ttsBridge = null
         super.onDestroy()
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == AUDIO_PERMISSION_CODE &&
-            grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-
-        }
     }
 }

@@ -37,6 +37,11 @@
         </activity>
 
         <activity
+            android:name=".AgentProfileActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
+
+        <activity
             android:name=".AgentEditorActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"

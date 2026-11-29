@@ -69,6 +69,22 @@
 
             <TextView
                 style="@style/ShellSectionHeading"
+                android:text="@string/agent_profile_title" />
+
+            <Button
+                android:id="@+id/agent_management_user_profile"
+                style="@style/ShellAction"
+                android:drawableStart="@android:drawable/ic_menu_myplaces"
+                android:text="@string/profile_user" />
+
+            <Button
+                android:id="@+id/agent_management_assistant_profile"
+                style="@style/ShellAction"
+                android:drawableStart="@drawable/ic_assistant_profile"
+                android:text="@string/profile_assistant" />
+
+            <TextView
+                style="@style/ShellSectionHeading"
                 android:text="@string/agent_archive" />
 
             <Button
@@ -86,6 +102,12 @@
             <TextView
                 style="@style/ShellSectionHeading"
                 android:text="@string/agent_files" />
+
+            <Button
+                android:id="@+id/agent_management_model"
+                style="@style/ShellAction"
+                android:drawableStart="@drawable/ic_assistant_profile"
+                android:text="@string/model_setup_title" />
 
             <Button
                 android:id="@+id/agent_management_configs"

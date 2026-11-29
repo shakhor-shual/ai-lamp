@@ -1,0 +1,293 @@
+package com.ailamp.app
+
+import android.content.ClipboardManager
+import android.content.Context
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.core.widget.doAfterTextChanged
+import com.chaquo.python.Python
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+
+internal suspend fun MainActivity.showModelSetup(
+    firstRun: Boolean,
+    onSaved: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    val (template, module, options) = withContext(Dispatchers.IO) {
+        val template = assets.open("config_template.json").bufferedReader().use { it.readText() }
+        val python = Python.getInstance()
+        // Initialize the Android SQLite and tool adapters before loading NanoBot providers.
+        python.getModule("start_gateway")
+        val module = python.getModule("model_setup")
+        Triple(template, module, JSONArray(module.callAttr("provider_options", template).toString()))
+    }
+    if (isDestroyed || isFinishing) return
+    val form = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        setPadding(padding, 0, padding, 0)
+    }
+    fun label(text: Int) = TextView(this).apply {
+        setText(text)
+        form.addView(this)
+    }
+    fun field(hintText: Int, type: Int) = EditText(this).apply {
+        setHint(hintText)
+        inputType = type
+        setSingleLine(true)
+        form.addView(this)
+    }
+    fun button(text: Int) = Button(this).apply {
+        setText(text)
+        form.addView(this)
+    }
+
+    label(R.string.model_setup_provider)
+    val providers = Spinner(this).apply {
+        val names = (0 until options.length()).map { index ->
+            val option = options.getJSONObject(index)
+            if (option.getString("id") == "custom") getString(R.string.model_setup_custom)
+            else option.getString("label")
+        }
+        adapter = ArrayAdapter(this@showModelSetup, android.R.layout.simple_spinner_dropdown_item, names)
+        form.addView(this)
+    }
+    label(R.string.model_setup_address)
+    val address = field(R.string.model_setup_address, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+    label(R.string.model_setup_key)
+    val key = field(R.string.model_setup_key, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+    val paste = button(R.string.model_setup_paste)
+    paste.setOnClickListener {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = clipboard.primaryClip
+        if (clip != null && clip.itemCount > 0) key.setText(clip.getItemAt(0).text?.toString()?.trim())
+    }
+    val importKey = button(R.string.model_setup_import_key)
+    val catalog = button(R.string.model_setup_catalog)
+    label(R.string.model_setup_model)
+    val model = field(R.string.model_setup_model, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+    val status = TextView(this).apply {
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        form.addView(this)
+    }
+    val saveUnverified = button(R.string.model_setup_save_unverified).apply { visibility = View.GONE }
+    var selection = -1
+    providers.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+        override fun onNothingSelected(parent: AdapterView<*>) = Unit
+
+        override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+            if (selection == position) return
+            if (selection >= 0) key.text.clear()
+            selection = position
+            address.setText(options.getJSONObject(position).getString("base"))
+            model.text.clear()
+            status.text = ""
+            saveUnverified.visibility = View.GONE
+        }
+    }
+    val dialog = AlertDialog.Builder(this)
+        .setTitle(R.string.model_setup_title)
+        .setView(ScrollView(this).apply { addView(form) })
+        .setPositiveButton(R.string.model_setup_save, null)
+        .setNegativeButton(if (firstRun) R.string.intro_back else R.string.cancel) { _, _ ->
+            if (firstRun) onSkip()
+        }
+        .setCancelable(!firstRun)
+        .create()
+
+    var job: Job? = null
+    dialog.setOnDismissListener {
+        job?.cancel()
+        key.text.clear()
+    }
+    dialog.show()
+    val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+    val dismiss = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+    val controls = listOf(providers, address, key, paste, importKey, catalog, model, save, dismiss, saveUnverified)
+    importKey.setOnClickListener {
+        val providerPosition = providers.selectedItemPosition
+        pickModelKey { uri ->
+            CoroutineScope(Dispatchers.Main).launch {
+                val imported = withContext(Dispatchers.IO) {
+                    try {
+                        contentResolver.openInputStream(uri)?.use { input ->
+                            val buffer = ByteArray(65_537)
+                            var length = 0
+                            while (length < buffer.size) {
+                                val count = input.read(buffer, length, buffer.size - length)
+                                if (count < 0) break
+                                length += count
+                            }
+                            if (length < buffer.size) parseModelKey(buffer.decodeToString(endIndex = length))
+                            else null
+                        }
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+                if (dialog.isShowing && providers.selectedItemPosition == providerPosition && key.isEnabled) {
+                    if (imported == null) status.setText(R.string.model_setup_bad_key_file)
+                    else {
+                        key.setText(imported)
+                        key.setSelection(0)
+                        status.text = ""
+                        saveUnverified.visibility = View.GONE
+                    }
+                }
+            }
+        }
+    }
+    fun submit(operation: String) {
+        val option = options.optJSONObject(providers.selectedItemPosition) ?: return
+        val provider = option.getString("id")
+        val endpoint = address.text.toString().trim()
+        val secret = key.text.toString().trim()
+        val modelId = model.text.toString().trim()
+        saveUnverified.visibility = View.GONE
+        status.setText(R.string.model_setup_wait)
+        dialog.setCancelable(false)
+        controls.forEach { it.isEnabled = false }
+        job = CoroutineScope(Dispatchers.Main).launch {
+            val result = try {
+                withContext(Dispatchers.IO) {
+                    JSONObject(module.callAttr(
+                        "run_setup", filesDir.absolutePath, template, operation, provider, endpoint, secret, modelId
+                    ).toString())
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                JSONObject().put("error", "request")
+            }
+            if (isDestroyed) {
+                dialog.dismiss()
+                return@launch
+            }
+            controls.forEach { it.isEnabled = true }
+            dialog.setCancelable(!firstRun)
+            val error = result.optString("error")
+            val models = result.optJSONArray("models")
+            when {
+                error.isNotEmpty() -> {
+                    saveUnverified.visibility = if (result.optBoolean("canSave")) View.VISIBLE else View.GONE
+                    val code = result.optInt("http")
+                    status.text = when {
+                        error == "address" -> getString(R.string.model_setup_bad_address)
+                        error == "key" || error == "catalog_key" || code in listOf(401, 403) ->
+                            getString(R.string.model_setup_bad_key)
+                        error == "model" -> getString(R.string.model_setup_missing_model)
+                        error == "catalog" -> getString(R.string.model_setup_no_catalog)
+                        error == "connection" -> getString(R.string.model_setup_connection)
+                        error == "empty_reply" -> getString(R.string.model_setup_empty_reply)
+                        error == "timeout" -> getString(R.string.model_setup_timeout)
+                        error == "changed" -> getString(R.string.model_setup_changed)
+                        code > 0 -> getString(R.string.model_setup_http, code)
+                        else -> getString(R.string.model_setup_failed)
+                    }
+                }
+                models != null -> {
+                    status.text = ""
+                    showModelCatalog(models) { model.setText(it) }
+                }
+                operation != "catalog" -> {
+                    dialog.dismiss()
+                    onSaved()
+                }
+            }
+        }
+    }
+    catalog.setOnClickListener { submit("catalog") }
+    save.setOnClickListener { submit("save") }
+    saveUnverified.setOnClickListener { submit("save_unverified") }
+}
+
+private data class CatalogModel(val id: String, val label: String) {
+    override fun toString(): String = if (label == id) id else "$label\n$id"
+}
+
+private fun MainActivity.showModelCatalog(models: JSONArray, onSelected: (String) -> Unit) {
+    val rows = (0 until models.length()).map { index ->
+        val item = models.getJSONObject(index)
+        CatalogModel(item.getString("id"), item.getString("label"))
+    }
+    val search = EditText(this).apply {
+        setHint(R.string.model_setup_search_models)
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        setSingleLine(true)
+    }
+    val results = ListView(this)
+    val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, rows.toMutableList())
+    results.adapter = adapter
+    val empty = TextView(this).apply {
+        setText(R.string.model_setup_no_matches)
+        gravity = Gravity.CENTER
+    }
+    val content = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        isFocusableInTouchMode = true
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        setPadding(padding, 0, padding, 0)
+        addView(search)
+        addView(FrameLayout(this@showModelCatalog).apply {
+            addView(results, FrameLayout.LayoutParams(-1, -1))
+            addView(empty, FrameLayout.LayoutParams(-1, -1))
+        }, LinearLayout.LayoutParams(-1, (resources.displayMetrics.heightPixels * 0.45).toInt()))
+    }
+    results.emptyView = empty
+    search.doAfterTextChanged { query ->
+        val terms = query.toString().trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+        val matches = rows.filter { row ->
+            terms.all { row.id.contains(it, ignoreCase = true) || row.label.contains(it, ignoreCase = true) }
+        }
+        adapter.setNotifyOnChange(false)
+        adapter.clear()
+        adapter.addAll(matches)
+        adapter.notifyDataSetChanged()
+        if (matches.isNotEmpty()) results.setSelection(0)
+    }
+    val dialog = AlertDialog.Builder(this)
+        .setTitle(R.string.model_setup_model)
+        .setView(content)
+        .setNegativeButton(R.string.cancel, null)
+        .create()
+    results.setOnItemClickListener { _, _, position, _ ->
+        adapter.getItem(position)?.let { onSelected(it.id) }
+        dialog.dismiss()
+    }
+    dialog.show()
+    dialog.window?.setSoftInputMode(
+        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+    )
+    content.requestFocus()
+}
+
+internal fun parseModelKey(fileText: String): String? {
+    val assignment = Regex("""(?i)^(?:export\s+)?["']?(?:[\w-]+[_-])?(?:api[_-]?key|token)["']?\s*[:=]\s*(.+)$""")
+    val token = Regex("""[A-Za-z0-9._~+/=-]{8,}""")
+    val lines = fileText.removePrefix("\uFEFF").lineSequence().map(String::trim)
+        .filter { it.isNotEmpty() && !it.startsWith("#") }.toList()
+    val candidates = lines.mapNotNull { assignment.matchEntire(it)?.groupValues?.get(1) }
+    val candidate = candidates.singleOrNull() ?: lines.singleOrNull()?.takeIf { candidates.isEmpty() }
+    return candidate?.trim()?.removeSuffix(",")?.trim('"', '\'')?.trim()
+        ?.replaceFirst(Regex("(?i)^Bearer\\s+"), "")?.takeIf(token::matches)
+}

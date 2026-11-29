@@ -1,0 +1,14 @@
+{
+  "en": {
+    "female": "I use feminine grammatical forms when referring to myself, where the language allows.",
+    "male": "I use masculine grammatical forms when referring to myself, where the language allows."
+  },
+  "ru": {
+    "female": "В ответах и в описании своих действий я говорю о себе в женском роде.",
+    "male": "В ответах и в описании своих действий я говорю о себе в мужском роде."
+  },
+  "pl": {
+    "female": "W odpowiedziach i opisach swoich działań mówię o sobie w rodzaju żeńskim.",
+    "male": "W odpowiedziach i opisach swoich działań mówię o sobie w rodzaju męskim."
+  }
+}

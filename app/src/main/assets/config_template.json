@@ -1,0 +1,165 @@
+{
+  "agents": {
+    "defaults": {
+      "model": "",
+      "provider": "openrouter",
+      "maxTokens": 8192,
+      "contextWindowTokens": 65536,
+      "temperature": 0.3,
+      "timezoneMode": "auto",
+      "botName": "AndroidBot",
+      "botIcon": "🤖"
+    }
+  },
+  "providers": {
+    "custom": {
+      "apiKey": ""
+    },
+    "azureOpenai": {
+      "apiKey": ""
+    },
+    "bedrock": {
+      "apiKey": ""
+    },
+    "anthropic": {
+      "apiKey": ""
+    },
+    "openai": {
+      "apiKey": ""
+    },
+    "openrouter": {
+      "apiKey": ""
+    },
+    "orcarouter": {
+      "apiKey": ""
+    },
+    "assemblyai": {
+      "apiKey": ""
+    },
+    "huggingface": {
+      "apiKey": ""
+    },
+    "skywork": {
+      "apiKey": ""
+    },
+    "deepseek": {
+      "apiKey": ""
+    },
+    "groq": {
+      "apiKey": ""
+    },
+    "zhipu": {
+      "apiKey": ""
+    },
+    "dashscope": {
+      "apiKey": ""
+    },
+    "modelscope": {
+      "apiKey": ""
+    },
+    "vllm": {
+      "apiKey": ""
+    },
+    "ollama": {
+      "apiKey": ""
+    },
+    "lmStudio": {
+      "apiKey": ""
+    },
+    "atomicChat": {
+      "apiKey": ""
+    },
+    "ovms": {
+      "apiKey": ""
+    },
+    "gemini": {
+      "apiKey": ""
+    },
+    "moonshot": {
+      "apiKey": ""
+    },
+    "kimiCoding": {
+      "apiKey": ""
+    },
+    "minimax": {
+      "apiKey": ""
+    },
+    "minimaxAnthropic": {
+      "apiKey": ""
+    },
+    "mistral": {
+      "apiKey": ""
+    },
+    "stepfun": {
+      "apiKey": ""
+    },
+    "xiaomiMimo": {
+      "apiKey": ""
+    },
+    "longcat": {
+      "apiKey": ""
+    },
+    "antLing": {
+      "apiKey": ""
+    },
+    "aihubmix": {
+      "apiKey": ""
+    },
+    "siliconflow": {
+      "apiKey": ""
+    },
+    "edenai": {
+      "apiKey": ""
+    },
+    "novita": {
+      "apiKey": ""
+    },
+    "volcengine": {
+      "apiKey": ""
+    },
+    "volcengineCodingPlan": {
+      "apiKey": ""
+    },
+    "byteplus": {
+      "apiKey": ""
+    },
+    "byteplusCodingPlan": {
+      "apiKey": ""
+    },
+    "qianfan": {
+      "apiKey": ""
+    },
+    "nvidia": {
+      "apiKey": ""
+    },
+    "opencode": {
+      "apiKey": ""
+    },
+    "opencodeZen": {
+      "apiKey": ""
+    },
+    "opencodeGo": {
+      "apiKey": ""
+    }
+  },
+  "channels": {
+    "websocket": {
+      "enabled": true,
+      "host": "127.0.0.1",
+      "port": 8766,
+      "websocket_requires_token": false
+    }
+  },
+  "gateway": {
+    "port": 18791,
+    "heartbeat": {
+      "enabled": false
+    }
+  },
+  "tools": {
+    "exec": {
+      "enable": false
+    },
+    "mcpServers": {}
+  }
+}

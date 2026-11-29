@@ -157,6 +157,53 @@ def _retarget_import_config(config, workspace) -> None:
     gateway.pop("health", None)
 
 
+def agent_profile(operation, fields_json="{}", avatar_action="keep", avatar=None, candidate=""):
+    from agent_profile import edit_profile
+
+    with _gateway_lock:
+        if _gateway_paths is None:
+            raise RuntimeError("Agent database is not ready")
+        profile = edit_profile(_gateway_paths[1], operation, json.loads(fields_json), avatar_action, avatar, candidate)
+        picture = profile.pop("agent_avatar", None)
+        return json.dumps(profile, ensure_ascii=False), picture
+
+
+def personalize_first_run(fields_json):
+    from first_run_setup import personalize
+
+    with _gateway_lock:
+        if _gateway_paths is None:
+            raise RuntimeError("Agent database is not ready")
+        personalize(*_gateway_paths[:3], json.loads(fields_json))
+
+
+def read_agent_voice_profile() -> tuple[str | None, bytes | None, str | None]:
+    """Read the current agent's name and avatar without modifying its database."""
+    import sqlite3
+    from contextlib import closing
+
+    paths = _gateway_paths
+    if paths is None:
+        return None, None, None
+    try:
+        uri = paths[1].as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True, timeout=0.2)) as db:
+            profile = dict(db.execute("""
+                SELECT key, CASE
+                    WHEN key IN ('agent_name', 'user_name') AND typeof(value) = 'text' THEN substr(value, 1, 120)
+                    WHEN key = 'agent_avatar' AND typeof(value) = 'blob'
+                         AND length(value) BETWEEN 1 AND 1048576 THEN value
+                END
+                FROM alamp_meta WHERE key IN ('agent_name', 'agent_avatar', 'user_name')
+            """))
+        def label(key):
+            return " ".join((profile.get(key) or "").split()).rstrip(":").rstrip() or None
+
+        return label("agent_name"), profile.get("agent_avatar"), label("user_name")
+    except sqlite3.Error:
+        return None, None, None
+
+
 def agent_editor(data_dir: str, section: str, operation: str, name="", revision="", text="") -> str:
     from pathlib import Path
     from agent_editor import list_files, read_file, write_file
@@ -242,6 +289,35 @@ def _extract_vec_so(data_dir: str) -> str | None:
 
 
 
+def _seed_session_database(database):
+    """Install the empty packaged database before Nanobot opens a new workspace."""
+    from tempfile import NamedTemporaryFile
+    from com.chaquo.python import Python as ChaquopyPython
+
+    if database.exists() or database.is_symlink():
+        return
+    assets = ChaquopyPython.getPlatform().getApplication().getAssets()
+    temporary_path = None
+    try:
+        with NamedTemporaryFile(dir=database.parent, prefix=".sessions-template-", delete=False) as output:
+            temporary_path = output.name
+            source = assets.open("sessions_template.sqlite3")
+            try:
+                buffer = bytearray(65536)
+                while (length := source.read(buffer)) > 0:
+                    output.write(buffer[:length])
+            finally:
+                source.close()
+            output.flush()
+            os.fsync(output.fileno())
+        if not database.exists() and not database.is_symlink():
+            os.replace(temporary_path, database)
+            temporary_path = None
+    finally:
+        if temporary_path is not None:
+            os.unlink(temporary_path)
+
+
 def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
     """Создаёт конфиг и запускает шлюз."""
     global _gateway_thread, _gateway_stop, _gateway_paths
@@ -258,84 +334,11 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
 
     _extract_vec_so(data_dir)
 
-    # Создаём конфиг, если его нет
-    if not os.path.exists(config_path):
-        config = {
-            "agents": {
-                "defaults": {
-                    "model": "deepseek/deepseek-v4-flash",
-                    "provider": "openrouter",
-                    "max_tokens": 8192,
-                    "context_window_tokens": 65536,
-                    "temperature": 0.3,
-                    "timezone": "Europe/Warsaw",
-                    "timezone_mode": "manual",
-                    "bot_name": "AndroidBot",
-                    "bot_icon": "🤖"
-                }
-            },
-            "model_presets": {
-                "deepseek": {
-                    "model": "deepseek/deepseek-v4-flash",
-                    "provider": "openrouter",
-                    "max_tokens": 8192,
-                    "context_window_tokens": 262144,
-                    "temperature": 0.3
-                },
-                "gemini": {
-                    "model": "google/gemini-2.5-flash",
-                    "provider": "openrouter",
-                    "max_tokens": 8192,
-                    "context_window_tokens": 262144,
-                    "temperature": 0.3
-                }
-            },
-            "providers": {
-                "openrouter": {
-                    "api_key": os.environ.get("OPENROUTER_API_KEY", "your-key"),
-                    "api_base": "https://openrouter.ai/api/v1"
-                }
-            },
-            "channels": {
-                "websocket": {
-                    "enabled": True,
-                    "host": "localhost",
-                    "port": _WEB_PORT,
-                    "websocket_requires_token": False
-                }
-            },
-            "gateway": {
-                "port": _HEALTH_PORT,
-                "heartbeat": {
-                    "enabled": False
-                }
-            },
-            "tools": {
-                "exec": {
-                    "enable": False
-                },
-                "mcpServers": {}
-            }
-        }
-        with open(config_path, "w") as f:
-            json.dump(config, f, indent=2)
+    from model_setup import configure_android_tls, seed_configs
 
-    # --- Создаём alamp_config.json (темплейт, только OpenRouter с заглушкой) ---
+    configure_android_tls(data_dir)
+    seed_configs(data_dir)
     services_path = os.path.join(nanobot_dir, "alamp_config.json")
-    if not os.path.exists(services_path):
-        services = {
-            "embedding_services": [
-                {
-                    "url": "https://openrouter.ai",
-                    "api_key": "your-key",
-                    "indexing": False,
-                    "timeout": 5
-                }
-            ]
-        }
-        with open(services_path, "w") as f:
-            json.dump(services, f, indent=2)
-        print(f"Создан alamp_config.json (темплейт): {services_path}")
 
     # Запускаем шлюз в фоновом потоке
     def run():
@@ -350,12 +353,6 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
             from nanobot.session.location import SessionLocation
             from nanobot.session.sqlite_store import SqliteSessionStore
 
-            # Устанавливаем SSL_CERT_FILE для Chaquopy (cacert.pem от certifi)
-            _cert_path = os.path.join(data_dir, "chaquopy", "cacert.pem")
-            if os.path.exists(_cert_path):
-                os.environ["SSL_CERT_FILE"] = _cert_path
-                os.environ["REQUESTS_CA_BUNDLE"] = _cert_path
-
             # Устанавливаем _current_config_path, чтобы load_provider_snapshot()
             # находил наш конфиг, а не создавал пустой Config() с model по умолчанию
             set_config_path(Path(config_path))
@@ -367,6 +364,7 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
             # SessionManager использует тот же workspace и тот же алгоритм выбора каталога.
             location = SessionLocation(config_obj.workspace_path)
             memory_db_path = SqliteSessionStore(location.sessions_dir).path
+            _seed_session_database(memory_db_path)
             repaired_scopes = retarget_session_workspaces(
                 memory_db_path, location.workspace, _legacy_workspaces(data_dir),
             )
@@ -405,7 +403,13 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
             # Шлюз запущен в потоке Android. Запрашиваем остановку внутри его event loop.
             gateway_runtime.GatewayRuntime = AndroidGatewayRuntime
             try:
-                gateway_runtime._run_gateway(config_obj, port=_HEALTH_PORT, gateway_instance=instance)
+                gateway_runtime._run_gateway(
+                    config_obj, port=_HEALTH_PORT, gateway_instance=instance,
+                    unconfigured_provider_error=(
+                        "Connect a model in AI-Lamp." if not config_obj.agents.defaults.model.strip()
+                        and not config_obj.agents.defaults.model_preset else None
+                    ),
+                )
             finally:
                 gateway_runtime.GatewayRuntime = runtime_class
                 _gateway_paths = None

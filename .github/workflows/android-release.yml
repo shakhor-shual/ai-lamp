@@ -83,5 +83,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
-            dist/AI-Lamp-arm64.apk dist/AI-Lamp-arm64.apk.sha256
+          if gh release view "$RELEASE_TAG" >/dev/null; then
+            gh release upload "$RELEASE_TAG" --clobber \
+              dist/AI-Lamp-arm64.apk dist/AI-Lamp-arm64.apk.sha256
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
+              dist/AI-Lamp-arm64.apk dist/AI-Lamp-arm64.apk.sha256
+          fi

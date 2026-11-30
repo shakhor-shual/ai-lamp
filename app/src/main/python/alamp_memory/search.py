@@ -26,6 +26,8 @@ class SearchResult:
     distance: float | None = None
     source_id: int = 0
     session_key: str = ""
+    memory_id_from: int | None = None
+    memory_id_to: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -163,7 +165,8 @@ def _search_vector(
     blob = _vec_to_blob(query_embedding)
     cur = conn.execute(
         """
-        SELECT v.distance, c.id, c.content, c.kind, c.ts_from
+        SELECT v.distance, c.id, c.content, c.kind, c.ts_from, c.session_key,
+               c.message_id_from, c.message_id_to
         FROM vec_chunks v
         JOIN chunks c ON c.id = v.rowid
         WHERE v.embedding MATCH ?
@@ -181,6 +184,9 @@ def _search_vector(
             timestamp=str(r["ts_from"] or ""),
             distance=r["distance"],
             source_id=r["id"],
+            session_key=r["session_key"] or "",
+            memory_id_from=r["message_id_from"],
+            memory_id_to=r["message_id_to"],
         )
         for r in rows
     ], "⚡ sqlite-vec"
@@ -229,6 +235,76 @@ def _get_context_for_id(
         )
         for r in rows
     ]
+
+
+def _chunk_result(row: dict) -> SearchResult:
+    return SearchResult(
+        content=row["content"] or "", kind=row["kind"] or "chunk", source="chunk",
+        timestamp=str(row["ts_from"] or ""), source_id=row["id"], session_key=row["session_key"] or "",
+        memory_id_from=row["message_id_from"], memory_id_to=row["message_id_to"],
+    )
+
+
+def _get_chunk_context(conn, chunk_id, before, after, view):
+    chunk = conn.execute("SELECT * FROM chunks WHERE id = ?", (chunk_id,)).fetchone()
+    if chunk is None:
+        return []
+    match = _chunk_result(chunk)
+    session = chunk["session_key"]
+    start, end = match.memory_id_from, match.memory_id_to
+    if view == "chunks":
+        if not session or start is None:
+            return [match]
+        order = ("message_id_from", "COALESCE(chunk_no, 0)", "id")
+        terms = ", ".join(order)
+        neighbors = []
+        for comparison, direction, limit in (("<", "DESC", before), (">", "ASC", after)):
+            ordered = ", ".join(f"{column} {direction}" for column in order)
+            rows = conn.execute(
+                f"""SELECT * FROM chunks WHERE session_key = ? AND rules_version IS ?
+                    AND ({terms}) {comparison} (?, ?, ?) ORDER BY {ordered} LIMIT ?""",
+                (session, chunk["rules_version"], start, chunk["chunk_no"] or 0, chunk_id, limit),
+            ).fetchall()
+            neighbors.append([_chunk_result(row) for row in rows])
+        return [*reversed(neighbors[0]), match, *neighbors[1]]
+
+    if not session or start is None or end is None or start > end:
+        return [match]
+    fields = "SELECT id, content, role, timestamp, seq FROM memories WHERE session_key = ?"
+    matched = conn.execute(
+        fields + " AND id BETWEEN ? AND ? ORDER BY seq, id", (session, start, end),
+    ).fetchall()
+    if not matched:
+        return [match]
+    preceding = conn.execute(
+        fields + " AND (seq, id) < (?, ?) ORDER BY seq DESC, id DESC LIMIT ?",
+        (session, matched[0]["seq"], matched[0]["id"], before),
+    ).fetchall()
+    following = conn.execute(
+        fields + " AND (seq, id) > (?, ?) ORDER BY seq, id LIMIT ?",
+        (session, matched[-1]["seq"], matched[-1]["id"], after),
+    ).fetchall()
+    return [
+        SearchResult(
+            content=row["content"] or "", kind="memory", source=row["role"] or "?",
+            timestamp=str(row["timestamp"] or ""), source_id=row["id"], session_key=session,
+        )
+        for row in [*reversed(preceding), *matched, *following]
+    ]
+
+
+def _expand_results(conn, results, before, after):
+    expanded = []
+    for result in results:
+        if result.source == "chunk":
+            expanded.append(result)
+            context = _get_chunk_context(conn, result.source_id, before, after, "raw")
+            if context and context[0].source != "chunk":
+                expanded.extend(context)
+        else:
+            expanded.extend(_get_context_for_id(conn, result.source_id, before, after) or [result])
+        expanded.append(SearchResult(content="", kind="separator", source="-"))
+    return expanded
 
 
 # ─── Основная функция поиска ──────────────────────────────────────────
@@ -307,30 +383,11 @@ async def memory_recall(
                 steps.append("   → FTS fallback")
                 results = _search_fts(conn, query, limit=limit)
                 steps.append(f"   📄 FTS: {len(results)} результатов")
+        if expand and results:
+            results = _expand_results(conn, results, context_before, context_after)
+        return results, " | ".join(steps)
     finally:
-        # Не закрываем conn здесь — он ещё нужен для expand ниже
-        pass
-
-    mode_used = " | ".join(steps)
-
-    # Expand: добавляем контекст вокруг каждого результата
-    if expand and results:
-        expanded = []
-        for r in results:
-            ctx = _get_context_for_id(conn, r.source_id, context_before, context_after)
-            if ctx:
-                expanded.extend(ctx)
-                expanded.append(SearchResult(
-                    content="─── конец контекста ───",
-                    kind="separator",
-                    source="-",
-                ))
-            else:
-                expanded.append(r)
-        results = expanded
-
-    conn.close()
-    return results, mode_used
+        conn.close()
 
 
 def memory_recall_sync(
@@ -356,19 +413,7 @@ def memory_recall_sync(
             results = _search_fts(conn, query, limit=limit)
 
         if expand and results:
-            expanded = []
-            for r in results:
-                ctx = _get_context_for_id(conn, r.source_id, context_before, context_after)
-                if ctx:
-                    expanded.extend(ctx)
-                    expanded.append(SearchResult(
-                        content="─── конец контекста ───",
-                        kind="separator",
-                        source="-",
-                    ))
-                else:
-                    expanded.append(r)
-            results = expanded
+            results = _expand_results(conn, results, context_before, context_after)
 
         return results
     finally:
@@ -377,23 +422,23 @@ def memory_recall_sync(
 
 def memory_recall_context(
     db_path: str,
-    source_id: int,
+    source_id: int | None = None,
     before: int = 5,
     after: int = 5,
+    *,
+    chunk_id: int | None = None,
+    view: str = "raw",
 ) -> list[SearchResult]:
-    """Разворачивает контекст вокруг записи с source_id.
-
-    Args:
-        db_path: Путь к SQLite БД.
-        source_id: ID записи (memories.id).
-        before: Сколько записей показать до.
-        after: Сколько записей показать после.
-
-    Returns:
-        Список SearchResult.
-    """
+    """Read neighboring memories or chunks with explicit ID namespaces."""
+    if (source_id is None) == (chunk_id is None):
+        raise ValueError("Укажите ровно один идентификатор: source_id или chunk_id.")
+    if view not in ("raw", "chunks") or (view == "chunks" and chunk_id is None):
+        raise ValueError("Режим chunks доступен только по chunk_id.")
+    before, after = min(25, max(0, before)), min(25, max(0, after))
     conn = _open_db(db_path)
     try:
+        if chunk_id is not None:
+            return _get_chunk_context(conn, chunk_id, before, after, view)
         return _get_context_for_id(conn, source_id, before, after)
     finally:
         conn.close()

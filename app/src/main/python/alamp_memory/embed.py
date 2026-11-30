@@ -60,18 +60,22 @@ def embedding_endpoint(address: str) -> str:
     return urlunsplit(parsed._replace(path=path))
 
 
-async def request_embedding(service, text, fallback_key="") -> list[float]:
+async def _request_embeddings(service, inputs, fallback_key="", timeout=None):
     address = service["url"]
     connect_timeout = _connect_timeout(address, service.get("timeout"))
+    request_timeout = timeout if timeout is not None else connect_timeout + 2
     token = service.get("api_key", "") or fallback_key
     headers = {"Authorization": f"Bearer {token}"} if token else {}
-    payload = {"input": text, "model": service.get("model", EMBED_MODEL)}
+    payload = {"input": inputs, "model": service.get("model", EMBED_MODEL)}
     if service.get("dimensions") is not None:
         payload["dimensions"] = service["dimensions"]
-    async with httpx.AsyncClient(timeout=httpx.Timeout(connect_timeout + 2, connect=connect_timeout)) as client:
+    async with httpx.AsyncClient(timeout=httpx.Timeout(request_timeout, connect=connect_timeout)) as client:
         response = await client.post(embedding_endpoint(address), json=payload, headers=headers)
         response.raise_for_status()
-        vector = response.json()["data"][0]["embedding"]
+        return response.json()["data"]
+
+
+def _validate_vector(vector):
     if not isinstance(vector, list):
         raise ValueError("Invalid embedding response")
     if len(vector) != EXPECTED_DIMS:
@@ -79,6 +83,22 @@ async def request_embedding(service, text, fallback_key="") -> list[float]:
     if not all(type(value) in (float, int) and math.isfinite(value) for value in vector):
         raise ValueError("Invalid embedding values")
     return vector
+
+
+async def request_embedding(service, text, fallback_key="") -> list[float]:
+    data = await _request_embeddings(service, text, fallback_key)
+    return _validate_vector(data[0]["embedding"])
+
+
+async def request_embedding_batch(service, texts, fallback_key="") -> list[list[float]]:
+    data = await _request_embeddings(service, texts, fallback_key, timeout=60)
+    if len(data) != len(texts):
+        raise ValueError("Incomplete embedding batch")
+    if any("index" in item for item in data):
+        data = sorted(data, key=lambda item: item["index"])
+        if [item["index"] for item in data] != list(range(len(texts))):
+            raise ValueError("Invalid embedding batch indexes")
+    return [_validate_vector(item["embedding"]) for item in data]
 
 
 async def embed_text(

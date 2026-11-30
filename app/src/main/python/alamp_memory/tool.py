@@ -10,6 +10,20 @@ from nanobot.agent.tools.base import Tool
 
 from .search import memory_recall, memory_recall_sync, memory_recall_context, SearchResult
 
+_CHUNK_PREFIXES = (
+    "мне сказали: ", "я подумала и ответила: ", "я прочла: ", "я нашла в интернете: ",
+)
+_MIN_CHUNK_OVERLAP = 32
+
+
+def _reference(result: SearchResult) -> str:
+    if result.source != "chunk":
+        return f"[memory_id={result.source_id}]"
+    reference = f"[chunk_id={result.source_id}]"
+    if result.memory_id_from is not None and result.memory_id_to is not None:
+        reference += f" [memory_id_from={result.memory_id_from}, memory_id_to={result.memory_id_to}]"
+    return reference
+
 
 def _fmt_results(results: list[SearchResult], query: str, mode_info: str = "") -> str:
     """Форматирует результаты поиска в читаемый текст."""
@@ -24,6 +38,8 @@ def _fmt_results(results: list[SearchResult], query: str, mode_info: str = "") -
 
     # Группируем по сессиям
     current_session = None
+    chunk_example = None
+    memory_example = None
     for r in results:
         if r.kind == "separator":
             lines.append("")
@@ -44,36 +60,105 @@ def _fmt_results(results: list[SearchResult], query: str, mode_info: str = "") -
 
         ts = f" [{r.timestamp}]" if r.timestamp else ""
         role = f" ({r.source})" if r.source != "?" else ""
-        marker = f"[ID={r.source_id}]{role}{ts}"
-        lines.append(marker)
+        if r.source == "chunk":
+            if chunk_example is None:
+                chunk_example = r.source_id
+        elif memory_example is None:
+            memory_example = r.source_id
+        lines.append(f"{_reference(r)}{role}{ts}")
         text = (r.content or "")[:400]
         for line in text.split("\n")[:6]:
             lines.append(f"  {line}")
         lines.append("")
 
-    # Инструкция по использованию второго инструмента
-    lines.append(
-        "─" * 40 + "\n"
-        "💡 Чтобы увидеть полный диалог вокруг записи, вызови\n"
-        "   memory_recall_context(source_id=<ID>, before=5, after=5)\n"
-        "   Например: memory_recall_context(source_id=42, before=5, after=5)"
-    )
+    if chunk_example is not None:
+        lines.extend((
+            "Для проверки деталей открой исходные сообщения:",
+            f"  memory_recall_context(chunk_id={chunk_example}, view=\"raw\", before=5, after=5)",
+            "Для краткого обзора открой соседние очищенные чанки:",
+            f"  memory_recall_context(chunk_id={chunk_example}, view=\"chunks\", before=2, after=2)",
+            "Число из chunk_id передавай только как chunk_id.",
+        ))
+    if memory_example is not None and chunk_example is None:
+        lines.append(
+            f"Для исходного диалога используй memory_recall_context(source_id={memory_example}, before=5, after=5), "
+            "где source_id — значение memory_id."
+        )
     return "\n".join(lines)
 
 
-def _fmt_context(results: list[SearchResult], source_id: int) -> str:
-    """Форматирует контекст вокруг записи."""
-    if not results:
-        return f"Запись с ID {source_id} не найдена."
+def _merge_chunk_text(results: list[SearchResult]) -> str:
+    """Склеивает только подтверждённые текстом стыки окон."""
+    sections: list[str] = []
+    previous = None
+    for result in results:
+        text = (result.content or "").strip()
+        if not text:
+            continue
+        if (
+            previous is not None and previous.session_key == result.session_key
+            and previous.memory_id_to is not None and result.memory_id_from is not None
+            and result.memory_id_from <= previous.memory_id_to
+        ):
+            left = sections[-1]
+            # Если окно началось внутри реплики, чанкер заново добавляет префикс роли.
+            candidates = [text]
+            for prefix in _CHUNK_PREFIXES:
+                if text.startswith(prefix):
+                    candidates.append(text[len(prefix):])
+                    break
+            best_overlap = 0
+            tail = text
+            for candidate in candidates:
+                anchor = candidate[:_MIN_CHUNK_OVERLAP]
+                if len(anchor) < _MIN_CHUNK_OVERLAP:
+                    continue
+                start = left.find(anchor, max(0, len(left) - len(candidate)))
+                while start != -1:
+                    overlap = len(left) - start
+                    if candidate.startswith(left[start:]):
+                        if overlap > best_overlap:
+                            best_overlap = overlap
+                            tail = candidate[overlap:]
+                        break
+                    start = left.find(anchor, start + 1)
+            if best_overlap:
+                sections[-1] += tail
+            else:
+                sections.append(text)
+        else:
+            sections.append(text)
+        previous = result
+    return "\n\n---\n\n".join(sections)
 
-    lines = [f"Контекст вокруг записи #{source_id}:\n"]
+
+def _fmt_context(results: list[SearchResult], identifier: int, *, chunk: bool, view: str) -> str:
+    id_name = "chunk_id" if chunk else "memory_id"
+    reference = f"{id_name}={identifier}"
+    if not results:
+        return f"Запись [{reference}] не найдена."
+
+    if chunk and view == "raw" and results[0].source == "chunk":
+        title = f"Исходные сообщения для [{reference}] недоступны. Найденный чанк:"
+    elif chunk and view == "chunks":
+        refs = [
+            _reference(result) + (" ← НАЙДЕН" if result.source_id == identifier else "")
+            for result in results
+        ]
+        text = _merge_chunk_text(results)
+        limit = 600 * len(results)
+        if len(text) > limit:
+            text = text[:limit] + "\n\n… Контекст сокращён."
+        return "\n".join([f"Очищенный контекст вокруг [{reference}]:", *refs, "", text])
+    else:
+        title = f"Исходный диалог вокруг [{reference}]:"
+    lines = [title]
     for r in results:
-        marker = " ← НАЙДЕНА" if r.source_id == source_id else ""
+        marker = " ← НАЙДЕНА" if r.source_id == identifier and (r.source == "chunk") == chunk else ""
         ts = f" [{r.timestamp}]" if r.timestamp else ""
         role = f" ({r.source})" if r.source != "?" else ""
-        lines.append(f"[ID={r.source_id}]{role}{ts}{marker}")
-        text = (r.content or "")[:600]
-        for line in text.split("\n")[:10]:
+        lines.append(f"{_reference(r)}{role}{ts}{marker}")
+        for line in (r.content or "")[:600].split("\n")[:10]:
             lines.append(f"  {line}")
         lines.append("")
     return "\n".join(lines)
@@ -86,8 +171,8 @@ class MemoryRecallTool(Tool):
     description = (
         "Ищет информацию в личной памяти агента по прошлым разговорам. "
         "Используй для вопросов о событиях, фактах, договорённостях, "
-        "которые обсуждались ранее. После поиска показывает ID записей "
-        "в скобках [ID=...] — используй их в memory_recall_context."
+        "которые обсуждались ранее. Для текстового результата передай memory_id как source_id "
+        "в memory_recall_context. Для векторного результата передай chunk_id как chunk_id."
     )
     parameters = {
         "type": "object",
@@ -182,15 +267,25 @@ class MemoryRecallContextTool(Tool):
 
     name = "memory_recall_context"
     description = (
-        "Показывает полный диалог вокруг записи из памяти по её ID. "
-        "ID бери из результатов memory_recall — они в скобках [ID=...]."
+        "Раскрывает исходную запись по source_id (memory_id) или векторный чанк по chunk_id. "
+        "Для чанка raw показывает исходный диалог, chunks — объединённый очищенный контекст."
     )
     parameters = {
         "type": "object",
         "properties": {
             "source_id": {
                 "type": "integer",
-                "description": "ID записи (source_id) из результатов memory_recall — число в [ID=...]",
+                "description": "Число из [memory_id=...] для текстового результата.",
+            },
+            "chunk_id": {
+                "type": "integer",
+                "description": "Число из [chunk_id=...] для векторного результата.",
+            },
+            "view": {
+                "type": "string",
+                "enum": ["raw", "chunks"],
+                "default": "raw",
+                "description": "raw — исходные сообщения, chunks — очищенный контекст со склейкой перекрытий.",
             },
             "before": {
                 "type": "integer",
@@ -203,7 +298,6 @@ class MemoryRecallContextTool(Tool):
                 "description": "Сколько записей показать после (по умолчанию 5)",
             },
         },
-        "required": ["source_id"],
     }
 
     def __init__(self, db_path: str):
@@ -220,7 +314,10 @@ class MemoryRecallContextTool(Tool):
                 db_path = "sessions.sqlite3"
         return cls(db_path)
 
-    async def execute(self, source_id: int, before: int = 5, after: int = 5) -> str:
+    async def execute(
+        self, source_id: int | None = None, before: int = 5, after: int = 5,
+        chunk_id: int | None = None, view: str = "raw",
+    ) -> str:
         try:
             results = await asyncio.to_thread(
                 memory_recall_context,
@@ -228,8 +325,11 @@ class MemoryRecallContextTool(Tool):
                 source_id=source_id,
                 before=before,
                 after=after,
+                chunk_id=chunk_id,
+                view=view,
             )
         except Exception as exc:
             return self.error(f"Ошибка получения контекста: {exc}")
 
-        return _fmt_context(results, source_id)
+        return _fmt_context(results, chunk_id if chunk_id is not None else source_id,
+                            chunk=chunk_id is not None, view=view)

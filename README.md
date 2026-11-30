@@ -6,6 +6,13 @@ AI-Lamp runs the NanoBot 0.4.1 agent system on Android phones and tablets. The m
 
 **[Download the signed APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk)** · [Releases and checksums](https://github.com/shakhor-shual/ai-lamp/releases)
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/nanobot-chat.jpg" alt="NanoBot chat in AI-Lamp" width="260">
+  <img src="docs/screenshots/ai-lamp-menu.jpg" alt="AI-Lamp side menu" width="260">
+</p>
+
 ## Installation and first launch
 
 You need a phone or tablet running **Android 7.0 (API 24) or later** with **ARM64 (`arm64-v8a`)** support.

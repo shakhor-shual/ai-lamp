@@ -334,7 +334,10 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
 
     _extract_vec_so(data_dir)
 
+    from android_ddgs import configure as configure_ddgs
     from model_setup import configure_android_tls, seed_configs
+
+    configure_ddgs()
 
     configure_android_tls(data_dir)
     seed_configs(data_dir)

@@ -2,30 +2,29 @@
 
 from __future__ import annotations
 
-import hashlib
+import asyncio
 import json
 import logging
 import os
 import re
 import sqlite3
-import struct
 import time
 from collections import OrderedDict
-from typing import Any
+from .search import _load_vec, _vec_to_blob
 
 logger = logging.getLogger(__name__)
 
 # ─── Конфиг ─────────────────────────────────────────────────────────────
 WINDOW_MIN = 200       # мин. токенов в чанке
 WINDOW_MAX = 500       # макс. токенов в чанке
-OVERLAP = 0.5          # доля перекрытия окон
+OVERLAP = 0.30         # доля перекрытия окон
+MAX_WORD_EXTENSION = 32  # символов на край, чтобы длинные URL не раздували чанк
 BATCH_SIZE = 8         # текстов на запрос эмбеддинга
 MAX_ATTEMPTS = 3       # попыток на чанк
 READ_CHUNK = 500       # записей memories за проход
 WORKER_ID = "raw-v2"
-RULES_VERSION = "v2-snake"
+RULES_VERSION = "v2-snake-30"
 MODEL = "bge-m3-q4_k_m"
-EMBED_DIM = 1024
 
 # ─── Очистка текста ────────────────────────────────────────────────────
 _MD = re.compile(r"[*_`#]{1,3}|!?\[[^\]]*\]\([^)]*\)|<[^>]+>")
@@ -205,10 +204,23 @@ def make_chunk(parts: list) -> dict | None:
         "question": question,
         "lang": detect_lang(content),
         "content": content,
-        "content_raw": None,
+        "content_raw": "\n\n".join(m["content"] for m in msgs),
         "model": MODEL,
         "rules_version": RULES_VERSION,
     }
+
+
+def _extend_to_word_boundary(text: str, offset: int, direction: int) -> int:
+    """Сдвигает срез наружу до ближайшего пробела или края текста."""
+    boundary = offset
+    for _ in range(MAX_WORD_EXTENSION + 1):
+        if (
+            boundary == 0 or boundary == len(text)
+            or text[boundary - 1].isspace() or text[boundary].isspace()
+        ):
+            return boundary
+        boundary += direction
+    return offset
 
 
 def build_chunks(stream: list[dict]) -> list[dict]:
@@ -247,6 +259,8 @@ def build_chunks(stream: list[dict]) -> list[dict]:
                 continue
             t_start = max(0, int((start - s) * len(t) // max(1, e - s))) if s < start else 0
             t_end = min(len(t), int((end - s) * len(t) // max(1, e - s))) if e > end else len(t)
+            t_start = _extend_to_word_boundary(t, t_start, -1)
+            t_end = _extend_to_word_boundary(t, t_end, 1)
             sub = t[t_start:t_end].strip()
             if sub:
                 parts.append((msg, sub))
@@ -269,24 +283,30 @@ def build_chunks(stream: list[dict]) -> list[dict]:
 
 
 # ─── Эмбеддинг ─────────────────────────────────────────────────────────
-async def _embed_batch(texts: list[str], db_path: str, api_key: str = "") -> list[list[float]] | None:
-    """Получает эмбеддинги для батча текстов через embed_text (по одному)."""
-    from .embed import embed_text
+async def _embed_batch(texts: list[str], db_path: str, api_key: str = "") -> list[list[float]]:
+    """Получает векторы той же модели, которой построен индекс v2."""
+    from .config import load_services
+    from .embed import request_embedding_batch
 
-    results = []
-    for text in texts:
-        try:
-            vec = await embed_text(text, api_key=api_key, db_path=db_path, for_indexing=True)
-            results.append(vec)
-        except Exception as exc:
-            logger.warning("embed_text error: %s", exc)
-            return None
-    return results
+    services = load_services(db_path)
+    if not services and (url := os.environ.get("LOCAL_EMBED_URL")):
+        services = [{"url": url, "model": MODEL}]
+    candidates = [
+        service for service in services
+        if service.get("indexing", True) and service.get("model", "").casefold() == MODEL
+    ]
+    if not candidates:
+        raise RuntimeError(f"Для векторизации нужен сервис индексации с моделью {MODEL}")
 
-
-def _vec_to_blob(vec: list[float]) -> bytes:
-    """Конвертирует список float в BLOB для sqlite-vec."""
-    return struct.pack(f"{len(vec)}f", *vec)
+    for attempt in range(MAX_ATTEMPTS):
+        for service in candidates:
+            try:
+                return await request_embedding_batch(service, texts, api_key)
+            except Exception as exc:
+                logger.warning("Ошибка эмбеддинга (%s), попытка %d", type(exc).__name__, attempt + 1)
+        if attempt + 1 < MAX_ATTEMPTS:
+            await asyncio.sleep(2 ** (attempt + 1))
+    raise RuntimeError("Сервис индексации не вернул полный батч эмбеддингов")
 
 
 # ─── Работа с worker_state ─────────────────────────────────────────────
@@ -299,65 +319,54 @@ def get_state(conn: sqlite3.Connection) -> tuple[int, str]:
     row = cur.fetchone()
     if row:
         return row[0], row[1]
-    conn.execute(
-        "INSERT OR IGNORE INTO worker_state (worker_id, rules_version) VALUES (?, ?)",
-        (WORKER_ID, RULES_VERSION),
-    )
-    conn.commit()
     return 0, RULES_VERSION
 
 
 def set_state(conn: sqlite3.Connection, last_id: int, stats: dict) -> None:
     """Обновляет состояние воркера."""
     conn.execute(
-        """UPDATE worker_state
-           SET last_processed_id=?, last_run_at=datetime('now'), stats=?, rules_version=?, last_error=NULL
-           WHERE worker_id=?""",
-        (last_id, json.dumps(stats, ensure_ascii=False), RULES_VERSION, WORKER_ID),
+        """INSERT INTO worker_state (worker_id, last_processed_id, last_run_at, stats, rules_version)
+           VALUES (?, ?, datetime('now'), ?, ?)
+           ON CONFLICT(worker_id) DO UPDATE SET last_processed_id=excluded.last_processed_id,
+               last_run_at=excluded.last_run_at, stats=excluded.stats,
+               rules_version=excluded.rules_version, last_error=NULL""",
+        (WORKER_ID, last_id, json.dumps(stats, ensure_ascii=False), RULES_VERSION),
     )
-    conn.commit()
 
 
 # ─── Запись в БД ───────────────────────────────────────────────────────
-def _write_chunk(conn: sqlite3.Connection, ch: dict) -> int:
+def _write_chunk(conn: sqlite3.Connection, ch: dict, seq: int) -> int:
     """Пишет чанк в таблицу chunks, возвращает rowid."""
     cur = conn.execute(
         """INSERT INTO chunks
            (session_key, message_id_from, message_id_to, chunk_no, roles,
             ts_from, ts_to, kind, chunk_seq, question, lang,
             content, content_raw, model, rules_version)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(session_key, message_id_from, message_id_to, chunk_no, rules_version)
+           DO UPDATE SET roles=excluded.roles, ts_from=excluded.ts_from, ts_to=excluded.ts_to,
+               kind=excluded.kind, question=excluded.question, lang=excluded.lang,
+               content=excluded.content, content_raw=excluded.content_raw, model=excluded.model,
+               updated_at=datetime('now')
+           RETURNING id""",
         (
             ch["session_key"], ch["message_id_from"], ch["message_id_to"],
             ch["chunk_no"], ch["roles"],
-            ch["ts_from"], ch["ts_to"], ch["kind"], None, ch["question"],
+            ch["ts_from"], ch["ts_to"], ch["kind"], seq, ch["question"],
             ch["lang"], ch["content"], ch["content_raw"],
             ch["model"], ch["rules_version"],
         ),
     )
-    return cur.lastrowid
+    return cur.fetchone()[0]
 
 
 def _write_vec(conn: sqlite3.Connection, rowid: int, embedding: list[float]) -> None:
     """Пишет эмбеддинг в vec_chunks."""
-    blob = _vec_to_blob(embedding)
+    conn.execute("DELETE FROM vec_chunks WHERE rowid = ?", (rowid,))
     conn.execute(
-        "INSERT OR IGNORE INTO vec_chunks(rowid, embedding) VALUES (?, ?)",
-        (rowid, blob),
+        "INSERT INTO vec_chunks(rowid, embedding) VALUES (?, ?)",
+        (rowid, _vec_to_blob(embedding)),
     )
-
-
-def _load_vec(conn: sqlite3.Connection) -> bool:
-    """Загружает sqlite-vec расширение."""
-    try:
-        import sqlite_vec  # noqa: F401
-        conn.enable_load_extension(True)
-        sqlite_vec.load(conn)  # type: ignore[attr-defined]
-        conn.enable_load_extension(False)
-        return True
-    except Exception as exc:
-        logger.warning("sqlite-vec не загружен: %s", exc)
-        return False
 
 
 # ─── Один проход ───────────────────────────────────────────────────────
@@ -402,11 +411,6 @@ async def vectorize_once(
             ):
                 kept.append(m)
     stats["filtered"] = stats["read"] - len(kept)
-    if not kept:
-        new_after = max(m["id"] for m in rows)
-        set_state(conn, new_after, stats)
-        return new_after, stats
-
     # Собираем чанки
     kept_by_session = OrderedDict()
     for m in kept:
@@ -417,42 +421,41 @@ async def vectorize_once(
         all_chunks.extend(build_chunks(msgs))
     all_chunks = [c for c in all_chunks if c]
     stats["chunks"] = len(all_chunks)
-    if not all_chunks:
-        new_after = max(m["id"] for m in rows)
-        set_state(conn, new_after, stats)
-        return new_after, stats
+    if all_chunks and not _load_vec(conn):
+        raise RuntimeError("sqlite-vec недоступен")
 
-    # Загружаем sqlite-vec
-    if not _load_vec(conn):
-        logger.error("sqlite-vec не загружен, пропускаем эмбеддинги")
-        new_after = max(m["id"] for m in rows)
-        set_state(conn, new_after, stats)
-        return new_after, stats
-
-    # Обрабатываем батчами
-    failed = []
+    embeddings = []
     for i in range(0, len(all_chunks), BATCH_SIZE):
         batch = all_chunks[i:i + BATCH_SIZE]
-        texts = [c["content"] for c in batch]
-        vecs = await _embed_batch(texts, db_path, api_key)
-        if vecs is None:
-            failed.extend(batch)
-            continue
+        embeddings.extend(await _embed_batch([ch["content"] for ch in batch], db_path, api_key))
 
-        for ch, vec in zip(batch, vecs):
-            rowid = _write_chunk(conn, ch)
+    new_after = rows[-1]["id"]
+    own_transaction = not conn.in_transaction
+    if own_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+    try:
+        current, _ = get_state(conn)
+        if current != after_id:
+            raise RuntimeError("Позиция воркера изменилась во время индексации")
+        seq_by_session = {}
+        for session_key in kept_by_session:
+            seq_by_session[session_key] = conn.execute(
+                "SELECT COALESCE(MAX(chunk_seq), 0) FROM chunks WHERE session_key=?",
+                (session_key,),
+            ).fetchone()[0]
+        for ch, vec in zip(all_chunks, embeddings, strict=True):
+            session_key = ch["session_key"]
+            seq_by_session[session_key] += 1
+            rowid = _write_chunk(conn, ch, seq_by_session[session_key])
             _write_vec(conn, rowid, vec)
-        conn.commit()
-        stats["embedded"] += len(batch)
-        logger.info("  +%d чанков (id до %d)", len(batch), batch[-1]["message_id_to"])
-
-    for ch in failed:
-        logger.warning("  ❌ ошибка эмбеддинга для чанка %d-%d",
-                       ch["message_id_from"], ch["message_id_to"])
-        stats["errors"] += 1
-
-    new_after = max(m["id"] for m in rows)
-    set_state(conn, new_after, stats)
+        stats["embedded"] = len(embeddings)
+        set_state(conn, new_after, stats)
+        if own_transaction:
+            conn.commit()
+    except BaseException:
+        if own_transaction:
+            conn.rollback()
+        raise
     return new_after, stats
 
 
@@ -465,25 +468,25 @@ async def vectorize_rebuild(
     """Полная перестройка: очистка и перевекторизация с нуля."""
     logger.info("REBUILD: очистка chunks/vec_chunks/embedding_errors")
 
-    # Очищаем
-    conn.execute("DELETE FROM chunks")
-    conn.execute("DELETE FROM embedding_errors")
-    if _load_vec(conn):
-        conn.execute("DELETE FROM vec_chunks")
-    conn.execute("UPDATE worker_state SET last_processed_id=0 WHERE worker_id=?", (WORKER_ID,))
-    conn.commit()
-
-    pos, _ = get_state(conn)
+    if not _load_vec(conn):
+        raise RuntimeError("sqlite-vec недоступен")
     total = {"read": 0, "filtered": 0, "chunks": 0, "embedded": 0, "errors": 0}
     t0 = time.time()
 
-    while True:
-        pos, stats = await vectorize_once(conn, pos, db_path, api_key)
-        for k in total:
-            total[k] += stats[k]
-        if stats["read"] == 0:
-            break
-        logger.info("  проход: %s", stats)
+    conn.execute("BEGIN IMMEDIATE")
+    with conn:
+        conn.execute("DELETE FROM vec_chunks")
+        conn.execute("DELETE FROM chunks")
+        conn.execute("DELETE FROM embedding_errors")
+        set_state(conn, 0, total)
+        pos = 0
+        while True:
+            pos, stats = await vectorize_once(conn, pos, db_path, api_key)
+            if stats["read"] == 0:
+                break
+            for key in total:
+                total[key] += stats[key]
+            logger.info("  проход: %s", stats)
 
     logger.info("REBUILD завершён за %.0fs: %s", time.time() - t0, total)
     return total
@@ -593,10 +596,11 @@ async def run_vectorize(
             )
         else:  # incremental
             pos, _ = get_state(conn)
+            if pos == 0 and conn.execute("SELECT 1 FROM chunks LIMIT 1").fetchone():
+                raise RuntimeError("В базе уже есть чанки, но нет сохранённой позиции воркера")
             cur = conn.execute("SELECT MAX(id) FROM memories")
             max_id = cur.fetchone()[0]
             if max_id is None or pos >= max_id:
-                conn.close()
                 return "✅ Всё уже векторизовано (новых записей нет)"
 
             pos, stats = await vectorize_once(conn, pos, db_path, api_key, max_id=max_id)

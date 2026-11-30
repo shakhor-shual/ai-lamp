@@ -193,11 +193,9 @@ class TtsService : Service(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            val prefs = getSharedPreferences("ai-lamp", Context.MODE_PRIVATE)
-            val lang = prefs.getString("tts_lang", "ru") ?: "ru"
-            val locale = if (lang == "ru") Locale("ru") else Locale.US
-            tts.setLanguage(locale)
-            Log.d(TAG, "TTS initialized: $lang")
+            val settings = VoiceSettings.read(this)
+            settings.applyTo(tts)
+            Log.d(TAG, "TTS initialized: ${settings.language}")
         } else {
             Log.e(TAG, "TTS initialization failed")
         }

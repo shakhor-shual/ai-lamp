@@ -7,7 +7,10 @@ from agent_profile import edit_profile
 from model_setup import read_asset_text
 from nanobot.utils.file_io import write_text_atomic
 
-_ANONYMOUS_USER = {"en": "User", "ru": "Пользователь", "pl": "Użytkownik"}
+_ANONYMOUS_USER = {
+    "en": "User", "ru": "Пользователь", "pl": "Użytkownik",
+    "de": "Nutzer", "fr": "Utilisateur", "es": "Usuario", "el": "Χρήστης",
+}
 _PLACEHOLDER = re.compile(r"{{(\w+)}}")
 
 
@@ -56,7 +59,7 @@ def personalize(workspace, database, config_path, fields):
             "agent_name": assistant or None,
             "agent_gender": gender,
             "agent_language": language,
-        }, "keep", None, "")
+        }, "keep", None)
     except Exception:
         for path in reversed(written):
             previous = originals[path]

@@ -157,13 +157,13 @@ def _retarget_import_config(config, workspace) -> None:
     gateway.pop("health", None)
 
 
-def agent_profile(operation, fields_json="{}", avatar_action="keep", avatar=None, candidate=""):
+def agent_profile(operation, fields_json="{}", avatar_action="keep", avatar=None):
     from agent_profile import edit_profile
 
     with _gateway_lock:
         if _gateway_paths is None:
             raise RuntimeError("Agent database is not ready")
-        profile = edit_profile(_gateway_paths[1], operation, json.loads(fields_json), avatar_action, avatar, candidate)
+        profile = edit_profile(_gateway_paths[1], operation, json.loads(fields_json), avatar_action, avatar)
         picture = profile.pop("agent_avatar", None)
         return json.dumps(profile, ensure_ascii=False), picture
 

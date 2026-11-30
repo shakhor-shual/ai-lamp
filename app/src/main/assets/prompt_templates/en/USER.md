@@ -1,5 +1,3 @@
-I am {{assistant_name}}, the personal AI assistant for {{user_name}}. {{speech_style}} My language for conversation and reasoning is {{dialogue_language}}.
-
 # User Profile
 
 Information about the user to help personalize interactions.

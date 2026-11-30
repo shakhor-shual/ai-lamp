@@ -1,48 +1,56 @@
 # AI-Lamp
 
-AI-Lamp — Android-приложение для запуска агентской системы NanoBot 0.4.1 на телефоне или планшете. В главном окне открывается стандартный интерфейс NanoBot. AI-Lamp добавляет мастер подключения модели, голосовой режим, персонализацию диалога и перенос агента между устройствами.
+[Русский](README.ru.md)
 
-**[Скачать подписанный APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk)** · [Релизы и контрольные суммы](https://github.com/shakhor-shual/ai-lamp/releases)
+AI-Lamp runs the NanoBot 0.4.1 agent system on Android phones and tablets. The main window shows the standard NanoBot interface. AI-Lamp adds guided model setup, voice conversations, conversation personalization, and agent transfer between devices.
 
-## Установка и первый запуск
+**[Download the signed APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk)** · [Releases and checksums](https://github.com/shakhor-shual/ai-lamp/releases)
 
-Нужен телефон или планшет с **Android 7.0 (API 24) или новее** и поддержкой **ARM64 (`arm64-v8a`)**.
+## Installation and first launch
 
-1. Скачайте APK и откройте его на Android. Если система попросит разрешить установку из выбранного источника, предоставьте разрешение для приложения, из которого открыли файл.
-2. Откройте AI-Lamp и пролистайте экраны знакомства. На последней странице нажмите **«Начать настройку»**.
-3. Выберите облачного провайдера или укажите адрес локального сервера. Введите API-ключ, если он требуется. Ключ можно вставить из буфера или загрузить из текстового файла. Запросите каталог моделей, найдите нужную модель поиском или укажите её ID вручную. Затем нажмите **«Проверить и сохранить»**.
-4. При желании укажите своё имя, имя ассистента, его форму речи и язык диалога. По умолчанию предлагается язык телефона. AI-Lamp сохранит профиль и подставит данные в стартовые промпты NanoBot. Поддержка языка зависит от выбранной модели.
+You need a phone or tablet running **Android 7.0 (API 24) or later** with **ARM64 (`arm64-v8a`)** support.
 
-NanoBot работает на Android-устройстве. Для облачной модели сообщения отправляются выбранному провайдеру. Для локальной модели нужен доступный устройству сервер с совместимым API.
+1. Download and open the APK on Android. If Android asks for permission to install from this source, allow it for the app you used to open the file.
+2. Open AI-Lamp and swipe through the introduction. On the last page, tap **Start setup**.
+3. Choose a cloud provider or enter the address of a local server. If you need an API key, paste it or import it from a text file. Search the provider's model catalog or enter a model ID manually, then tap **Check and save**.
+4. Optionally enter your name, the assistant's name, its preferred grammatical form, and a conversation language. AI-Lamp suggests your device language and uses the profile to personalize NanoBot's starting prompts. Language support depends on the model you choose.
 
-## Два меню
+NanoBot runs on your Android device. When you use a cloud model, messages go to the selected provider. For a local model, your device needs to be able to reach a server with a compatible API.
 
-- **NanoBot** открывается кнопкой в левом верхнем углу основного окна. Здесь доступны чаты и штатные функции NanoBot.
-- **AI-Lamp** открывается свайпом влево от правого края экрана. Здесь находятся голосовой режим, настройки агента и приложения, диагностика сервисов и информация о версии.
+## Two menus
 
-Интерфейс AI-Lamp доступен на английском, русском и польском языках.
+- **NanoBot** opens from the icon in the upper-left corner of the main window. It contains your chats and the standard NanoBot controls.
+- **AI-Lamp** opens when you swipe left from the right edge of the screen. It contains Voice mode, Agent settings, App settings, Service diagnostics, and About.
 
-## Голосовой диалог
+AI-Lamp is available in English, Russian, Polish, German, French, Spanish, and Greek. You can choose the language of the NanoBot interface separately in NanoBot's settings.
 
-Откройте **«Голосовой режим»** из меню AI-Lamp и нажмите микрофон. Распознанный текст появляется по мере диктовки.
+## Connected models
 
-- Свайп **вверх** или кнопка отправки отправляет сообщение.
-- Свайп **влево** удаляет последнюю распознанную фразу.
-- На экране ответа можно переключаться между озвучкой и текстом. Микрофон сразу начинает следующую реплику. Плавающую панель управления можно перетащить за ручку так, чтобы кнопки были под большим пальцем.
+Open **Agent settings → Manage connected models** to add model presets and choose the default chat model. When adding a model for the same provider, you can reuse its saved API key.
 
-Распознавание речи и озвучка настраиваются отдельно в **«Настройках приложения»**.
+You can also add an embedding model for associative memory in this screen after your agent has accumulated information. We recommend `BAAI/bge-m3` for most setups. If you change the model for memory that has already been indexed, reindex that memory.
 
-## Перенос агента
+## Voice conversations
 
-В **«Настройках агента»** можно экспортировать агента в ZIP и импортировать его на другом устройстве. Архив включает базу диалогов, профиль, настройки и файлы рабочего пространства, в том числе промпты и память. Импорт заменяет текущие данные агента. ZIP может содержать API-ключи из конфигов и историю диалогов, поэтому храните его как личный файл.
+Open **Voice mode** from the AI-Lamp menu and tap the microphone. Your words appear on screen as you dictate.
 
-## Сборка из исходников
+- Swipe **up** or tap Send to send the message.
+- Swipe **left** to remove the last recognized phrase.
+- On the reply screen, switch between speech playback and text. Tap the microphone to start your next turn. Drag the floating controls by their handle to bring the buttons within reach of your thumb.
 
-Для сборки нужны JDK 17, Python 3.12, `zip` и Android SDK с платформой 34. Задайте `ANDROID_HOME` или укажите путь к SDK в `local.properties`.
+Speech recognition and playback are configured separately under **App settings**.
+
+## Transfer an agent
+
+In **Agent settings**, export the agent to a ZIP archive and import it on another device. The archive includes chat history, the agent profile, settings, prompts, and memory. Import replaces the current agent data. The ZIP can contain API keys and private conversations, so store it in a private location.
+
+## Build from source
+
+You'll need JDK 17, Python 3.12, `zip`, and the Android SDK with platform 34. Set `ANDROID_HOME` or specify the SDK path in `local.properties`.
 
 ```bash
 ./build_wheel.sh
 CHAQUOPY_BUILD_PYTHON="$(command -v python3.12)" ./gradlew :app:assembleDebug
 ```
 
-APK появится в `app/build/outputs/apk/debug/app-debug.apk`. Подписанный APK для релизов собирается в [GitHub Actions](.github/workflows/android-release.yml). Описание структуры SQLite доступно в [документации базы](docs/db-schema.md).
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Signed release APKs are built by [GitHub Actions](.github/workflows/android-release.yml). See the [database documentation](docs/db-schema.md) for the SQLite schema.

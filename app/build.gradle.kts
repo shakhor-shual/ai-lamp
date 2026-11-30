@@ -12,8 +12,8 @@ android {
         applicationId = "com.ailamp.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -36,10 +36,22 @@ android {
     }
 }
 
+val buildPythonExecutable = providers.environmentVariable("CHAQUOPY_BUILD_PYTHON")
+    .getOrElse("/usr/bin/python3")
+val nanobotWheel = layout.projectDirectory.file("nanobot_ai-0.4.1-py3-none-any.whl")
+val localizedNanobotWheel = layout.buildDirectory.file("localized-wheel/${nanobotWheel.asFile.name}")
+val packageWebUiLocales = tasks.register<Exec>("packageWebUiLocales") {
+    val script = rootProject.file("scripts/package_webui_locales.py")
+    inputs.files(script, nanobotWheel, rootProject.fileTree("scripts/webui-locales"))
+    outputs.file(localizedNanobotWheel)
+    doFirst { localizedNanobotWheel.get().asFile.parentFile.mkdirs() }
+    commandLine(buildPythonExecutable, script, nanobotWheel.asFile, localizedNanobotWheel.get().asFile)
+}
+
 chaquopy {
     defaultConfig {
         version = "3.12"
-        buildPython(providers.environmentVariable("CHAQUOPY_BUILD_PYTHON").getOrElse("/usr/bin/python3"))
+        buildPython(buildPythonExecutable)
         pip {
             // Нативные wheels для Android arm64-v8a (API 24+)
             install("./pydantic_core-2.41.5-cp312-cp312-android_24_arm64_v8a.whl")
@@ -60,7 +72,7 @@ chaquopy {
             install("pydantic==2.12.5")
             install("jsonschema==4.23.0")
             install("mcp==1.26.0")
-            install("./nanobot_ai-0.4.1-py3-none-any.whl")
+            install(localizedNanobotWheel.get().asFile.absolutePath)
             install("./alamp_memory-0.1.0-py3-none-any.whl")
         }
         extractPackages("nanobot.web", "nanobot.channels", "alamp_memory")
@@ -72,6 +84,10 @@ chaquopy {
 afterEvaluate {
     for (variant in listOf("Debug", "Release")) {
         val variantDirectory = variant.lowercase()
+        tasks.named("install${variant}PythonRequirements") {
+            dependsOn(packageWebUiLocales)
+            inputs.file(localizedNanobotWheel)
+        }
         val copySo = tasks.register<Exec>("copy${variant}PythonLibraries") {
             dependsOn("install${variant}PythonRequirements")
             workingDir(layout.buildDirectory.dir("python/pip/$variantDirectory").get().asFile)

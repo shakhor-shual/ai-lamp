@@ -419,7 +419,7 @@ internal class VoiceChatPanel(
         answer.isVisible = showText && reply.isNotBlank()
         if (answer.text.toString() != reply) answer.text = reply
         replyMode.setImageResource(
-            if (showText) R.drawable.voice_reply_text else android.R.drawable.ic_lock_silent_mode_off
+            if (showText) R.drawable.voice_reply_text else R.drawable.ic_shell_speaker
         )
         replyMode.contentDescription = if (showText) activity.getString(R.string.voice_switch_to_audio)
             else activity.getString(R.string.voice_switch_to_text)

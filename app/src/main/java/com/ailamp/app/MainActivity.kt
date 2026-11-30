@@ -74,7 +74,10 @@ class MainActivity : AppCompatActivity() {
         private const val PROFILE_SETUP_PENDING = "profile_setup_pending"
         private const val WEBUI_URL_STATE = "webui_url"
         private const val WEBUI_URL = "http://localhost:8766/webui/"
-        private val appLanguages = listOf("en" to "English", "ru" to "Русский", "pl" to "Polski")
+        private val appLanguages = listOf(
+            "en" to "English", "ru" to "Русский", "pl" to "Polski",
+            "de" to "Deutsch", "fr" to "Français", "es" to "Español", "el" to "Ελληνικά",
+        )
         private val exportInProgress = AtomicBoolean(false)
         private val exportProgress = MutableStateFlow<ExportProgress?>(null)
     }
@@ -216,9 +219,12 @@ class MainActivity : AppCompatActivity() {
             R.id.agent_management_import to {
                 importSource.launch(arrayOf("application/zip", "application/octet-stream"))
             },
-            R.id.agent_management_model to { openModelSetup() },
+            R.id.agent_management_model to {
+                showConnectedModels { embedding -> openModelSetup(embedding = embedding) }
+            },
             R.id.agent_management_configs to { openAgentEditor(AgentEditorActivity.CONFIGS) },
             R.id.agent_management_prompts to { openAgentEditor(AgentEditorActivity.PROMPTS) },
+            R.id.agent_management_system_prompts to { openAgentEditor(AgentEditorActivity.SYSTEM_PROMPTS) },
         ).map { (id, action) ->
             findViewById<View>(id).apply {
                 setOnClickListener { if (!exportInProgress.get()) action() }
@@ -380,20 +386,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun openModelSetup(firstRun: Boolean = false) {
+    private fun openModelSetup(firstRun: Boolean = false, embedding: Boolean = false) {
         CoroutineScope(Dispatchers.Main).launch {
             try {
-                showModelSetup(firstRun, onSaved = {
+                showModelSetup(firstRun, embedding, onSaved = {
                     if (firstRun) {
                         startNanobotGateway()
                         waitForGateway()
                     } else {
-                        showAgentManagement(false)
-                        restartGatewayAndOpenChat()
+                        showConnectedModels { next -> openModelSetup(embedding = next) }
                     }
                 }, onSkip = {
-                    firstRunPreferences.edit().remove(PROFILE_SETUP_PENDING).apply()
-                    openFirstRunIntro(returning = true)
+                    if (firstRun) {
+                        firstRunPreferences.edit().remove(PROFILE_SETUP_PENDING).apply()
+                        openFirstRunIntro(returning = true)
+                    } else {
+                        showConnectedModels { next -> openModelSetup(embedding = next) }
+                    }
                 })
             } catch (error: CancellationException) {
                 throw error

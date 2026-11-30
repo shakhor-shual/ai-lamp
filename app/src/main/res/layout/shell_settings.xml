@@ -63,7 +63,7 @@
             <Button
                 android:id="@+id/shell_settings_tts"
                 style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_lock_silent_mode_off"
+                android:drawableStart="@drawable/ic_shell_speaker"
                 android:text="@string/tts_heading" />
 
         </LinearLayout>

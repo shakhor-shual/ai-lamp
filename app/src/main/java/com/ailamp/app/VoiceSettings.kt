@@ -2,6 +2,7 @@ package com.ailamp.app
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import androidx.core.app.LocaleManagerCompat
 import java.util.Locale
 
 internal data class VoiceSettings(
@@ -35,7 +36,8 @@ internal data class VoiceSettings(
             VoiceSettings(
                 getBoolean("tts_enabled", true),
                 getString("tts_engine", null),
-                getString("tts_lang", "ru") ?: "ru",
+                getString("tts_lang", null)
+                    ?: (LocaleManagerCompat.getSystemLocales(context)[0] ?: Locale.ENGLISH).toLanguageTag(),
                 getString("tts_voice", null),
                 getFloat("tts_speed", 1f).coerceIn(0.3f, 3f),
                 getFloat("tts_pitch", 1f).coerceIn(0.5f, 2f),

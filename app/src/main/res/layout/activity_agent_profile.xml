@@ -46,13 +46,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <Button
-                    android:id="@+id/profile_generate_uuid"
-                    style="@style/ShellAction"
-                    android:gravity="center"
-                    android:text="@string/profile_generate_uuid"
-                    android:visibility="gone" />
-
                 <TextView
                     android:id="@+id/profile_uuid"
                     android:layout_width="match_parent"
@@ -106,29 +99,11 @@
                 android:maxLines="1" />
 
             <TextView
+                android:id="@+id/profile_gender_heading"
                 style="@style/ShellSectionHeading"
                 android:text="@string/profile_gender" />
 
-            <RadioGroup
-                android:id="@+id/profile_gender"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <RadioButton
-                    android:id="@+id/profile_gender_male"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/profile_gender_male" />
-
-                <RadioButton
-                    android:id="@+id/profile_gender_female"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/profile_gender_female" />
-            </RadioGroup>
+            <include layout="@layout/profile_response_choices" />
 
             <LinearLayout
                 android:id="@+id/profile_language_section"

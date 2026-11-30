@@ -236,6 +236,7 @@ class TtsSettingsActivity : AppCompatActivity() {
             "de" -> "Hallo! Ich bin AI-Lamp. So klingt diese Stimme."
             "fr" -> "Bonjour ! Je suis AI-Lamp. Voici ma voix."
             "es" -> "¡Hola! Soy AI-Lamp. Así suena esta voz."
+            "el" -> "Γεια σας! Είμαι το AI-Lamp. Έτσι ακούγεται αυτή η φωνή."
             else -> "AI-Lamp. ${locale.getDisplayLanguage(locale)}."
         }
         val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "voice-preview")

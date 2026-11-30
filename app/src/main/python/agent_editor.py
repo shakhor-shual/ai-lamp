@@ -9,20 +9,24 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 
 CONFIG_FILES = ("config.json", "alamp_config.json")
+MAIN_PROMPTS = ("AGENTS.md", "USER.md", "SOUL.md")
 
 
 def list_files(config_dir: Path, workspace: Path | None, section: str) -> list[str]:
     if section == "configs":
         return [name for name in CONFIG_FILES if (config_dir / name).is_file()]
-    if section != "prompts" or workspace is None:
+    if section not in ("prompts", "system_prompts") or workspace is None:
         raise ValueError("Рабочая папка Nanobot ещё не доступна.")
-    paths = list(workspace.glob("*.md"))
-    prompts = workspace / "prompts"
-    if not prompts.is_symlink():
-        paths.extend(prompts.rglob("*.md"))
-    paths.append(workspace / "memory" / "MEMORY.md")
-    return sorted(path.relative_to(workspace).as_posix() for path in paths
-                  if path.is_file() and not path.is_symlink() and workspace in path.resolve().parents)
+    if section == "prompts":
+        paths = [workspace / name for name in MAIN_PROMPTS]
+    else:
+        paths = sorted(path for path in workspace.glob("*.md") if path.name not in MAIN_PROMPTS)
+        prompts = workspace / "prompts"
+        if not prompts.is_symlink():
+            paths.extend(sorted(prompts.rglob("*.md")))
+        paths.append(workspace / "memory" / "MEMORY.md")
+    return [path.relative_to(workspace).as_posix() for path in paths
+            if path.is_file() and not path.is_symlink() and workspace in path.resolve().parents]
 
 
 def _file(config_dir: Path, workspace: Path | None, section: str, name: str) -> Path:

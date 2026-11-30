@@ -57,6 +57,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
         val authHeader: String = "Authorization",
         val authPrefix: String = "Bearer ",
         val model: String? = null,
+        val dimensions: Int? = null,
     )
     private data class Configuration(val services: List<Service>, val errors: List<String>)
 
@@ -215,13 +216,14 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
                     val path = base?.encodedPath.orEmpty().trimEnd('/')
                     val endpoint = when {
                         path.endsWith("/embeddings") -> base
-                        path.endsWith("/v1") -> base?.endpoint("embeddings")
+                        Regex("/v\\d+$").containsMatchIn(path) -> base?.endpoint("embeddings")
                         base?.host == "openrouter.ai" -> base.endpoint("api/v1/embeddings")
                         else -> base?.endpoint("v1/embeddings")
                     }
                     add(Service(
                         getString(R.string.diag_embeddings, index + 1), endpoint, Probe.EMBEDDING,
                         entry.value("api_key"), model = entry.value("model"),
+                        dimensions = entry.optInt("dimensions").takeIf { it > 0 },
                     ))
                 }
             }
@@ -280,6 +282,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
         else -> JSONObject()
             .put("model", model ?: "BAAI/bge-m3")
             .put("input", "AI-Lamp test")
+            .apply { dimensions?.let { put("dimensions", it) } }
             .toString()
             .toRequestBody("application/json".toMediaType())
     }

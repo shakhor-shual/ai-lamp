@@ -69,6 +69,22 @@
 
             <TextView
                 style="@style/ShellSectionHeading"
+                android:text="@string/agent_quick_setup" />
+
+            <Button
+                android:id="@+id/agent_management_model"
+                style="@style/ShellAction"
+                android:drawableStart="@drawable/ic_connected_models"
+                android:text="@string/connected_models_title" />
+
+            <Button
+                android:id="@+id/agent_management_prompts"
+                style="@style/ShellAction"
+                android:drawableStart="@android:drawable/ic_menu_edit"
+                android:text="@string/agent_prompts" />
+
+            <TextView
+                style="@style/ShellSectionHeading"
                 android:text="@string/agent_profile_title" />
 
             <Button
@@ -101,13 +117,7 @@
 
             <TextView
                 style="@style/ShellSectionHeading"
-                android:text="@string/agent_files" />
-
-            <Button
-                android:id="@+id/agent_management_model"
-                style="@style/ShellAction"
-                android:drawableStart="@drawable/ic_assistant_profile"
-                android:text="@string/model_setup_title" />
+                android:text="@string/agent_advanced" />
 
             <Button
                 android:id="@+id/agent_management_configs"
@@ -116,10 +126,10 @@
                 android:text="@string/agent_configs" />
 
             <Button
-                android:id="@+id/agent_management_prompts"
+                android:id="@+id/agent_management_system_prompts"
                 style="@style/ShellAction"
                 android:drawableStart="@android:drawable/ic_menu_edit"
-                android:text="@string/agent_prompts" />
+                android:text="@string/agent_system_prompts" />
 
         </LinearLayout>
     </ScrollView>

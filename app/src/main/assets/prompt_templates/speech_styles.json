@@ -10,5 +10,21 @@
   "pl": {
     "female": "W odpowiedziach i opisach swoich działań mówię o sobie w rodzaju żeńskim.",
     "male": "W odpowiedziach i opisach swoich działań mówię o sobie w rodzaju męskim."
+  },
+  "de": {
+    "female": "Wenn die Sprache es zulässt, verwende ich für mich weibliche grammatische Formen.",
+    "male": "Wenn die Sprache es zulässt, verwende ich für mich männliche grammatische Formen."
+  },
+  "fr": {
+    "female": "Pour parler de moi, j’emploie les formes grammaticales féminines.",
+    "male": "Pour parler de moi, j’emploie les formes grammaticales masculines."
+  },
+  "es": {
+    "female": "Cuando hablo de mí, uso las formas gramaticales femeninas.",
+    "male": "Cuando hablo de mí, uso las formas gramaticales masculinas."
+  },
+  "el": {
+    "female": "Όταν μιλώ για μένα, χρησιμοποιώ το θηλυκό γένος.",
+    "male": "Όταν μιλώ για μένα, χρησιμοποιώ το αρσενικό γένος."
   }
 }

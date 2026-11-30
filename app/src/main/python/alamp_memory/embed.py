@@ -11,8 +11,10 @@
 
 from __future__ import annotations
 
+import math
 import os
-from urllib.parse import urlparse
+import re
+from urllib.parse import urlparse, urlsplit, urlunsplit
 
 import httpx
 
@@ -40,6 +42,43 @@ def _connect_timeout(url: str, override: float | None = None) -> float:
         return 0.5 if ip.is_private else 3.0
     except ValueError:
         return 3.0  # домен — внешний
+
+
+class EmbeddingDimensionError(ValueError):
+    def __init__(self, actual: int):
+        self.actual = actual
+        super().__init__(f"Expected {EXPECTED_DIMS} embedding dimensions, got {actual}")
+
+
+def embedding_endpoint(address: str) -> str:
+    parsed = urlsplit(address)
+    path = parsed.path.rstrip("/")
+    if not path.endswith("/embeddings"):
+        if not re.search(r"/v\d+$", path):
+            path += "/api/v1" if parsed.hostname == "openrouter.ai" else "/v1"
+        path += "/embeddings"
+    return urlunsplit(parsed._replace(path=path))
+
+
+async def request_embedding(service, text, fallback_key="") -> list[float]:
+    address = service["url"]
+    connect_timeout = _connect_timeout(address, service.get("timeout"))
+    token = service.get("api_key", "") or fallback_key
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    payload = {"input": text, "model": service.get("model", EMBED_MODEL)}
+    if service.get("dimensions") is not None:
+        payload["dimensions"] = service["dimensions"]
+    async with httpx.AsyncClient(timeout=httpx.Timeout(connect_timeout + 2, connect=connect_timeout)) as client:
+        response = await client.post(embedding_endpoint(address), json=payload, headers=headers)
+        response.raise_for_status()
+        vector = response.json()["data"][0]["embedding"]
+    if not isinstance(vector, list):
+        raise ValueError("Invalid embedding response")
+    if len(vector) != EXPECTED_DIMS:
+        raise EmbeddingDimensionError(len(vector))
+    if not all(type(value) in (float, int) and math.isfinite(value) for value in vector):
+        raise ValueError("Invalid embedding values")
+    return vector
 
 
 async def embed_text(
@@ -78,49 +117,10 @@ async def embed_text(
 
     last_error = None
     for svc in candidates:
-        base = svc["url"].rstrip("/")
-        # OpenRouter использует /api/v1/embeddings, локальные сервисы — /v1/embeddings
-        if "openrouter.ai" in base:
-            url = base + "/api/v1/embeddings"
-        else:
-            url = base + "/v1/embeddings"
-        model = svc.get("model", EMBED_MODEL)
-        token = svc.get("api_key", "") or api_key
-        timeout_override = svc.get("timeout")
-        connect_to = _connect_timeout(svc["url"], timeout_override)
-
-        headers = {}
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
-
-        # SSL-сертификаты (на Android Chaquopy — из env)
-        ssl_verify: str | bool = os.environ.get("SSL_CERT_FILE", "")
-        if not ssl_verify or not os.path.exists(ssl_verify):
-            ssl_verify = True
-
         try:
-            async with httpx.AsyncClient(
-                timeout=httpx.Timeout(connect_to + 2.0, connect=connect_to),
-                verify=ssl_verify,
-            ) as client:
-                resp = await client.post(
-                    url,
-                    json={"input": text, "model": model},
-                    headers=headers,
-                )
-                resp.raise_for_status()
-                data = resp.json()
-
-            emb = data["data"][0]["embedding"]
-            if len(emb) != EXPECTED_DIMS:
-                raise ValueError(
-                    f"Неверная размерность: {len(emb)}, ожидалось {EXPECTED_DIMS}"
-                )
-            return emb
-
+            return await request_embedding(svc, text, api_key)
         except Exception as exc:
             last_error = exc
-            continue
 
     raise RuntimeError(
         f"Все сервисы эмбеддинга недоступны. Последняя ошибка: {last_error}"

@@ -32,10 +32,18 @@ class AgentEditorActivity : AppCompatActivity() {
         const val SECTION = "section"
         const val CONFIGS = "configs"
         const val PROMPTS = "prompts"
+        const val SYSTEM_PROMPTS = "system_prompts"
     }
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private lateinit var section: String
+    private val sectionTitle: Int
+        get() = when (section) {
+            CONFIGS -> R.string.agent_configs
+            SYSTEM_PROMPTS -> R.string.agent_system_prompts
+            else -> R.string.agent_prompts
+        }
+
     private lateinit var heading: TextView
     private lateinit var status: TextView
     private lateinit var editor: EditText
@@ -62,7 +70,7 @@ class AgentEditorActivity : AppCompatActivity() {
         save = findViewById(R.id.editor_save)
         revert = findViewById(R.id.editor_revert)
         restart = findViewById(R.id.editor_restart)
-        heading.text = if (section == CONFIGS) getString(R.string.agent_configs) else getString(R.string.agent_prompts)
+        heading.text = getString(sectionTitle)
         revert.visibility = if (section == CONFIGS) View.VISIBLE else View.GONE
         restart.visibility = revert.visibility
         val close = findViewById<ImageButton>(R.id.editor_close)
@@ -129,7 +137,7 @@ class AgentEditorActivity : AppCompatActivity() {
         } else {
             showStatus("")
             AlertDialog.Builder(this)
-                .setTitle(if (section == CONFIGS) getString(R.string.agent_configs) else getString(R.string.agent_prompts))
+                .setTitle(getString(sectionTitle))
                 .setItems(files) { _, index -> open(files[index]) }
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show()

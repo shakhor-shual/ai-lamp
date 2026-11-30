@@ -9,13 +9,12 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Spinner
+import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.LocaleManagerCompat
@@ -150,14 +149,8 @@ internal fun MainActivity.showFirstRunProfile(onDone: (Boolean) -> Unit) {
     val userName = nameField(R.string.intro_user_name)
     val assistantName = nameField(R.string.intro_assistant_name)
     form.setupText(R.string.intro_speech_form)
-    val gender = Spinner(this).apply {
-        adapter = ArrayAdapter(
-            this@showFirstRunProfile, android.R.layout.simple_spinner_dropdown_item,
-            listOf(R.string.intro_choose_form, R.string.profile_gender_female, R.string.profile_gender_male)
-                .map { getString(it) },
-        )
-        form.addView(this)
-    }
+    val gender = layoutInflater.inflate(R.layout.profile_response_choices, form, false) as RadioGroup
+    form.addView(gender)
 
     val systemLocale = LocaleManagerCompat.getSystemLocales(this)[0] ?: Locale.ENGLISH
     val displayLocale = resources.configuration.locales[0]
@@ -189,18 +182,26 @@ internal fun MainActivity.showFirstRunProfile(onDone: (Boolean) -> Unit) {
         .setTitle(R.string.intro_personalize)
         .setView(ScrollView(this).apply { addView(form) })
         .setPositiveButton(R.string.intro_save_start, null)
-        .setNegativeButton(R.string.model_setup_later) { _, _ -> onDone(false) }
+        .setNegativeButton(R.string.model_setup_later, null)
         .setCancelable(false)
         .show()
     val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-    val controls = listOf(save, dialog.getButton(AlertDialog.BUTTON_NEGATIVE), userName, assistantName, gender, language)
-    save.setOnClickListener {
+    val later = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+    val controls = listOf(
+        save, later, userName, assistantName, language,
+        gender.findViewById<View>(R.id.profile_gender_male), gender.findViewById<View>(R.id.profile_gender_female),
+    )
+    fun persist(personalize: Boolean) {
         val locale = available.getOrNull(selected - 1) ?: systemLocale
-        val templateLanguage = locale.language.takeIf { it in setOf("en", "pl", "ru") } ?: "en"
+        val templateLanguage = locale.language.takeIf { it in setOf("en", "pl", "ru", "de", "fr", "es", "el") } ?: "en"
         val fields = JSONObject()
             .put("user_name", userName.text.toString())
             .put("agent_name", assistantName.text.toString())
-            .put("agent_gender", listOf(null, "female", "male")[gender.selectedItemPosition] ?: JSONObject.NULL)
+            .put("agent_gender", when (gender.checkedRadioButtonId) {
+                R.id.profile_gender_male -> "male"
+                R.id.profile_gender_female -> "female"
+                else -> JSONObject.NULL
+            })
             .put("agent_language", locale.toLanguageTag())
             .put("template_locale", templateLanguage)
             .put("language_label", locale.getDisplayLanguage(Locale.forLanguageTag(templateLanguage)))
@@ -209,11 +210,13 @@ internal fun MainActivity.showFirstRunProfile(onDone: (Boolean) -> Unit) {
         CoroutineScope(Dispatchers.Main).launch {
             try {
                 withContext(Dispatchers.IO) {
-                    Python.getInstance().getModule("start_gateway").callAttr("personalize_first_run", fields.toString())
+                    val gateway = Python.getInstance().getModule("start_gateway")
+                    if (personalize) gateway.callAttr("personalize_first_run", fields.toString())
+                    else gateway.callAttr("agent_profile", "save")
                 }
                 if (!isDestroyed) {
                     dialog.dismiss()
-                    onDone(true)
+                    onDone(personalize)
                 }
             } catch (error: CancellationException) {
                 throw error
@@ -225,6 +228,8 @@ internal fun MainActivity.showFirstRunProfile(onDone: (Boolean) -> Unit) {
             }
         }
     }
+    save.setOnClickListener { persist(true) }
+    later.setOnClickListener { persist(false) }
 }
 
 private fun MainActivity.setupColumn() = LinearLayout(this).apply {

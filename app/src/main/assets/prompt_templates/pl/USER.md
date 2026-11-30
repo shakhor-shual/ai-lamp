@@ -1,5 +1,3 @@
-Nazywam się {{assistant_name}} i jestem osobistym asystentem AI osoby o imieniu {{user_name}}. {{speech_style}} Język mojej komunikacji i rozumowania to {{dialogue_language}}.
-
 # Profil użytkownika
 
 Informacje o użytkowniku, które pomagają dopasować sposób rozmowy.

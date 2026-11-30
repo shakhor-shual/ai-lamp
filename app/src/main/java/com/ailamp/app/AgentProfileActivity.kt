@@ -32,7 +32,6 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.text.Collator
 import java.util.Locale
-import java.util.UUID
 
 class AgentProfileActivity : AppCompatActivity() {
     companion object {
@@ -56,7 +55,6 @@ class AgentProfileActivity : AppCompatActivity() {
     private lateinit var avatar: ImageView
     private lateinit var uuid: TextView
     private lateinit var status: TextView
-    private lateinit var generate: Button
     private lateinit var choose: Button
     private lateinit var save: Button
     private var avatarBytes: ByteArray? = null
@@ -78,12 +76,12 @@ class AgentProfileActivity : AppCompatActivity() {
         nameKey = if (editUser) "user_name" else "agent_name"
         languageButton = findViewById(R.id.profile_language)
         languageButton.setOnClickListener { chooseLanguage() }
+        if (!editUser) findViewById<TextView>(R.id.profile_gender_heading).setText(R.string.intro_speech_form)
         gender = findViewById(R.id.profile_gender)
         genderKey = if (editUser) "user_gender" else "agent_gender"
         avatar = findViewById(R.id.profile_avatar)
         uuid = findViewById(R.id.profile_uuid)
         status = findViewById(R.id.profile_status)
-        generate = findViewById(R.id.profile_generate_uuid)
         choose = findViewById(R.id.profile_choose_avatar)
         save = findViewById(R.id.profile_save)
 
@@ -91,14 +89,6 @@ class AgentProfileActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = requestClose()
         })
-        generate.setOnClickListener {
-            val candidate = "AMI-${UUID.randomUUID()}"
-            perform {
-                val profile = withContext(Dispatchers.IO) { queryProfile("generate", candidate = candidate) }
-                renderUuid(profile.fields)
-                showStatus()
-            }
-        }
         choose.setOnClickListener { picker.launch(arrayOf("image/*")) }
         save.setOnClickListener { saveProfile() }
         showStatus(R.string.profile_loading)
@@ -128,10 +118,9 @@ class AgentProfileActivity : AppCompatActivity() {
 
     private fun queryProfile(
         operation: String, payload: String = "{}", avatarAction: String = "keep", bytes: ByteArray? = null,
-        candidate: String = "",
     ): Profile {
         val profile = Python.getInstance().getModule("start_gateway")
-            .callAttr("agent_profile", operation, payload, avatarAction, bytes, candidate).asList()
+            .callAttr("agent_profile", operation, payload, avatarAction, bytes).asList()
         val metadata = JSONObject(profile[0].toString())
         val image = if (editUser) null else profile[1]?.toJava(ByteArray::class.java)
         return Profile(metadata, image?.let(::decodeAgentAvatar))
@@ -154,7 +143,6 @@ class AgentProfileActivity : AppCompatActivity() {
     private fun renderUuid(profile: JSONObject) {
         val id = if (profile.isNull("ami_uuid")) "" else profile.optString("ami_uuid")
         uuid.isVisible = id.isNotBlank()
-        generate.isVisible = !uuid.isVisible
         if (uuid.isVisible) uuid.text = getString(R.string.profile_uuid_value, id)
     }
 
@@ -297,7 +285,7 @@ class AgentProfileActivity : AppCompatActivity() {
         val enabled = !busy && originalFields != null
         nameField.isEnabled = enabled
         genderCodes.keys.forEach { gender.findViewById<View>(it).isEnabled = enabled }
-        listOf(generate, choose, languageButton, save).forEach { it.isEnabled = enabled }
+        listOf(choose, languageButton, save).forEach { it.isEnabled = enabled }
     }
 
     private fun showStatus(message: Int? = null) {

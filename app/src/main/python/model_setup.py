@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import re
 from copy import deepcopy
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -62,7 +63,26 @@ def seed_configs(data_dir):
         _write_config(services, json.loads(read_asset_text("alamp_config_template.json")))
 
 
-def provider_options(template):
+def saved_chat_config(data_dir):
+    path = _config_path(data_dir)
+    return json.loads(path.read_text(encoding="utf-8")) if data_dir and path.is_file() else {}
+
+
+def provider_connection(config, spec):
+    alias = ProvidersConfig.model_fields[spec.name].alias or spec.name
+    providers = config.get("providers", {})
+    entry = providers.get(alias, providers.get(spec.name, {}))
+    default_base = spec.default_api_base or {
+        "openai": "https://api.openai.com/v1",
+        "anthropic": "https://api.anthropic.com",
+    }.get(spec.name, "")
+    base = (entry.get("apiBase") or entry.get("api_base") or default_base).rstrip("/")
+    key = (entry.get("apiKey") or entry.get("api_key") or "").strip()
+    return alias, entry, base, "" if key == "your-key" else key
+
+
+def provider_options(template, data_dir=""):
+    config = saved_chat_config(data_dir)
     options = []
     aliases = {field.alias or name: name for name, field in ProvidersConfig.model_fields.items()}
     for name in json.loads(template)["providers"]:
@@ -70,17 +90,21 @@ def provider_options(template):
         if (spec is None or spec.is_oauth or spec.is_transcription_only
                 or spec.backend == "bedrock" or spec.settings_alias_for):
             continue
-        base = spec.default_api_base or {
-            "openai": "https://api.openai.com/v1",
-            "anthropic": "https://api.anthropic.com",
-        }.get(spec.name, "")
-        options.append({"id": spec.name, "label": spec.label, "base": base})
+        _, _, base, key = provider_connection(config, spec)
+        try:
+            parsed = urlsplit(base)
+            usable = (parsed.scheme in ("http", "https") and parsed.hostname
+                      and not (parsed.username or parsed.password or parsed.query or parsed.fragment))
+        except ValueError:
+            usable = False
+        options.append({"id": spec.name, "label": spec.label, "base": base if usable else "",
+                        "savedKey": bool(key and usable)})
     preferred = {"openrouter": 0, "openai": 1, "custom": 2}
     options.sort(key=lambda item: (preferred.get(item["id"], 3), item["label"].casefold()))
     return json.dumps(options)
 
 
-def _candidate(raw, provider, base, key, model):
+def _candidate(raw, provider, base, key):
     from nanobot.webui.settings_models import provider_requires_api_key
 
     spec = find_by_name(provider)
@@ -98,34 +122,78 @@ def _candidate(raw, provider, base, key, model):
         if endpoint.path.endswith(suffix):
             base = base.removesuffix(suffix)
             break
+    providers = raw.setdefault("providers", {})
+    alias, entry, original_base, original_key = provider_connection(raw, spec)
+    if not key and base == original_base:
+        key = original_key
     if not key and (provider_requires_api_key(spec) or provider == "azure_openai"):
         raise SetupError("key")
 
-    # Keep provider-specific options already present in the user's config.
-    providers = raw.setdefault("providers", {})
-    alias = ProvidersConfig.model_fields[provider].alias or provider
-    entry = providers.get(alias, providers.get(provider, {}))
+    configured = original_key or (
+        entry and original_base and (spec.is_local or spec.is_direct)
+    )
+    if configured and (base != original_base or key != original_key):
+        if spec.backend != "openai_compat" or "chat_completions" not in spec.request_apis:
+            raise SetupError("provider_conflict")
+        # Provider credentials are shared across presets. Isolate a different
+        # connection so adding a preset cannot change an existing one.
+        for name, details in providers.items():
+            if (name.startswith(f"ailamp_{provider}_") and details.get("apiBase") == base
+                    and details.get("apiKey") == key):
+                return name
+        suffix = 1
+        while f"ailamp_{provider}_{suffix}" in providers:
+            suffix += 1
+        name = f"ailamp_{provider}_{suffix}"
+        providers[name] = {"apiBase": base, "apiKey": key, "displayName": f"{spec.label} ({suffix + 1})"}
+        return name
+
     providers.pop(provider, None)
     providers[alias] = entry
     for field in ("api_base", "api_key"):
         entry.pop(field, None)
     entry.update(apiBase=base, apiKey=key)
+    return provider
 
-    if model:
-        defaults = raw.setdefault("agents", {}).setdefault("defaults", {})
-        defaults.pop("model_preset", None)
-        defaults.update(model=model, provider=provider, modelPreset=None)
-    return raw
+
+def _add_preset(raw, provider, model, *, activate):
+    config = _validate(raw)
+    presets = raw.get("modelPresets", raw.get("model_presets", {}))
+    raw.pop("model_presets", None)
+    raw["modelPresets"] = presets
+    name = next((key for key, value in config.model_presets.items()
+                 if value.model == model and value.provider == provider), None)
+    if name is None:
+        slug = re.sub(r"[^a-z0-9]+", "-", model.rsplit("/", 1)[-1].lower()).strip("-")[:55] or "model"
+        name = slug
+        suffix = 2
+        while name in presets or name == "default":
+            name = f"{slug}-{suffix}"
+            suffix += 1
+        defaults = config.resolve_default_preset()
+        presets[name] = {
+            "model": model, "provider": provider, "temperature": defaults.temperature,
+            "maxTokens": defaults.max_tokens, "contextWindowTokens": defaults.context_window_tokens,
+        }
+    if activate or not config.resolve_preset().model.strip():
+        _set_active(raw, name)
+    return name
+
+
+def _set_active(raw, name):
+    defaults = raw.setdefault("agents", {}).setdefault("defaults", {})
+    defaults.pop("model_preset", None)
+    defaults["modelPreset"] = None if name == "default" else name
 
 
 def _validate(raw):
     return Config.model_validate(_migrate_config(deepcopy(raw)))
 
 
-async def _check(config):
+async def _check(config, preset_name):
     from nanobot.providers.factory import make_provider
 
-    preset = config.resolve_preset()
+    preset = config.resolve_preset(preset_name)
     provider = make_provider(config, preset=preset)
     try:
         response = await asyncio.wait_for(
@@ -161,11 +229,11 @@ def run_setup(data_dir, template, operation, provider, base, key, model):
         raw = json.loads(original) if original is not None else json.loads(template)
         if original is None:
             raw["providers"] = {}
-        candidate = _candidate(raw, provider, base.rstrip("/"), key, model)
+        selected_provider = _candidate(raw, provider, base.rstrip("/"), key)
         if operation == "catalog":
             configure_android_tls(data_dir)
             result = provider_models_payload(
-                _validate(candidate), {"provider": [provider]}, http_get=httpx.get,
+                _validate(raw), {"provider": [selected_provider]}, http_get=httpx.get,
             )
             models = [
                 {"id": row["id"], "label": row.get("label") or row["id"]}
@@ -182,21 +250,22 @@ def run_setup(data_dir, template, operation, provider, base, key, model):
 
         if not model:
             raise SetupError("model")
+        name = _add_preset(raw, selected_provider, model, activate=original is None)
         # Verify the requested model even when the active config has fallbacks.
-        probe = deepcopy(candidate)
+        probe = deepcopy(raw)
         defaults = probe["agents"]["defaults"]
         defaults.pop("fallback_models", None)
         defaults["fallbackModels"] = []
-        _validate(candidate)
+        _validate(raw)
         if operation != "save_unverified":
             configure_android_tls(data_dir)
-            failure = asyncio.run(_check(_validate(probe)))
+            failure = asyncio.run(_check(_validate(probe), name))
             if failure is not None:
                 return json.dumps({**failure, "canSave": True})
 
         if (path.read_bytes() if path.exists() else None) != original:
             raise SetupError("changed")
-        _write_config(path, candidate)
+        _write_config(path, raw)
         return "{}"
     except SetupError as error:
         return json.dumps({"error": str(error)})

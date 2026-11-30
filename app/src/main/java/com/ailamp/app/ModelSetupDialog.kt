@@ -2,13 +2,21 @@ package com.ailamp.app
 
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Typeface
 import android.text.InputType
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
+import android.text.style.TypefaceSpan
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -30,16 +38,19 @@ import org.json.JSONObject
 
 internal suspend fun MainActivity.showModelSetup(
     firstRun: Boolean,
+    embedding: Boolean,
     onSaved: () -> Unit,
     onSkip: () -> Unit,
 ) {
     val (template, module, options) = withContext(Dispatchers.IO) {
-        val template = assets.open("config_template.json").bufferedReader().use { it.readText() }
+        val template = if (embedding) "" else assets.open("config_template.json").bufferedReader().use { it.readText() }
         val python = Python.getInstance()
         // Initialize the Android SQLite and tool adapters before loading NanoBot providers.
         python.getModule("start_gateway")
-        val module = python.getModule("model_setup")
-        Triple(template, module, JSONArray(module.callAttr("provider_options", template).toString()))
+        val module = python.getModule(if (embedding) "embedding_setup" else "model_setup")
+        val options = if (embedding) module.callAttr("provider_options", filesDir.absolutePath)
+        else module.callAttr("provider_options", template, filesDir.absolutePath)
+        Triple(template, module, JSONArray(options.toString()))
     }
     if (isDestroyed || isFinishing) return
     val form = LinearLayout(this).apply {
@@ -62,6 +73,7 @@ internal suspend fun MainActivity.showModelSetup(
         form.addView(this)
     }
 
+    if (embedding) label(R.string.embedding_setup_hint)
     label(R.string.model_setup_provider)
     val providers = Spinner(this).apply {
         val names = (0 until options.length()).map { index ->
@@ -74,7 +86,13 @@ internal suspend fun MainActivity.showModelSetup(
     }
     label(R.string.model_setup_address)
     val address = field(R.string.model_setup_address, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
-    label(R.string.model_setup_key)
+    val reuseKey = CheckBox(this).apply {
+        setText(R.string.model_setup_reuse_key)
+        isChecked = true
+        visibility = View.GONE
+        form.addView(this)
+    }
+    val keyLabel = label(R.string.model_setup_key)
     val key = field(R.string.model_setup_key, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
     val paste = button(R.string.model_setup_paste)
     paste.setOnClickListener {
@@ -83,6 +101,16 @@ internal suspend fun MainActivity.showModelSetup(
         if (clip != null && clip.itemCount > 0) key.setText(clip.getItemAt(0).text?.toString()?.trim())
     }
     val importKey = button(R.string.model_setup_import_key)
+    fun renderKeyChoice() {
+        val option = options.optJSONObject(providers.selectedItemPosition)
+        val canReuse = option?.optBoolean("savedKey") == true &&
+            address.text.toString().trim().trimEnd('/') == option.optString("base").trimEnd('/')
+        reuseKey.visibility = if (canReuse) View.VISIBLE else View.GONE
+        val showInput = !canReuse || !reuseKey.isChecked
+        listOf(keyLabel, key, paste, importKey).forEach { it.visibility = if (showInput) View.VISIBLE else View.GONE }
+    }
+    reuseKey.setOnCheckedChangeListener { _, _ -> renderKeyChoice() }
+    address.doAfterTextChanged { renderKeyChoice() }
     val catalog = button(R.string.model_setup_catalog)
     label(R.string.model_setup_model)
     val model = field(R.string.model_setup_model, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
@@ -99,23 +127,25 @@ internal suspend fun MainActivity.showModelSetup(
             if (selection == position) return
             if (selection >= 0) key.text.clear()
             selection = position
+            reuseKey.isChecked = true
             address.setText(options.getJSONObject(position).getString("base"))
-            model.text.clear()
+            model.setText(options.getJSONObject(position).optString("model"))
             status.text = ""
             saveUnverified.visibility = View.GONE
         }
     }
     val dialog = AlertDialog.Builder(this)
-        .setTitle(R.string.model_setup_title)
+        .setTitle(if (embedding) R.string.embedding_setup_title else R.string.chat_model_setup_title)
         .setView(ScrollView(this).apply { addView(form) })
         .setPositiveButton(R.string.model_setup_save, null)
         .setNegativeButton(if (firstRun) R.string.intro_back else R.string.cancel) { _, _ ->
-            if (firstRun) onSkip()
+            onSkip()
         }
         .setCancelable(!firstRun)
         .create()
 
     var job: Job? = null
+    dialog.setOnCancelListener { onSkip() }
     dialog.setOnDismissListener {
         job?.cancel()
         key.text.clear()
@@ -123,7 +153,7 @@ internal suspend fun MainActivity.showModelSetup(
     dialog.show()
     val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
     val dismiss = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-    val controls = listOf(providers, address, key, paste, importKey, catalog, model, save, dismiss, saveUnverified)
+    val controls = listOf(providers, address, reuseKey, key, paste, importKey, catalog, model, save, dismiss, saveUnverified)
     importKey.setOnClickListener {
         val providerPosition = providers.selectedItemPosition
         pickModelKey { uri ->
@@ -161,7 +191,12 @@ internal suspend fun MainActivity.showModelSetup(
         val option = options.optJSONObject(providers.selectedItemPosition) ?: return
         val provider = option.getString("id")
         val endpoint = address.text.toString().trim()
-        val secret = key.text.toString().trim()
+        val hasSavedKey = reuseKey.visibility == View.VISIBLE
+        val secret = if (hasSavedKey && reuseKey.isChecked) "" else key.text.toString().trim()
+        if (hasSavedKey && !reuseKey.isChecked && secret.isEmpty()) {
+            status.setText(R.string.model_setup_bad_key)
+            return
+        }
         val modelId = model.text.toString().trim()
         saveUnverified.visibility = View.GONE
         status.setText(R.string.model_setup_wait)
@@ -192,6 +227,10 @@ internal suspend fun MainActivity.showModelSetup(
                     saveUnverified.visibility = if (result.optBoolean("canSave")) View.VISIBLE else View.GONE
                     val code = result.optInt("http")
                     status.text = when {
+                        error == "dimensions" -> getString(
+                            R.string.embedding_setup_dimensions, result.optInt("actual"), result.optInt("expected"),
+                        )
+                        error == "provider_conflict" -> getString(R.string.connected_models_provider_conflict)
                         error == "address" -> getString(R.string.model_setup_bad_address)
                         error == "key" || error == "catalog_key" || code in listOf(401, 403) ->
                             getString(R.string.model_setup_bad_key)
@@ -202,6 +241,7 @@ internal suspend fun MainActivity.showModelSetup(
                         error == "timeout" -> getString(R.string.model_setup_timeout)
                         error == "changed" -> getString(R.string.model_setup_changed)
                         code > 0 -> getString(R.string.model_setup_http, code)
+                        embedding -> getString(R.string.embedding_setup_failed)
                         else -> getString(R.string.model_setup_failed)
                     }
                 }
@@ -221,9 +261,7 @@ internal suspend fun MainActivity.showModelSetup(
     saveUnverified.setOnClickListener { submit("save_unverified") }
 }
 
-private data class CatalogModel(val id: String, val label: String) {
-    override fun toString(): String = if (label == id) id else "$label\n$id"
-}
+private data class CatalogModel(val id: String, val label: String)
 
 private fun MainActivity.showModelCatalog(models: JSONArray, onSelected: (String) -> Unit) {
     val rows = (0 until models.length()).map { index ->
@@ -236,7 +274,26 @@ private fun MainActivity.showModelCatalog(models: JSONArray, onSelected: (String
         setSingleLine(true)
     }
     val results = ListView(this)
-    val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, rows.toMutableList())
+    val adapter = object : ArrayAdapter<CatalogModel>(
+        this, android.R.layout.simple_list_item_1, rows.toMutableList(),
+    ) {
+        override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
+            val row = checkNotNull(getItem(position))
+            return (super.getView(position, recycled, parent) as TextView).apply {
+                text = SpannableStringBuilder(row.label).apply {
+                    val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    setSpan(StyleSpan(Typeface.BOLD), 0, length, flags)
+                    if (row.label != row.id) {
+                        append('\n')
+                        val start = length
+                        append(row.id)
+                        setSpan(TypefaceSpan("monospace"), start, length, flags)
+                        setSpan(RelativeSizeSpan(0.82f), start, length, flags)
+                    }
+                }
+            }
+        }
+    }
     results.adapter = adapter
     val empty = TextView(this).apply {
         setText(R.string.model_setup_no_matches)

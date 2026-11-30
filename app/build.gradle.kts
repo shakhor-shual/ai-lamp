@@ -1,3 +1,5 @@
+import java.nio.file.Files
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -79,28 +81,33 @@ chaquopy {
     }
 }
 
-// Workaround: Chaquopy не всегда кладёт native .so в ABI-директорию.
-// Копируем .so из common/ в arm64-v8a/ после установки wheel.
+// Chaquopy загружает нативные модули из ABI-архива.
+// Переносим библиотеки из common в arm64-v8a до упаковки.
 afterEvaluate {
     for (variant in listOf("Debug", "Release")) {
         val variantDirectory = variant.lowercase()
+        val requirementsDir = layout.buildDirectory.dir("python/pip/$variantDirectory")
         tasks.named("install${variant}PythonRequirements") {
             dependsOn(packageWebUiLocales)
             inputs.file(localizedNanobotWheel)
-        }
-        val copySo = tasks.register<Exec>("copy${variant}PythonLibraries") {
-            dependsOn("install${variant}PythonRequirements")
-            workingDir(layout.buildDirectory.dir("python/pip/$variantDirectory").get().asFile)
-            commandLine(
-                "bash", "-c",
-                "cd common && for f in \$(find . -name '*.so'); do mkdir -p ../arm64-v8a/\$(dirname \$f) && cp \$f ../arm64-v8a/\$f; done"
-            )
-        }
-        tasks.named("generate${variant}PythonRequirementsAssets") {
-            dependsOn(copySo)
-        }
-        tasks.named("generate${variant}PythonProxies") {
-            dependsOn(copySo)
+            inputs.property("nativeLibraryLayout", "arm64-only")
+            doLast {
+                val common = requirementsDir.get().dir("common").asFile
+                val arm64 = requirementsDir.get().dir("arm64-v8a").asFile
+                for (library in common.walkTopDown().filter { it.isFile && it.extension == "so" }) {
+                    val relativePath = library.relativeTo(common)
+                    val destination = arm64.resolve(relativePath)
+                    destination.parentFile.mkdirs()
+                    if (destination.exists()) {
+                        check(Files.mismatch(library.toPath(), destination.toPath()) == -1L) {
+                            "Different native libraries at $relativePath in common and arm64-v8a"
+                        }
+                        Files.delete(library.toPath())
+                    } else {
+                        Files.move(library.toPath(), destination.toPath())
+                    }
+                }
+            }
         }
     }
 }

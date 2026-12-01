@@ -6,10 +6,11 @@ import asyncio
 import json
 import logging
 import os
-import re
 import sqlite3
 import time
 from collections import OrderedDict
+
+from .chunk_text import get_selector, parse_message_extra, passes_filter, prepare_message_text
 from .search import _load_vec, _vec_to_blob
 
 logger = logging.getLogger(__name__)
@@ -25,33 +26,6 @@ READ_CHUNK = 500       # записей memories за проход
 WORKER_ID = "raw-v2"
 RULES_VERSION = "v2-snake-30"
 MODEL = "bge-m3-q4_k_m"
-
-# ─── Очистка текста ────────────────────────────────────────────────────
-_MD = re.compile(r"[*_`#]{1,3}|!?\[[^\]]*\]\([^)]*\)|<[^>]+>")
-_WS = re.compile(r"[ \t]{2,}")
-_EOL = re.compile(r"\n{3,}")
-_STT = re.compile(
-    r"^(user talked via voice recognition[^\n]*|\[\d{2}:\d{2}(:\d{2})?[^\]]*\])\s*",
-    re.I,
-)
-_CODE_LIKE = re.compile(
-    r"^(def |class |import |from |#!/|# |```|SELECT |CREATE |ALTER |INSERT |UPDATE |DELETE |TRUNCATE )",
-    re.M,
-)
-
-
-def clean_text(raw: str) -> str:
-    """Очищает текст от markdown-разметки и лишних пробелов."""
-    if not raw:
-        return ""
-    t = raw.replace("\r\n", "\n").replace("\r", "\n")
-    t = _MD.sub("", t)
-    t = _STT.sub("", t)
-    t = _WS.sub(" ", t)
-    t = _EOL.sub("\n\n", t)
-    t = t.encode("utf-8", errors="replace").decode("utf-8")
-    return t.strip()
-
 
 def detect_lang(text: str) -> str:
     """Определяет язык текста: ru / en / mixed."""
@@ -79,60 +53,6 @@ def count_tokens(text: str) -> int:
     return max(1, len(text) // div)
 
 
-def looks_like_code(text: str) -> bool:
-    return bool(_CODE_LIKE.search(text))
-
-
-def looks_like_system_prompt(text: str) -> bool:
-    return bool(
-        re.search(
-            r"(AGENTS\.md|SOUL\.md|USER\.md|SYSTEM_PROMPT|role\s*=\s*['\"]system['\"])",
-            text,
-            re.I,
-        )
-    )
-
-
-# ─── Фильтр сообщений ──────────────────────────────────────────────────
-_TOOL_ALLOWLIST = {"web_search", "web_fetch", "read_file", "exec"}
-
-
-def _tool_ok(extra: dict) -> bool:
-    name = extra.get("name", "")
-    return name in _TOOL_ALLOWLIST
-
-
-def passes_filter(role: str, content: str, extra: dict, is_short_user: bool, next_is_assistant: bool) -> bool:
-    """Проверяет, нужно ли включать сообщение в чанки."""
-    if role in ("user", "assistant"):
-        return True
-    if role == "tool":
-        if not _tool_ok(extra):
-            return False
-        name = extra.get("name")
-        if name == "read_file" and (looks_like_code(content) or looks_like_system_prompt(content)):
-            return False
-        return True
-    return False
-
-
-def get_selector(msg: dict) -> str:
-    """Возвращает префикс для роли сообщения."""
-    role = msg.get("role")
-    extra = msg.get("extra") or {}
-    if role == "user":
-        return "мне сказали: "
-    if role == "assistant":
-        return "я подумала и ответила: "
-    if role == "tool":
-        name = extra.get("name")
-        if name == "read_file":
-            return "я прочла: "
-        if name in ("web_search", "web_fetch"):
-            return "я нашла в интернете: "
-    return ""
-
-
 # ─── Загрузка сообщений ────────────────────────────────────────────────
 def load_messages(conn: sqlite3.Connection, after_id: int, limit: int | None = None,
                   max_id: int | None = None) -> list[dict]:
@@ -155,24 +75,19 @@ def load_messages(conn: sqlite3.Connection, after_id: int, limit: int | None = N
         )
     rows = []
     for row in cur.fetchall():
-        extra = {}
-        try:
-            extra = json.loads(row[5]) if row[5] else {}
-        except (json.JSONDecodeError, TypeError):
-            extra = {}
         rows.append({
             "id": row[0],
             "session_key": row[1],
             "role": row[2],
             "content": row[3],
             "timestamp": row[4],
-            "extra": extra,
+            "extra": parse_message_extra(row[5]),
         })
     return rows
 
 
 # ─── Сборка чанков ─────────────────────────────────────────────────────
-def make_chunk(parts: list) -> dict | None:
+def make_chunk(parts: list, *, store_raw: bool = True) -> dict | None:
     """Собирает один чанк из списка (msg, text)."""
     enriched = []
     for msg, t in parts:
@@ -204,7 +119,7 @@ def make_chunk(parts: list) -> dict | None:
         "question": question,
         "lang": detect_lang(content),
         "content": content,
-        "content_raw": "\n\n".join(m["content"] for m in msgs),
+        "content_raw": "\n\n".join(m["content"] for m in msgs) if store_raw else None,
         "model": MODEL,
         "rules_version": RULES_VERSION,
     }
@@ -223,19 +138,12 @@ def _extend_to_word_boundary(text: str, offset: int, direction: int) -> int:
     return offset
 
 
-def build_chunks(stream: list[dict]) -> list[dict]:
+def build_chunks(stream: list[dict], *, store_raw: bool = True) -> list[dict]:
     """Собирает чанки из потока сообщений (скользящее окно)."""
     segs = []
     pos = 0
     for msg in stream:
-        t = clean_text(msg.get("content") or "")
-        if msg.get("role") == "assistant":
-            extra = msg.get("extra") or {}
-            r = extra.get("reasoning_content") or extra.get("thinking")
-            if r:
-                rt = clean_text(r)
-                if rt:
-                    t = (t + "\n\n[мои размышления]\n" + rt) if t else "[мои размышления]\n" + rt
+        t = prepare_message_text(msg)
         if not t:
             continue
         n = count_tokens(t)
@@ -247,7 +155,7 @@ def build_chunks(stream: list[dict]) -> list[dict]:
     total = pos
 
     if total < WINDOW_MIN:
-        return [make_chunk([(m, t) for m, t, _, _ in segs])]
+        return [make_chunk([(m, t) for m, t, _, _ in segs], store_raw=store_raw)]
 
     chunks = []
     start = 0
@@ -264,7 +172,7 @@ def build_chunks(stream: list[dict]) -> list[dict]:
             sub = t[t_start:t_end].strip()
             if sub:
                 parts.append((msg, sub))
-        ch = make_chunk(parts)
+        ch = make_chunk(parts, store_raw=store_raw)
         if ch:
             chunks.append(ch)
         if end >= total:
@@ -335,27 +243,20 @@ def set_state(conn: sqlite3.Connection, last_id: int, stats: dict) -> None:
 
 
 # ─── Запись в БД ───────────────────────────────────────────────────────
-def _write_chunk(conn: sqlite3.Connection, ch: dict, seq: int) -> int:
-    """Пишет чанк в таблицу chunks, возвращает rowid."""
+def _write_chunk(conn: sqlite3.Connection, ch: dict, seq: int, text_columns: tuple[str, ...]) -> int:
+    """Сохраняет указатель на реплики, а в старой схеме также текст чанка."""
+    fields = ("session_key", "message_id_from", "message_id_to", "chunk_no", "rules_version",
+              "chunk_seq", "roles", "ts_from", "ts_to", "kind", "question", "lang", "model",
+              *text_columns)
+    values = tuple(seq if field == "chunk_seq" else ch[field] for field in fields)
+    updates = ", ".join(f"{field}=excluded.{field}" for field in fields[6:])
     cur = conn.execute(
-        """INSERT INTO chunks
-           (session_key, message_id_from, message_id_to, chunk_no, roles,
-            ts_from, ts_to, kind, chunk_seq, question, lang,
-            content, content_raw, model, rules_version)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        f"""INSERT INTO chunks ({", ".join(fields)})
+           VALUES ({", ".join("?" for _ in fields)})
            ON CONFLICT(session_key, message_id_from, message_id_to, chunk_no, rules_version)
-           DO UPDATE SET roles=excluded.roles, ts_from=excluded.ts_from, ts_to=excluded.ts_to,
-               kind=excluded.kind, question=excluded.question, lang=excluded.lang,
-               content=excluded.content, content_raw=excluded.content_raw, model=excluded.model,
-               updated_at=datetime('now')
+           DO UPDATE SET {updates}, updated_at=datetime('now')
            RETURNING id""",
-        (
-            ch["session_key"], ch["message_id_from"], ch["message_id_to"],
-            ch["chunk_no"], ch["roles"],
-            ch["ts_from"], ch["ts_to"], ch["kind"], seq, ch["question"],
-            ch["lang"], ch["content"], ch["content_raw"],
-            ch["model"], ch["rules_version"],
-        ),
+        values,
     )
     return cur.fetchone()[0]
 
@@ -416,9 +317,11 @@ async def vectorize_once(
     for m in kept:
         kept_by_session.setdefault(m["session_key"], []).append(m)
 
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(chunks)")}
+    text_columns = tuple(name for name in ("content", "content_raw") if name in columns)
     all_chunks = []
     for sk, msgs in kept_by_session.items():
-        all_chunks.extend(build_chunks(msgs))
+        all_chunks.extend(build_chunks(msgs, store_raw="content_raw" in columns))
     all_chunks = [c for c in all_chunks if c]
     stats["chunks"] = len(all_chunks)
     if all_chunks and not _load_vec(conn):
@@ -446,7 +349,7 @@ async def vectorize_once(
         for ch, vec in zip(all_chunks, embeddings, strict=True):
             session_key = ch["session_key"]
             seq_by_session[session_key] += 1
-            rowid = _write_chunk(conn, ch, seq_by_session[session_key])
+            rowid = _write_chunk(conn, ch, seq_by_session[session_key], text_columns)
             _write_vec(conn, rowid, vec)
         stats["embedded"] = len(embeddings)
         set_state(conn, new_after, stats)

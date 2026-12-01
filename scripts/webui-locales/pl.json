@@ -1,0 +1,4149 @@
+{
+  "a": {
+    "setup": {
+      "docsLabel": "Otwarte rozbieżności",
+      "officialLabel": "Portal otwarty dyskord",
+      "fields": {
+        "token": {
+          "label": "Bot token",
+          "placeholder": "Discord bot token"
+        },
+        "allowChannels": {
+          "label": "Pozwolone kanały",
+          "placeholder": "ID kanału, comma oddzielone"
+        },
+        "groupPolicy": {
+          "label": "Zasady grupy",
+          "choices": {
+            "mention": "Kłamstwo tylko",
+            "open": "Wszystkie wiadomości",
+            "allowlist": "Pozwolenie"
+          }
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "Identyfikator użytkownika, oddzielone"
+        },
+        "useProxy": {
+          "label": "Użyj proxy"
+        },
+        "intents": {
+          "label": "Gateway zamierza"
+        },
+        "readReceiptEmoji": {
+          "label": "Czytaj Emoji"
+        },
+        "workingEmoji": {
+          "label": "Praca Emoji"
+        },
+        "workingEmojiDelay": {
+          "label": "Emoji opóźnienie (sekundy)"
+        },
+        "streaming": {
+          "label": "Streamowanie",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "replyToMessage": {
+          "label": "Odpowiedz na wiadomość",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        }
+      }
+    }
+  },
+  "b": {
+    "setup": {
+      "docsLabel": "Otwarte ustawienia e-mail",
+      "officialLabel": "Open App Password Przewodnik",
+      "presetLabel": "Szybkie wypełnienie",
+      "sections": {
+        "receiving": "otrzymywanie poczty",
+        "sending": "Wyślij pocztę"
+      },
+      "presets": {
+        "gmail": "Gmail",
+        "outlook": "Outlook",
+        "icloud": "iCloud"
+      },
+      "fields": {
+        "consentGranted": {
+          "label": "e-mail dostęp",
+          "choices": {
+            "true": "Zapewniane",
+            "false": "Nie przyznane"
+          }
+        },
+        "imapHost": {
+          "label": "IMAP gospodarze",
+          "placeholder": "wg.gmail.com"
+        },
+        "imapUsername": {
+          "label": "IMAP Nazwa użytkownika",
+          "placeholder": "wskaźnik@example.com"
+        },
+        "imapPassword": {
+          "label": "IMAP hasło",
+          "placeholder": "aplikacja Password"
+        },
+        "smtpHost": {
+          "label": "SMTP Hosting",
+          "placeholder": "Szydło.gmail.com"
+        },
+        "smtpUsername": {
+          "label": "Nazwa użytkownika SMTP",
+          "placeholder": "wskaźnik@example.com"
+        },
+        "smtpPassword": {
+          "label": "SMTP hasło",
+          "placeholder": "aplikacja Password"
+        },
+        "imapPort": {
+          "label": "Portu IMAP",
+          "placeholder": "993"
+        },
+        "smtpPort": {
+          "label": "Port SMTP",
+          "placeholder": "587"
+        },
+        "fromAddress": {
+          "label": "z adresu",
+          "placeholder": "wskaźnik@example.com"
+        },
+        "pollIntervalSeconds": {
+          "label": "Interval kontrolny (w sekundach)",
+          "placeholder": "30"
+        },
+        "allowFrom": {
+          "label": "Pozwolone wysłanie",
+          "placeholder": "Adresy e-mail, komma oddzielone"
+        },
+        "verifyDkim": {
+          "label": "Sprawdź DKIM",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "verifySpf": {
+          "label": "Sprawdź SPF",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "imapMailbox": {
+          "label": "IMAP Pliki pocztowe"
+        },
+        "imapUseSsl": {
+          "label": "Wymagania SSL",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "smtpUseTls": {
+          "label": "SMTP TLS",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "smtpUseSsl": {
+          "label": "Wymagania SSL",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "autoReplyEnabled": {
+          "label": "Automatyczne odpowiedzi",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "markSeen": {
+          "label": "Mark jak czytamy",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "postAction": {
+          "label": "Po przetwarzaniu",
+          "choices": {
+            "delete": "usunięte",
+            "move": "poruszanie"
+          }
+        },
+        "postActionMoveMailbox": {
+          "label": "Pocztówka mailbox"
+        },
+        "postActionExpunge": {
+          "label": "Stałe usunięcie",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "postActionIgnoreSkipped": {
+          "label": "Utrzymuj zaniedbaną wiadomość",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "maxBodyChars": {
+          "label": "Limity długości ciała (wymiary charakteru)"
+        },
+        "subjectPrefix": {
+          "label": "Przedmiot prefix"
+        },
+        "allowedAttachmentTypes": {
+          "label": "Rodzaje przywiązania"
+        },
+        "maxAttachmentSize": {
+          "label": "Limit przystosowania (bytes)"
+        },
+        "maxAttachmentsPerEmail": {
+          "label": "Liczba przyczepności limit"
+        },
+        "trustedAuthservIds": {
+          "label": "Zaufane usługi weryfikacji",
+          "placeholder": "mx.google.com, oddzielony od"
+        }
+      }
+    }
+  },
+  "c": {
+    "setup": {
+      "primaryAction": "Skontaktuj się z Feishu",
+      "docsLabel": "Otwarte ustawienia Feishu",
+      "officialLabel": "Konsola otwarta Feishu",
+      "fields": {
+        "appId": {
+          "label": "ID aplikacji",
+          "placeholder": "Książka xxxx"
+        },
+        "appSecret": {
+          "label": "App Tajemnica",
+          "placeholder": "Pozostaw biały, aby zachować aktualną tajemnicę"
+        },
+        "domain": {
+          "label": "Region",
+          "choices": {
+            "feishu": "Feishu",
+            "lark": "Lark"
+          }
+        },
+        "groupPolicy": {
+          "label": "Zasady grupy",
+          "choices": {
+            "mention": "Kłamstwo tylko",
+            "open": "Wszystkie wiadomości",
+            "allowlist": "Pozwolenie"
+          }
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "Identyfikator użytkownika, oddzielone"
+        },
+        "topicIsolation": {
+          "label": "Sesje tematyczne",
+          "choices": {
+            "true": "Oddzielne sesje",
+            "false": "Wspólna sesja"
+          }
+        },
+        "name": {
+          "label": "Nazwa konta"
+        },
+        "encryptKey": {
+          "label": "Klucz szyfrowania"
+        },
+        "verificationToken": {
+          "label": "TOKEN weryfikacji"
+        },
+        "reactEmoji": {
+          "label": "Czytaj Emoji"
+        },
+        "doneEmoji": {
+          "label": "Dane emoji"
+        },
+        "toolHintPrefix": {
+          "label": "Prefekty Hint"
+        },
+        "replyToMessage": {
+          "label": "Odpowiedz na wiadomość",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "streaming": {
+          "label": "Streamowanie",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        }
+      }
+    },
+    "custom": {
+      "addAssistant": "Dodaj jeszcze jednego asystenta",
+      "toggleAssistant": "{{name}} asystent",
+      "configured": "Połączone",
+      "needsSetup": "Potrzebna jest autoryzacja",
+      "qrAlt": "Wiązanie kodów QR",
+      "scanTitle": "Skanowanie z Feishu",
+      "scanDescription": "Użyj Feishu lub Lark na telefonie, aby skanować ten kod. nanobot zakończy ustawienie automatycznie po zatwierdzeniu.",
+      "waiting": "W oczekiwaniu na pozwolenie...",
+      "connected": "Feishu jest połączony.",
+      "stopped": "Związek się zatrzymał.",
+      "connecting": "Połączenie..."
+    }
+  },
+  "d": {
+    "setup": {
+      "docsLabel": "Otwarte linijne przewodnik ustawienia",
+      "officialLabel": "Tworzenie aplikacji OAuth Linear",
+      "fields": {
+        "clientId": {
+          "label": "OAuth Klient ID",
+          "placeholder": "Linearny OAuth Client ID"
+        },
+        "clientSecret": {
+          "label": "OAUT klient tajny",
+          "placeholder": "••••••"
+        },
+        "webhookSigningSecret": {
+          "label": "Webhook podpisuje sekret",
+          "placeholder": "••••••"
+        },
+        "publicBaseUrl": {
+          "label": "Publiczne HTTPS URL",
+          "placeholder": "https://nanobot.example.com"
+        },
+        "host": {
+          "label": "Posłuchaj gościa",
+          "placeholder": "0.0.0.0"
+        },
+        "port": {
+          "label": "Słuchaj portu",
+          "placeholder": "3979"
+        },
+        "webhookPath": {
+          "label": "Droga Webhook",
+          "placeholder": "/Linear / Webhook"
+        },
+        "oauthCallbackPath": {
+          "label": "OAuth callback ścieżka",
+          "placeholder": "/Linear/oauth / zwrot"
+        },
+        "allowFrom": {
+          "label": "Użytkownicy linearni",
+          "placeholder": "Linijne identyfikatory użytkownika, oddzielone"
+        },
+        "showReasoning": {
+          "label": "Pokazuj rozumienie"
+        }
+      }
+    },
+    "custom": {
+      "secretSaved": "Zbawił",
+      "replaceSecret": "zastępowanie",
+      "replaceSecretLabel": "zastępowanie {{name}}",
+      "enterSecret": "Wejdź w sekret",
+      "secretSaveFailed": "Nie potwierdziłem oszczędności. spróbuj ponownie lub anulować.",
+      "authorizeTitle": "Autoryzacja w linii",
+      "authorizeDescription": "Zaznacz linijne, a następnie wróć tutaj.\n\nKontynuuj w linii, aby wybrać przestrzeń robocza i upoważnić nanobot. powróć tutaj, gdy jesteś gotowy.",
+      "waiting": "W oczekiwaniu na licencję liniową...",
+      "connected": "Linia jest połączona.",
+      "stopped": "Autoryzacja została zawieszona.",
+      "connecting": "Połączenie...",
+      "connect": "Źródło Linear",
+      "openLinear": "Kontynuuj w linii",
+      "createApp": "Tworzenie aplikacji linearnej",
+      "savePublicUrl": "Wprowadź publiczny HTTPS URL Tworzenie aplikacji liniowej.",
+      "retrySave": "Powrót",
+      "channelRunning": "kanał biegania",
+      "configureTools": "Konfiguracja Linear MCP",
+      "workspacesTitle": "Autoryzowane miejsca robocze",
+      "refreshWorkspaces": "Odświeżanie przestrzeni roboczych",
+      "loadingWorkspaces": "Ładowanie przestrzeni roboczych",
+      "noWorkspaces": "Nie ma przestrzeni roboczych upoważnionych.Połącz przestrzeń robocza, aby otrzymać prośby o agenta liniowego.",
+      "refreshRequired": "Wymagane odświeżanie zezwolenia",
+      "missingScopes": "Wróć do grantów: {{scopes}}",
+      "authorized": "upoważnione",
+      "confirmDisconnect": "usunięcie przestrzeni roboczej",
+      "disconnect": "usunięcie przestrzeni roboczej",
+      "workspaceActions": "Zarządzanie {{name}}",
+      "reauthorize": "Reautoryzacja",
+      "disconnectTitle": "usunąć {{name}}?",
+      "disconnectDescription": "Usunąć dostęp do przestrzeni roboczej; utrzymać historię.\n\nOdwołaj uprawnienia tego miejsca pracy i wyczyść ustawienia dostępu członkowskiego w nanobot. Linijne problemy, komentarze i historia rozmowy nanobot zostaną zachowane. Inne miejsca pracy nie są dotknięte. Możesz uprawnić to miejsce pracy ponownie później.",
+      "disconnectLast": "Jest to ostatni podłączony przestrzeń robocza, więc kanał liniowy zostanie również wyłączony.",
+      "disconnecting": "Usuwanie...",
+      "addWorkspace": "Connect workspace",
+      "addWorkspaceDetails": "o łączeniu obszarów roboczych",
+      "addWorkspaceHelp": "Aby połączyć inną przestrzeń roboczą, aplikacja musi umożliwić instalację w innych przestrzeniach roboczych; aplikacje prywatne działają tylko w ich własnej przestrzeń roboczej.",
+      "resetConnection": "Odtwarzanie linijnej łączności",
+      "resetTitle": "Znowocześnienie liniowe?",
+      "resetDescription": "Wyłącz wszystkie miejsca robocze połączone za pośrednictwem tej aplikacji i zatrzymaj kanał.",
+      "resetClears": "Czyste",
+      "resetClearsDetail": "Ustawienia dostępu do członków i konfiguracja aplikacji tej instancji, w tym zapisane uwierzytelnienia.",
+      "resetKeeps": "Keeps",
+      "resetKeepsDetail": "Linearna aplikacja, pytania, komentarze, historia czatu i parujące zatwierdzenia.",
+      "resetConfirm": "Resetowanie",
+      "resetting": "Odtwarzanie...",
+      "resetIncomplete": "Odzyskiwanie jest niekompletne. przestrzenia robocze już usunięte pozostać usunięte; wycofanie się, aby zakończyć pozostałe kroki.",
+      "resetInspectFailed": "Nie można było sprawdzić podłączonych przestrzeni roboczych. ustawienia aplikacji zostały utrzymane.",
+      "resetChanged": "Kolejny obszar roboczy został podłączony. przeglądaj połączenia i spróbuj ponownie.",
+      "resetStopFailed": "Kanał liniowy nie mógł zostać zatrzymany. ustawienia aplikacji zostały utrzymane.",
+      "resetSaveFailed": "Nie można wyczyścić ustawień aplikacji. proszę o zwrot."
+    },
+    "members": {
+      "title": "Członkowie dostępu",
+      "help": "Umożliwia członkom korzystanie z nanobotu bez kodów parujących. istniejąca autoryzacja linii nadal obowiązuje. To nie daje dostępu do nanobotu administratora UI. Odblokowanie dostępu bloków nowych zapytania, nie zadania już w toku.",
+      "allowAll": "Zaawansowane ustawienia umożliwiają obecnie wszystkich członków (*), w tym nowych członków. Indywidualne wyłączniki nadal są priorytetem. Usuń *, aby wymagać zatwierdzenia nowych członków.",
+      "search": "Członkowie wyszukiwania",
+      "refresh": "Odświeżanie członków",
+      "working": "Oszczędzanie...",
+      "saved": "Zbawił",
+      "retry": "Odśwież członków, aby sprawdzić obecny stan i spróbować ponownie.",
+      "empty": "Żadnych aktywnych członków.",
+      "allow": "pozwolenie {{name}} Wykorzystanie nanobotu",
+      "saveUnconfirmed": "Dostęp nie został potwierdzony. odśwież członków przed ponownym próbą.",
+      "guide": "Użyj dostępu do członków, aby zatwierdzić współpracowników zespołu bez parowania kodów. istniejące zatwierdzenia nadal działają, chyba że są wyłączone MCP Szukaj lub edytuj problemy.",
+      "details": "o członkom dostęp",
+      "summary": "{{allowed}} Umożliwia",
+      "loading": "Znajdź członków...",
+      "refreshing": "Sprawdź aktualizacje..."
+    }
+  },
+  "e": {
+    "setup": {
+      "docsLabel": "Otwórz DingTalk",
+      "officialLabel": "Konsola DingTalk",
+      "fields": {
+        "clientId": {
+          "label": "Klient ID",
+          "placeholder": "DingTalk ID klienta"
+        },
+        "clientSecret": {
+          "label": "Klient Tajemnica",
+          "placeholder": "••••••"
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "Identyfikator użytkownika, oddzielone"
+        },
+        "allowRemoteMediaRedirects": {
+          "label": "Media przekierowują",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "remoteMediaRedirectAllowedHosts": {
+          "label": "Przekierowanie hostów"
+        },
+        "groupUserIsolation": {
+          "label": "sesje na poszczególnych członków",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "disablePrivateChat": {
+          "label": "Wyłącz wiadomości bezpośrednie",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        }
+      }
+    }
+  },
+  "f": {
+    "setup": {
+      "docsLabel": "Otwarte ustawienie matrycy",
+      "officialLabel": "Klienci Open Matrix",
+      "fields": {
+        "homeserver": {
+          "label": "Domowe serwery",
+          "placeholder": "https://matrix.org"
+        },
+        "userId": {
+          "label": "ID Użytkownika",
+          "placeholder": "@Nanobot: Matrix.org"
+        },
+        "password": {
+          "label": "hasło",
+          "placeholder": "••••••"
+        },
+        "accessToken": {
+          "label": "Dostęp token",
+          "placeholder": "Wprowadź token dostępu"
+        },
+        "deviceId": {
+          "label": "ID urządzeń",
+          "placeholder": "Wymagane z tokenem dostępu"
+        },
+        "groupPolicy": {
+          "label": "Zasady grupy",
+          "choices": {
+            "mention": "Kłamstwo tylko",
+            "open": "Wszystkie wiadomości",
+            "allowlist": "Pozwolenie",
+            "listen": "Posłuchaj (odpowiedz na wspomnienie)"
+          }
+        },
+        "groupPolicyOverrides": {
+          "label": "Zmiany w systemie polecenia (JSON)"
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni"
+        },
+        "e2eeEnabled": {
+          "label": "Kryptowanie końcowe",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "sasVerification": {
+          "label": "SAS weryfikacja",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "syncStopGraceSeconds": {
+          "label": "Sync stop wait (sekundy)"
+        },
+        "maxMediaBytes": {
+          "label": "Ograniczenie wielkości mediów (byty)"
+        },
+        "maxConcurrentMediaDownloads": {
+          "label": "Paralelne pobieranie"
+        },
+        "groupAllowFrom": {
+          "label": "Pozwolone grupy"
+        },
+        "allowRoomMentions": {
+          "label": "pomieszczenia wspomnienia",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "replyToMessage": {
+          "label": "Cytaty odpowiadają",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "streaming": {
+          "label": "Streamowanie",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "useProxy": {
+          "label": "Użyj proxy"
+        }
+      }
+    }
+  },
+  "g": {
+    "setup": {
+      "docsLabel": "Otwarte ustawienia Mattermost",
+      "officialLabel": "Otwarte Mattermost bot przewodnik",
+      "fields": {
+        "serverUrl": {
+          "label": "Serwer URL",
+          "placeholder": "https://mattermost.example.com"
+        },
+        "token": {
+          "label": "Bot token",
+          "placeholder": "Mattermost bot token"
+        },
+        "teamId": {
+          "label": "ID zespołu",
+          "placeholder": "Opcjonalny ID zespołu"
+        },
+        "groupPolicy": {
+          "label": "Regulamin kanału",
+          "choices": {
+            "mention": "Kłamstwo tylko",
+            "open": "Wszystkie wiadomości",
+            "allowlist": "Pozwolenie"
+          }
+        },
+        "groupPolicyInThread": {
+          "label": "Przepisy Thread",
+          "choices": {
+            "mention": "Kłamstwo tylko",
+            "open": "Wszystkie wiadomości (bez wymienienia wymagane)",
+            "allowlist": "Pozwolenie"
+          }
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "Identyfikator użytkownika, oddzielone"
+        },
+        "allowFromMatchMode": {
+          "label": "Użytkownik Matching",
+          "choices": {
+            "email": "e-maile",
+            "id": "ID Użytkownika",
+            "username": "Nazwa użytkownika"
+          }
+        },
+        "groupAllowFrom": {
+          "label": "Pozwolone kanały"
+        },
+        "replyInThread": {
+          "label": "Thread Odpowiedz",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "includeThreadContext": {
+          "label": "Trójkrotny kontekst",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "threadContextLimit": {
+          "label": "Limit kontekstu"
+        },
+        "streaming": {
+          "label": "Streamowanie",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "reactEmoji": {
+          "label": "Czytaj Emoji"
+        },
+        "doneEmoji": {
+          "label": "Dane emoji"
+        },
+        "sendProgress": {
+          "label": "Wyślij postęp",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "sendToolHints": {
+          "label": "Narzędzie wskazówek",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "dm_enabled": {
+          "label": "Umożliwia bezpośrednie wiadomości",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "dm_policy": {
+          "label": "Dostęp do wiadomości bezpośrednich",
+          "choices": {
+            "allowlist": "Pozwolenie",
+            "open": "Otwarte"
+          }
+        },
+        "dm_allowFrom": {
+          "label": "Użytkownicy DM"
+        }
+      }
+    }
+  },
+  "h": {
+    "setup": {
+      "docsLabel": "Przewodnik po ustawieniu MoChat",
+      "officialLabel": "Otwarte MoChat",
+      "fields": {
+        "clawToken": {
+          "label": "Claw token",
+          "placeholder": "MoChat Claw token"
+        },
+        "baseUrl": {
+          "label": "Serwer URL",
+          "placeholder": "https://mochat.io"
+        },
+        "agentUserId": {
+          "label": "ID użytkownika",
+          "placeholder": "Opcjonalny agent identyfikator użytkownika"
+        },
+        "sessions": {
+          "label": "sesje",
+          "placeholder": "ID sesji, komma oddzielone"
+        },
+        "panels": {
+          "label": "Panele",
+          "placeholder": "Panel ID, oddzielony komma"
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "Identyfikator użytkownika, oddzielone"
+        },
+        "socketUrl": {
+          "label": "Soczek URL"
+        },
+        "socketPath": {
+          "label": "Socket ścieżka"
+        },
+        "socketDisableMsgpack": {
+          "label": "Wyłączanie Pakietu wiadomości",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "socketReconnectDelayMs": {
+          "label": "Odtwarzanie opóźnienia"
+        },
+        "socketMaxReconnectDelayMs": {
+          "label": "Wzmocnienie limitu opóźnienia (ms)"
+        },
+        "socketConnectTimeoutMs": {
+          "label": "Źródło Timeout"
+        },
+        "refreshIntervalMs": {
+          "label": "Odświeżanie interfejsu"
+        },
+        "watchTimeoutMs": {
+          "label": "Zobacz Timeout"
+        },
+        "watchLimit": {
+          "label": "rozmiar batch"
+        },
+        "retryDelayMs": {
+          "label": "Powrót opóźniony"
+        },
+        "maxRetryAttempts": {
+          "label": "Limit zwrotu"
+        },
+        "mention_requireInGroups": {
+          "label": "Wymagane wspomnienie grupy",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "groups": {
+          "label": "Przepisy dotyczące grupy (JSON)"
+        },
+        "replyDelayMode": {
+          "label": "Odpowiedź opóźnienie"
+        },
+        "replyDelayMs": {
+          "label": "Odpowiedź opóźniona"
+        }
+      }
+    }
+  },
+  "i": {
+    "setup": {
+      "docsLabel": "Otwarte zespoły",
+      "officialLabel": "Open Teams portal deweloperów",
+      "fields": {
+        "appId": {
+          "label": "ID aplikacji",
+          "placeholder": "Microsoft App ID"
+        },
+        "appPassword": {
+          "label": "Klient Tajemniczy",
+          "placeholder": "••••••"
+        },
+        "tenantId": {
+          "label": "Taniec ID",
+          "placeholder": "Opcjonalny identyfikator wynajmu"
+        },
+        "path": {
+          "label": "Callback Droga",
+          "placeholder": "/API / wiadomości"
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "ID użytkownika zespołów, oddzielone comma"
+        },
+        "host": {
+          "label": "Posłuchaj gościa"
+        },
+        "port": {
+          "label": "Słuchaj portu"
+        },
+        "replyInThread": {
+          "label": "Thread Odpowiedz",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "mentionOnlyResponse": {
+          "label": "Pamięć - tylko odpowiedź"
+        },
+        "validateInboundAuth": {
+          "label": "Sprawdź żądania",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "refTtlDays": {
+          "label": "Długość życia referencyjnego (dni)"
+        },
+        "pruneWebChatRefs": {
+          "label": "Wyraźne odniesienia do czatu internetowego",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "pruneNonPersonalRefs": {
+          "label": "Jasne referencje grupowe",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "refTouchIntervalS": {
+          "label": "Rozpoczęcie odświeżania (sekundy)"
+        },
+        "trustedServiceUrlHosts": {
+          "label": "Zaufani gospodarze"
+        }
+      }
+    }
+  },
+  "j": {
+    "setup": {
+      "docsLabel": "Otwórz ustawienie NapCat",
+      "officialLabel": "Otwarte dokony NapCat",
+      "fields": {
+        "wsUrl": {
+          "label": "WebSocket URL",
+          "placeholder": "ws://127.0.0.1:3001"
+        },
+        "accessToken": {
+          "label": "Dostęp token",
+          "placeholder": "Opcjonalny token"
+        },
+        "groupPolicy": {
+          "label": "Zasady grupy",
+          "choices": {
+            "mention": "Kłamstwo tylko",
+            "open": "Wszystkie wiadomości",
+            "allowlist": "Pozwolenie"
+          }
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "ID QQ, oddzielone od Comma"
+        },
+        "groupPolicyOverrides": {
+          "label": "W przypadku grupowych wyjątków (JSON)"
+        },
+        "welcomeNewMembers": {
+          "label": "Witamy nowych członków",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "maxImageBytes": {
+          "label": "Limit rozmiaru obrazu (byty)"
+        }
+      }
+    }
+  },
+  "k": {
+    "setup": {
+      "docsLabel": "Otwarte ustawienia QQ",
+      "officialLabel": "Otwarta konsola QQ",
+      "sections": {
+        "credentials": "Ręczne potwierdzenia",
+        "advanced": "zaawansowany"
+      },
+      "fields": {
+        "appId": {
+          "label": "ID aplikacji",
+          "placeholder": "QQ bot ID aplikacji"
+        },
+        "secret": {
+          "label": "Tajemnica",
+          "placeholder": "••••••"
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "Otwarte identyfikatory, oddzielone comma"
+        },
+        "msgFormat": {
+          "label": "Format wiadomości",
+          "choices": {
+            "plain": "płaski tekst",
+            "markdown": "Markdown"
+          }
+        },
+        "ackMessage": {
+          "label": "Wiadomość rozpoznawania"
+        },
+        "mediaDir": {
+          "label": "Dyrekcja medialna"
+        },
+        "downloadChunkSize": {
+          "label": "rozmiar chunk (byty)"
+        },
+        "downloadMaxBytes": {
+          "label": "Limit pobierania (byty)"
+        },
+        "showCompactionNotices": {
+          "label": "Kompaktowe powiadomienia",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        }
+      }
+    },
+    "custom": {
+      "qrAlt": "Związek kodów QR",
+      "scanTitle": "Skanowanie z mobilnym QQ",
+      "waiting": "W oczekiwaniu na skanowanie...",
+      "connected": "Związek kompletny",
+      "stopped": "Anuluje",
+      "connecting": "Przygotowanie kodów QR...",
+      "scanAgainWarning": "Powrót może przerwać inne aplikacje za pomocą tego botu QQ. Jeśli aplikacja Secret jest ponownie ustawiona, stara tajemnica staje się nieważna, a te aplikacje potrzebują nowej tajemnicy.",
+      "configured": "Konfiguracja",
+      "bind": "Związek QQ bot",
+      "rebind": "Powrót bot",
+      "refresh": "Odśwież kod QR",
+      "retry": "Powrót",
+      "expired": "Kod QR wygasł",
+      "failed": "Związek nie powiodł",
+      "cancelFailed": "Nie można anulować",
+      "retrying": "Wycofanie się...",
+      "manualSetup": "Wprowadź dowody ręcznie"
+    }
+  },
+  "l": {
+    "setup": {
+      "docsLabel": "Otwarte ustawienie sygnału",
+      "officialLabel": "Otwarte sygnały-cli przewodnik",
+      "fields": {
+        "phoneNumber": {
+          "label": "Numer telefonu",
+          "placeholder": "+1234567890"
+        },
+        "daemonHost": {
+          "label": "Daemon gospodarze",
+          "placeholder": "lokalizacja"
+        },
+        "daemonPort": {
+          "label": "Port Daemon",
+          "placeholder": "8080"
+        },
+        "dm_allowFrom": {
+          "label": "Użytkownicy DM",
+          "placeholder": "Numery telefonów lub UUID"
+        },
+        "group_allowFrom": {
+          "label": "Pozwolone grupy",
+          "placeholder": "ID grupy"
+        },
+        "groupMessageBufferSize": {
+          "label": "Kontekstowe wiadomości"
+        },
+        "attachmentsDir": {
+          "label": "Dyrekcja przywiązania"
+        },
+        "dm_enabled": {
+          "label": "Umożliwia bezpośrednie wiadomości",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "dm_policy": {
+          "label": "Dostęp do wiadomości bezpośrednich",
+          "choices": {
+            "allowlist": "Pozwolenie",
+            "open": "Otwarte"
+          }
+        },
+        "group_enabled": {
+          "label": "Umożliwiają grupy",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "group_policy": {
+          "label": "Dostęp grupowy",
+          "choices": {
+            "allowlist": "Pozwolenie",
+            "open": "Otwarte"
+          }
+        },
+        "group_requireMention": {
+          "label": "Wymagane wspomnienie grupy",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        }
+      }
+    }
+  },
+  "m": {
+    "setup": {
+      "docsLabel": "Otwarte ustawienia Slack",
+      "officialLabel": "Otwarte aplikacje Slack",
+      "actions": {
+        "slack-manifest": "Kopia aplikacji manifest"
+      },
+      "fields": {
+        "appToken": {
+          "label": "aplikacja token",
+          "placeholder": "xap-"
+        },
+        "botToken": {
+          "label": "Bot token",
+          "placeholder": "xoxb..."
+        },
+        "groupPolicy": {
+          "label": "Zasady grupy",
+          "choices": {
+            "mention": "Kłamstwo tylko",
+            "open": "Wszystkie wiadomości",
+            "allowlist": "Pozwolenie"
+          }
+        },
+        "mode": {
+          "label": "Moduł połączenia",
+          "choices": {
+            "socket": "Moduł Socket"
+          }
+        },
+        "webhookPath": {
+          "label": "Droga Webhook"
+        },
+        "replyInThread": {
+          "label": "Thread Odpowiedz",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "reactEmoji": {
+          "label": "Czytaj Emoji"
+        },
+        "doneEmoji": {
+          "label": "Dane emoji"
+        },
+        "includeThreadContext": {
+          "label": "Trójkrotny kontekst",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "threadContextLimit": {
+          "label": "Limit kontekstu"
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni"
+        },
+        "groupAllowFrom": {
+          "label": "Pozwolone kanały"
+        },
+        "groupRequireMention": {
+          "label": "Wymagane jest wspomnienie kanału",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "dm_enabled": {
+          "label": "Umożliwia bezpośrednie wiadomości",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "dm_policy": {
+          "label": "Dostęp do wiadomości bezpośrednich",
+          "choices": {
+            "allowlist": "Pozwolenie",
+            "open": "Otwarte"
+          }
+        },
+        "dm_allowFrom": {
+          "label": "Użytkownicy DM"
+        },
+        "useProxy": {
+          "label": "Użyj proxy"
+        }
+      }
+    }
+  },
+  "n": {
+    "setup": {
+      "docsLabel": "Rozpoczęcie Telegram",
+      "officialLabel": "Otwarte BotFather",
+      "fields": {
+        "token": {
+          "label": "Bot token",
+          "placeholder": "123456: ABC ..."
+        },
+        "useProxy": {
+          "label": "Użyj proxy"
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "* lub identyfikator użytkownika Telegram"
+        },
+        "groupPolicy": {
+          "label": "Zasady grupy",
+          "choices": {
+            "mention": "Kłamstwo tylko",
+            "open": "Wszystkie wiadomości",
+            "allowlist": "Pozwolenie"
+          }
+        },
+        "mode": {
+          "label": "Moduł połączenia",
+          "choices": {
+            "polling": "Długie polecenie",
+            "webhook": "Webhook"
+          }
+        },
+        "replyToMessage": {
+          "label": "Odpowiedz na wiadomość",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "reactEmoji": {
+          "label": "Czytaj Emoji"
+        },
+        "connectionPoolSize": {
+          "label": "Wielkość połączenia basenu"
+        },
+        "poolTimeout": {
+          "label": "Źródło: Pool Timeout"
+        },
+        "streaming": {
+          "label": "Streamowanie",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "inlineKeyboards": {
+          "label": "Poczta przycisk",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "richMessages": {
+          "label": "Bogate wiadomości",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "streamEditInterval": {
+          "label": "Czas trwania aktualizacji (sekundy)"
+        },
+        "webhookUrl": {
+          "label": "Webhook URL"
+        },
+        "webhookListenHost": {
+          "label": "Webhook słucha host"
+        },
+        "webhookListenPort": {
+          "label": "Webhook słucha port"
+        },
+        "webhookPath": {
+          "label": "Droga Webhook"
+        },
+        "webhookSecretToken": {
+          "label": "Webhook tajny token"
+        },
+        "webhookMaxConnections": {
+          "label": "Webhook limit połączenia"
+        }
+      }
+    }
+  },
+  "o": {
+    "setup": {
+      "docsLabel": "Otwarte ustawienia WebSocket",
+      "officialLabel": "Otwarte lokalne WebUI"
+    }
+  },
+  "p": {
+    "setup": {
+      "docsLabel": "Otwórz ustawienia WeCom",
+      "officialLabel": "Konsola WeCom",
+      "fields": {
+        "botId": {
+          "label": "ID botów",
+          "placeholder": "WeCom bot ID"
+        },
+        "secret": {
+          "label": "Tajemnica",
+          "placeholder": "••••••"
+        },
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "Identyfikator użytkownika, oddzielone"
+        },
+        "welcomeMessage": {
+          "label": "Wiadomość powitalna"
+        }
+      }
+    }
+  },
+  "q": {
+    "setup": {
+      "primaryAction": "Źródło WeChat",
+      "docsLabel": "Otwórz WeChat",
+      "officialLabel": "Otwarte WeChat",
+      "fields": {
+        "allowFrom": {
+          "label": "Użytkownicy dopuszczeni",
+          "placeholder": "Identyfikator użytkownika, oddzielone"
+        },
+        "token": {
+          "label": "Token",
+          "placeholder": "Został zaoszczędzony przez QR login"
+        },
+        "sendProgress": {
+          "label": "Wyślij postęp"
+        },
+        "sendToolHints": {
+          "label": "Narzędzie wskazówek"
+        },
+        "streaming": {
+          "label": "Użyj Streamingu API"
+        },
+        "replyProgressMessages": {
+          "label": "Szczegółowy postęp"
+        },
+        "replyProgressMaxMessages": {
+          "label": "Limit postępów"
+        },
+        "contextMessageBudget": {
+          "label": "Limit wiadomości kontekstowych"
+        },
+        "blockStreaming": {
+          "label": "Odpowiedź w bloku"
+        },
+        "blockStreamingMinChars": {
+          "label": "Minimalna długość bloku (części)"
+        },
+        "blockStreamingMaxMessages": {
+          "label": "Blok liczby limit"
+        },
+        "baseUrl": {
+          "label": "API URL"
+        },
+        "cdnBaseUrl": {
+          "label": "CDN URL"
+        },
+        "routeTag": {
+          "label": "Tagi ścieżki"
+        },
+        "stateDir": {
+          "label": "Dyrekcja państwa"
+        },
+        "pollTimeout": {
+          "label": "Poll timeout (sekundy)"
+        }
+      }
+    },
+    "custom": {
+      "qrAlt": "WeChat login kod QR",
+      "scanTitle": "Skanowanie z WeChat",
+      "waiting": "Czekam na Ciebie, aby skanować z WeChat...",
+      "connected": "WeChat jest połączony.",
+      "stopped": "WeChat login został zatrzymany.",
+      "connecting": "Połączenie...",
+      "verifyTitle": "Potrzebna weryfikacja",
+      "verifyDescription": "Wprowadź numer wyświetlany w WeChat, aby kontynuować.",
+      "verifyMismatch": "Ten kod nie odpowiadał. Wprowadź nowy numer wyświetlany w WeChat.",
+      "expired": "Wejście na WeChat wygasło. skanowanie ponownie do ponownego połączenia.",
+      "failed": "Nie można połączyć WeChat. spróbuj ponownie.",
+      "verifyPlaceholder": "Kodeks",
+      "verifySubmit": "Sprawdź"
+    }
+  },
+  "r": {
+    "setup": {
+      "primaryAction": "Podłącz WhatsApp",
+      "docsLabel": "Otwórz WhatsApp",
+      "officialLabel": "Otwórz WhatsApp Pomoc",
+      "fields": {
+        "allowFrom": {
+          "label": "Pozwolone kontakty",
+          "placeholder": "Numery telefonów lub identyfikatory WhatsApp"
+        },
+        "groupPolicy": {
+          "label": "Zasady grupy",
+          "choices": {
+            "mention": "Kłamstwo tylko",
+            "open": "Wszystkie wiadomości",
+            "allowlist": "Pozwolenie"
+          }
+        },
+        "useProxy": {
+          "label": "Użyj proxy"
+        }
+      }
+    },
+    "custom": {
+      "qrAlt": "WhatsApp łączy kod QR",
+      "scanTitle": "Link do WhatsApp",
+      "scanDescription": "W aplikacji WhatsApp otwórz urządzenia powiązane, wybierz pozycję Połącz urządzenie, a następnie skanuj ten kod.",
+      "waiting": "W oczekiwaniu na WhatsApp...",
+      "connected": "WhatsApp jest połączony.",
+      "stopped": "Próba połączenia WhatsApp została zatrzymana. zacznij ponownie, aby uzyskać nowy kod.",
+      "connecting": "Połączenie...",
+      "scanAgain": "Link do innego konta",
+      "connect": "Link do WhatsApp"
+    }
+  },
+  "s": {
+    "setup": {
+      "docsLabel": "Przewodnik otwartego agenta",
+      "officialLabel": "Pomoc agenta WhatsApp",
+      "privacyNotice": "Chaty agentów nie są szyfrowane końcowo. wiadomości są przetwarzane przez nanobot i Twój konfigurowany dostawca modeli.",
+      "fields": {
+        "token": {
+          "label": "API token",
+          "placeholder": "W WhatsApp, otwórz ustawienia → agenci, utworzyć agenta, a następnie skopiować klucz z agenta czatu → Chat info → API Klucz →"
+        },
+        "allowFrom": {
+          "label": "Pozwolone wysłanie",
+          "placeholder": "Użytkownik: 1234567890"
+        },
+        "stateDir": {
+          "label": "Dyrekcja państwa",
+          "placeholder": "*Nanobot / agencja WhatsApp"
+        },
+        "pollTimeout": {
+          "label": "Poll timeout (sekundy)",
+          "placeholder": "25"
+        },
+        "maxMediaMb": {
+          "label": "Maksymalna wielkość mediów (MB)",
+          "placeholder": "16"
+        },
+        "markRead": {
+          "label": "Przesyłanie czytanych odbiorców",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "typingIndicator": {
+          "label": "Wskaźnik typowania",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "downloadMedia": {
+          "label": "Pobierz wstępne media",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "deleteMediaAfterDownload": {
+          "label": "Usuwanie mediów po pobraniu",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "retryAmbiguousSends": {
+          "label": "Nieznane wysłanie wyników",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "sendProgress": {
+          "label": "Wyślij wiadomości postępowe",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        },
+        "sendToolHints": {
+          "label": "Wyślij wskazówki narzędzia",
+          "choices": {
+            "true": "na",
+            "false": "Wyłącz"
+          }
+        }
+      }
+    }
+  },
+  "t": {
+    "updates": {
+      "guide": {
+        "entry": "Aktualizacja poprzez {{method}}",
+        "methods": {
+          "managed": "Instalator nanobotów",
+          "uv": "UW",
+          "pipx": "PIPX",
+          "pip": "PIP",
+          "source": "Źródło Checkout",
+          "container": "Wdrażanie kontenerów",
+          "system": "Systemowy menedżer pakietu"
+        },
+        "host": "Wejście do Gateway: {{host}}",
+        "where": "Użyj terminalu na tym komputerze, podpisany jako oryginalny użytkownik instalacji. Dla odległej bramy, połączyć się przez SSH lub jego konsoli serwera – nie komputer przeglądarki. polecenia tylko kopiowanie; ta strona nie uruchamia ich.",
+        "containerHost": "To jest nazwa i wewnętrzna ścieżka kontenera, a nie host rozmieszczenia. Użyj serwera lub panelu hostingu, który zarządza tym kontenerem; nie aktualizuj wewnątrz bieżącego kontenera.",
+        "beforeTitle": "Przygotuj się i zatrzymaj",
+        "before": "Dokonaj zadań i zapisz dane konfiguracji, czatów i przestrzeni roboczej. Zatrzymaj wszystkie bramy korzystające z tej instalacji za pośrednictwem ich oryginalnego uruchomienia lub menedżera usług. Utrzymaj swoje ścieżki profilowe i ustawienia uruchomienia.",
+        "installTitle": "Aktualizacja w {{shell}}",
+        "inspectCommand": "Sprawdź tę instalację",
+        "updateCommand": "Aktualizacja polecenia",
+        "versionCommand": "Instalowana wersja",
+        "reasons": {
+          "restart": "Pakiet docelowy jest już zainstalowany. nie zainstalować go ponownie. zatrzymać starą bramę i ponownie uruchomić z oryginalnym uruchomieniem i profilem, a następnie sprawdzić jego wersję bieżącej.",
+          "registry": "Użyj oryginalnego rejestru i zaufania.Administrator upgrades zachowuje zapisane dodatkowe i ograniczenia i może wybrać inną dopuszczalną wersję stabilną niż powiadomienie. sprawdź wyjście polecenia; nie zmusić nieudane aktualizacje.",
+          "preview": "Wstępne pakiety są dystrybuowane na GitHubWybierz koło tego wydania dla portalu Python/platforma, sprawdź jego kwotę kontroli, a następnie zainstaluj go przez oryginalnego właściciela z tymi samymi dodatkami.",
+          "policy": "Odbiór ma pin, zamek, stały źródło, ograniczenie wersji lub nieznane opcje. Sprawdź go poniżej i aktualizuj przez ten oryginalny przepływ pracy, przechowując dodatkowe i wstrzyknięte pakiety. Nie usuwaj ograniczeń tylko do aktualizacji.",
+          "extras": "Środowisko pip nie rejestruje pierwotnie żądanych ekstrakcji. sprawdź poniższy pakiet, a następnie ponownie użyj oryginalnego wymogu pip z -upgrade i zamierzoną wersją, utrzymując jego ekstrakcje i opcje indeksowania.",
+          "manager": "Nie można potwierdzić wykonawczego zarządzającego pakietem lub jego układu środowiska. użyj oryginalnego konta instalacji i ustawień menedżera, aby ukierunkować drogę powyżej; nie używaj innego pipa lub nanobotu z PATH.",
+          "source": "Najpierw sprawdź ten check-out. przechowywać zmiany lokalne i potwierdzić zamierzoną gałęzię/ref, a następnie zaktualizować go i odbudowywać zależności, WebUI i TUI za pomocą przepływu roboczego magazynu. nie zastępuj edytowanego czeku z pakietem PyPI.",
+          "container": "Wybierz zamierzoną etykietę obrazu/digest w istniejącym projekcie Compose lub panelu hostingowym, wyciągnij/buduj ją i odtworz tylko nanobotową usługę z istniejącymi wznoszeniami, tajemnicami i portami.",
+          "system": "Użyj menedżera pakietów systemu operacyjnego lub zapytaj administratora tego serwera. nie używaj pipa sudo ani nie przepływaj zewnętrznie zarządzanego środowiska Python.",
+          "review": "Przegląd instalacji lub aktualizacji nie jest już aktualny. Zamknij ten dialog i sprawdź ponownie przed kopiowaniem polecenia aktualizacji."
+        },
+        "verifyTitle": "Powrót i weryfikacja",
+        "verify": "Zacznij używać tego samego uruchomienia i profilu. polecenie terminalu sprawdza tylko zainstalowane pliki. Ponownie podłącz się do tego samego portalu, sprawdź jego wersję bieżącą przeciwko w{{version}}, i potwierdź, że twoje czaty i ustawienia są nadal obecne.",
+        "check": "Sprawdź bieżącą bramę",
+        "verified": "Potwierdzone: ten portal działa w{{version}}.",
+        "observed": "Informacje o tym portalu w{{version}}Nie, nie jest to informacja w{{target}}Sprawdź wyjście instalatora i ponownie uruchomić tę samą instalację; sam zainstalowany pakiet nie aktualizuje procesu bieżącego.",
+        "checkFailed": "Ponownie podłącz się do tego samego portalu i spróbuj ponownie; nie potwierdzono sukcesu aktualizacji."
+      },
+      "automaticRecovery": "Jeśli aktualizacja się nie uda, nanobot będzie próbował przywrócić usługę, korzystając z poprzedniego programu, gdy jest bezpieczny.",
+      "restored": "Poprzednia wersja odzyskiwana",
+      "restoredDescription": "Aktualizacja nie zakończyła się. w{{version}} Twoja konfiguracja i czaty nie zostały zwrócone.",
+      "recoveryBeforeInstall": "Aktualizacja została zatrzymana przed instalacją. pliki pakietu nie zostały zmienione. Odzyskiwanie zapisanej aktualizacji do kontynuowania.",
+      "channel": {
+        "settings": "Aktualizacja ustawień",
+        "receivePreview": "Otrzymaj aktualizacje Preview",
+        "previewWarning": "Jest to wydanie wstępne i może mieć błędy.",
+        "preview": "Preview",
+        "hint": "Spróbuj nowych funkcji wcześniej.",
+        "saving": "Oszczędzanie...",
+        "saved": "Aktualizacja preferencji",
+        "ahead": "Ta wersja jest przed wybranym kanałem.Nie zostanie zainstalowany downgrade.",
+        "waiting_stable": "Aktualizacje wstępne są wyłączone. kontynuuj korzystanie z tej wersji, dopóki nie zostanie dostępna nowa stała wersja.",
+        "withdrawn": "Aktualizacja do nowej wersji, gdy jest dostępna; nie zbliżaj się do bieżących danych.",
+        "unavailable": "Nie mogę sprawdzić tego kanału aktualizacji.",
+        "publishing": "Publikacja wciąż trwa, sprawdź jeszcze raz.",
+        "unsupported": "Nie ma kompatybilnych aktualizacji dostępnych dla tej wersji i platformy Python.",
+        "releaseNotes": "Wypuszczanie notatek"
+      },
+      "reviewAgain": "Aktualizacja przeglądu",
+      "reviewAgainDescription": "Nie uległy zmianie plików pakietu. przeglądaj aktualizację ponownie przed potwierdzeniem instalacji i ponownym uruchomieniem.",
+      "settleFailed": "Poprzednia aktualizacja nie mogła być bezpiecznie usunięta. sprawdź jej status ponownie lub postępuj zgodnie z instrukcjami odzyskiwania.",
+      "ownerGuide": "Aktualizacja instrukcji instalacji",
+      "recoveryTitle": "Odzyskiwanie na portalu komputerowym",
+      "recoveryDescription": "Wykonaj to polecenie w terminalu na komputerze, który uruchamia nanobot. ocenia przechowywane prace przed zapytaniem o naprawę.",
+      "confirm": "Aktualizacja NanoBot?",
+      "reviewingTitle": "Sprawdź aktualizację...",
+      "preparing": "Pobierz aktualizację...",
+      "installing": "Instalacja aktualizacji...",
+      "working": "Aktualizacja nanobotu.",
+      "reconnecting": "Połączenie...",
+      "done": "Aktualizacja kompletna",
+      "failed": "Aktualizacja nie zakończyła się",
+      "confirmDescription": "Aktualizacja w{{version}} Następny Następny wpisNanobot {{host}}Zakończ wykonywane zadania przed kontynuacją.",
+      "reviewing": "Sprawdzanie instalacji i dokładnego celu. żadne pliki nie są zmienione.",
+      "workingDescription": "Przygotowanie sprawdzonych plików, a następnie kopia zapasów i ponowne uruchomienie wybranego portalu.",
+      "reconnectingDescription": "Wystarczy poczekać na aktualizację portalu do ponownego podłączenia. nie rozpoczynaj kolejnej aktualizacji.",
+      "delayed": "Przekonanie trwa dłużej niż oczekiwano. postęp jest zapisany; można zamknąć to okno i sprawdzić ponownie.",
+      "doneDescription": "Teraz biega w{{version}}.",
+      "preparationFailed": "Przygotowanie lub zamknięcie nie powiodło się. żadne pliki pakietu nie zostały zmienione. zakończenie czynnych zadań i sprawdź ponownie.",
+      "repairRequired": "Instalacja lub ponowne uruchomienie nie powiodło się. zapis zapasowy i aktualizacja są przechowywane. użyj aktualizacji odzyskiwania przepływu roboczego; nie uruchomić innej instalacji.",
+      "reviewFailed": "Sprawdź połączenie i upewnij się, że brama działa z obsługiwanym uruchomieniem tła właściciela instalacji.",
+      "confirmationUnknown": "Wniosek może zostać przyjęty. sprawdzenie zachowanego postępu przed kolejną akcją.",
+      "statusFailed": "Nie można przeczytać zapisanej aktualizacji. ponownie podłącz się do tego samego portalu i sprawdzić ponownie.",
+      "sharedInstallation": "Ta wspólna instalacja zostanie ponownie uruchomiona {{count}} Przeprowadzanie bramek.",
+      "cancel": "anulowanie",
+      "close": "blisko",
+      "hide": "ukryte",
+      "return": "Done",
+      "wait": "Proszę poczekać",
+      "checkAgain": "Sprawdź ponownie",
+      "apply": "Aktualizacja i ponowne uruchomienie",
+      "blocked": {
+        "review_changed": "Ta recenzja została zmieniona lub wygasła. zamknij ją i sprawdź ponownie.",
+        "not_upgrade": "Ten cel nie jest aktualizacją. żadne pliki nie zostaną zmienione.",
+        "installation_owner": "Aktualizuj tę instalację za pomocą oryginalnego menedżera pakietów lub narzędzia rozmieszczania.",
+        "installation_policy": "Ograniczenia źródła, dodatków lub wersji tej instalacji wymagają pierwotnego przepływu pracy instalacji.",
+        "external_restart": "Ten port nie może być ponownie uruchomiony tutaj. Użyj oryginalnego narzędzia uruchomienia lub uruchomienia, aby go zatrzymać, zaktualizować i ponownie uruchomić.",
+        "permission": "Otwórz tę bramę w lokalhost lub pozwól na odległą instalację pakietu przed aktualizacją."
+      }
+    },
+    "remote": {
+      "compatibility": {
+        "title": "Wersja sprawdza",
+        "client": "Na tym komputerze",
+        "host": "Serwer",
+        "unreported": "Nie wiadomo",
+        "compatible": "Kompatybilny",
+        "compatibleHint": "Nie potrzebna jest aktualizacja do połączenia.",
+        "unknown": "Kompatybilność nie potwierdzona",
+        "unknownHint": "Nie udało nam się sprawdzić, czy ten serwer obsługuje interfejs lokalny. aktualizacja nanobotu na tym serwerze, a następnie ponownie połączyć.",
+        "update_host": "Aktualizacja tego serwera",
+        "update_hostHint": "Twoja lokalna interfejs potrzebuje funkcji tego serwera nie obsługuje. aktualizacja nanobotu na tym serwerze, a następnie ponownie połączyć.",
+        "update_client": "Aktualizuj ten komputer",
+        "update_clientHint": "Ten serwer potrzebuje nowszego interfejsu lokalnego. aktualizacja nanobotu na tym komputerze; zostaw serwer tak, jak jest.",
+        "unchecked": "Nie sprawdzono jeszcze",
+        "uncheckedHint": "Podłącz się do tego serwera, aby sprawdzić zgodność. nieznana wersja nie oznacza, że jest przestarzała.",
+        "localUpdateHint": "Aktualizuj lokalną instalację nanobotu, a następnie ponownie otwórz WebUISerwer zdalny nie zostanie zmieniony.",
+        "serverUpdateHint": "Aktualizacja instalacji, która działa na tym serwerze. Backup jego konfiguracji i danych, i zakończenie aktywnych zadań przed ponownym uruchomieniem. Aktualizacja tego komputera nie aktualizuje serwera.",
+        "guide": "Aktualizacja przewodnika",
+        "preparation": "Przed aktualizacją"
+      },
+      "rename": {
+        "action": "renomowanie",
+        "title": "Serwer renomowany",
+        "name": "Nazwa",
+        "hint": "Tylko nazwisko, które jest tu pokazane, zmienia się."
+      },
+      "sameInstance": {
+        "forgetAction": "Zapomnij",
+        "switchHint": "Aby skorzystać z innej autoryzacji, najpierw odłącz otwarte połączenie.",
+        "title": "Ten nanobot został już uratowany",
+        "saveAndOpen": "Zapisz i otwórz",
+        "pairHint": "Utrzymanie jednego wejścia serwera. ta autoryzacja zostanie również zapisana; istniejące połączenia są utrzymywane.",
+        "details": "Szczegóły połączenia",
+        "detailsHint": "Te połączenia otwierają ten sam nanobot. Wybierz jeden do użycia, lub zarządzać jego zezwoleniem.",
+        "connection": "łączność {{count}}",
+        "manageConnection": "Zarządzanie łącznością {{count}}",
+        "forgetConnection": "Zapomniane połączenie",
+        "forgetTitle": "Zapomnieliście o tej relacji?",
+        "forgetHint": "Tylko ta przechowywana połączenie zostanie usunięta. inne połączenia i dane na serwerze pozostaną."
+      },
+      "activeForgetWarning": "Wszystkie zakładki korzystające z tej połączenia zostaną wyłączone. nieuzbawiona praca może zostać utracona.",
+      "saved": "Zbawił",
+      "pair": {
+        "waitingForLocal": "Połączenie z lokalnym nanobotem.",
+        "expiringDevice": "Autoryzacja wygasła {{date}}.",
+        "expiredDevice": "Autoryzacja wygasła. ponownie podłączyć ten serwer przed ponownym podłączeniem.",
+        "introHint": "Wprowadź jeden polecenie na serwerze, aby uzyskać dostęp do nanobotu z tego komputera.",
+        "copiedTitle": "Komanda kopiowana",
+        "afterCopyHint": "Po zatwierdzeniu, otwórz zwracany link na tym komputerze.",
+        "copyAgain": "Kopiuj ponownie",
+        "otherWays": "Inne sposoby",
+        "helpTitle": "Wymagania i pomoc",
+        "validityHint": "Zamówienia kończą się po 10 minutach. przegląd dostępu przed zatwierdzeniem.",
+        "linkDescription": "Przeprowadź polecenie na serwerze, a następnie śledź jego link zwrotny.",
+        "preparing": "Przygotowanie Twojego połączenia...",
+        "linkRunHint": "Wprowadź polecenie do terminalu w chmurze i upoważnij ten komputer. Jest ważny przez 10 minut.",
+        "showCommand": "Zobacz dowód",
+        "checkingLink": "Sprawdź link do połączenia...",
+        "returnTitle": "Powrót do nanobotu",
+        "returnHint": "Po zatwierdzeniu, otwórz link terminalu na tym komputerze. wypełniamy szczegóły połączenia.",
+        "pasteInstead": "Kod połączenia",
+        "confirmLinkDescription": "Sprawdź, czy link lub kod pochodzi z zaufanego terminalu serwera.",
+        "route": "Droga sieci",
+        "direct": "bezpośrednie połączenie",
+        "savedRoute": "Zbawiona droga",
+        "routeDescription": "W przypadku VPN lub custom SSH i drogi .",
+        "routeHint": "Użyj zbawionego SSH Droga sieciowego .\n\nOpcjonalnie ponownie używać trasy sieciowej z uratowanego SSH Źródło: klucz logowania i uwierzytelnienia nie są kopiowane.",
+        "title": "Para serwera",
+        "description": "Przeprowadź polecenie na serwerze, a następnie wpisz tutaj kod połączenia.",
+        "steps": {
+          "run": "Kopiuj polecenie parujące do terminalu serwera.",
+          "paste": "Wpisz kod, który serwer daje.",
+          "connect": "Potwierdź serwer i otwórz nanobot."
+        },
+        "requirements": "Wymaga Linux i nanobot.\n\nSerwery Linux z zainstalowanym nanobotem. SSH musi być nadal dostępna; nie ma relacji ani publicznej WebUI Jest potrzebny.",
+        "useSSH": "SSH łączność",
+        "start": "Zdobądź polecenie",
+        "runTitle": "1.Przekieruj na serwerze",
+        "runHint": "Wprowadź polecenie do terminalu w chmurze i postępuj zgodnie z prośbami.Jeśli jest to wymagane, potwierdź dostęp administratora do kontynuowania.Serwer potrzebuje tej wersji nanobotu.",
+        "command": "Podwójne polecenie",
+        "copy": "Kopiowanie polecenia",
+        "copied": "Kopiowane",
+        "copyFailed": "Nie można kopiować. wybierz i skopiować polecenie powyżej.",
+        "code": "Kod połączenia",
+        "codeHint": "Użyj kodu, który zaczyna się od nbpc1. z tego terminalu. działa tylko z tym lokalnym zapytaniem parowania.",
+        "expired": "Wniosek ten wygasł. generuj nowy polecenie. jeśli już go upoważniłeś na serwerze, użyj polecenia odwołania wydrukowanego tam.",
+        "restart": "Zdobądź nowe polecenie",
+        "review": "Przegląd połączenia",
+        "confirmTitle": "Otwórz ten nanobot?",
+        "confirmDescription": "Wystarczy kontynuować kopiowanie kodu z własnego zaufanego terminalu serwera.",
+        "access": "Ten komputer będzie miał pełny dostęp do czatów, ustawień i włączonych narzędzi tego nanobota.",
+        "expiry": "Umożliwienia do użytku wygasają na {{date}}Twój serwer SSH i porty nanobotów pozostają prywatne zgodnie z konfiguracją.",
+        "security": "Zarządzanie dostępem",
+        "fingerprint": "W tym SSH Serwer musi dopasować ten odcisk palca z konsoli serwera:",
+        "revoke": "Aby odwołać nowe połączenia, uruchomić to na serwerze i zamknąć wszelkie otwarte sesje zdalne:",
+        "retryHint": "Pairing jest zapisywany. można wycofać się bez ponownego uruchomienia polecenia serwera SSH jest zablokowany przez sieć lub VPN, a parowanie nie może go przezwyciężyć.",
+        "forgetHint": "Aby również odwołać autoryzację serwera tego urządzenia, uruchom na serwerze:"
+      },
+      "setup": {
+        "progress": "połączenia setup",
+        "server": "Serwer",
+        "nanobot": "Nanobot",
+        "signedIn": "SSH Połączone",
+        "changeServer": "zmiana",
+        "chooseNanobot": "Który nanobot chciałbyś otworzyć?",
+        "yourNanobot": "Twój nanobot",
+        "serviceAccount": "Wyścigi jak {{user}}Otwarcie wykorzystuje istniejące zezwolenia Sudo tego konta.",
+        "notFound": "Nie znaleziono konfiguracji nanobotów",
+        "notFoundHint": "Sprawdź, czy nanobot jest zainstalowany i uruchomiony. Dla Docker lub ustawionej instalacji, poproś osobę, która go uruchomiła, o konfigurację ścieżki i konta serwisowego.",
+        "limitedSearch": "Sprawdź konfigurację i nazwę usług systemu nanobot. Inne instalacje mogą potrzebować poniższej ścieżki.",
+        "manualLocation": "Zestaw lokalizacji",
+        "keyHint": "Wykorzystaj drogę do Twojego SSH klucz prywatny na tym komputerze, a nie jego treści lub modelu API Klucz - tylko hasło SSH Login nie jest jeszcze obsługiwany.",
+        "locationHint": "Są to ścieżki i konta na serwerze.Nie zostaną dokonane żadnych zmian instalacji ani zezwoleń.",
+        "sshSettings": "SSH login ustawienia",
+        "checking": "Wyszukiwanie i wyszukiwanie nanobotów...",
+        "opening": "Otwarcie istniejącego nanobotu...",
+        "openNanobot": "Otwarte nanoboty",
+        "chooseFile": "Wybierz plik: {{field}}",
+        "pickingFile": "Wybierz plik w dialogie systemowym ..."
+      },
+      "searchHosts": "Wyszukiwanie hostów...",
+      "noMatchingHosts": "Nie dopasowuje hostów",
+      "commandHint": "Wprowadź user@server lub wybierz zapisany SSH Użytkownik: Zarejestrujemy się przy użyciu istniejącego SSH Zacznijmy od tego, a następnie poszukajmy nanobotu.",
+      "commandImported": "SSH Opcje wypełnione. można je przeglądać w opcjach połączenia.",
+      "hostPlaceholder": "Host alias lub user@server",
+      "addressHint": "Twój istniejący SSH Nazwa użytkownika, klucz i port są używane automatycznie.",
+      "manualAddress": "Nie pasuje alias. można połączyć się z adresem powyżej.",
+      "connectionOptions": "Opcje połączenia",
+      "editDescription": "Zapisz ustawienia połączenia; połączyć się, gdy gotowy.",
+      "save": "Zapisz zmiany",
+      "saving": "Oszczędzanie...",
+      "connect": "łączą",
+      "localShort": "Lokalnie",
+      "disconnectTitle": "Odłącz się od {{name}}?",
+      "disconnectDescription": "Wyłącz połączenie wspólne; nanobot nadal działa.\n\nTo zamyka widok serwera i udostępnia SSH Niezaprawiona praca może zostać utracona, a inne karty korzystające z tej połączenia zostaną wyłączone. nanobot nadal działa na serwerze.",
+      "hostBar": "Aktualne połączenie",
+      "switchHost": "Switch host",
+      "manageConnections": "Zarządzanie łącznościami",
+      "ready": "gotowy",
+      "preparing": "Połączenie do {{name}}…",
+      "cancelSwitch": "Odwołanie switchów",
+      "sshHosts": "Z Twojego SSH Konfiguracja",
+      "refreshHosts": "Odświeżanie SSH gospodarze",
+      "useHost": "Używanie {{host}}",
+      "partialHosts": "Niektóre wpisy nie mogły być wymienione. można nadal wprowadzić alias lub adres ręcznie.",
+      "discoveryError": "Nie mogłem czytać SSH Wprowadź adres lub wprowadź adres ręcznie.",
+      "portPlaceholder": "od SSH Konfiguracja",
+      "loading": "Ładowanie połączeń...",
+      "retry": "Powrót",
+      "unavailable": "Otwórz tę stronę z lokalnie uruchomionego nanobotu, aby połączyć się z serwerami SSH.",
+      "back": "Powrót",
+      "disconnect": "Wyłączanie",
+      "verifyTitle": "Sprawdź serwer",
+      "verifyDescription": "Sprawdź The SSH Odciski palców przed pierwszym połączeniem.\n\nPrzed podłączeniem po raz pierwszy porównaj ten SSH odcisk palca z konsolą serwera lub administratorem.",
+      "verifyHint": "Tylko publiczny klucz tego serwera jest zapisany; Twój system SSH Konfiguracja jest niezmieniona.",
+      "verifyConnect": "Połączenie do sprawdzonego hostingu",
+      "title": "Odległe połączenia",
+      "description": "Połącz się z odległym nanobotem; czaty i ustawienia pozostają na serwerze.",
+      "local": "Lokalne nanoboty",
+      "current": "Obecnie wykorzystywane",
+      "remote": "odległość",
+      "returnLocal": "Powrót do lokalnego",
+      "add": "Źródło: Złączenie z dalekim nanobotem",
+      "addTitle": "Dodaj połączenie",
+      "addDescription": "Połącz się z istniejącym nanobotem; czaty i ustawienia pozostają na serwerze.",
+      "host": "SSH Adres",
+      "name": "Nazwa (opcjonalna)",
+      "namePlaceholder": "Serwer zespołowy",
+      "sshPort": "SSH Port",
+      "ssh_config": "SSH Konfiguracja",
+      "identity_file": "Prywatna droga kluczowa",
+      "config_path": "Konfiguracja ścieżki",
+      "runtime_user": "Konto serwisowe",
+      "connecting": "Połączenie...",
+      "opening": "Otwórz swój serwer...",
+      "frameTitle": "Nanobot w {{name}}",
+      "offline": "Utrata połączenia z serwerem",
+      "noFallback": "Wciąż korzystasz z nanobotu zdalnego. nic nie jest wysłane do lokalnego nanobotu.",
+      "reconnect": "ponowne połączenie",
+      "manage": "Zarządzanie {{name}}",
+      "edit": "Edit połączenia",
+      "forget": "Usuń połączenie",
+      "forgetTitle": "Zapomnij {{name}}?",
+      "forgetDescription": "Usuń przechowywane połączenie; dane serwera i klucze pozostają intaktne.\n\nTylko ta przechowywana połączenie zostanie usunięta. nanobot, jego klucze i rozmowy na serwerze pozostaną nie dotknięte.",
+      "errors": {
+        "webui_compatibility_unknown": "Nie udało nam się sprawdzić, czy ten serwer obsługuje interfejs lokalny. aktualizacja nanobotu na tym serwerze, a następnie ponownie połączyć.",
+        "host_update_required": "Twoja lokalna interfejs potrzebuje funkcji tego serwera nie obsługuje. aktualizacja nanobotu na tym serwerze, a następnie ponownie połączyć.",
+        "client_update_required": "Ten serwer potrzebuje nowszego interfejsu lokalnego. aktualizacja nanobotu na tym komputerze; zostaw serwer tak, jak jest.",
+        "local_webui_unavailable": "Lokalne WebUI Naprawa lub odbudowywanie nanobotu na tym komputerze; serwer nie potrzebuje pakietu frontend.",
+        "invalid_name": "Wprowadź nazwę między 1 a 64 znakami, bez przerw linii.",
+        "local_connection_unavailable": "Na tym komputerze nie można dotrzeć do lokalnego nanobotu. trzymaj go w ruchu i spróbuj ponownie.",
+        "disconnected": "Ta wspólna połączenie zostało zamknięte. ponownie połączyć, gdy jesteś gotowy.",
+        "instance_changed": "Zmiana połączenia serwera. ponowne połączenie ponownie pobiera widok; nieistotne projekty mogą zostać utracone.",
+        "pair_authorization_rejected": "Serwer nie akceptuje już tego klucza urządzenia. jego zezwolenie może zostać odwołane lub wygasło.",
+        "pair_route_mismatch": "Wybierz jeden SSH Połączenie do tego samego serwera.",
+        "pair_route_unsupported": "Ta przechowywana trasa korzysta z skok host. użyj istniejącego SSH Zamiast połączenia.",
+        "pair_invalid": "Ten kod jest nieważny lub należy do innej prośby. kopiuj go ponownie z terminalu serwera.",
+        "pair_expired": "Zapytanie to wygasło. generuj nowy polecenie.",
+        "pair_authorization_expired": "Umowa urządzenia wygasła. ponownie podłączyć serwer.",
+        "pair_used": "Wniosek ten został już wykorzystany. generuj nowy.",
+        "pair_limit": "Zbliżone nieużywane pary okien i spróbuj ponownie.",
+        "pair_managed": "Ponownie podłącz się, aby zmienić serwer lub uwierzytelnienia.",
+        "ssh_connection_closed": "W tym SSH połączenie zamknięte podczas konfiguracji. to nie potwierdza kluczowego problemu. sprawdź swój VPN/proxy lub użyj SSH Zestaw, który działa w terminalu.",
+        "ssh_refused": "Serwer odmówił SSH Związek - sprawdź SSH Port i czy SSH Usługa jest w toku.",
+        "ssh_host_not_found": "Nazwa serwera nie może być rozwiązana. sprawdź adres lub wybierz host z SSH i konfig.",
+        "ssh_too_many_keys": "SSH Próbował zbyt wiele kluczy. określ prawidłowy klucz za pomocą SSH Zidentyfikuj tożsamość tylko tak.",
+        "duplicate_instance": "Ten nanobot jest już podłączony przez inny SSH Adres: Użyj istniejącego wpisu w hostingu Switch.",
+        "ssh_agent_refused": "Twój SSH agent odmówił używania klucza. odblokuj lub zatwierdzić go w kluczowym menedżerze, a następnie wycofać SSH Działają tylko w terminalu, ponownie uruchomić nanobot z tego terminalu.",
+        "ssh_key_permissions": "SSH odrzucił prywatne zezwolenia na kluczowe pliki. ograniczyć dostęp do konta użytkownika, a następnie wycofać.",
+        "ssh_config_invalid": "OpenSSH nie mógł przeczytać tych ustawień połączenia. sprawdź wybrane SSH Zostaw na swoim terminalu.",
+        "ssh_forwarding_denied": "SSH podpisany, ale serwer zablokował przesyłkę portów. poproś administratora o pozwolenie na przesyłkę do portów wstecznych nanobota.",
+        "probe_failed": "SSH Podpisany, ale nie mógł uruchomić kontrolę nanobotu. sprawdź, że ten konto może uruchomić nieinteraktywne polecenia Python.",
+        "invalid_ssh_command": "Użyj alias host, user@server, lub ssh z -p, -i, -F i -l. Cytaty ścieżek zawierających przestrzenia SSH Konfiguracja; dowody zdalne nie są obsługiwane.",
+        "view_limit": "Trzy widoki serwera pozostają już otwarte. Wyłącz jeden z połączeń zarządzania przed otwarciem innego.",
+        "view_load_failed": "Widok serwera zajmuje zbyt długo, aby go pobrać. zwrot; Twój obecny widok jest niezmieniony.",
+        "same_instance": "To jest nanobot, który już używasz. nie jest potrzebne połączenie zdalne.",
+        "ssh_config_unreadable": "Tego SSH Konfiguracja nie może być odczytana. sprawdź jej ścieżkę, zezwolenia i format.",
+        "local_port_in_use": "Zamknij sprzeczną aplikację lub zapomnij i dodaj ten serwer ponownie.",
+        "host_key_scan_failed": "Nie mogłem odzyskać odcisków palców tego serwera. dla skoków hostów, sprawdź go poprzez istniejący SSH i konfiguracji .",
+        "unknown": "Nie można się połączyć. sprawdź serwer i spróbuj ponownie.",
+        "directory_unavailable": "Nie mogę przeczytać zapisanych serwerów. proszę spróbować ponownie.",
+        "ssh_unavailable": "Instaluj klient OpenSSH na tej maszyny, aby połączyć.",
+        "ssh_auth_failed": "SSH Sprawdź nazwę użytkownika i klucz i odblokuj klucz w systemie SSH Agent w razie potrzeby.",
+        "ssh_unreachable": "Nie można dotrzeć SSH Na tym serwerze. sprawdź adres, port i sieć.",
+        "host_key_unknown": "Serwer ten nie został sprawdzony przez SSH Sprawdź odcisk palca hostingu z administratorem przed podłączeniem.",
+        "host_key_changed": "Serwerem jest SSH identyfikacja zmieniła się. połączenie zablokowane. potwierdź tę zmianę z administratorem; nie przegap ostrzeżenia.",
+        "local_file_not_found": "W tym SSH Konfiguracja lub prywatny plik klucza nie można znaleźć na tej maszyny.",
+        "file_picker_unavailable": "Wybór pliku nie może się otworzyć. można wstawić lokalną ścieżkę pliku zamiast.",
+        "runtime_user_denied": "SSH Podpisany, ale nie można czytać jako konto usługi bez hasła. sprawdź konto z administratorem serwera.",
+        "python_unavailable": "Serwer potrzebuje Python3 aby znaleźć swoją istniejącą konfigurację nanobotów.",
+        "config_not_found": "Konfiguracja nanobotu nie została znaleziona. ustaw swoją ścieżkę po stronie serwera w opcjach połączenia.",
+        "config_permission": "Tego SSH Użytkownik nie może przeczytać konfiguracji nanobotu. ustawić konto usługi nanobotu w opcjach połączenia.",
+        "config_invalid": "Nie mogłem przeczytać konfiguracji nanobotu serwera.",
+        "webui_disabled": "Serwerem jest WebUI Zaczyna się od tego, że na serwerze w pierwszej kolejności.",
+        "webui_auth_required": "Serwer potrzebuje WebUI login secret w jego konfiguracji. żaden klucz modelu nie jest potrzebny tutaj.",
+        "public_ws_unsupported": "Serwer ten korzysta z publicznego WebSocket URLTa pierwsza wersja obsługuje loopback WebUI ponad SSH.",
+        "remote_auth_failed": "Serwer odrzucił swoje uratowane WebUI Certyfikat: Sprawdź konfigurację bieżącej.",
+        "incompatible_gateway": "Ten punkt końcowy nie jest kompatybilnym portem nanobotów. Aktualizuj serwer lub sprawdź jego konfigurację.",
+        "webui_unavailable": "Wygląda na to, że drzwi są w biegu, ale jego WebUI Nie jest zainstalowany.",
+        "remote_unreachable": "SSH Związane, ale nanobot WebUI Nie ma odpowiedzi. sprawdź, czy to działa.",
+        "profile_store_invalid": "Zbawione połączenia nie można było przeczytać. nie zostały przesłane.",
+        "invalid_profile": "Sprawdź adres, port i pola opcji połączenia.",
+        "profile_not_found": "Serwer ten już nie istnieje. odśwież listę.",
+        "profile_limit": "Możesz zaoszczędzić do 20 połączeń. usunąć nieużywane uprawnienia w szczegółach połączenia lub zapomnieć o nieużywanej serwerze.",
+        "connection_limit": "Wyłącz istniejący serwer przed otwarciem innego połączenia.",
+        "disconnect_before_edit": "Wyłącz ten serwer przed jego edycją.",
+        "local_io_error": "Nie można zapisać lub otworzyć połączenia. sprawdź lokalne uprawnienia pliku.",
+        "invalid_remote_url": "Połączenie zwróciło nieoczekiwaną adres. została zablokowana."
+      }
+    },
+    "previewTabs": {
+      "title": "Preview",
+      "closeTab": "blisko {{name}}",
+      "closeAll": "Blisko Preview Panel"
+    },
+    "starPrompt": {
+      "footerAction": "Gwiazda NanoBot GitHub",
+      "title": "Cieszę się, że mogliśmy pomóc.",
+      "intro": "Jeśli nanobot sprawił, że twoje dni były nieco łatwiejsze,",
+      "invitation": "Kochamy gwiazdę na GitHub.",
+      "thanks": "Twój wsparcie znaczy dla nas wiele.",
+      "action": "Gwiazda na GitHub",
+      "later": "Może później",
+      "never": "Nie pytajcie ponownie",
+      "saveError": "Może wystąpić problem sieciowy. ten przypomnienie może pojawić się ponownie."
+    },
+    "app": {
+      "brand": "Nanobot",
+      "loading": {
+        "connecting": "Połączenie z nanobotem...",
+        "boot": "Wyładunek nanobotu...",
+        "failed": "Nie mogłem pobrać tego widoku. przejdź z powrotem lub ponownie pobierz stronę, aby spróbować ponownie."
+      },
+      "error": {
+        "title": "Nie można dotrzeć do nanobotu",
+        "gatewayHint": "Upewnij się, że drzwi są w ruchu (`nanobot gateway`i ten przeglądarka może dotrzeć do WebUI adresy ."
+      },
+      "auth": {
+        "title": "Połączenie z nanobotem",
+        "label": "WebUI hasło",
+        "helpTitle": "Gdzie mogę znaleźć hasło?",
+        "helpConfig": "Na urządzeniu, które uruchamia nanobot, otwórz plik konfiguracyjny, zazwyczaj przy:",
+        "helpSecret": "Kopiuj wartość tego pola jako hasło:",
+        "helpFallback": "Jeśli wartość ta jest pusta, użyj <code>kanały.websocket.token</code>.",
+        "showPassword": "Pokaż hasło",
+        "hidePassword": "Ukryj hasło",
+        "submit": "łączą",
+        "required": "Wprowadź hasło",
+        "invalid": "Nieprawidłowe hasło"
+      },
+      "account": {
+        "section": "Konto",
+        "logoutHint": "Wyłącz ten przeglądarkę z portalu.",
+        "logout": "Podpisuj się"
+      },
+      "system": {
+        "section": "System",
+        "restartHint": "Nanoobot ponownie uruchamia się w celu wprowadzenia zmian w czasie pracy.",
+        "restartAction": "Powrót",
+        "restart": "Odtwarzanie nanobotu",
+        "restarting": "Odświeżanie...",
+        "restartEngine": "Odświeżanie silnika",
+        "restartingEngine": "Odświeżanie silnika..."
+      },
+      "restart": {
+        "completed": "Zakończone odświeżenie w {{seconds}}w s."
+      },
+      "documentTitle": {
+        "base": "Nanobot",
+        "chat": "{{title}}"
+      },
+      "meta": {
+        "description": "nanobot web UI – czat z nanobotami."
+      },
+      "pairing": {
+        "haveCode": "Czy otrzymałeś już kod?",
+        "deliveryFailed": "Sprawdź pozwolenia na przesyłanie wiadomości i dzienniki bramy tego botu, a następnie wysłać do niego kolejną prywatną wiadomość do zwrotu.",
+        "deliverySending": "Wyślij kod parowy do czatu. jeśli nie przyjdzie, bot wysyła kolejną prywatną wiadomość do rezygnacji.",
+        "title": "Konto pary",
+        "description": "Wprowadź kod parowy otrzymany w czacie.",
+        "code": "Kod parowy",
+        "matched": "zgodne {{channel}}Połącz...",
+        "expiresInline": "Kod kończy się {{expires}}.",
+        "queueCount": "{{count}} wędrówka",
+        "noMatch": "Żadne zapytanie nie pasuje do tego kodu."
+      }
+    },
+    "temporaryChat": {
+      "title": "Czat tymczasowy",
+      "retention": "Nie jest zapisywany w historii ani w pamięci.",
+      "expiration": "Kończy się po odświeżeniu lub zamknięciu strony albo po rozłączeniu.",
+      "externalEffects": "Żądania trafiają do dostawcy. Działania narzędzi mogą pozostawić zmiany.",
+      "clear": "Wyczyść czat",
+      "sectionTitle": "Czaty tymczasowe",
+      "closeAction": "Zamknij czat tymczasowy „{{title}}”"
+    },
+    "sidebar": {
+      "resize": "Zmień szerokość panelu bocznego",
+      "navigation": "Nawigacja w panelu bocznym",
+      "collapse": "Zwiń panel boczny",
+      "newChat": "Nowy wątek",
+      "searchAria": "Szukaj",
+      "searchPlaceholder": "Szukaj we wczytanej treści",
+      "searchResults": "Wyniki",
+      "noSearchResults": "Nie znaleziono pasujących wątków.",
+      "recent": "Ostatnie wątki",
+      "settings": "Ustawienia",
+      "language": {
+        "label": "Język",
+        "ariaLabel": "Wybierz język interfejsu"
+      },
+      "apps": "Aplikacje",
+      "automations": "Automatyzacje",
+      "skills": {
+        "title": "Umiejętności"
+      }
+    },
+    "settings": {
+      "timezoneNoMatches": "Nie odpowiadają sezonom.",
+      "configure": "Skonfiguruj",
+      "exit": {
+        "title": "Zacznij przed wyjazdem?",
+        "description": "Twoje zmiany są przechowywane. ponownie je zastosować.",
+        "later": "Powrót później"
+      },
+      "network": {
+        "useProxy": "Użyj proxy",
+        "useProxyHelp": "Używa wspólnego proxy z ustawień zaawansowanych.",
+        "configureProxy": "Skonfiguruj proxy",
+        "sharedProxyScope": "Wspólne dla wszystkich funkcji z włączonym proxy.",
+        "authentication": "Uwierzytelnianie (opcjonalne)",
+        "username": "Nazwa użytkownika",
+        "password": "hasło",
+        "proxyReferenceAuth": "Podaj dane uwierzytelniania w adresie URL wybranego proxy."
+      },
+      "runtimeConfig": {
+        "apiSaved": "Zapisano. Uruchom ponownie usługę API, aby zastosować zmiany.",
+        "commandRuntime": {
+          "custom": "Własny limit (s)",
+          "customLabel": "Limit czasu wykonania w sekundach",
+          "noLimit": "Bez limitu czasu",
+          "limit": "Polecenia z limitem: maks. {{duration}}",
+          "rangeError": "Wpisz liczbę całkowitą od 1 do {{max}} sekund albo wybierz „Bez limitu czasu”."
+        },
+        "fields": {
+          "agents_defaults_timezone_mode": {
+            "label": "Systemowa strefa czasowa",
+            "help": "Wyłącz tę opcję, aby ręcznie wybrać strefę czasową."
+          },
+          "agents_defaults_timezone": {
+            "label": "Strefa czasowa",
+            "help": "Wybierz strefę czasową. Przesunięcie względem UTC dotyczy bieżącej daty."
+          },
+          "agents_defaults_dream_enabled": {
+            "label": "Porządkowanie pamięci",
+            "help": "Automatycznie porządkuje informacje z rozmów. Wyłączenie tej opcji zachowuje dotychczasowe wspomnienia."
+          },
+          "gateway_heartbeat_enabled": {
+            "label": "Okresowe sprawdzanie zadań",
+            "help": "Regularnie sprawdza zadania w pliku HEARTBEAT.md."
+          },
+          "gateway_heartbeat_interval_s": {
+            "label": "Odstęp między sprawdzeniami",
+            "help": "Podaj liczbę sekund między sprawdzeniami. Harmonogram rusza wraz z bramą."
+          },
+          "agents_defaults_max_tool_iterations": {
+            "label": "Limit cykli narzędzi",
+            "help": "Maksymalna liczba cykli wywołań modelu i narzędzi na jedną odpowiedź."
+          },
+          "agents_defaults_max_concurrent_subagents": {
+            "label": "Limit równoległych podagentów",
+            "help": "Maksymalna liczba podagentów działających jednocześnie."
+          },
+          "agents_defaults_max_tool_result_chars": {
+            "label": "Maks. znaków w wyniku",
+            "help": "Maksymalna liczba znaków z wyniku jednego wywołania narzędzia przekazywana do modelu."
+          },
+          "agents_defaults_provider_retry_mode": {
+            "label": "Ponawiaj żądania po błędach",
+            "help": "Ponawia żądania po błędach, po których można kontynuować. Po wyłączeniu obowiązuje standardowy tryb ponawiania."
+          },
+          "agents_defaults_tool_hint_max_length": {
+            "label": "Maks. znaków w podsumowaniu",
+            "help": "Maksymalna liczba znaków w podsumowaniu działania narzędzia wyświetlanym w interfejsie."
+          },
+          "tools_max_session_messages_per_minute": {
+            "label": "Limit wiadomości na minutę",
+            "help": "Maksymalna liczba wiadomości, które narzędzia mogą wysłać do jednej sesji w ciągu minuty."
+          },
+          "agents_defaults_unified_session": {
+            "label": "Wspólne sesje",
+            "help": "Używa wspólnej historii rozmów tego samego użytkownika w różnych kanałach."
+          },
+          "tools_exec_enable": {
+            "label": "Polecenia powłoki",
+            "help": "Pozwala agentowi wykonywać polecenia powłoki."
+          },
+          "tools_file_enable": {
+            "label": "Narzędzia do obsługi plików",
+            "help": "Zezwala wbudowanym narzędziom odczytywać i edytować pliki."
+          },
+          "tools_web_enable": {
+            "label": "Dostęp do internetu",
+            "help": "Zezwala na wyszukiwanie w internecie i odczytywanie stron."
+          },
+          "tools_cli_apps_enable": {
+            "label": "Aplikacje CLI",
+            "help": "Pozwala agentowi instalować, konfigurować i uruchamiać aplikacje wiersza poleceń."
+          },
+          "tools_my_enable": {
+            "label": "Podgląd konfiguracji",
+            "help": "Pozwala agentowi odczytać własną konfigurację."
+          },
+          "tools_my_allow_set": {
+            "label": "Edycja konfiguracji",
+            "help": "Pozwala agentowi zmieniać własną konfigurację."
+          },
+          "tools_exec_timeout": {
+            "label": "Limit czasu polecenia",
+            "help": "Limit czasu wykonywania polecenia. Oczekiwanie i dane wyjściowe go nie wydłużają. Wybierz „Bez limitu czasu”, aby go wyłączyć."
+          },
+          "tools_exec_path_prepend": {
+            "label": "Katalogi na początku PATH",
+            "help": "Te katalogi są przeszukiwane jako pierwsze. Użyj średników w Windows i dwukropków w systemach Linux i macOS."
+          },
+          "tools_exec_path_append": {
+            "label": "Katalogi na końcu PATH",
+            "help": "Te katalogi są przeszukiwane jako ostatnie. Użyj średników w Windows i dwukropków w systemach Linux i macOS."
+          },
+          "tools_exec_sandbox": {
+            "label": "Piaskownica poleceń",
+            "help": "Izoluje procesy poleceń. Wymaga bwrap w systemie Linux albo Seatbelt w macOS. Sama kontrola ścieżek obszaru roboczego nie izoluje procesów."
+          },
+          "tools_exec_sandbox_ro_binds": {
+            "label": "Ścieżki tylko do odczytu",
+            "help": "Dodatkowe ścieżki montowane bez prawa zapisu. Jedna ścieżka w wierszu."
+          },
+          "tools_exec_sandbox_rw_binds": {
+            "label": "Ścieżki z prawem zapisu",
+            "help": "Dodatkowe ścieżki montowane z prawem zapisu. Jedna ścieżka w wierszu."
+          },
+          "tools_exec_allowed_env_keys": {
+            "label": "Zmienne środowiskowe",
+            "help": "Dodatkowe zmienne przekazywane z hosta do poleceń. Jedna nazwa w wierszu."
+          },
+          "tools_exec_allow_patterns": {
+            "label": "Dozwolone polecenia",
+            "help": "Jedno wyrażenie regularne w wierszu. Jeśli lista jest ustawiona, każdy segment polecenia musi w pełni pasować do jednej z reguł. Dopasowanie ma pierwszeństwo przed zakazami. Nadal obowiązują ograniczenia obszaru roboczego i sieci."
+          },
+          "tools_exec_deny_patterns": {
+            "label": "Blokowane polecenia",
+            "help": "Jedno wyrażenie regularne w wierszu. Reguły uzupełniają wbudowane zakazy. Polecenia w pełni pasujące do reguły zezwalającej pomijają tę kontrolę."
+          },
+          "network_proxy": {
+            "label": "Wspólny serwer proxy",
+            "help": "Adres dla funkcji z włączonym proxy. Adres 127.0.0.1 oznacza urządzenie, na którym działa NanoBot."
+          },
+          "tools_web_use_proxy": {
+            "label": "Używaj proxy",
+            "help": "Używa wspólnego serwera proxy do wyszukiwania i odczytywania stron."
+          },
+          "tools_web_user_agent": {
+            "label": "Nagłówek User-Agent",
+            "help": "Nagłówek wysyłany z żądaniami internetowymi. Pozostaw puste pole, aby użyć wartości domyślnej."
+          },
+          "tools_restrict_to_workspace": {
+            "label": "Dostęp do plików tylko w obszarze roboczym",
+            "help": "Ogranicza narzędziom dostęp do plików do obszaru roboczego. Uprawnienia poszczególnych czatów w WebUI ustawia się osobno."
+          },
+          "tools_ssrf_whitelist": {
+            "label": "Dozwolone adresy IP",
+            "help": "Zezwala na żądania wychodzące do podanych, zwykle blokowanych adresów. Wpisz jeden adres IP lub zakres CIDR w wierszu."
+          },
+          "tools_webui_allow_remote_package_install": {
+            "label": "Instalacja zdalna",
+            "help": "Pozwala instalować pakiety opcjonalne i umiejętności w WebUI z innych urządzeń. Ustawienie można zmienić tylko na urządzeniu, na którym działa brama."
+          },
+          "tools_cli_apps_install_timeout": {
+            "label": "Limit czasu instalacji",
+            "help": "Maksymalny czas instalacji aplikacji CLI w sekundach."
+          },
+          "tools_cli_apps_run_timeout": {
+            "label": "Limit czasu wykonania",
+            "help": "Maksymalny czas wykonania polecenia aplikacji CLI w sekundach."
+          },
+          "tools_cli_apps_catalog_ttl_seconds": {
+            "label": "Czas przechowywania katalogu w pamięci podręcznej",
+            "help": "Liczba sekund, przez które katalog aplikacji CLI pozostaje w pamięci podręcznej."
+          },
+          "gateway_host": {
+            "label": "Adres bramy",
+            "help": "Adres, pod którym działa brama. Adres WebUI ustawia się oddzielnie w sekcji „Kanały → WebSocket”."
+          },
+          "gateway_port": {
+            "label": "Port bramy",
+            "help": "Port używany przez bramę. Argumenty wiersza poleceń mają pierwszeństwo przed tym ustawieniem."
+          },
+          "gateway_restart_mode": {
+            "label": "Tryb ponownego uruchamiania",
+            "help": "Określa sposób ponownego uruchamiania bramy. Tryb automatyczny dobiera sposób do środowiska."
+          },
+          "api_host": {
+            "label": "Adres API",
+            "help": "Przed udostępnieniem API w sieci ustaw klucz API w sekcji „System”. Uruchom ponownie usługę API, aby zastosować zmiany."
+          },
+          "api_timeout": {
+            "label": "Limit czasu żądania API",
+            "help": "Maksymalny czas obsługi jednego żądania w sekundach. Uruchom ponownie usługę API, aby zastosować zmiany."
+          },
+          "tools_image_generation_save_dir": {
+            "label": "Folder zapisu",
+            "help": "Podaj ścieżkę względną w folderze multimediów NanoBot. Zapisane wcześniej obrazy pozostaną na miejscu."
+          }
+        },
+        "groups": {
+          "chat": {
+            "title": "Uprawnienia WebUI",
+            "help": "Ustaw dostęp do lokalnych usług i domyślne uprawnienia czatów w WebUI."
+          },
+          "identity": {
+            "title": "Strefa czasowa",
+            "help": "Wybierz strefę czasową dla zaplanowanych zadań."
+          },
+          "memory": {
+            "title": "Pamięć",
+            "help": "Włącz lub wyłącz automatyczne porządkowanie pamięci."
+          },
+          "heartbeat": {
+            "title": "Harmonogram sprawdzania zadań",
+            "help": "Ustaw częstotliwość sprawdzania zadań."
+          },
+          "execution": {
+            "title": "Limity pracy agenta",
+            "help": "Ustaw limity narzędzi i zasady ponawiania żądań."
+          },
+          "sessions": {
+            "title": "Sesje",
+            "help": "Ustaw wspólną historię rozmów na różnych platformach."
+          },
+          "tools": {
+            "title": "Wbudowane narzędzia",
+            "help": "Wybierz narzędzia dostępne dla agenta."
+          },
+          "shell": {
+            "title": "Powłoka i piaskownica",
+            "help": "Ustaw limity czasu poleceń, zmienne środowiskowe i reguły dostępu."
+          },
+          "proxy": {
+            "title": "Wspólny serwer proxy",
+            "help": "Ustaw jeden adres proxy dla funkcji, które z niego korzystają."
+          },
+          "network": {
+            "title": "Połączenia internetowe",
+            "help": "Ustaw proxy i nagłówek User-Agent dla żądań internetowych."
+          },
+          "safety": {
+            "title": "Uprawnienia globalne",
+            "help": "Ustaw ograniczenia obszaru roboczego, wyjątki sieciowe i zasady instalacji zdalnej."
+          },
+          "cli": {
+            "title": "Limity aplikacji CLI",
+            "help": "Ustaw limity instalacji i uruchamiania poleceń oraz czas przechowywania katalogu w pamięci podręcznej."
+          },
+          "gateway": {
+            "title": "Brama",
+            "help": "Ustaw parametry uruchamiania i ponownego uruchamiania bramy."
+          },
+          "api": {
+            "title": "Ustawienia API",
+            "help": "Ustaw adres nasłuchiwania i limit czasu żądania."
+          },
+          "storage": {
+            "title": "Przechowywanie obrazów",
+            "help": "Wybierz folder zapisu wygenerowanych obrazów."
+          },
+          "maintenance": {
+            "title": "Porządkowanie pamięci",
+            "help": ""
+          },
+          "web": {
+            "title": "Dostęp do internetu",
+            "help": ""
+          },
+          "applications": {
+            "title": "Aplikacje CLI",
+            "help": ""
+          }
+        },
+        "save": "Zapisz zmiany",
+        "saving": "Zapisywanie…",
+        "discard": "Odrzuć zmiany",
+        "saved": "Zapisano.",
+        "restart": "Uruchom ponownie NanoBot",
+        "restartHelp": "Uruchom ponownie NanoBot, aby zastosować zmiany. Argumenty wiersza poleceń i zmienne środowiskowe mogą nadpisać te ustawienia.",
+        "search": "Szukaj w ustawieniach zaawansowanych",
+        "noResults": "Nie znaleziono pasujących ustawień.",
+        "pending": "Niezapisane zmiany",
+        "idleCompaction": {
+          "label": "Automatyczne skracanie kontekstu po bezczynności",
+          "help": "Po upływie ustawionego czasu bezczynności NanoBot skraca kontekst sesji, aby kolejne żądania zużywały mniej tokenów.",
+          "wait": "Czas bezczynności",
+          "minutes": "min",
+          "numberError": "Wpisz całkowitą liczbę minut równą co najmniej 0."
+        },
+        "numberError": "Wpisz liczbę z dozwolonego zakresu.",
+        "activeModel": "Użyj aktywnego modelu",
+        "none": "Brak",
+        "auto": "Automatycznie",
+        "manual": "Ręcznie",
+        "standard": "Tryb standardowy",
+        "persistent": "Ponawianie po błędach",
+        "unavailable": "Zaktualizuj bramę, aby edytować te ustawienia.",
+        "advancedOptions": "Opcje zaawansowane"
+      },
+      "backToChat": "Wróć do czatu",
+      "sidebar": {
+        "title": "Ustawienia",
+        "ariaLabel": "Sekcje ustawień"
+      },
+      "nav": {
+        "about": "O programie",
+        "capabilities": "Funkcje",
+        "general": "Ogólne",
+        "byok": "BYOK",
+        "overview": "Przegląd",
+        "appearance": "Wygląd",
+        "notifications": "Powiadomienia",
+        "models": "Modele",
+        "providers": "Dostawcy",
+        "image": "Obrazy",
+        "voice": "Głos",
+        "browser": "Internet",
+        "channels": "Kanały",
+        "cliApps": "Aplikacje CLI",
+        "mcp": "MCP",
+        "runtime": "System",
+        "advanced": "Zaawansowane",
+        "apps": "Aplikacje",
+        "automations": "Automatyzacje",
+        "skills": "Umiejętności",
+        "memory": "Pamięć"
+      },
+      "sections": {
+        "interface": "Interfejs",
+        "ai": "SI",
+        "system": "System",
+        "about": "O programie",
+        "status": "Status",
+        "localPreferences": "Ustawienia interfejsu",
+        "presets": "Presety",
+        "imageGeneration": "Generowanie obrazów",
+        "imageDefaults": "Zdjęcia defekty",
+        "webSearch": "Wyszukiwanie w internecie",
+        "webBehavior": "WEB Dostęp",
+        "cliApps": "CLI aplikacje",
+        "mcp": "MCP Usługi",
+        "regional": "Region i strefa czasowa",
+        "webuiSafety": "Bezpieczeństwo sieci Web",
+        "capabilities": "Funkcje",
+        "apps": "Aplikacje",
+        "nativeHost": "Native gospodarze",
+        "hostSafety": "Bezpieczeństwo aplikacji",
+        "voiceInput": "Rozpoznawanie mowy"
+      },
+      "models": {
+        "requestOverridesHint": "Pozostaw pole puste, aby użyć ustawień dostawcy. Zmiana dostawcy wyczyści te wartości.",
+        "otherPresets": "Presety zapasowe",
+        "catalogAuthRequired": "Autoryzacja wygasła. Zaloguj się ponownie.",
+        "catalogUnavailable": "Nie udało się odświeżyć listy. Kliknij, aby ponowić próbę.",
+        "catalogStale": "Lista z pamięci podręcznej może być nieaktualna.",
+        "catalogFallback": "Wbudowana lista może być nieaktualna.",
+        "selectModel": "Wybierz model",
+        "callOrder": "Kolejność modeli",
+        "primary": "Główny",
+        "addToOrder": "Włącz preset",
+        "newPreset": "Nowy precept",
+        "newPresetHelp": "Zapisz model i ustawienia do ponownego użycia.",
+        "presets": "Presety modeli",
+        "presetName": "Nazwa presetu",
+        "presetNameHelp": "Nazwy muszą być unikalne. Używa ich także polecenie /model.",
+        "presetNameDuplicate": "Preset o tej nazwie już istnieje.",
+        "presetNamePlaceholder": "Np. Szybkie pisanie",
+        "advancedOptions": "Opcje zaawansowane",
+        "requestAPI": "Połączenie z API",
+        "requestAPIDescription": "Auto wykorzystuje standardowe zasady połączenia lub znane zasady modelu; nie testuje usługi API Podręcznik - wybierz konkretny API Tylko wtedy, gdy Twoja usługa tego wymaga.",
+        "apiAuto": "Automatycznie",
+        "fixedAPIDescription": "To połączenie zawsze używa {{api}}.",
+        "apiFallback": "Użyj Chat Completions, jeśli Responses nie jest obsługiwane",
+        "apiFallbackDescription": "Powrót z Chat Completions dla odpowiedzi na błędy kompatybilności. Umożliwia tylko wtedy, gdy usługa obsługuje ten model za pośrednictwem obu API.",
+        "apiTranscription": "Rozpoznawanie mowy",
+        "contextSummary": "Kontekst: {{context}}",
+        "outputSummary": "Maksymalnie {{max}} tokenów",
+        "contextWindowHint": "Tokeny: {{tokens}}",
+        "contextWindowError": "Wprowadź pozytywną liczbę tokenów, takich jak 200k, 1m lub 131072.",
+        "maxTokens": "Maksymalna liczba tokenów odpowiedzi",
+        "temperature": "Temperatura",
+        "reasoningEffort": "Poziom rozumowania",
+        "convertTitle": "Konwertuj konfigurację",
+        "convertHelp": "Przekształć model główny i modele zapasowe w presety.",
+        "converting": "Konwertowanie…",
+        "convertAction": "Konwertuj na presety",
+        "dragToReorder": "Przeciągnij, aby zmienić kolejność",
+        "removeFromOrder": "Wyłącz preset",
+        "disabled": "Wyłączone",
+        "noPresets": "Brak presetów modeli",
+        "removeBeforeDelete": "Nie można usunąć modelu głównego",
+        "providerSetupRequired": "Wymagana konfiguracja dostawcy",
+        "deletePresetTitle": "Usunąć preset modelu?",
+        "deletePresetHelp": "Preset „{{name}}” zostanie usunięty z listy modeli zapasowych. Dane dostępowe dostawcy zostaną zachowane.",
+        "searchModels": "Wybierz model",
+        "useCustomModel": "Użyj",
+        "loadingModels": "Wczytywanie modeli…",
+        "searchCatalog": "Przeszukaj katalog modeli tego dostawcy.",
+        "noModelResults": "Nie pasuje do modeli.",
+        "unsupportedModelList": "Wpisz identyfikator modelu ręcznie.",
+        "providerNotConfigured": "Skonfiguruj dostawcę, aby wczytać listę modeli.",
+        "autoProviderCustomOnly": "Wprowadź identyfikator modelu ręcznie przy użyciu automatycznego wyboru dostawcy.",
+        "availableCount": "Dostępne modele: {{count}}"
+      },
+      "notifications": {
+        "scope": "Ta przeglądarka",
+        "intro": "Wybierz sposób powiadamiania o zakończeniu zadania.",
+        "pageRequired": "Nowe powiadomienia nie przychodzą, gdy strona jest zamknięta, wstrzymana lub rozłączona.",
+        "revoked": "Uprawnienie cofnięto. Zezwól na powiadomienia w ustawieniach witryny, a następnie włącz je tutaj.",
+        "retry": "Sprawdź ponownie",
+        "statusOff": "Wyłączone",
+        "statusPermission": "Wymagane uprawnienie",
+        "statusOn": "Włączone",
+        "statusBlocked": "Zablokowane",
+        "statusRevoked": "Uprawnienie cofnięte",
+        "statusUnavailable": "Niedostępne",
+        "statusWorker": "Usługa nie jest gotowa",
+        "statusBusy": "Sprawdzanie…",
+        "statusError": "Nie udało się wysłać",
+        "test": "Wyślij próbne powiadomienie",
+        "testBody": "To jest powiadomienie testowe.",
+        "waiting": "Oczekiwanie na odpowiedź przeglądarki…",
+        "insecure": "Aby korzystać z powiadomień, otwórz NanoBot przez HTTPS lub na localhost.",
+        "unsupported": "Spróbuj innego przeglądarki; na iPhone lub iPad, otwórz nanobot z ekranu domowego.",
+        "denied": "Powiadomienia są zablokowane. Zezwól na nie w ustawieniach witryny, a następnie włącz je tutaj.",
+        "dismissed": "Nie udzielono uprawnienia. Włącz powiadomienia i wybierz „Zezwól”.",
+        "permissionFailed": "Nie można poprosić o pozwolenie. spróbuj ponownie w obsługiwanym przeglądarce.",
+        "workerUnavailable": "Usługa powiadomień nie jest gotowa. Sprawdź ponownie lub odśwież stronę.",
+        "displayFailed": "Przeglądarka nie mogła wyświetlić powiadomienia. Sprawdź uprawnienia witryny i spróbuj ponownie.",
+        "submitted": "Wysłano do przeglądarki. Jeśli nic się nie pojawi, sprawdź ustawienia powiadomień systemowych i tryb „Nie przeszkadzać”.",
+        "completed": "Zadanie ukończone. Kliknij, aby zobaczyć wynik.",
+        "failed": "Zadanie nie powiodło się. Kliknij, aby zobaczyć szczegóły.",
+        "interrupted": "Zadanie wymaga uwagi. Kliknij, aby kontynuować."
+      },
+      "appearance": {
+        "system": "Systemowy",
+        "reading": "Czytanie",
+        "readingHelp": "Zmienia rozmiar tekstu wiadomości, kodu i pola wpisywania. Rozmiar nawigacji pozostaje bez zmian.",
+        "custom": "Własny",
+        "customSize": "Własny rozmiar tekstu",
+        "customRange": "Wpisz liczbę całkowitą od {{min}} do {{max}} pikseli.\nKod skaluje się wraz z tekstem. Tekst w polu wpisywania ma co najmniej 16 pikseli.",
+        "customInvalid": "Podaj liczbę całkowitą od {{min}} do {{max}} pikseli.\nBieżący rozmiar: {{size}} pikseli.",
+        "small": "Mały",
+        "standard": "Standardowy",
+        "large": "Duży",
+        "previewText": "**Trochę przestrzeni na myśli.**\n\nCzytelny tekst i wygodne czytanie. Dostosuj to miejsce do siebie.",
+        "previewPlaceholder": "Od czego zaczniemy?",
+        "process": "Widok pracy agenta",
+        "processHelp": "Wybierz, ile szczegółów ma być widocznych podczas pracy NanoBot.",
+        "autoHelp": "Pokazuj postęp pracy, a po zakończeniu zwiń szczegóły.",
+        "expandedHelp": "Domyślnie pokazuj rozwinięte szczegóły pracy.",
+        "summaryHelp": "Pokazuj zmienione pliki i liczbę wierszy.",
+        "diffHelp": "Pokazuj zmiany w kodzie bezpośrednio w rozmowie.",
+        "collapsedHelp": "Zwijaj zmiany w kodzie do chwili ich otwarcia."
+      },
+      "readingTextSize": {
+        "small": "Mały tekst",
+        "standard": "Standardowy tekst",
+        "large": "Duży tekst"
+      },
+      "rows": {
+        "theme": "Motyw",
+        "language": "Język interfejsu",
+        "provider": "Dostawca",
+        "model": "Model",
+        "restart": "Uruchom ponownie NanoBot",
+        "configPath": "Ścieżka do pliku konfiguracji",
+        "activePreset": "Aktywny preset",
+        "gateway": "Brama",
+        "restartState": "Stan ponownego uruchomienia",
+        "pendingChanges": "Oczekujące zmiany",
+        "currentModel": "Obecna konfiguracja",
+        "selectedPreset": "Wybrany preset",
+        "presetModel": "Model presetu",
+        "readingTextSize": "Rozmiar tekstu do czytania",
+        "activityMode": "Szczegóły aktywności agenta",
+        "fileEditDisplay": "Podgląd zmian w plikach",
+        "codeWrap": "Zawijanie wierszy kodu",
+        "brandLogos": "Logotypy dostawców",
+        "browserNotifications": "Powiadomienia przeglądarki",
+        "notificationSound": "Dźwięk po zakończeniu",
+        "maxResults": "Limit wyników",
+        "timeout": "Wyszukiwanie Timeout",
+        "jinaReader": "Jina czytelnik",
+        "imageGeneration": "Generowanie obrazów",
+        "imageProvider": "Dostawca",
+        "imageProviderStatus": "ustawienie statusu",
+        "imageProviderBase": "Usługa URL",
+        "imageModel": "Model generowania obrazów",
+        "defaultAspectRatio": "Podstawowe stosunki aspektów",
+        "defaultImageSize": "Podstawowe rozmiary",
+        "maxImagesPerTurn": "Limity obrazu",
+        "imageSaveDir": "Folder zapisu obrazów",
+        "timezone": "Strefa czasowa",
+        "workspacePath": "Ścieżka do obszaru roboczego",
+        "localServiceAccess": "Dostęp do usług lokalnych",
+        "webuiDefaultAccess": "Domyślny dostęp",
+        "cliAppsCatalog": "Katalog",
+        "cliAppsFilter": "Filtry",
+        "engine": "silnik",
+        "logs": "Logs",
+        "diagnostics": "Diagnoza",
+        "contextWindow": "Rozmiar okna kontekstu",
+        "transcription": "Rozpoznawanie mowy",
+        "transcriptionProvider": "Dostawca",
+        "transcriptionProviderStatus": "ustawienie statusu",
+        "transcriptionModel": "Model rozpoznawania mowy",
+        "transcriptionLanguage": "Język rozpoznawania mowy",
+        "voiceLimits": "granice"
+      },
+      "help": {
+        "theme": "Przejście między światłem a ciemnym wyglądem.",
+        "language": "Wybierz język interfejsu.",
+        "provider": "Wybierz dostawcę na nowe zapytania.",
+        "model": "Wybierz model dla tego przedstawienia.",
+        "configPath": "Plik konfiguracji używany przez bieżącą bramę.",
+        "currentModel": "Wykorzystywane do nowych odpowiedzi.",
+        "selectedModelProvider": "Zestaw według wybranego modelu.",
+        "selectedModelValue": "Zestaw według wybranego modelu.",
+        "selectedPreset": "Edit przechowywany w modelach.",
+        "presetModel": "Zmień model i dostawcę w Modele.",
+        "activityMode": "Wybierz sposób, w jaki szczegóły aktywności pojawiają się wstępnie.",
+        "fileEditDisplay": "Wyświetlanie liczb linii edycji lub rozszerzonych zmian wstępnie.",
+        "codeWrap": "Zawijaj długie wiersze kodu, aby ułatwić czytanie.",
+        "brandLogos": "Wyświetl logo dostawcy i aplikacji w ustawieniach.\n\nWyświetlanie dostawców stron trzecich i logów CLI w ustawieniach.",
+        "browserNotifications": "Otrzymuj powiadomienia o stanie zadań, podczas gdy ta strona znajduje się na tle.",
+        "notificationSound": "Graj w chime, kiedy kończy się odpowiedź, nawet w tle.",
+        "maxResults": "Maksymalne wyniki na wyszukiwanie.",
+        "timeout": "Maksymalne oczekiwanie na wyszukiwanie w sekundach.",
+        "jinaReader": "Prefer Jina Reader do czytania stron.\n\nUżyj Jina Reader, aby czytać strony internetowe, gdy są dostępne.",
+        "imageGeneration": "Ustaw dostawcę do generowania obrazów w czacie.\n\nTworzenie obrazów w czacie po utworzeniu dostawcy obrazów.",
+        "imageProvider": "Wybierz dostawcę obrazu.",
+        "imageProviderStatus": "Użyj zaufania przechowywane w dostawcach.",
+        "imageModel": "Wybierz model obrazu wspierany przez dostawcę.",
+        "defaultAspectRatio": "Wykorzystywane, gdy nie określono stosunku aspektowego.",
+        "defaultImageSize": "Podstawowy rozmiar obrazu, gdzie jest obsługiwany.\n\nWymagany rozmiar obrazu. dotyczy tylko dostawców, którzy obsługują tę opcję.",
+        "maxImagesPerTurn": "Maksymalna liczba zdjęć na prośbę.",
+        "timezone": "Wykorzystywane do harmonogramów i odpowiedź związana z czasem.",
+        "cliAppsCatalog": "Instalacja narzędzi CLI dla nanobotów; aplikacje desktopowe pozostają niezmienione.\n\nInstaluj narzędzia linii polecenia do użycia nanobotu. to nie instaluje ani nie zmienia odpowiednich aplikacji na pulpicie.",
+        "cliAppsFilter": "Szukaj według nazwy, kategorii lub zdolności.",
+        "localServiceAccess": "Polecenia powłoki w trybie „Pełny dostęp” mogą łączyć się z usługami na localhost.",
+        "webuiDefaultAccess": "Dotyczy czatów w WebUI, dla których nie ustawiono odrębnych uprawnień projektu.",
+        "securityManagedControls": "Sieci lokalne i prywatne są blokowane przez standard.\n\nZapytania internetowe blokują lokalne, prywatne i metadane adresy serwisowe, chyba że są wyraźnie dozwolone.",
+        "logs": "Otwórz folder dziennika silnika aplikacji desktopowej.",
+        "diagnostics": "Eksportuj raport, aby pomóc w diagnozowaniu problemów.",
+        "localServiceAccessNative": "Komandy Full Access Shell mogą dotrzeć do usług na tym Macie.\n\nUmożliwia pełny dostęp do poleceń Shell, aby uzyskać dostęp do usług na tym Macie.",
+        "webuiDefaultAccessNative": "Podstawowe do czatu na pulpicie bez zezwoleń na projekt.\n\nUżywane przez domowe czaty bez specjalnego zezwolenia projektu.",
+        "contextWindow": "Kontekst token budżetu dla tego modelu.",
+        "transcription": "Przeniesienie dźwięku najpierw; platformy czatu udostępniają te ustawienia.\n\nPrzed wysłaniem mikrofonu przesyłać wiadomości głosowe kanału czatu używa tych samych ustawień.",
+        "transcriptionProvider": "Użyj zaufania przechowywane w dostawcach.",
+        "transcriptionProviderStatus": "API Klucze są przechowywane w dostawcach.\n\nAPI Klucze pozostają pod dostawcami, a nie w ustawieniach transkrypcji.",
+        "transcriptionModel": "Użyj podanego lub wprowadź wymagany ID modelu.\n\nUtrzymuj standardowy model, chyba że Twój dostawca wymaga określonego identyfikatoru modelu.",
+        "transcriptionLanguage": "Kod językowy, taki jak ZH lub EN.\n\nOpcjonalny kod językowy, taki jak en dla angielskiego, zh dla chińskiego, ja dla japońskiego lub ko dla koreańskiego."
+      },
+      "timezone": {
+        "select": "Wybierz strefę czasu",
+        "search": "Wyszukiwanie czasu",
+        "empty": "Nie odpowiadają sezonom."
+      },
+      "cliApps": {
+        "statusInstalled": "App gotowy",
+        "test": "Test aplikacji",
+        "update": "Aktualizacja aplikacji",
+        "uninstall": "Uninstall aplikacji",
+        "install": "Instalacja aplikacji",
+        "readyStatus": "gotowy",
+        "readyTry": "Spróbuj @{{name}}",
+        "readyCopied": "Kopiowane",
+        "readyPrompt": "Zapytaj nanobot do użycia @{{name}} Dla tej misji.",
+        "openChat": "Otwarte czat",
+        "unavailable": "Niewystarczająca"
+      },
+      "about": {
+        "updateNotice": "Dostępna aktualizacja",
+        "viewUpdateDetails": "Zobacz szczegóły",
+        "updateNow": "Zaktualizuj",
+        "dismissUpdate": "Zamknij powiadomienie o aktualizacji",
+        "updateInstructions": "Zaktualizuj NanoBot na komputerze, na którym działa, używając pierwotnej metody instalacji. Ta strona niczego nie instaluje ani nie uruchamia ponownie.",
+        "installationGuide": "Instrukcja instalacji",
+        "documentation": "Dokumentacja",
+        "sourceCode": "Kod źródłowy",
+        "reportIssue": "Zgłoś problem",
+        "version": "Wersja i aktualizacje",
+        "checking": "Sprawdź...",
+        "checkForUpdates": "Sprawdź aktualizacje",
+        "upToDate": "Masz aktualną wersję",
+        "updateAvailable": "Dostępna wersja {{version}}"
+      },
+      "mcp": {
+        "allCategories": "Wszystkie kategorie",
+        "summary": "Włączone presety: {{installed}} z {{total}}",
+        "filterAll": "Wszystko",
+        "filterInstalled": "Włączone",
+        "filterNotInstalled": "Nie dopuszczają",
+        "searchPlaceholder": "Szukaj presetów MCP",
+        "moreOptions": "Dodaj MCP",
+        "moreOptionsSubtitle": "Podłącz własny serwer MCP lub zaimportuj jego konfigurację.",
+        "customTitle": "Customy MCP",
+        "customSubtitle": "Obsługuje stdio, HTTP i SSE.",
+        "customAction": "Customy",
+        "importAction": "Importowanie",
+        "serverName": "Nazwa serwera",
+        "serverUrl": "URL",
+        "transport": "Transporty",
+        "authentication": "autentyczność",
+        "authNone": "Żadne",
+        "authHeaders": "głowice",
+        "command": "dowód",
+        "args": "Argumenty (JSON)",
+        "headers": "Słynny (JSON)",
+        "oauthAfterSave": "Zapisz serwer, a następnie wybierz pozycję Połącz się, aby zarejestrować się.",
+        "headersHelp": "Wejdź do nagłówków wymaganych przez usługę.",
+        "env": "Zmiany środowiskowe (JSON)",
+        "timeout": "Call timeout (sekundy)",
+        "advancedOptions": "Zaawansowane opcje",
+        "hideAdvanced": "Ukryj zaawansowane opcje",
+        "saveCustom": "Zachowaj MCP Serwer",
+        "configImport": "Wprowadzenie mcp.json",
+        "importConfig": "Importowanie",
+        "restartRequired": "Nanoobot ponownie uruchomić, aby połączyć aktualizowane MCP narzędzia .",
+        "toolsFound": "{{count}} Narzędzia",
+        "loading": "ładowanie MCP Prezenty...",
+        "empty": "Nie MCP Przecież ten filtr jest zgodny z tym.",
+        "openDocs": "Otwarte dokony",
+        "test": "Testy",
+        "remove": "usunąć",
+        "enable": "umożliwia",
+        "enabled": "Włączone",
+        "setup": "łączą",
+        "configure": "łączą",
+        "reconnect": "ponowne połączenie",
+        "connectTitle": "łączą {{name}}",
+        "reconnectTitle": "ponowne połączenie {{name}}",
+        "actionsTitle": "Działania dla {{name}}",
+        "connectHint": "Wprowadź klucz serwisowy, a następnie przechowuj, aby umożliwić.",
+        "saveAndEnable": "Umożliwia usługi",
+        "updateSetup": "Aktualizacja Setup",
+        "configured": "Konfiguracja",
+        "keepExisting": "Pozostaw biały, aby zachować aktualną wartość",
+        "statusConfigured": "Konfiguracja",
+        "statusMissingCredentials": "Potrzebny klucz",
+        "connectingAccount": "łącząc {{name}}",
+        "connectingLabel": "Połączenie...",
+        "continueSignIn": "Kontynuuj podpis",
+        "preparingSignIn": "Przygotowanie bezpiecznego podpisania...",
+        "openSignInToContinue": "Otwórz stronę podpisów i kontynuuj.",
+        "finishSignInInBrowser": "Pełny wpis w oknie przeglądarki.",
+        "manualCallbackRequired": "Zakoń podpis, a następnie załóż zwrot URL w NanoBot.",
+        "manualCallbackHelp": "Po zatwierdzeniu dostępu, strona lokalhost nie zostanie załadowana URL Wpisz ją z paska adresowego i wpisz ją tutaj.",
+        "finishingConnection": "Zakończenie połączenia...",
+        "activatingTools": "Aktywacja narzędzi...",
+        "connected": "Źródło Źródło Źródło Źródło",
+        "connectionFailed": "Związek się nie powiodł.",
+        "connectionCancelled": "połączenie zostało anulowane.",
+        "reloadFailed": "Podpisany, ale nanobot nie mógł połączyć narzędzi. spróbuj ponownie uruchomić nanobot.",
+        "oauthFailed": "Nie można się połączyć. spróbuj ponownie zarejestrować.",
+        "statusMissingDependency": "Potrzebuje uzależnienia",
+        "statusComingSoon": "Wkrótce przyjdzie",
+        "comingSoon": "Wkrótce przyjdzie",
+        "statusNotInstalled": "Nie dopuszczają",
+        "manage": "Zarządzanie",
+        "manageTitle": "Zarządzanie {{name}}",
+        "fixConnection": "Ustawienie połączenia",
+        "overviewTab": "Przegląd",
+        "connectionTab": "łączność",
+        "manageTabs": "MCP Sekcje zarządzania",
+        "about": "o",
+        "statusLabel": "Status",
+        "transportLabel": "Transporty",
+        "endpointLabel": "końcowy punkt",
+        "toolPreview": "Narzędzia",
+        "noToolsAvailable": "Nie ma dostępnych narzędzi",
+        "loadingTools": "Narzędzia do ładowania...",
+        "searchTools": "Narzędzia wyszukiwania",
+        "searchToolsPlaceholder": "Narzędzia wyszukiwania",
+        "selectedCount": "Włączono: {{count}}",
+        "noMatchingTools": "Żadne narzędzia nie pasują do tego wyszukiwania.",
+        "applyChanges": "Zapisz zmiany",
+        "connectionDetails": "Szczegóły połączenia",
+        "credentials": "zaufania",
+        "none": "Żadne",
+        "dangerZone": "Usuń połączenie",
+        "toolScope": "Narzędzia",
+        "allTools": "Umożliwia wszystko",
+        "noTools": "Wszyscy odłączają",
+        "reloadTools": "Narzędzia odświeżające",
+        "presetDescriptions": {
+          "browserbase": "Automatyczne przeglądarki cloud.",
+          "playwright": "Sprawdź i automatyzuj lokalne przeglądarki.",
+          "context7": "Uzyskaj aktualne dokumenty biblioteczne i przykłady kodów.",
+          "firecrawl": "Wyszukiwanie, przeglądanie i ekstrakcja treści internetowych.",
+          "parallel-search": "Przeglądaj stronę internetową i przeczytaj odpowiednie strony.",
+          "exa": "Przeglądaj stronę internetową i wyciągnij tekst strony.",
+          "microsoft-learn": "Przeglądaj i czytaj dokumentację Microsoft.",
+          "aws-docs": "Szukaj dokumentów AWS i przewodników serwisowych.",
+          "brave-search": "Wyszukiwanie stron internetowych, wiadomości, obrazy, filmy i lokalne wyniki.",
+          "postman": "Zarządzaj APIs, kolekcjami i przestrzeniami roboczymi.",
+          "figma": "Przeczytaj projekty za pośrednictwem lokalnego trybu Dev.",
+          "xmind": "Stwórz, czytaj i edytuj mapy w chmurze.",
+          "notion": "Przeczytaj i aktualizuj swój obszar roboczy.",
+          "linear": "Znajdź i zarządzaj problemami, projektami i komentarzami.",
+          "github": "Zarządzanie magazynami, problemami i PR.",
+          "supabase": "Widok i zarządzanie projektami."
+        },
+        "toolsFound_one": "{{count}} narzędzie",
+        "toolsFound_other": "{{count}} narzędzi",
+        "toolsFound_few": "{{count}} narzędzia",
+        "toolsFound_many": "{{count}} narzędzi"
+      },
+      "values": {
+        "light": "Jasny",
+        "dark": "Ciemny",
+        "notAvailable": "Nie dostępny",
+        "enabled": "Włączone",
+        "disabled": "Wyłączone",
+        "restartPending": "Odtwarzanie pending",
+        "ready": "gotowy",
+        "privateEngine": "silnik prywatny",
+        "unixSocket": "Socket Unix",
+        "defaultWorkspace": "Domyślny obszar roboczy",
+        "auto": "Auto",
+        "default": "Podstawowe",
+        "expanded": "Rozwinięte",
+        "summary": "Podsumowanie",
+        "diff": "Zmiany",
+        "collapsedDiff": "Zwinięte zmiany",
+        "on": "Wł.",
+        "off": "Wył.",
+        "defaultPermission": "Podstawowe zezwolenie",
+        "fullAccess": "Pełny dostęp",
+        "configured": "Skonfigurowane",
+        "notConfigured": "Nieskonfigurowane",
+        "pending": "wstrząsając",
+        "restartingEngine": "ponowne rozpoczęcie",
+        "checking": "Sprawdzanie",
+        "running": "bieganie",
+        "needsSetup": "Potrzebne ustawienia"
+      },
+      "status": {
+        "loading": "Wczytywanie ustawień…",
+        "loadError": "Nie udało się wczytać ustawień",
+        "unsaved": "Są niezapisane zmiany.",
+        "upToDate": "Ustawienia są aktualne.",
+        "savedRestart": "Zapisano. Uruchom ponownie NanoBot, aby zastosować zmiany.",
+        "restartAfterSaving": "Zapisz zmiany, a następnie ponownie uruchomić nanobot do ich zastosowania.",
+        "savedRestartApply": "Zapisano. Zastosowanie zmian wymaga ponownego uruchomienia.",
+        "imageProviderRestart": "Ustawienia obrazu zostały zapisane. ponownie uruchomić, aby zastosować zmiany.",
+        "hostRestartAfterSaving": "Zapisz zmiany i nanobot ponownie uruchomi silnik.",
+        "hostRestartPending": "Ustawienia zapisane. czekając na ponowne uruchomienie silnika.",
+        "hostApiUnavailable": "Działania te są dostępne tylko w aplikacji desktopowej.",
+        "logsOpened": "Otwarto folder dzienników.",
+        "logsOpenFailed": "Nie udało się otworzyć folderu dzienników.",
+        "diagnosticsExported": "Raport diagnostyczny zapisano w {{path}}.",
+        "diagnosticsExportFailed": "Nie udało się wyeksportować raportu diagnostycznego."
+      },
+      "actions": {
+        "save": "Zapisz",
+        "saving": "Zapisywanie…",
+        "saveOrder": "Zapisz kolejność",
+        "savePreset": "Zapisz",
+        "edit": "Edytuj",
+        "delete": "Usuń",
+        "deleting": "Usunięcie...",
+        "cancel": "Anuluj",
+        "dismiss": "Zamknij",
+        "open": "Otwórz",
+        "export": "Eksportuj",
+        "opening": "Otwarcie...",
+        "exporting": "Eksportowanie..."
+      },
+      "byok": {
+        "description": "Dodaj certyfikaty dostawcy dla modelowych preceptów.",
+        "configured": "Konfiguracja",
+        "notConfigured": "niekonfigurowane",
+        "configuredSection": "Konfiguracja",
+        "notConfiguredSection": "niekonfigurowane",
+        "showMore": "pokazy {{count}} Więcej",
+        "showLess": "Wyświetla mniej",
+        "apiKey": "API Klucz",
+        "apiBase": "API URL",
+        "apiKeyPlaceholder": "Wejście API Klucz",
+        "apiKeyConfiguredPlaceholder": "Pozostaw biały, aby zachować aktualny klucz",
+        "configuredKeyHint": "Konfigurowany klucz",
+        "apiBasePlaceholder": "Wykorzystanie dostawcy default",
+        "apiKeyRequired": "API Klucz jest wymagany do konfiguracji tego dostawcy.",
+        "showApiKey": "pokazy API Klucz",
+        "hideApiKey": "ukryte API Klucz",
+        "noConfiguredProviders": "Brak skonfigurowanych dostawców",
+        "configureFirst": "Najpierw ustaw dostawcę w dostawcach.",
+        "openByok": "Konfiguracja dostawców",
+        "tabs": {
+          "ariaLabel": "Typ zaufania",
+          "llm": "LLM",
+          "webSearch": "WEB wyszukiwanie"
+        },
+        "webSearch": {
+          "provider": "Dostawca wyszukiwania",
+          "providerHelp": "Wybierz usługę wyszukiwania internetowego.",
+          "selectProvider": "Wybierz dostawcę",
+          "credentials": "zaufania",
+          "noCredentialRequired": "Nie wymagane klucze",
+          "noCredentialHelp": "DuckDuckGo działa bez uratowania API Klucz →",
+          "apiKeyHelp": "Klucz jest ukryty po oszczędzeniu.",
+          "baseUrl": "bazy URL",
+          "baseUrlHelp": "Wejdź do instancji SearXNG URL.",
+          "baseUrlPlaceholder": "https://search.example.com",
+          "apiKeyRequired": "API Klucz jest wymagany dla tego dostawcy wyszukiwania.",
+          "baseUrlRequired": "bazy URL Wymagane jest dla SearXNG.",
+          "missingCredential": "Dodaj wymagane potwierdzenie przed oszczędzaniem.",
+          "saveHint": "Zmiany mają zastosowanie do nowych zapytania wyszukiwania w Internecie."
+        }
+      },
+      "overview": {
+        "model": "Bieżący model",
+        "providers": "Dostawcy",
+        "configuredCount": "Skonfigurowano: {{count}}",
+        "totalProviders": "Dostępnych: {{count}}",
+        "webSearch": "Wyszukiwanie w internecie",
+        "imageGeneration": "Generowanie obrazów",
+        "voiceInput": "Rozpoznawanie mowy",
+        "workspace": "Obszar roboczy"
+      },
+      "usage": {
+        "shortTitle": "Zużycie tokenów",
+        "viewDetails": "Zobacz szczegóły",
+        "cacheHitRate": "Odsetek trafień w pamięć podręczną",
+        "cacheRateHelp": "Obliczenie pomija tokeny wejściowe o nieznanym stanie pamięci podręcznej.",
+        "dailyTrend": "Tokeny według dni",
+        "bySource": "Zużycie według źródeł",
+        "modelTrend": "Zużycie według modeli w czasie",
+        "modelsUnavailable": "Brak danych dla poszczególnych modeli.",
+        "otherModels": "Inne lub nieznane modele",
+        "unclassified": "Bez kategorii",
+        "unavailable": "Dane o zużyciu są niedostępne.",
+        "noActivity": "W ciągu ostatnich 30 dni nie zużyto żadnych tokenów.",
+        "cachedInput": "Tokeny wejściowe z pamięci podręcznej",
+        "cacheMiss": "Tokeny wejściowe bez trafienia w pamięć podręczną",
+        "cacheUnknown": "Nieznany stan pamięci podręcznej",
+        "outputTokens": "Tokeny wyjściowe",
+        "otherTokens": "Pozostałe tokeny",
+        "totalTokens": "Łączna liczba tokenów",
+        "requests": "Żądania",
+        "cellTitle": "{{date}}: tokeny — {{tokens}}, żądania — {{requests}}",
+        "sources": {
+          "user": "Czat",
+          "api": "API",
+          "cron": "Automatyzacje",
+          "dream": "Pamięć",
+          "system": "Wywołania pomocnicze"
+        },
+        "systemHelp": "Obejmuje zadania wewnętrzne i wywołania bez zapisanego źródła."
+      },
+      "providers": {
+        "manageProviders": "Zarządzaj dostawcami",
+        "configureProvider": "Skonfiguruj {{provider}}…",
+        "sharedProviderHelp": "Zmiany dotyczą wszystkich presetów korzystających z tego dostawcy.",
+        "parameterCount": "Wstępy : {{count}}",
+        "useProviderSettings": "Użyj ustawień dostawcy",
+        "applyToDraft": "Zastosuj w presecie",
+        "draftHint": "Zapisz nowy preset, aby zastosować ustawienia.",
+        "invalidObject": "Wejdź A JSON Obiekt, na przykład: {\"klucz\": \"wartość\"}",
+        "stringValuesRequired": "Użyj wartości tekstowych dla nagłówków i parametrów zapytania.",
+        "maskedSecretMissing": "Nie ma tajemnicy, która odpowiada tej masce.Wprowadź wartość rzeczywistą lub usunąć wpis.",
+        "providerGroupOAuth": "OAUT",
+        "providerGroupApiKey": "API Klucz",
+        "providerGroupLocal": "Dostawcy lokalni",
+        "title": "dostawcy",
+        "searchPlaceholder": "Dostawcy wyszukiwania",
+        "noMatches": "Żaden dostawca nie pasuje do tego wyszukiwania.",
+        "addOwnProvider": "Dodaj dostawcę",
+        "addProvider": "Dodaj dostawcę",
+        "backToProviders": "Powrót do dostawców",
+        "customProvider": "Customy",
+        "customProviderName": "Nazwa",
+        "customProviderNamePlaceholder": "Mój model dostawca",
+        "saveProvider": "Oszczędzaj dostawcę",
+        "advancedOptions": "Zaawansowane opcje",
+        "saveAdvancedBeforeSignIn": "Zapisz zaawansowane zmiany przed podpisaniem.",
+        "supportedAPIs": "Wspierane APIs",
+        "supportedAPIsDescription": "Wybierz APIs obsługiwane przez Twoją obsługę.Prezety mogą korzystać tylko z tych APIs; sprawdź dokumentację usługi, jeśli nie jest pewna.",
+        "defaultAPI": "Podstawowe API",
+        "defaultAPIDescription": "Przecież to auto jest używane APIPrzedstawiciele mogą wybrać inną API z listy wspieranej.",
+        "declareAPIs": "Wsparcie APIs",
+        "openaiDefaultAPIDescription": "Ustaw default API Auto tutaj następuje znane zasady modelu. indywidualne precyzyjny może przewyższyć ten wybór.",
+        "thinkingStyle": "Formaty uzasadnione",
+        "region": "Region",
+        "profile": "Profil AWS",
+        "extraHeaders": "głowice",
+        "extraBody": "parametry ciała",
+        "extraQuery": "Parametry Query",
+        "capabilityFastMode": "Szybka moda",
+        "capabilityFastModeHelp": "Szybsze reakcje, zwiększone wykorzystanie.",
+        "capabilityXSearch": "X Wyszukiwanie",
+        "capabilityXSearchHelp": "Wspierane modele Grok mogą wyszukać X.\n\nPozwól wspierane modele Grok korzystać z xAI-hosted X Search. W czacie pojawia się aktywność wyszukiwania.",
+        "capabilityOpenAISearch": "OpenAI WEB wyszukiwanie",
+        "capabilityOpenAISearchHelp": "Wspierane modele mogą wyszukiwać stronę internetową.\n\nOdpowiedzi kompatybilne API modele do wyszukiwania w Internecie. aktywność wyszukiwania pojawia się w czacie."
+      },
+      "legal": {
+        "thirdPartyBrands": "Nazwy produktów, logotypy i marki należą do ich właścicieli. Służą do identyfikacji i nie oznaczają poparcia z ich strony."
+      },
+      "image": {
+        "imagesApiHint": "Użyjmy OpenAI Zdjęcia API W związku z tym URLSprawdź, czy punkt końcowy obsługuje generację obrazu.",
+        "requestOverridesHint": "Tylko dla obrazów. pozostawić pola puste do korzystania z ustawień dostawcy. Zmiana dostawcy wyczyści te wartości.",
+        "selectProvider": "Wybierz dostawcę",
+        "selectAspect": "Wybierz proporcje obrazu",
+        "selectSize": "Wybierz rozmiar",
+        "selectModel": "Wybierz model obrazów",
+        "searchOrTypeModel": "Wyszukaj model lub wpisz jego ID",
+        "typeModelId": "Wpisz identyfikator modelu obsługiwanego przez tego dostawcę.",
+        "configureProvider": "Konfiguracja dostawcy",
+        "missingCredential": "Skonfiguruj dostawcę przed włączeniem generowania obrazów."
+      },
+      "capabilities": {
+        "providerSupport": "Zależności dostawcy",
+        "providerInstallOnSave": "Wymagane pakiety zostaną zainstalowane automatycznie po zapisaniu dostawcy.",
+        "searchSupport": "Zależności wyszukiwania",
+        "searchInstallOnSave": "Wymagane pakiety Olostep zostaną zainstalowane automatycznie po zapisaniu.",
+        "installing": "Instalowanie wymaganych pakietów…"
+      },
+      "api": {
+        "title": "Serwer API",
+        "openaiCompatible": "API zgodne z OpenAI",
+        "description": "Połącz się z NanoBot przez API zgodne z OpenAI.",
+        "start": "Uruchom serwer API",
+        "starting": "Uruchamianie…",
+        "stop": "Zatrzymaj",
+        "stopping": "Zatrzymywanie…",
+        "access": "Dostęp",
+        "thisDevice": "To urządzenie",
+        "localNetwork": "Sieć lokalna",
+        "localHelp": "Połączyć się może tylko to urządzenie.",
+        "networkHelp": "Dostęp z sieci lokalnej wymaga klucza API.\n\nPo ustawieniu klucza inne urządzenia będą mogły się połączyć.",
+        "port": "Port",
+        "portHelp": "Lokalny port usługi API.",
+        "apiKey": "Klucz API",
+        "apiKeyHelp": "Przekaż klucz jako token Bearer w nagłówku Authorization.",
+        "apiKeyRequired": "Ustaw klucz API przed udostępnieniem serwera w sieci lokalnej.",
+        "apiKeyPlaceholder": "Wpisz klucz API",
+        "autoInstall": "Wymagane pakiety zostaną zainstalowane automatycznie przy uruchomieniu serwera."
+      },
+      "observability": {
+        "title": "Śledzenie wykonania",
+        "configured": "Wyświetlacze są dostępne dla nanobotów.",
+        "environment": "Ustaw LANGFUSE_SECRET_KEY i LANGFUSE_PUBLIC_KEY, a następnie ponownie uruchomić nanobot.",
+        "enable": "Włącz śledzenie"
+      },
+      "apps": {
+        "description": "Podłączaj narzędzia i wywołuj je na czacie za pomocą @.",
+        "cliLabel": "aplikacja",
+        "mcpLabel": "MCP",
+        "channelLabel": "kanał",
+        "featureLabel": "Funkcja",
+        "filterAll": "gotowy",
+        "filterPlugins": "Pluginy",
+        "filterCli": "Aplikacje",
+        "filterMcp": "MCP",
+        "enabledSummary": "{{count}} gotowy",
+        "searchPlaceholder": "Szukaj narzędzi",
+        "featured": "Narzędzia",
+        "mcpTools": "MCP Narzędzia",
+        "loading": "Pobieranie aplikacji...",
+        "empty": "Żadne narzędzia nie pasują do Twojej wyszukiwania.",
+        "emptyApps": "Nie ma dostępnych aplikacji.",
+        "emptyIntegrations": "Nie MCP Dostępne narzędzia",
+        "emptyReady": "Nie ma jeszcze gotowych narzędzi.",
+        "clearSearch": "jasne wyszukiwanie",
+        "browseApps": "Browse aplikacje",
+        "browseIntegrations": "Browse MCP Narzędzia",
+        "emptyIntegrationsHint": "Dodaj swój custom MCP Serwer poniżej.",
+        "restartRequired": "Nanoobot ponownie uruchamia się, aby zastosować aktualizowane aplikacje i MCP narzędzia ."
+      },
+      "channels": {
+        "description": "Podłącz komunikatory, pocztę e-mail i WebUI.",
+        "searchPlaceholder": "Szukaj kanałów",
+        "backToChannels": "Wszystkie kanały",
+        "catalog": "kanały",
+        "loading": "Kanały ładowania...",
+        "empty": "Brak kanałów pasujących do filtra.",
+        "restartRequired": "Uruchom ponownie NanoBot, aby zastosować zmiany kanałów.",
+        "restartBeforeInstall": "Następnie ponownie uruchomić nanobot przed zainstalowaniem innego kanału.",
+        "requires": "Wymagane jest: {{requirements}}",
+        "setUp": "ustawienie",
+        "setupGuide": "Instalacja przewodnik",
+        "configKeys": "Konfiguracja kluczy",
+        "enable": "Włącz kanał",
+        "disable": "Wyłącz kanał",
+        "needsConfig": "Potrzebne ustawienia",
+        "connect": "łączą",
+        "reconnect": "ponowne połączenie",
+        "advanced": "zaawansowany",
+        "checkAndEnable": "Umożliwia kanał",
+        "checkConnection": "Sprawdź połączenie",
+        "connectionChecks": "Kontrola połączenia",
+        "open": "Otwarte",
+        "checkedAndEnabled": "sprawdzone i dopuszczone.",
+        "checking": "Sprawdź...",
+        "help": "Pomoc",
+        "checkOnly": "Sprawdź",
+        "commandCopied": "Komendy są kopiowane.",
+        "commandCopyFailed": "Nie można kopiować polecenia.",
+        "configuredInstances": "{{count}} Konfigurowane instancje",
+        "connectPreview": "Wykonaj polecenie poniżej w terminalu, aby połączyć się.",
+        "copyCommand": "Kopiowanie polecenia",
+        "filterAll": "Wszystko",
+        "filterOff": "Nie biegać",
+        "filterOn": "bieganie",
+        "helperCopied": "{{name}} i kopiowane .",
+        "helperCopyFailed": "Nie można kopiować {{name}}.",
+        "hideSecret": "ukryć tajemnicę",
+        "instanceConfigured": "Konfiguracja",
+        "instanceNeedsSetup": "Potrzebne ustawienia",
+        "runtimeFailed": "Niepowodzenie",
+        "runtimeStarting": "Rozpoczęcie",
+        "runtimeStopped": "Nie biegać",
+        "managedByWebui": "Zarządzane przez WebUI",
+        "optional": "Opcjonalne",
+        "providerPreset": "Dostawca",
+        "requiredSetup": "Potrzebna instalacja",
+        "savedSecret": "Zbawił",
+        "savedSecretPlaceholder": "Zbawione tajemnice",
+        "savedSettings": "Ustawienia zostały uratowane.",
+        "saveSettings": "Zostaw ustawienia",
+        "selectChannel": "widok {{name}} Ustawienia",
+        "showSecret": "Pokazuje tajemnicę",
+        "toggleChannel": "{{name}} kanał",
+        "toggleInstance": "{{name}} instancja",
+        "validationFailed": "Sprawdź wymagane ustawienia przed uruchomieniem.",
+        "completeSetupToEnable": "Wypełnij wymagane ustawienia poniżej, a następnie nanobot może włączyć ten kanał.",
+        "chooseCredentialMethod": "Metoda uwierzytelniania",
+        "or": "lub",
+        "fieldRequired": "Potrzebna jest kompletna instalacja.",
+        "secretWillBeRemoved": "zostanie usunięty",
+        "keepSavedSecret": "Utrzymuj zaufanie",
+        "removeSavedSecret": "Usuwanie kredytów",
+        "sections": {
+          "account": "Konto",
+          "credentials": "zaufania",
+          "connection": "łączność",
+          "access": "Dostęp",
+          "behavior": "Zachowanie",
+          "security": "Bezpieczeństwo"
+        },
+        "validation": {
+          "connected": "Połączone",
+          "configured": "Nie sprawdzone",
+          "needs_setup": "Potrzebne ustawienia",
+          "invalid": "Związek nie powiązany",
+          "unsupported": "ręczne ustawienie"
+        },
+        "configuredInstances_one": "{{count}} skonfigurowana instancja",
+        "configuredInstances_other": "{{count}} skonfigurowanych instancji",
+        "validationMessages": {
+          "connected": "Połączenie jest sprawdzone.",
+          "unverified": "Połączenie nie jest sprawdzone.",
+          "missing": "Wypełnij wymagane pola.",
+          "invalid": "Kontrola połączenia nie powiodła się.",
+          "unsupported": "Testy połączenia nie są jeszcze obsługiwane dla tego kanału.",
+          "present": "Wypełnione w",
+          "required": "Potrzebne",
+          "manual": "Testy połączenia nie są jeszcze obsługiwane dla tego kanału."
+        },
+        "search": "Kanały wyszukiwania",
+        "filterEnabled": "Włączone",
+        "noResults": "Nie dopasowuje kanałów",
+        "install": "Instalacja",
+        "installChannel": "Instalacja {{name}}",
+        "noInstallNeeded": "Nie potrzebna instalacja",
+        "installNeeded": "Wymaga uzależnienia",
+        "configuredInstances_few": "{{count}} skonfigurowane instancje",
+        "configuredInstances_many": "{{count}} skonfigurowanych instancji"
+      },
+      "nanobotFeatures": {
+        "enabled": "Włączone",
+        "enable": "umożliwia",
+        "disable": "Niezdolne",
+        "ready": "gotowy",
+        "missingDependency": "brak wsparcia",
+        "installSupport": "Instalacja wsparcia",
+        "installConfirmTitle": "Instalacja wsparcia dla {{name}}?",
+        "installConfirmDescription": "Instalacja uzależnień i umożliwienie {{name}}.",
+        "installOnlyConfirmDescription": "Instaluj pakiety wsparcia, a następnie połączyć.\n\nNanoBot zainstalował {{name}} Potrzebne. można go podłączyć po instalacji.",
+        "installConfirmAction": "Instalacja i umożliwienie",
+        "installOnlyConfirmAction": "Instalacja wsparcia",
+        "websocketRequired": "Wymagane dla WebUI",
+        "channelDisabled": "Kanał jest wyłączony",
+        "notEnabled": "Nie dopuszczają"
+      },
+      "automations": {
+        "chat": {
+          "changeBack": "Zmień się z powrotem »{{chat}}”",
+          "editInstructions": "Edit instrukcje",
+          "editInstructionsHint": "Te edycje są przechowywane wraz z zmianą czatu.",
+          "saveAndChange": "Oszczędzaj i zmieniaj",
+          "conflict": "Zadanie zmieniło się gdzie indziej. Twój projekt jest utrzymywany. ponownie otworzyć zadania, aby przeglądać najnowsze ustawienia.",
+          "unavailable": "Ten czat nie jest już dostępny w tym samym miejscu pracy i trybie dostępu.",
+          "schedulerBusy": "Zadanie jest w toku lub w toku. poczekaj, aż się skończy, a następnie spróbuj ponownie.",
+          "label": "Rozpoczęcie w czacie",
+          "new": "Zmiana do",
+          "current": "Aktualny czat",
+          "web": "Web czat",
+          "change": "Zmiana czatu",
+          "previous": "Teraz",
+          "hint": "Przejdź tutaj i przesyłaj wyniki tutaj pod standardem.",
+          "effect": "Od następnego rzędu, użyj wiadomości nowego czatu i odpowiedz tam.",
+          "message": "Instrukcje zadań",
+          "review": "Sprawdź wszystkich odbiorców w instrukcjach. zmiana czatu nie zmienia ich. Ludzie w nowym czacie mogą zobaczyć zadania i jego wyniki.",
+          "history": "Stare wiadomości pozostają umieszczone; harmonogram pozostaje niezmieniony.",
+          "busy": "Nie można zmienić, gdy ta zadania jest w toku lub w toku.",
+          "saved": "Zmiana do »{{chat}}„Wydaje się, że jest to stosowanie od następnego rzędu.",
+          "failed": "Zmiany nie potwierdzają, projekt jest utrzymywany.",
+          "retry": "Zatrzymaj ładowarki",
+          "confirm": "Potwierdzenie zmiany",
+          "saving": "Zmiana...",
+          "available": "Aby dodać czat, nanobot najpierw wysyła wiadomość. tylko podłączone czaty z tym samym obszarem roboczym i trybem dostępu są wymienione."
+        },
+        "taskInfo": "Informacje zadań",
+        "runDetails": {
+          "loading": "Odpowiedź ładowania...",
+          "loadError": "Nie mogłam obciążać odpowiedzi.",
+          "retry": "Powrót",
+          "emptyOutput": "Nie powstała żadna odpowiedź.",
+          "result": "Wynik",
+          "duration": "Długość",
+          "noOutput": "Ten rekord nie zawiera tekstu odpowiedzi."
+        },
+        "create": "Nowe zadanie",
+        "createPrompt": "Co NanoBot ma zautomatyzować?",
+        "createInput": "Opisz zadanie do zautomatyzowania",
+        "errors": {
+          "legacyMissingDestination": "Ta starsza automatyzacja brakuje jej celu dostawy. odtworzyć ją z powiązanego czatu, aby kontynuować."
+        },
+        "calendar": {
+          "previousMonth": "W zeszłym miesiącu",
+          "nextMonth": "Następny miesiąc",
+          "today": "Dziś",
+          "planned": "Zaplanowane",
+          "recorded": "Zapisane",
+          "more": "+{{count}} Więcej",
+          "less": "Wyświetl mniej",
+          "noEntries": "W tym miesiącu nie biegamy."
+        },
+        "yourTasks": "Moje zadania",
+        "systemTasks": "Zadania systemowe",
+        "views": {
+          "label": "Wizja zadania",
+          "tasks": "zadania",
+          "calendar": "Kalendarz"
+        },
+        "filter": "Filtry",
+        "filteredBy": "Filtrowanie : {{status}}",
+        "commandCondition": "Wyzwalanie poleceniem",
+        "instructions": "Instrukcje zadań",
+        "done": "Done",
+        "moreDetails": "Więcej szczegółów",
+        "moreActions": "Więcej działań",
+        "neverRun": "Jeszcze nie uruchomiono",
+        "skipped": "Skokowane",
+        "oneShotHint": "Wyjątki po biegu",
+        "filters": {
+          "all": "Wszystko",
+          "active": "Aktywny",
+          "paused": "Wyłączone",
+          "failed": "Potrzebuje uwagi",
+          "system": "System"
+        },
+        "sort": {
+          "next": "Następny Run",
+          "last": "Ostatni run",
+          "updated": "Aktualizacja",
+          "name": "Nazwa"
+        },
+        "queue": "Kwoje",
+        "loading": "Automatyzacja ładowania...",
+        "noMatches": "Żadne automaty nie odpowiadają temu widoku.",
+        "empty": "Nie ma jeszcze automatyzacji.",
+        "emptyHint": "Powiedz nanobotowi, co robić na harmonogramie.",
+        "emptyAction": "Otwórz czat",
+        "clearFilters": "Czyste filtry",
+        "oneShot": "Jednorazowy",
+        "systemTask": "Automatyzacja zarządzana systemem",
+        "localTrigger": "CLI trigger",
+        "labels": {
+          "schedule": "harmonogram",
+          "next": "Następny",
+          "origin": "Źródło: Linked Chat",
+          "created": "Stworzone",
+          "updated": "Aktualizacja"
+        },
+        "runNow": "biegać teraz",
+        "pause": "Niezdolne",
+        "resume": "umożliwia",
+        "edit": "Edycja",
+        "delete": "usunięte",
+        "protected": "Ochrona",
+        "editTitle": "Edit zadań",
+        "save": "Zachowaj",
+        "commandCopied": "Kopiowane",
+        "copyCommand": "Kopia",
+        "deleteTitle": "Usuń automatyzację",
+        "deleteDescription": "Usuń zadania; trzymaj historię czatu.\n\nUsuń automatyzację »{{name}}Istniejące wiadomości czatu zostaną zapisane.",
+        "cancel": "anulowanie",
+        "status": {
+          "system": "System",
+          "running": "biegać teraz",
+          "paused": "Wyłączone",
+          "failed": "Niepowodzenie",
+          "completed": "zakończone",
+          "noSchedule": "Nie ma harmonogramu",
+          "active": "Aktywny"
+        },
+        "origin": {
+          "system": "System",
+          "unknown": "Bez linków czatu"
+        },
+        "channels": {
+          "api": "API",
+          "cli": "CLI"
+        },
+        "schedule": {
+          "weeklyAt": "Każdy {{day}} w {{time}}",
+          "at": "w {{time}}",
+          "every": "Każdy {{duration}}",
+          "cron": "Krona {{expr}}",
+          "cronWithTz": "Krona {{expr}} ({{tz}})",
+          "withTz": "{{summary}} ({{tz}})",
+          "dailyAt": "Codziennie w {{time}}",
+          "monthlyAt": "Miesięczny w ciągu dnia {{day}} w {{time}}",
+          "weekdaysAt": "Tydzień w {{time}}",
+          "hourlyAt": "Zegarek w:{{minute}}",
+          "hourlyWindow": "Zegarek {{start}}-{{end}} w :{{minute}}",
+          "local": "Lokalne triggery",
+          "custom": "indywidualny harmonogram"
+        },
+        "next": {
+          "paused": "Wyłączone",
+          "pending": "biegać teraz",
+          "local": "W oczekiwaniu na trigger",
+          "none": "Następny RUN"
+        },
+        "message": {
+          "showMore": "Pokaż pełną wiadomość",
+          "showLess": "Wyświetl mniej"
+        },
+        "fields": {
+          "name": "Nazwa",
+          "message": "wiadomość",
+          "command": "dowód",
+          "scheduleType": "Typ harmonogramu",
+          "every": "Każdy",
+          "unit": "Jednostka",
+          "cronExpression": "Cronowe wyrażenie",
+          "timezone": "czasowość",
+          "runAt": "biegać na",
+          "runDate": "Dane biegania",
+          "runTime": "Czas biegania",
+          "chooseDate": "Wybierz datę"
+        },
+        "scheduleTypes": {
+          "every": "Interwał",
+          "cron": "Krona",
+          "at": "Kiedyś"
+        },
+        "everyUnits": {
+          "second": "sekundy",
+          "minute": "minuty",
+          "hour": "godziny",
+          "day": "Dni"
+        },
+        "validation": {
+          "nameRequired": "Wprowadź nazwę zadania.",
+          "messageRequired": "Wprowadź wiadomość zadań.",
+          "intervalRequired": "Wprowadź pozytywną liczbę całościową dla intervalu.",
+          "cronRequired": "Wprowadź wyrażenie Cron.",
+          "timeRequired": "Wybierz czas bieżącego.",
+          "futureRequired": "Wybierz czas w przyszłości."
+        }
+      },
+      "oauth": {
+        "deviceCode": "kod urządzenia",
+        "deviceCodeHelp": "Kopiuj ten kod i wprowadź go do GitHubOkno to będzie aktualizowane automatycznie po udzieleniu zezwolenia.",
+        "waitingForDeviceApproval": "W oczekiwaniu na GitHub Autoryzacja...",
+        "openGitHub": "Otwarte GitHub",
+        "authentication": "OAUT podpisuje",
+        "signIn": "Zarejestruj się",
+        "signingIn": "Podpisanie w...",
+        "signInAgain": "Podpisz ponownie",
+        "signOut": "Podpisuj się",
+        "signedInAs": "Podpisane w jak {{account}}",
+        "signInHelp": "Zarejestruj się na tym urządzeniu; nie API Klucz jest przechowywany w konfiguracji.",
+        "remoteSignInHelp": "Wybierz Zaloguj się, aby otworzyć xAI na komputerze, a następnie wklej kod upoważnienia wyświetlany po zalogowaniu się.",
+        "codexRemoteSignInHelp": "Zaloguj się w tym przeglądarce, a następnie wpisz pełny lokalhost callback URL Wróć do Nanobot.",
+        "signInRequired": "Zarejestruj wymagane",
+        "signInBeforeSaving": "Zarejestruj się przed oszczędzaniem tego dostawcę w przedstawieniu.",
+        "signedIn": "Podpisane w",
+        "notSignedIn": "Nie podpisano w",
+        "localCodeHelp": "Jeśli nanobot nie łączy się automatycznie, wpisz poniższy kod zezwolenia.",
+        "remoteCodeHelp": "Wybierz Zaloguj się, aby otworzyć xAI na komputerze. po zarejestrowaniu wpisz kod zezwolenia wyświetlony przez xAI poniżej.",
+        "localCallbackHelp": "Zakoń podpis przy użyciu przeglądarki.Jeśli nanobot nie łączy się automatycznie, skopiuj pełny URL z paska adresowego strony lokalhost – nawet jeśli strona nie może być ładowana – pasz go poniżej, a następnie wybierz pozycję „Zakoń wpis”.",
+        "remoteCallbackHelp": "Otwórz ChatGPT w tym przeglądarce i zakończenie rejestracji. na stronie lokalhost, skopiować pełną URL z paska adresowego – nawet jeśli strona nie może być ładowana – pasuje go poniżej, a następnie wybierz pozycję „Zakoń rejestrację”.",
+        "authorizationCode": "Kod autoryzacji",
+        "callbackUrl": "Callback URL",
+        "callbackUrlPlaceholder": "Zrób pełny callback URL Tutaj",
+        "openChatGPT": "Otwarte ChatGPT",
+        "pasteCallbackToContinue": "Zatrzymaj callback URL aby kontynuować.",
+        "waitingForCallback": "W oczekiwaniu na zakończenie...",
+        "finishSignIn": "Zakończenie podpisania"
+      },
+      "skills": {
+        "description": "Wybierz umiejętności dostępne na czacie.",
+        "views": "Umiejętności poglądów",
+        "installedTab": "Zainstalowane",
+        "discoverTab": "Odkrywaj",
+        "customGroup": "Customy",
+        "builtinGroup": "Wbudowany",
+        "otherGroup": "Inne",
+        "searchInstalled": "Szukaj zainstalowanych umiejętności",
+        "filterAll": "Wszystko",
+        "filterEnabled": "Włączone",
+        "filterDisabled": "Wyłączone",
+        "noMatching": "Nie znaleziono pasujących umiejętności.",
+        "loading": "Umiejętności ładowania...",
+        "catalogLoadFailed": "Nie mogłabym obciążać umiejętności.",
+        "retry": "Powrót",
+        "statusDisabled": "Wyłączone",
+        "statusEnabled": "Włączone",
+        "statusNeedsSetup": "Potrzebne ustawienia",
+        "showLess": "Wyświetl mniej",
+        "showMore": "Pokaż więcej",
+        "enabledControl": "Wykorzystaj umiejętności",
+        "enabledDescription": "Umożliwia użycie, gdy spełnione są wymagania.",
+        "enableSkill": "umożliwia {{name}}",
+        "disableSkill": "Niezdolne {{name}}",
+        "updateFailed": "Nie mogłam aktualizować tej umiejętności.",
+        "deleteTitle": "Utrata umiejętności",
+        "deleteDescription": "Usunąć tę umiejętność z bieżącego obszaru pracy.",
+        "deleteAction": "usunięte",
+        "deleteFailed": "Nie mogłabym zlikwidować tej umiejętności.",
+        "deleteConfirmTitle": "usunięte {{name}}?",
+        "deleteConfirmDescription": "Usunąć pliki umiejętności z przestrzeni roboczej. to nie może być niewłaściwe.",
+        "deleteConfirmAction": "Utrata umiejętności",
+        "instructionsTitle": "Umiejętności instrukcji",
+        "setupRequired": "Wymagane ustawienie",
+        "setupDescription": "Instaluj zależności na hostelu bramy, a następnie sprawdź ponownie.\n\nInstaluj brakującą zależność na urządzeniu, które uruchamia nanobot, a następnie sprawdź ponownie.",
+        "copySetupCommand": "Kopiowanie polecenia",
+        "checkAgain": "Sprawdź ponownie",
+        "marketplaceSearchFailed": "Nie można szukać umiejętności rynków.",
+        "marketplaceInstallFailed": "Nie mogłam zainstalować tej umiejętności.",
+        "marketplaceSearchPlaceholder": "Umiejętności wyszukiwania",
+        "marketplaceSearchLabel": "Umiejętności wyszukiwania",
+        "marketplaceSearching": "poszukiwania",
+        "marketplaceProviderFilter": "Źródło umiejętności",
+        "marketplaceProviderAll": "Wszystko",
+        "marketplaceTrendingTitle": "Popularne umiejętności",
+        "marketplaceTrendingDescription": "Rankingi i liczby instalacyjne wykorzystują własne środki każdego rynku.",
+        "marketplaceViewAll": "Zobacz wszystkie",
+        "marketplaceTrendingUnavailable": "Znajomość umiejętności jest tymczasowo niedostępna.",
+        "marketplaceEmpty": "Nie znaleziono żadnych umiejętności”{{query}}”.",
+        "marketplaceConfirmTitle": "Instalacja {{name}}?",
+        "marketplaceConfirmDescription": "Umiejętności osób trzecich mogą zawierać instrukcje lub skrypty.\n\nTa umiejętność treści pochodzi od {{provider}} ({{source}}i mogą zawierać instrukcje lub wykonawcze skrypty.",
+        "marketplaceConfirmInstall": "Instalacja umiejętności",
+        "marketplaceOpen": "Otwarte {{name}} na {{provider}}",
+        "marketplaceOpenProvider": "Otwarte {{provider}}",
+        "marketplaceInstalls24h": "{{formattedCount}} Instalacja / 24h",
+        "marketplaceInstalls": "{{formattedCount}} Instalacja",
+        "marketplaceNpxRequired": "Node.js z npx jest wymagane",
+        "marketplaceInstalling": "Instalacja",
+        "marketplaceInstalled": "zainstalowane",
+        "marketplaceNameConflict": "Nazwa już w użyciu",
+        "marketplaceOriginUnknown": "Instalowane źródło nieznane",
+        "marketplaceConflictHelp": "Przegląd umiejętności o tej samej nazwie w Instalowane przed usunięciem do używania innego źródła.",
+        "marketplaceInstallConflict": "Konflikt instalacji. poczekaj, aż każda instalacja zostanie zakończona, a następnie przeglądaj umiejętności o tej samej nazwie w Instalowane.",
+        "marketplaceInstall": "Instalacja",
+        "marketplaceNoTrend": "Nie ma jeszcze trendów",
+        "marketplaceTrendLabel": "8-tygodniowy trend instalacji",
+        "featured": "umiejętności",
+        "empty": "Nie ma umiejętności dostępnych.",
+        "sourceWorkspace": "Customy",
+        "sourceBuiltin": "Wbudowany",
+        "statusAvailable": "Dostępne",
+        "statusUnavailable": "Niewystarczająca",
+        "unavailableReason": "brakuje : {{reason}}",
+        "openDetails": "Szczegóły otwarte dla {{name}}",
+        "loadingDetail": "Szczegółowe informacje o umiejętnościach...",
+        "loadFailed": "Nie mogłabym wkładać szczegółów umiejętności.",
+        "descriptionTitle": "Szczegóły",
+        "source": "Źródło",
+        "status": "Status",
+        "requirements": "wymogi",
+        "noRequirements": "Nie stwierdzono dodatkowych wymagań.",
+        "commands": "polecenia",
+        "environment": "Środowisko zmienne",
+        "missingCommands": "Brakuje narzędzi",
+        "missingEnvironment": "Brak zmiennych środowiskowych",
+        "unavailableReasonLabel": "Czego brakuje",
+        "rawInstructions": "Zdrowie i umiejętności.md",
+        "rawInstructionsEmpty": "Nie ma dostępnych treści z plików umiejętności.",
+        "detailDescription": "Szczegóły dla {{name}}."
+      },
+      "voice": {
+        "selectProvider": "Wybierz dostawcę",
+        "configureProvider": "Skonfiguruj dostawcę",
+        "languageAuto": "Automatyczne wykrywanie"
+      }
+    },
+    "chat": {
+      "fallbackTitle": "Wątek {{id}}",
+      "forkTitle": "Odgałęzienie: {{title}}",
+      "loading": "Wczytywanie…",
+      "noSessions": "Nie ma jeszcze wątków.",
+      "showMore": "Pokaż więcej ({{count}})",
+      "collapsed": "Ukryte wątki: {{count}}",
+      "showLess": "Pokaż mniej",
+      "actions": "Działania dla wątku „{{title}}”",
+      "newInProject": "Rozpocznij wątek w projekcie „{{project}}”",
+      "activity": {
+        "running": "Agent pracuje",
+        "complete": "Agent zakończył pracę",
+        "updated": "Nowa aktywność",
+        "recovery": "Rozmowa wymaga uwagi"
+      },
+      "pin": "Przypnij",
+      "unpin": "Odepnij",
+      "rename": "Zmień nazwę",
+      "renamePlaceholder": "Nazwa wątku",
+      "renameProjectTitle": "Zmień nazwę projektu",
+      "renameProjectDescription": "Zmienia tylko nazwę projektu na pasku bocznym WebUI.",
+      "renameProjectPlaceholder": "Nazwa projektu",
+      "renameSave": "Zapisz",
+      "renameFailed": "Nie udało się zapisać nazwy. Spróbuj ponownie.",
+      "archive": "Przenieś do archiwum",
+      "unarchive": "Przywróć z archiwum",
+      "showArchived": "Pokaż zarchiwizowane wątki",
+      "hideArchived": "Ukryj zarchiwizowane wątki",
+      "select": "Wybierz",
+      "selectedCount": "Wybrano: {{count}}",
+      "delete": "Usuń",
+      "newChat": "Nowy wątek",
+      "groups": {
+        "pinned": "Przypięte",
+        "all": "Wątki",
+        "projects": "Projekty",
+        "today": "Dzisiaj",
+        "yesterday": "Wczoraj",
+        "earlier": "Wcześniej",
+        "archived": "Zarchiwizowane"
+      }
+    },
+    "archiveConfirm": {
+      "title": "Archiwum tego tematu?",
+      "titleMany": "Archiwa {{count}} Tematów ?",
+      "unarchiveTitle": "Unarchive to temat?",
+      "unarchiveTitleMany": "Unarchiw {{count}} Tematów ?",
+      "description": "Rozmowy są utrzymywane. można je w dowolnym momencie unarchive.",
+      "unarchiveDescription": "Te tematy powrócą do strony."
+    },
+    "deleteConfirm": {
+      "title": "Zlikwiduj ten temat?",
+      "titleMany": "usunięte {{count}} Rozmowa ?",
+      "description": "Takie działania nie mogą być odrzucone.",
+      "descriptionMany": "Takie działania nie mogą być odrzucone.",
+      "cancel": "anulowanie",
+      "confirm": "usunięte",
+      "automationsDescription": "Usunięcie tej tematy również usunąć jej powiązane automatyki.",
+      "automationsDescriptionMany": "Związaną automatykę również usunięto.",
+      "moreAutomations": "+ {{count}} Więcej",
+      "confirmWithAutomations": "usunięte",
+      "schedule": {
+        "at": "{{time}}",
+        "every": "Każdy {{duration}}",
+        "cron": "Krona {{expr}}",
+        "cronWithTz": "Krona {{expr}} ({{tz}})",
+        "local": "Lokalne triggery",
+        "unknown": "indywidualny harmonogram"
+      },
+      "next": {
+        "label": "Następny → {{time}}",
+        "disabled": "przerwy",
+        "local": "W oczekiwaniu na trigger",
+        "none": "Następny RUN"
+      }
+    },
+    "connection": {
+      "idle": "Idle",
+      "connecting": "Połączenie...",
+      "open": "Połączone",
+      "reconnecting": "Połączenie...",
+      "closed": "Odłączone",
+      "error": "błąd połączenia"
+    },
+    "thread": {
+      "subagents": {
+        "stopFailed": "Nie mogłabym tego zadania zatrzymać.",
+        "stopTask": "Zatrzymaj {{label}}",
+        "states": {
+          "queued": "Kwota",
+          "running": "bieganie",
+          "stopping": "zatrzymać",
+          "done": "zakończone",
+          "incomplete": "niekompletne",
+          "error": "Niepowodzenie",
+          "cancelled": "Anuluje",
+          "interrupted": "przerwane"
+        },
+        "interruptedHelp": "Host został ponownie uruchomiony przed zakończeniem tego zadania. nie został ponownie uruchomiony automatycznie.",
+        "workTitle": "Subtracje",
+        "otherWorkTitle": "Inne zadania",
+        "unlinkedHelp": "Te zadania nie mają żądania dopasowania w wyświetlanych wiadomościach.",
+        "progress": "{{completed}} z {{total}} zakończone",
+        "running": "biegać : {{count}}",
+        "finished": "Zakończone : {{count}}",
+        "completed": "Zakończone : {{count}}",
+        "needsReview": "Przegląd potrzebny jest: {{count}}"
+      },
+      "compaction": {
+        "reasons": {
+          "idle": {
+            "started": "Automatyczne kompaktowanie kontekstu po nieaktywności",
+            "succeeded": "Kontekst automatycznie kompaktowany po nieaktywności",
+            "failed": "Automatyczna kompakcja kontekstu nie powiodła się po nieaktywności",
+            "cancelled": "Automatyczna kompakcja po nieaktywności nie zakończyła się"
+          },
+          "context_pressure": {
+            "started": "Kompaktowanie długiego kontekstu",
+            "succeeded": "Długie konteksty kompaktowe",
+            "failed": "Nie udało się skomponować długiego kontekstu",
+            "cancelled": "Zwiastun długiego kontekstu odwołany"
+          },
+          "manual": {
+            "started": "Kompatybilność ręczna w postępie",
+            "succeeded": "Kompatybilność ręczna kompletna",
+            "failed": "Kompaktowanie ręczne nie powiodło",
+            "cancelled": "Ręczna kompakcja anulowana"
+          },
+          "provider_native": {
+            "started": "Kompaktowanie kontekstu na serwerze dostawcy",
+            "succeeded": "Kontekst kompaktowany na serwerze dostawcy",
+            "failed": "Nie udało się kompaktować kontekstu na serwerze dostawcy",
+            "cancelled": "Kompaktowanie kontekstu anulowane na serwerze dostawcy"
+          }
+        },
+        "cancelled": "Kontekst kompaktowy odwołany",
+        "empty": "Nie ma co kompaktować.",
+        "started": "Kompresja kontekstu",
+        "failed": "Niepowodzenie kontekstu",
+        "succeeded": "Kontekst kompaktowy"
+      },
+      "loadingConversation": "Rozmowa ładowana...",
+      "empty": {
+        "greetings": {
+          "workOn": "Nad czym popracujemy?",
+          "start": "Gdzie powinniśmy zacząć?",
+          "build": "Co budujemy dzisiaj?",
+          "tackle": "Czym się razem zajmiemy?"
+        },
+        "quickActions": {
+          "plan": {
+            "title": "Zrób plan",
+            "prompt": "Zrób krótki plan projektu na temat tego, co powinienem zbudować później."
+          },
+          "analyze": {
+            "title": "Analiza danych",
+            "prompt": "Pomóż mi analizować te dane i wywołać najważniejsze wzorce."
+          },
+          "brainstorm": {
+            "title": "Odkryj pomysły",
+            "prompt": "Brainstorm kilka praktycznych pomysłów i trybów dla tego problemu."
+          },
+          "code": {
+            "title": "Napisz kod",
+            "prompt": "Pomóż mi napisać kod dla tej zadań, począwszy od najmniejszej przydatnej zmiany."
+          },
+          "summarize": {
+            "title": "Podsumowanie dokumentu",
+            "prompt": "Podsumuj ten dokument i wykaz kluczowych czynności."
+          },
+          "more": {
+            "title": "Więcej",
+            "prompt": "Pokaż mi kilka przydatnych sposobów, które możesz pomóc w tym miejscu pracy."
+          }
+        },
+        "imageQuickActions": {
+          "icon": {
+            "title": "Projektowanie ikony",
+            "prompt": "Stworzyć czystą ikonę aplikacji 1:1 dla nanobotu: przyjacielski robot, prosty styl wektorowy, miękkie niebieskie i białe palety, bez tekstu."
+          },
+          "sticker": {
+            "title": "Zrób sticker",
+            "prompt": "Tworzenie ładnego obrazu w stylu przycisku małego asystenta robota, przejrzystej tła, ekspresyjnej i zabawnej."
+          },
+          "poster": {
+            "title": "Tworzenie plakatów",
+            "prompt": "Tworzenie polowanego koncepcji plakatów dla osobistego asystenta AI, nowoczesnej kompozycji, silnej hierarchii wizualnej, odpowiedniej dla strony lądowania."
+          },
+          "product": {
+            "title": "Produkty Mockup",
+            "prompt": "Tworzenie czystego obrazu mockup produktu dla konwersacyjnej aplikacji internetowej AI, minimalnego interfejsu, oświetlenia premium, realistycznego ramy urządzeń."
+          },
+          "portrait": {
+            "title": "Tworzenie portretów",
+            "prompt": "Stworzyć stylizowany portret przyjaznego towarzysza AI, miękkie oświetlenie, szczegółowe, ale przystępne, nowoczesny styl ilustracji."
+          },
+          "edit": {
+            "title": "Edit obrazek",
+            "prompt": "Poproś mnie, aby najpierw przesyłać lub odwołać się do obrazu, a następnie generować edytowane wynik."
+          }
+        }
+      },
+      "header": {
+        "toggleSidebar": "Pokaż lub ukryj panel boczny",
+        "newChat": "Rozpocznij nowy wątek",
+        "toggleTheme": "Przełącz motyw",
+        "settings": "Otwórz ustawienia",
+        "sessionInfo": "Szczegóły wątku"
+      },
+      "sessionInfo": {
+        "automations": "Automatyzacja",
+        "count": "{{count}}",
+        "loading": "Automatyzacja ładowania...",
+        "loadFailed": "Nie można załadowywać automatyzacji.",
+        "empty": "Nie ma jeszcze automatyzacji w tej sesji.",
+        "openCalendar": "Zobacz wszystko w kalendarzu",
+        "disabled": "Wyłącz",
+        "schedule": {
+          "at": "{{time}}",
+          "every": "Każdy {{duration}}",
+          "cron": "Krona {{expr}}",
+          "cronWithTz": "Krona {{expr}} ({{tz}})",
+          "local": "Lokalne triggery",
+          "unknown": "indywidualny harmonogram"
+        },
+        "next": {
+          "label": "{{time}}",
+          "pending": "Krótkie bieganie",
+          "disabled": "przerwy",
+          "local": "W oczekiwaniu na trigger",
+          "none": "Następny RUN"
+        }
+      },
+      "composer": {
+        "placeholder": "Wpisz /, aby wybrać polecenie, @ — wątek lub aplikację, $ — umiejętność",
+        "placeholderCompact": "Napisz wiadomość…",
+        "placeholderOpening": "Otwieranie nowego wątku…",
+        "inputAria": "Pole wiadomości",
+        "goalStateStrip": "Do celów: {{label}}",
+        "goalStateFallback": "Cel",
+        "goalStateExpandAria": "Wyświetl pełny cel",
+        "goalStateSheetTitle": "Cel",
+        "goalStateCloseAria": "Zamknij widok celu",
+        "send": "Wyślij wiadomość",
+        "stop": "Zatrzymaj odpowiedź",
+        "quotedContext": "Cytat",
+        "removeQuotedContext": "Usuń cytat",
+        "modelNotConfigured": "Model nie jest skonfigurowany",
+        "configureModel": "Skonfiguruj model",
+        "shell": {
+          "run": "Przeprowadzenie dowództwa Shell",
+          "removeContext": "Usunąć załączniki i tekst cytowany przed uruchomieniem polecenia."
+        },
+        "chooseAI": "Wybierz model",
+        "switchModel": "Przełącz model",
+        "manageModels": "Zarządzaj presetami",
+        "fallbackNotice": "Odpowiedź wygenerował model zapasowy {{model}}.",
+        "checkModelSettings": "Sprawdź ustawienia modelu",
+        "reauthNotice": "Autoryzacja u dostawcy {{provider}} wygasła. Zaloguj się ponownie.",
+        "reauthFallback": "Odpowiedź wygenerował model zapasowy.",
+        "reauthSettings": "Otwórz ustawienia modelu",
+        "context": {
+          "loaded": "ładowany",
+          "unloaded": "Nie załadowany",
+          "expand": "Rozszerzenie panelu kontekstowego",
+          "collapse": "Panel kontekstowy",
+          "noFiles": "Kontekst nie został jeszcze zapisany",
+          "estimatedNodeTokens": "o {{value}} tokenów",
+          "openFile": "Otwarte pliki",
+          "history": "Historia kontekstu",
+          "playHistory": "Historia kontekstu gry",
+          "tooltip": "kontekst {{percent}}%",
+          "detailsLabel": "Wykorzystanie otwartego kontekstu",
+          "panelTitle": "Kontekst użytkowania",
+          "contextTitle": "kontekst",
+          "cacheHitRate": "Cache hit stopy",
+          "tokenUsage": "{{used}} / {{limit}}",
+          "duration": "Czas pokolenia"
+        },
+        "queued": {
+          "label": "Czekając na wysłanie",
+          "guide": "Wyślij teraz",
+          "delete": "Usunąć wiadomość",
+          "edit": "Edit wiadomość",
+          "tooManyMentions": "Wiadomość może być wymieniona na {{max}} Chaty"
+        },
+        "attachImage": "Dołącz pliki",
+        "imageMode": {
+          "label": "Zdjęcie pokolenie",
+          "toggle": "Moduł obrazu",
+          "placeholder": "Opisz lub edytować obraz...",
+          "aspectAria": "Relacja aspektu obrazu",
+          "aspectLabel": "aspekt obrazu",
+          "aspect": {
+            "auto": "Samochód",
+            "1_1": "Miejscowość 1:1",
+            "3_4": "Portret 3:4",
+            "9_16": "Opowieść 9:16",
+            "4_3": "Krajobraz 4:3",
+            "16_9": "Wielkość 16:9"
+          }
+        },
+        "tools": {
+          "search": "poszukiwania",
+          "reason": "Myślenie",
+          "deepResearch": "głębokie badania",
+          "voice": "Głosowe wejście"
+        },
+        "voice": {
+          "hint": "Wybierz do dyktowania lub trzymaj się do rejestracji.",
+          "stop": "Przestań nagrywać",
+          "transcribing": "Transkrypcja...",
+          "recordingStatus": "nagrywanie {{time}}"
+        },
+        "voiceErrors": {
+          "insecureContext": "Chrome i inne przeglądarki blokują dostęp do mikrofonów na odległych stronach HTTP w celu zapewnienia bezpieczeństwa WebUI HTTPS do wejścia głosowego.",
+          "unsupported": "W tym przeglądarce nie jest obsługiwany wstęp głosowy.",
+          "permission": "Pozwól mikrofonowi dostępu do paska adresowego, a następnie wycofaj się.",
+          "notConfigured": "Najpierw skonfiguruj dostawcę transkrypcji.",
+          "tooLong": "Nagrywanie jest za długi.",
+          "tooShort": "Trzymaj trochę dłużej, aby zapisać głos.",
+          "noInput": "Nie wykryto wejścia mikrofonu.",
+          "noDevice": "Nie znaleziono mikrofonu, podłącz mikrofon i spróbuj ponownie.",
+          "failed": "Nie mogła przesyłać audio."
+        },
+        "slash": {
+          "ariaLabel": "Slash polecenia",
+          "label": "polecenia",
+          "navigateHint": "↑ Nawigacja",
+          "selectHint": "Wpisy / Tab Wybierz",
+          "closeHint": "W pobliżu",
+          "badges": {
+            "current": "Aktualności",
+            "recent": "Ostatnio"
+          },
+          "details": {
+            "goalActive": "Cel jest w biegu",
+            "goalReady": "Rozpoczęcie zrównoważonego celu",
+            "history": "Wyświetlanie ostatnich wiadomości",
+            "stopRunning": "biegać teraz"
+          },
+          "commands": {
+            "new": {
+              "title": "Nowy czat",
+              "description": "Odśwież ten temat i zacznij nowy."
+            },
+            "compact": {
+              "title": "Kompaktny kontekst",
+              "description": "Kompaktowy kontekst i kontynuuj rozmowę."
+            },
+            "stop": {
+              "title": "Zatrzymaj zadania",
+              "description": "Zatrzymaj aktywną pracę w tym czacie."
+            },
+            "restart": {
+              "title": "Odtwarzanie nanobotu",
+              "description": "Powtórz proces nanobotu."
+            },
+            "status": {
+              "title": "Wyświetl status",
+              "description": "Sprawdź czas pracy, dostawcę i status kanału."
+            },
+            "model": {
+              "title": "Modelka",
+              "description": "Wyświetl lub przełącz aktualny model."
+            },
+            "history": {
+              "title": "Historia czatu",
+              "description": "Pokaż ostatnie N zastrzeżone wiadomości."
+            },
+            "dream": {
+              "title": "Run marzenia",
+              "description": "Zorganizuj pamięć już teraz."
+            },
+            "dream_log": {
+              "title": "Marzenia log",
+              "description": "Zobacz zmiany z ostatniego biegu marzeń."
+            },
+            "dream_restore": {
+              "title": "Przywrócenie pamięci",
+              "description": "Przywróć poprzedni snapshot pamięci marzeń."
+            },
+            "dream_prompt": {
+              "title": "Ustawienia marzeń",
+              "description": "Ustaw, w jaki sposób Dream organizuje pamięć tego miejsca pracy."
+            },
+            "goal": {
+              "title": "Długotrwałe cele",
+              "description": "Pomóż asystentowi kontynuować pracę w kierunku tego celu."
+            },
+            "trigger": {
+              "title": "CLI trigger",
+              "description": "Tworzenie CLI trigger dla tego czatu."
+            },
+            "help": {
+              "title": "Pokaż pomoc",
+              "description": "Pokaż dostępne polecenia slash."
+            },
+            "pairing": {
+              "title": "Parowanie",
+              "description": "Zarządzanie żądań parowych."
+            }
+          }
+        },
+        "mentions": {
+          "ariaLabel": "Kłamstwo",
+          "label": "Aplikacje",
+          "cliGroup": "CLI aplikacje",
+          "mcpGroup": "MCP Usługi",
+          "sessionGroup": "Rozmowa Nanobot",
+          "cliBadge": "CLI",
+          "mcpBadge": "MCP",
+          "cliDescription": "Zadzwoń do CLI @{{name}}.",
+          "mcpDescription": "wezwanie MCP z @{{name}}.",
+          "cliTitle": "Aplikacja CLI: {{name}}",
+          "mcpTitle": "MCP Serwery : {{name}}",
+          "sessionBadge": "Rozmowa Nanobot",
+          "sessionDescription": "Referencje @{{name}} Jak w poprzednim czacie"
+        },
+        "encoding": "Kodowanie...",
+        "remove": "Usuń załącznik",
+        "normalizedSizeHint": "{{orig}} → {{current}} (automatycznie)",
+        "textTooLarge": "Tekst wiadomości jest zbyt duży (max {{max}})",
+        "imageRejected": {
+          "unsupported_type": "Niepotrzebny typ pliku",
+          "empty_file": "Puste pliki nie mogą być załączone",
+          "too_many_attachments": "Max {{max}} Dodatki na wiadomość",
+          "too_many_videos": "Max 1 wideo na wiadomość",
+          "too_many_images": "Max {{max}} Zdjęcia za wiadomość",
+          "magic_mismatch": "Archiwum nie wygląda jak prawdziwy obraz",
+          "decode_failed": "Nie mogłem dekodować tego obrazu",
+          "too_large": "Plik jest zbyt duży do przesyłania ({{size}}• maksymalne {{max}})",
+          "total_too_large": "Zestaw jest zbyt duży razem – usunąć niektóre lub użyć mniejszych plików",
+          "io": "Nie mogłam przeczytać tego pliku"
+        },
+        "workspace": {
+          "accessAria": "Tryb dostępu do przestrzeni roboczej",
+          "projectAria": "Wybierz projekt",
+          "default": "Podstawowe zezwolenie",
+          "defaultShort": "Podstawowe",
+          "full": "Pełny dostęp",
+          "fullShort": "Pełna",
+          "defaultDescription": "Przeczytaj pliki, edytować pliki i wykonywać polecenia tylko wewnątrz katalogu roboczego.",
+          "fullDescription": "Umożliwia dostęp do plików i poleceń poza dyrektorem roboczym."
+        }
+      },
+      "scrollToBottom": "Skrzynia do dolnej",
+      "loadEarlier": "Pobierz wcześniejsze wiadomości",
+      "history": {
+        "loading": "Przesyłanie wcześniejszych wiadomości...",
+        "exhausted": "Brak wcześniejszych wiadomości",
+        "retryLabel": "Niepowodzenie - powrót"
+      },
+      "forkedFromHistory": "Złamanie z historii",
+      "promptNavigator": {
+        "open": "Przesłanie nawigacji",
+        "title": "Moje wiadomości",
+        "search": "wyszukiwanie wiadomości",
+        "noResults": "Brak odpowiednich wiadomości.",
+        "jumpTo": "Przejdź do wiadomości: {{label}}",
+        "railAria": "Nasza wiadomość nawigacja"
+      }
+    },
+    "message": {
+      "actions": "Działania wiadomości",
+      "streaming": "Streamowanie",
+      "delivery": {
+        "sending": "wysłanie",
+        "failed": "Nie wysłał"
+      },
+      "assistantTyping": "Asystent jest w Tygodniku",
+      "toolSingle": "Używanie narzędzia",
+      "toolMany": "Używany {{count}} Narzędzia",
+      "toolSummary": "{{count}} Narzędzie",
+      "toolSummaryMany": "{{count}} Narzędzia",
+      "reasoning": "Myślenie",
+      "reasoningStreaming": "Myśląc...",
+      "reasoningSummary": "Myślenie",
+      "agentActivityToolsOnly": "{{tools}} Narzędzie Call",
+      "activityThinkingFor": "Myśląc o {{duration}}",
+      "activityThought": "Myślenie",
+      "activityThoughtFor": "Myślę o {{duration}}",
+      "activityWorkingFor": "Praca dla {{duration}}",
+      "activityWorked": "pracował",
+      "activityWorkedFor": "Pracował dla {{duration}}",
+      "agentActivity": {
+        "reviewingSources": "Przegląd źródeł",
+        "reviewedSources": "Recenzja Źródła",
+        "reviewSourcesFailed": "Nie można przeglądać źródła",
+        "searchingFiles": "wyszukiwanie plików",
+        "searchedFiles": "poszukiwane pliki",
+        "searchFilesFailed": "Nie można wyszukiwać plików",
+        "findingFiles": "Szukaj plików",
+        "foundFiles": "Wyszukiwanie plików kompletne",
+        "findFilesFailed": "Nie można szukać plików",
+        "listingFiles": "Listowanie plików",
+        "listedFiles": "Lista plików",
+        "listFilesFailed": "Nie można wymienić plików",
+        "readingSource": "Źródło czytania",
+        "readSource": "Czytaj źródło",
+        "readSourceFailed": "Nie można przeczytać źródła",
+        "readingFile": "Czytanie plików",
+        "readFile": "Czytaj plik",
+        "readFileFailed": "Nie mogę przeczytać pliku",
+        "searchingMemory": "Poszukiwanie pamięci",
+        "searchedMemory": "poszukiwana pamięć",
+        "searchMemoryFailed": "Nie można szukać pamięci",
+        "generatingImage": "Generowanie obrazu",
+        "generatedImage": "Generowane obrazy",
+        "generateImageFailed": "Nie mogłoby wytworzyć obrazu",
+        "delegatingTask": "Tworzenie subtask",
+        "delegatedTask": "Subtask stworzony",
+        "delegateTaskFailed": "Nie można tworzyć subtyku",
+        "checkingSubtask": "Sprawdzanie statusu subtask",
+        "checkedSubtask": "Status podtytuł odzyskany",
+        "checkSubtaskFailed": "Nie można sprawdzić stanu podtytu",
+        "messagingSubtask": "Przesyłanie wiadomości do subtask",
+        "queuedSubtaskMessage": "Przesłanie do subtask",
+        "messageSubtaskFailed": "Nie mogę wysłać wiadomości do subtask",
+        "stoppingSubtask": "Zatrzymanie subtask",
+        "requestedSubtaskStop": "Zaprzestanie przetwarzania żądania",
+        "stopSubtaskFailed": "Nie mogłoby się zatrzymać subtask",
+        "managingSubtasks": "Zarządzanie subtakcjami",
+        "managedSubtasks": "Operacja podtytuła zakończona",
+        "manageSubtasksFailed": "Operacja Subtask nie powiodła się",
+        "sendingMessage": "Wyślij wiadomość",
+        "sentMessage": "Wyślij wiadomość",
+        "sendMessageFailed": "Nie mogę wysłać wiadomości",
+        "updatingAgentSettings": "Aktualizacja ustawień agenta",
+        "updatedAgentSettings": "Aktualizowane ustawienia agenta",
+        "updateAgentSettingsFailed": "Nie można aktualizować ustawień agenta",
+        "checkingAgentSettings": "Przegląd ustawień agenta",
+        "checkedAgentSettings": "Sprawdzone ustawienia agenta",
+        "checkAgentSettingsFailed": "Nie można sprawdzić ustawień agenta",
+        "schedulingAutomation": "harmonogram automatyzacji",
+        "scheduledAutomation": "harmonogram automatyzacji",
+        "scheduleAutomationFailed": "Nie można zaplanować automatyzacji",
+        "removingAutomation": "Usuwanie automatyki",
+        "removedAutomation": "Usunięcie automatyki",
+        "removeAutomationFailed": "Nie można usunąć automatyzacji",
+        "checkingAutomations": "Kontrola automatyki",
+        "checkedAutomations": "sprawdzone automaty",
+        "checkAutomationsFailed": "Nie można sprawdzić automatyzacji",
+        "startingLongTask": "Rozpoczęcie długiego zadania",
+        "startedLongTask": "Rozpoczęła się długa misja",
+        "startLongTaskFailed": "Nie można rozpocząć długich zadań",
+        "updatingLongTask": "Aktualizacja długich zadań",
+        "updatedLongTask": "Aktualizacja długich zadań",
+        "updateLongTaskFailed": "Nie można aktualizować długich zadań",
+        "continuingCommand": "Kontynuacja polecenia",
+        "continuedCommand": "Kontynuacja polecenia",
+        "continueCommandFailed": "Nie można kontynuować polecenia",
+        "checkingRunningCommands": "Sprawdzanie poleceń prowadzących",
+        "checkedRunningCommands": "Sprawdzone polecenia",
+        "checkRunningCommandsFailed": "Nie mogę sprawdzić poleceń",
+        "capturingScreenshot": "Zdjęcie ekranu",
+        "capturedScreenshot": "Zdjęcie ekranu złapane",
+        "captureScreenshotFailed": "Nie mogłem zrobić zdjęcia ekranu",
+        "runningTool": "bieganie {{name}}",
+        "completedTool": "zakończone {{name}}",
+        "completeToolFailed": "Nie mogłoby się zakończyć {{name}}",
+        "files_one": "{{count}} plik",
+        "files_other": "{{count}} plików",
+        "searches_one": "{{count}} wyszukiwanie",
+        "searches_other": "{{count}} wyszukiwań",
+        "actions_one": "{{count}} działanie",
+        "actions_other": "{{count}} działań",
+        "searching": "poszukiwania {{target}}",
+        "searched": "poszukiwane {{target}}",
+        "searchFailed": "Nie można szukać {{target}}",
+        "web": "WEB",
+        "reading": "czytanie",
+        "read": "Czytaj",
+        "readFailed": "Nie mogłem czytać",
+        "privateAddress": "Adres prywatny",
+        "writingFile": "pisanie plików",
+        "wroteFile": "Napisane pliki",
+        "writeFileFailed": "Nie mogę napisać pliku",
+        "editingFile": "edycja plików",
+        "editedFile": "Archiwum edytowane",
+        "editFileFailed": "Nie można edytować plików",
+        "working": "pracować",
+        "completedStep": "zakończony krok",
+        "stepFailed": "Krok niepowodzony",
+        "checkingCurrentTime": "Sprawdź aktualny czas",
+        "checkedCurrentTime": "Sprawdź aktualny czas",
+        "checkCurrentTimeFailed": "Nie można sprawdzić bieżącego czasu",
+        "runningCommand": "Komandę biegu",
+        "ranCommand": "Ran dowódca",
+        "commandFailed": "Zespół nie powiodł się",
+        "command": "dowództwo",
+        "scriptLines_one": "{{count}} wiersz skryptu",
+        "scriptLines_other": "{{count}} wierszy skryptu",
+        "opening": "Otwarcie",
+        "opened": "Otwarte",
+        "openFailed": "Nie można otworzyć",
+        "clicking": "kliknięcie",
+        "clicked": "kliknięte",
+        "clickFailed": "Nie można kliknąć",
+        "enteringText": "Wstępny tekst",
+        "enteredText": "Wprowadzony tekst",
+        "enterTextFailed": "Nie można wpisać tekstu",
+        "inTarget": "w {{target}}",
+        "pressing": "ciśnienie",
+        "pressed": "nacisk",
+        "pressFailed": "Nie można tłumaczyć",
+        "hovering": "Przechodząc przez",
+        "hovered": "Przekroczony",
+        "hoverFailed": "Nie mogłoby się przekroczyć",
+        "selecting": "Wybór",
+        "selected": "wybrane",
+        "selectFailed": "Nie można wybrać",
+        "inspectingPage": "Inspekcja strony",
+        "inspectedPage": "Inspekcja strony",
+        "inspectPageFailed": "Nie mogę sprawdzić strony",
+        "waitingForPage": "W oczekiwaniu na stronę",
+        "waitedForPage": "W oczekiwaniu na stronę",
+        "pageNotReady": "Strona nie jest gotowa",
+        "searchingPlain": "poszukiwania",
+        "searchedPlain": "poszukiwane",
+        "searchFailedPlain": "Nie można szukać",
+        "toolFailed": "{{name}} Niepowodzenie",
+        "toolCompleted": "{{name}} zakończone",
+        "toolCall": "Narzędzie Call",
+        "actionTarget": "{{action}} {{target}}",
+        "actionTargetRich": "<action>{{action}}</action> <target></target>",
+        "deleteFileFailed": "Nie można usunąć",
+        "editFileFailedShort": "Nie można edytować",
+        "deletingFile": "usunięcie",
+        "editingFileShort": "edytowanie",
+        "deletedFile": "usunięte",
+        "createdFile": "Stworzone",
+        "editedFileShort": "edytowane",
+        "files_few": "{{count}} pliki",
+        "files_many": "{{count}} plików",
+        "searches_few": "{{count}} wyszukiwania",
+        "searches_many": "{{count}} wyszukiwań",
+        "actions_few": "{{count}} działania",
+        "actions_many": "{{count}} działań",
+        "scriptLines_few": "{{count}} wiersze skryptu",
+        "scriptLines_many": "{{count}} wierszy skryptu"
+      },
+      "collapseActivity": "Spadek szczegółów aktywności",
+      "activityShow": "Zobacz aktywność",
+      "activityShowFor": "Zobacz aktywność {{duration}}",
+      "activityHide": "Ukrycie aktywności",
+      "traceDetailsLoadFailed": "Pełne szczegóły aktywności nie mogą być ładowane.",
+      "retryTraceDetails": "Powrót",
+      "retryConnection": "Związek nie powiązany",
+      "retryTimeout": "Model z czasem",
+      "retryRateLimit": "Rata ograniczona",
+      "retryServer": "Model niedostępny",
+      "retryUnknown": "Wniosek o model nie powiodł",
+      "retryWaiting": "{{error}} Wycofanie się w {{seconds}}S",
+      "retrying": "{{error}} Powrót",
+      "retryExhausted": "{{error}} Koniec turn",
+      "cliActivityRunningOne": "Używanie {{name}}",
+      "cliActivityRanOne": "Używany {{name}}",
+      "cliActivityFailedOne": "Nie mógł używać {{name}}",
+      "cliActivityRunningMany": "Używanie {{count}} CLI aplikacje",
+      "cliActivityRanMany": "Używany {{count}} CLI aplikacje",
+      "cliActivityFailedMany": "{{count}} Aplikacje CLI nie powiodły się",
+      "cliRunRunning": "Używanie",
+      "cliRunRan": "Używany",
+      "cliRunFailed": "Niepowodzenie",
+      "imageAttachment": "Zdjęcie załącznik",
+      "videoAttachment": "Wideo załącznik",
+      "fileAttachment": "Archiwum załącznika",
+      "downloadAttachment": "Pobierz {{name}}",
+      "attachmentUnavailable": "Zestaw nie dostępny",
+      "dataTable": "Tabela danych",
+      "fileEditPreparing": "Przygotowanie plików Edit...",
+      "openLink": "Otwarte linki : {{label}}",
+      "openAttachment": "Otwarte {{name}}",
+      "skill": "Umiejętności : {{name}}",
+      "automationSourceFallback": "Automatyzacja",
+      "automationTriggered": "automatycznie trądzik",
+      "askAboutSelection": "Zapytaj o selekcję",
+      "forkFromHere": "Nowy czat tutaj",
+      "fallbackResponse": "Odpowiedź ta została przeniesiona do modelu fallback, odpowiedział przez {{preset}}.",
+      "copyReply": "Kopia",
+      "copiedReply": "Kopiowane",
+      "turnLatencyTitle": "Czas odpowiadania (end-to-end)",
+      "fileEditViewDiff": "Zobacz zmiany",
+      "fileEditViewLargeDiff": "Rozszerzenie zmian",
+      "fileEditUnchangedLinesHidden": "{{count}} Niezmienione linie ukryte",
+      "fileEditShowMoreLines": "pokazy {{count}} Więcej linii",
+      "fileEditShowFewerLines": "Pokaż mniej linii",
+      "fileEditOpenFile": "Otwarte pliki",
+      "fileEditDiffTruncated": "Rozpoczęcie pliku. otwórz plik dla pełnej zmiany.",
+      "usage": {
+        "context": "Kontekst już teraz: {{tokens}}{{capacity}}",
+        "requests": "{{count}} Wzywa ten obrot"
+      }
+    },
+    "recovery": {
+      "actionFailed": "Akcja odzyskiwania nie powiodła się. spróbuj ponownie.",
+      "interrupted": "Zadanie przerwane",
+      "completed": "Zadanie zakończone",
+      "failed": "Zadanie odzyskiwania nie powiodło",
+      "failedHelp": "Została uruchomiona praca nie mogła być bezpiecznie przywrócona. przeglądaj ją przed kontynuacją.",
+      "resuming": "Przywrócenie przerwanej pracy...",
+      "review": "Przegląd zadania przed kontynuacją. narzędzia nie będą odtwarzane automatycznie.",
+      "replyPreserved": "Odpowiedź została uratowana, możesz kontynuować.",
+      "safeResume": "Zachowaj z zachowanego kontekstu rozmowy.",
+      "dismiss": "Dismiss",
+      "continue": "kontynuuj"
+    },
+    "diagram": {
+      "graph": "Diagramy",
+      "source": "Źródło",
+      "copy": "Kopia źródła",
+      "enlarge": "Rozszerzenie diagramu",
+      "title": "Diagram marynarki",
+      "errors": {
+        "syntax": "Sprawdź syntax diagramu w źródle.",
+        "unsupported": "Ten typ diagramu nie jest obsługiwany. zobacz źródło.",
+        "policy": "Ten wykres wykorzystuje niepotwierdzone styling lub zasoby. zobacz źródło.",
+        "limit": "Ten wykres przekracza limit renderowania. zobacz źródło.",
+        "load": "Nie mogłem załadowywać renderera diagramowego. spróbuj ponownie.",
+        "deadline": "Diagram zajął zbyt długo, aby przekazać. uproszcz źródło lub spróbuj ponownie.",
+        "worker": "Nie mogłem podać diagramu. spróbuj ponownie.",
+        "image": "Nie mogłem wyświetlić wykresu. spróbuj ponownie.",
+        "capability": "Renderowanie diagramów nie jest dostępne w tym przeglądarce. zobacz źródło."
+      }
+    },
+    "lightbox": {
+      "viewAll": "Zobacz wszystkie {{count}} Zdjęcia",
+      "zoomIn": "Zoom w",
+      "zoomOut": "Zoom wyjść",
+      "resetZoom": "Zdjęcie Fit",
+      "gestures": "Kliknij lub podwójnie kliknij przy przyciskie Zoom. Wyciągnij, aby poruszać się po przyciskie Zoom. Użyj +, − lub 0 do przycisków Zoom lub ponownie ustawić.",
+      "title": "Zdjęcie Preview",
+      "open": "Zobacz obraz",
+      "prev": "Poprzedni obraz",
+      "next": "Następny obraz",
+      "close": "Bliskie zdjęcie Preview"
+    },
+    "fileActions": {
+      "menu": "Archiwum działań dla {{name}}",
+      "title": "Działania File",
+      "preview": "Preview",
+      "copyAbsolute": "Kopiowanie absolutnej drogi",
+      "copyRelative": "Kopiowanie relacyjnej drogi",
+      "copyReference": "Kopia odniesienia",
+      "copied": "Kopiowane",
+      "failed": "Nie mogę kopiować, proszę spróbować ponownie.",
+      "unavailable": "Nie można rozwiązać tego pliku. można skopiować oryginalną referencję.",
+      "loading": "Rozwiązywanie plików...",
+      "gatewayPath": "Drogi odnoszą się do maszyny drzwiowej."
+    },
+    "filePreview": {
+      "displayMode": "Wyświetlacz mode",
+      "preview": "Preview",
+      "source": "Źródło",
+      "aria": "Archiwum Preview",
+      "breadcrumb": "File ścieżka",
+      "close": "Bliskie pliki Preview",
+      "loading": "Przewidywanie ładowania...",
+      "failed": "Nie można było przewidywać tego pliku.",
+      "routeMissing": "Przegląd plików wymaga najnowszej bramy. ponownie uruchomić bramę nanobotu i spróbować ponownie.",
+      "resize": "Przegląd plików Preview",
+      "truncated": "Przegląd jest wstrząśnięty, ponieważ ten plik jest duży."
+    },
+    "code": {
+      "fallbackLanguage": "kod",
+      "copyAria": "Kopiowanie kodu",
+      "copy": "Kopia",
+      "copied": "Kopiowane"
+    },
+    "workbench": {
+      "aria": "Pracownik",
+      "panes": "Panny",
+      "tabAria": "Grupa „{{title}}”",
+      "panesInTab": "Panele w grupie „{{title}}”",
+      "collapseTabGroup": "Złamanie paneli w {{title}}",
+      "expandTabGroup": "Rozszerzanie paneli w {{title}}",
+      "dropPane": "poruszanie {{pane}} Wejście {{tab}}",
+      "createGroup": "Utwórz grupę",
+      "moveTo": "Przenieś do",
+      "renameGroupTitle": "Grupa renomowana",
+      "renameGroupDescription": "Dajcie tej grupie nazwę.",
+      "renameGroupPlaceholder": "Nazwa grupy",
+      "dissolveTab": "Rozwiąż grupę",
+      "layout": "Layout",
+      "addPane": "Dodaj pan",
+      "paneLimit": "Maksymalne {{count}} Panny",
+      "deleteConversations": "Usuń wszystkie czaty",
+      "movePane": "poruszanie {{title}} panie",
+      "movePaneHint": "Przeciągnij, aby poruszać się, lub użyj kluczy strzałek.",
+      "resizePaneBoundary": "Odtwarzanie granicy panu {{index}}",
+      "promotePane": "Zrób {{title}} Pierwszy pan",
+      "paneActions": "Działania dla panelu „{{title}}”",
+      "detachPane": "Usuń panel",
+      "composerAria": "wiadomość {{title}}",
+      "layouts": {
+        "columns": "Kolumny",
+        "rows": "Rzeki",
+        "grid": "sieć",
+        "bsp": "BSP",
+        "main-stack": "Główny i stack"
+      }
+    },
+    "common": {
+      "retry": "Powrót",
+      "dismiss": "Dismiss",
+      "close": "blisko",
+      "current": "Aktualności",
+      "cancel": "anulowanie"
+    },
+    "errors": {
+      "messageTooBig": {
+        "title": "Wiadomość zbyt duża",
+        "body": "Serwer odrzucił ostatnią wiadomość, ponieważ przekroczyła granicę wielkości. usunąć niektóre obrazy lub spróbować mniejszych plików, a następnie wysłać ponownie."
+      },
+      "workspaceScopeRejected": {
+        "title": "Przestrzeń robocza nie uległa zmianie",
+        "body": "W portalu odrzucił ten projekt lub tryb dostępu. Wybierz istniejący projekt lub inny tryb dostępu, a następnie spróbuj ponownie."
+      },
+      "turnRejected": {
+        "title": "Nie wysłano wiadomości",
+        "body": "Portret odrzucił tę wiadomość. przeglądać jej tekst lub załączniki, a następnie spróbować ponownie."
+      },
+      "modelRequestFailed": {
+        "authenticationTitle": "Model dostawcy nie udzielił zgody",
+        "authenticationBody": "Zarejestruj się ponownie lub sprawdź dostawcę API Klucz w ustawieniach modelu.",
+        "billingTitle": "Kwota dostawcy nie jest dostępna",
+        "billingBody": "Dodaj kredyt lub sprawdź fakturę na konto dostawcy, a następnie spróbuj ponownie.",
+        "connectionTitle": "Modelowe połączenie nie powiodło",
+        "timeoutTitle": "Wniosek dostawcy modelów terminowany",
+        "rateLimitTitle": "Dostępny limit kursu dostawcy",
+        "serverTitle": "Błąd dostawcy usług",
+        "unknownTitle": "Wniosek dostawcy nie zdołał",
+        "bodyWithAttempt": "Zatrzymany po {{attempts}} Spróbuj ponownie później lub wybierz inny model.",
+        "body": "Spróbuj ponownie później lub wybierz inny model."
+      }
+    },
+    "workspace": {
+      "dialog": {
+        "manual": "Paste ścieżka",
+        "absolutePathRequired": "Wprowadź absolutną ścieżkę folderową na tej maszyny."
+      },
+      "picker": {
+        "favorites": "ulubione",
+        "recent": "Ostatnie projekty",
+        "pin": "PIN {{name}}",
+        "unpin": "Unpin {{name}}",
+        "description": "Wybierz folder na tym hostelu, a następnie potwierdź, że należy go zastosować.",
+        "shortcuts": "Zbawione miejsca",
+        "favoriteHint": "Użyj gwiazdki folderu, aby dodać ją tutaj.",
+        "loading": "Przesyłanie folderów...",
+        "truncated": "Wyświetlanie 500 folderów. kontynuuj wpisywanie ścieżki, aby skrócić listę.",
+        "hidden": "Ukryte pokazy",
+        "select": "Potwierdzenie",
+        "title": "Wybierz katalog",
+        "back": "Powrót",
+        "forward": "Przednie",
+        "history": "Ostatni odwiedzany folder",
+        "editPath": "Edit Droga",
+        "location": "Aktualna lokalizacja",
+        "filter": "Filtry folderów",
+        "pathNotFound": "Nie pasuje do folderu. sprawdź drogę i spróbuj ponownie.",
+        "empty": "Żadnych podwojowców",
+        "noMatches": "Nie ma dopasowanych folderów.",
+        "retry": "Spróbuj ponownie",
+        "cancel": "anulowanie",
+        "switchDirectory": "Dyrekcja Switch"
+      }
+    }
+  }
+}

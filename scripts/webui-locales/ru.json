@@ -1,0 +1,4149 @@
+{
+  "a": {
+    "setup": {
+      "docsLabel": "Открытый дискорд",
+      "officialLabel": "Открытый портал дискурса",
+      "fields": {
+        "token": {
+          "label": "Бот Токен",
+          "placeholder": "Дискортный бот токен"
+        },
+        "allowChannels": {
+          "label": "Допустимые каналы",
+          "placeholder": "Идентификаторы каналов, COMMA разделены"
+        },
+        "groupPolicy": {
+          "label": "Правила группы",
+          "choices": {
+            "mention": "Мнения только",
+            "open": "Все сообщения",
+            "allowlist": "Допустим"
+          }
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+        },
+        "useProxy": {
+          "label": "Используйте прокси"
+        },
+        "intents": {
+          "label": "Gateway намерены"
+        },
+        "readReceiptEmoji": {
+          "label": "Читать Emoji"
+        },
+        "workingEmoji": {
+          "label": "Рабочий эмоджи"
+        },
+        "workingEmojiDelay": {
+          "label": "Эмоджи задержка (секунд)"
+        },
+        "streaming": {
+          "label": "Streaming",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "replyToMessage": {
+          "label": "Ответ на сообщение",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        }
+      }
+    }
+  },
+  "b": {
+    "setup": {
+      "docsLabel": "Открыть электронную почту",
+      "officialLabel": "Открытый приклад пароль",
+      "presetLabel": "Быстрый заполнение",
+      "sections": {
+        "receiving": "Получение почты",
+        "sending": "Посылаем почту"
+      },
+      "presets": {
+        "gmail": "Gmail",
+        "outlook": "Outlook",
+        "icloud": "iCloud"
+      },
+      "fields": {
+        "consentGranted": {
+          "label": "Электронный доступ",
+          "choices": {
+            "true": "Грантирован",
+            "false": "Не предоставляется"
+          }
+        },
+        "imapHost": {
+          "label": "IMAP хостинг",
+          "placeholder": "Имп.gmail.com"
+        },
+        "imapUsername": {
+          "label": "IMAP пользовательское имя",
+          "placeholder": "На сайте bot@example.com"
+        },
+        "imapPassword": {
+          "label": "IMAP пароль",
+          "placeholder": "Приложение Password"
+        },
+        "smtpHost": {
+          "label": "SMTP хостинг",
+          "placeholder": "Смтп.gmail.com"
+        },
+        "smtpUsername": {
+          "label": "SMTP пользовательское имя",
+          "placeholder": "На сайте bot@example.com"
+        },
+        "smtpPassword": {
+          "label": "SMTP пароль",
+          "placeholder": "Приложение Password"
+        },
+        "imapPort": {
+          "label": "Порт IMAP",
+          "placeholder": "993"
+        },
+        "smtpPort": {
+          "label": "СМТП порт",
+          "placeholder": "587"
+        },
+        "fromAddress": {
+          "label": "От адреса",
+          "placeholder": "На сайте bot@example.com"
+        },
+        "pollIntervalSeconds": {
+          "label": "Проверка интервала (секунд)",
+          "placeholder": "30"
+        },
+        "allowFrom": {
+          "label": "Допустимые посылки",
+          "placeholder": "Адрес электронной почты, отдельная comma"
+        },
+        "verifyDkim": {
+          "label": "Проверьте DKIM",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "verifySpf": {
+          "label": "Проверьте SPF",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "imapMailbox": {
+          "label": "IMAP Mailbox"
+        },
+        "imapUseSsl": {
+          "label": "IMAP SSL",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "smtpUseTls": {
+          "label": "SMTP TLS",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "smtpUseSsl": {
+          "label": "СМТП SSL",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "autoReplyEnabled": {
+          "label": "Автоматический ответ",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "markSeen": {
+          "label": "Марк как читать",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "postAction": {
+          "label": "После обработки",
+          "choices": {
+            "delete": "Удаление",
+            "move": "Перемещение"
+          }
+        },
+        "postActionMoveMailbox": {
+          "label": "Целевой почтовый ящик"
+        },
+        "postActionExpunge": {
+          "label": "Постоянное удаление",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "postActionIgnoreSkipped": {
+          "label": "Заброшенная почта",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "maxBodyChars": {
+          "label": "Ограничение длины тела (литературы)"
+        },
+        "subjectPrefix": {
+          "label": "Предмет префикса"
+        },
+        "allowedAttachmentTypes": {
+          "label": "Типы присоединения"
+        },
+        "maxAttachmentSize": {
+          "label": "Ограничение присоединения (bytes)"
+        },
+        "maxAttachmentsPerEmail": {
+          "label": "Ограничение присоединения"
+        },
+        "trustedAuthservIds": {
+          "label": "Доверенные сервисы аутентификации",
+          "placeholder": "mx.google.com, комма отделен"
+        }
+      }
+    }
+  },
+  "c": {
+    "setup": {
+      "primaryAction": "Свяжитесь с Feishu",
+      "docsLabel": "Открытие Feishu Setup",
+      "officialLabel": "Консоль Feishu",
+      "fields": {
+        "appId": {
+          "label": "App ID",
+          "placeholder": "Кли_xxx"
+        },
+        "appSecret": {
+          "label": "Апп секрет",
+          "placeholder": "Оставьте белый, чтобы сохранить текущую тайну"
+        },
+        "domain": {
+          "label": "Регион",
+          "choices": {
+            "feishu": "ФЕЙШУ",
+            "lark": "ЛАРК"
+          }
+        },
+        "groupPolicy": {
+          "label": "Правила группы",
+          "choices": {
+            "mention": "Мнения только",
+            "open": "Все сообщения",
+            "allowlist": "Допустим"
+          }
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+        },
+        "topicIsolation": {
+          "label": "Тематические сеансы",
+          "choices": {
+            "true": "Отдельные сеансы",
+            "false": "Объединенная сессия"
+          }
+        },
+        "name": {
+          "label": "Название аккаунта"
+        },
+        "encryptKey": {
+          "label": "Ключ шифрования"
+        },
+        "verificationToken": {
+          "label": "Проверка токенов"
+        },
+        "reactEmoji": {
+          "label": "Читать Emoji"
+        },
+        "doneEmoji": {
+          "label": "Используйте Emoji"
+        },
+        "toolHintPrefix": {
+          "label": "Преимущества Prefix"
+        },
+        "replyToMessage": {
+          "label": "Ответ на сообщение",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "streaming": {
+          "label": "Streaming",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        }
+      }
+    },
+    "custom": {
+      "addAssistant": "Добавить еще одного помощника",
+      "toggleAssistant": "{{name}} Помощник",
+      "configured": "соединены",
+      "needsSetup": "Необходимо разрешение",
+      "qrAlt": "Код соединения QR",
+      "scanTitle": "Сканирование с Feishu",
+      "scanDescription": "Используйте Feishu или Lark на вашем телефоне для сканирования этого кода. nanobot завершит установку автоматически после разрешения.",
+      "waiting": "В ожидании разрешения...",
+      "connected": "Фейшу связаны",
+      "stopped": "Связь остановилась .",
+      "connecting": "соединяет..."
+    }
+  },
+  "d": {
+    "setup": {
+      "docsLabel": "Открытый линейный настройки",
+      "officialLabel": "Создание линейного приложения OAuth",
+      "fields": {
+        "clientId": {
+          "label": "ID клиента OAuth",
+          "placeholder": "Линейный клиент OAuth ID"
+        },
+        "clientSecret": {
+          "label": "ОАУТ КЛИЕНТ ТАКЖ",
+          "placeholder": "••••••"
+        },
+        "webhookSigningSecret": {
+          "label": "Webhook подписывает секрет",
+          "placeholder": "••••••"
+        },
+        "publicBaseUrl": {
+          "label": "Общественный HTTPS URL",
+          "placeholder": "https://nanobot.example.com"
+        },
+        "host": {
+          "label": "Слушайте гостя",
+          "placeholder": "0.0.0.0"
+        },
+        "port": {
+          "label": "Слушать порт",
+          "placeholder": "3979"
+        },
+        "webhookPath": {
+          "label": "Webhook Пут",
+          "placeholder": "Линейка / Webhook"
+        },
+        "oauthCallbackPath": {
+          "label": "ОАУТ Callback Path",
+          "placeholder": "/Linear/Aoauth / Callback / Официальный сайт"
+        },
+        "allowFrom": {
+          "label": "Линейный пользователь разрешен",
+          "placeholder": "Линейные пользовательские идентификаторы, комма отделены"
+        },
+        "showReasoning": {
+          "label": "Показать аргументацию"
+        }
+      }
+    },
+    "custom": {
+      "secretSaved": "Спасены",
+      "replaceSecret": "Замена",
+      "replaceSecretLabel": "Замена {{name}}",
+      "enterSecret": "Вход в секрет",
+      "secretSaveFailed": "Вы не можете подтвердить спасение. попробуйте снова или отменить.",
+      "authorizeTitle": "Линейное разрешение в линейном",
+      "authorizeDescription": "Позвольте линейно, а затем вернитесь сюда.\n\nПродолжайте в Линейном, чтобы выбрать рабочее пространство и разрешить наноботы.",
+      "waiting": "В ожидании линейного разрешения...",
+      "connected": "Линейная линия связана.",
+      "stopped": "Одобрение прекратилось.",
+      "connecting": "соединяет...",
+      "connect": "Подключение Linear",
+      "openLinear": "Продолжайте линейно",
+      "createApp": "Создание линейного приложения",
+      "savePublicUrl": "Введите публичный HTTPS URL Создание линейного приложения.",
+      "retrySave": "ретри",
+      "channelRunning": "Канал Running",
+      "configureTools": "Конфигурировать линейный MCP",
+      "workspacesTitle": "Уполномоченные рабочие места",
+      "refreshWorkspaces": "Ремонт рабочих мест",
+      "loadingWorkspaces": "Загрузка рабочих мест",
+      "noWorkspaces": "Никаких рабочих мест не разрешается.Свяжите рабочее пространство для получения линейных запросов агента.",
+      "refreshRequired": "Требуется разрешение на освещение",
+      "missingScopes": "Вновь присоединяются к гранту: {{scopes}}",
+      "authorized": "Уполномоченный",
+      "confirmDisconnect": "Удаление рабочего пространства",
+      "disconnect": "Удаление рабочего пространства",
+      "workspaceActions": "Управление {{name}}",
+      "reauthorize": "Реактивировать",
+      "disconnectTitle": "Удаление {{name}}?",
+      "disconnectDescription": "Удаление доступа к рабочему пространству; сохранение истории.\n\nОтменить разрешение этого рабочего места и очистить настройки доступа к его членам в наноботе. Линейные вопросы, комментарии и история разговора наноботов будут сохранены. Другие рабочие места не затрагиваются. Вы можете разрешить этот рабочий простор снова позже.",
+      "disconnectLast": "Это последний подключенный рабочий участок, поэтому также будет отключен линейный канал.",
+      "disconnecting": "Удаление...",
+      "addWorkspace": "Подключение рабочего пространства",
+      "addWorkspaceDetails": "О соединении рабочих мест",
+      "addWorkspaceHelp": "Для подключения другого рабочего места приложение должно разрешать установку в других рабочих местах; частные приложения работают только в собственном рабочем месте.",
+      "resetConnection": "Остановить линейное соединение",
+      "resetTitle": "Реактивировать линейную?",
+      "resetDescription": "Отключайте все рабочие места, связанные через эту приложение, и остановите канал.",
+      "resetClears": "Чистый",
+      "resetClearsDetail": "Настройки доступа к членам и конфигурация приложения этой инстанции, включая сохранение аккредитаций.",
+      "resetKeeps": "Кипс",
+      "resetKeepsDetail": "Линейное приложение, вопросы, комментарии, история чата и пары одобрения.",
+      "resetConfirm": "Реставрация",
+      "resetting": "Реставрация...",
+      "resetIncomplete": "Рабочие пространства уже удалены остаются удалены; отступление, чтобы завершить оставшиеся шаги.",
+      "resetInspectFailed": "Не смогли проверить подключенные рабочие места. настройки приложений сохранились.",
+      "resetChanged": "Другой рабочий участок был подключен. пересмотреть соединения и попробовать снова.",
+      "resetStopFailed": "Линейный канал не мог остановиться. настройки приложений были сохранены.",
+      "resetSaveFailed": "Вы не можете удалить настройки приложений. пожалуйста, отключитесь."
+    },
+    "members": {
+      "title": "Членский доступ",
+      "help": "Позволяет членам использовать наноботы без параллельного кода. существующее разрешение линейки все еще действует. Это не дает доступа к УИ администратора наноботов. Отключение доступа блоков новых запросов, не выполняются уже задачи.",
+      "allowAll": "В настоящее время передовые настройки позволяют всем членам (*), в том числе и новым членам. индивидуальные отключения все еще преобладают. удалить * для получения одобрения для новых членов.",
+      "search": "Поиск членов",
+      "refresh": "Обновление членов",
+      "working": "Сэкономить...",
+      "saved": "Спасены",
+      "retry": "Обновить членов, чтобы проверить текущее состояние и попробовать снова.",
+      "empty": "Нет соответствующих активных членов.",
+      "allow": "Дозвольте {{name}} Использование наноботов",
+      "saveUnconfirmed": "Доступ не подтвержден. обновляйте членов, прежде чем попробовать снова.",
+      "guide": "Используйте доступ к членам, чтобы одобрить коллег команды без пары кодов. существующие одобрения все еще работают, если они не отключены MCP поиск или редактирование проблем.",
+      "details": "О Членском доступе",
+      "summary": "{{allowed}} Удовлетворить",
+      "loading": "Найти членов...",
+      "refreshing": "Проверка обновлений..."
+    }
+  },
+  "e": {
+    "setup": {
+      "docsLabel": "Открытие DingTalk",
+      "officialLabel": "Консоль DingTalk",
+      "fields": {
+        "clientId": {
+          "label": "Клиент ID",
+          "placeholder": "ID клиента DingTalk"
+        },
+        "clientSecret": {
+          "label": "Клиент Секрет",
+          "placeholder": "••••••"
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+        },
+        "allowRemoteMediaRedirects": {
+          "label": "СМИ перенаправляют",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "remoteMediaRedirectAllowedHosts": {
+          "label": "Перенаправлять хозяев"
+        },
+        "groupUserIsolation": {
+          "label": "Сеансы по членам",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "disablePrivateChat": {
+          "label": "Отключение прямых сообщений",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        }
+      }
+    }
+  },
+  "f": {
+    "setup": {
+      "docsLabel": "Открытая матрица",
+      "officialLabel": "Клиенты Open Matrix",
+      "fields": {
+        "homeserver": {
+          "label": "Домашние серверы",
+          "placeholder": "https://matrix.org"
+        },
+        "userId": {
+          "label": "Идентификация пользователя",
+          "placeholder": "Наноботы: Matrix.org"
+        },
+        "password": {
+          "label": "пароль",
+          "placeholder": "••••••"
+        },
+        "accessToken": {
+          "label": "Доступный токен",
+          "placeholder": "Введите токен доступа"
+        },
+        "deviceId": {
+          "label": "Идентификация устройства",
+          "placeholder": "Требуется доступный токен"
+        },
+        "groupPolicy": {
+          "label": "Правила группы",
+          "choices": {
+            "mention": "Мнения только",
+            "open": "Все сообщения",
+            "allowlist": "Допустим",
+            "listen": "Слушать (ответить на упоминание)"
+          }
+        },
+        "groupPolicyOverrides": {
+          "label": "Политическая политика (JSON)"
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи"
+        },
+        "e2eeEnabled": {
+          "label": "Крайне-до-этапное шифрование",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "sasVerification": {
+          "label": "SAS проверка",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "syncStopGraceSeconds": {
+          "label": "Sync Stop Waiting (секунд)"
+        },
+        "maxMediaBytes": {
+          "label": "Ограничение размеров СМИ (биты)"
+        },
+        "maxConcurrentMediaDownloads": {
+          "label": "Параллельные загрузки"
+        },
+        "groupAllowFrom": {
+          "label": "Допустимые группы"
+        },
+        "allowRoomMentions": {
+          "label": "Комнатные упоминания",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "replyToMessage": {
+          "label": "Цитата отвечает",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "streaming": {
+          "label": "Streaming",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "useProxy": {
+          "label": "Используйте прокси"
+        }
+      }
+    }
+  },
+  "g": {
+    "setup": {
+      "docsLabel": "Открытие Mattermost",
+      "officialLabel": "Открытый Mattermost Bot Guide",
+      "fields": {
+        "serverUrl": {
+          "label": "Серверы URL",
+          "placeholder": "https://mattermost.example.com"
+        },
+        "token": {
+          "label": "Бот Токен",
+          "placeholder": "Маттермост бот токен"
+        },
+        "teamId": {
+          "label": "Идентификация Team ID",
+          "placeholder": "Опциональный ID команды"
+        },
+        "groupPolicy": {
+          "label": "Правила канала",
+          "choices": {
+            "mention": "Мнения только",
+            "open": "Все сообщения",
+            "allowlist": "Допустим"
+          }
+        },
+        "groupPolicyInThread": {
+          "label": "Третье правила",
+          "choices": {
+            "mention": "Мнения только",
+            "open": "Все сообщения (не требуется упоминание)",
+            "allowlist": "Допустим"
+          }
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+        },
+        "allowFromMatchMode": {
+          "label": "Пользователь matching",
+          "choices": {
+            "email": "Электронный",
+            "id": "Идентификация пользователя",
+            "username": "Имя пользователя"
+          }
+        },
+        "groupAllowFrom": {
+          "label": "Допустимые каналы"
+        },
+        "replyInThread": {
+          "label": "Thread отвечает",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "includeThreadContext": {
+          "label": "Третий контекст",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "threadContextLimit": {
+          "label": "Контекстные границы"
+        },
+        "streaming": {
+          "label": "Streaming",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "reactEmoji": {
+          "label": "Читать Emoji"
+        },
+        "doneEmoji": {
+          "label": "Используйте Emoji"
+        },
+        "sendProgress": {
+          "label": "Посылаем прогресс",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "sendToolHints": {
+          "label": "Инструмент индикатор",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "dm_enabled": {
+          "label": "Умение прямых сообщений",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "dm_policy": {
+          "label": "Прямой доступ к сообщению",
+          "choices": {
+            "allowlist": "Допустим",
+            "open": "Открыто"
+          }
+        },
+        "dm_allowFrom": {
+          "label": "Допустимые пользователи DM"
+        }
+      }
+    }
+  },
+  "h": {
+    "setup": {
+      "docsLabel": "Руководство по установке MoChat",
+      "officialLabel": "Открыть MoChat",
+      "fields": {
+        "clawToken": {
+          "label": "Клау Токен",
+          "placeholder": "Моцхат Клау Токен"
+        },
+        "baseUrl": {
+          "label": "Серверы URL",
+          "placeholder": "https://mochat.io"
+        },
+        "agentUserId": {
+          "label": "Агент пользователь ID",
+          "placeholder": "Идентификация пользователя агента"
+        },
+        "sessions": {
+          "label": "сеансы",
+          "placeholder": "Идентификаторы сессии, комма отделен"
+        },
+        "panels": {
+          "label": "Панели",
+          "placeholder": "Идентификаторы панели, комма отдельно"
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+        },
+        "socketUrl": {
+          "label": "Суккеты URL"
+        },
+        "socketPath": {
+          "label": "Сокетный путь"
+        },
+        "socketDisableMsgpack": {
+          "label": "Отключение MessagePack",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "socketReconnectDelayMs": {
+          "label": "Перезагрузка задержка"
+        },
+        "socketMaxReconnectDelayMs": {
+          "label": "Ограничение задержки (ms)"
+        },
+        "socketConnectTimeoutMs": {
+          "label": "Подключение Timeout"
+        },
+        "refreshIntervalMs": {
+          "label": "Расширенный интервал"
+        },
+        "watchTimeoutMs": {
+          "label": "Смотреть Timeout"
+        },
+        "watchLimit": {
+          "label": "Размер батареи"
+        },
+        "retryDelayMs": {
+          "label": "Задержка отсрочки"
+        },
+        "maxRetryAttempts": {
+          "label": "Лимит выхода"
+        },
+        "mention_requireInGroups": {
+          "label": "Требуется групповое упоминание",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "groups": {
+          "label": "Положения о группе (JSON)"
+        },
+        "replyDelayMode": {
+          "label": "Ответ задержка режима"
+        },
+        "replyDelayMs": {
+          "label": "Ответ задержка"
+        }
+      }
+    }
+  },
+  "i": {
+    "setup": {
+      "docsLabel": "Открытые команды",
+      "officialLabel": "Открытый портал разработчиков",
+      "fields": {
+        "appId": {
+          "label": "App ID",
+          "placeholder": "Microsoft App ID"
+        },
+        "appPassword": {
+          "label": "Клиент тайны",
+          "placeholder": "••••••"
+        },
+        "tenantId": {
+          "label": "Идентификатор",
+          "placeholder": "Идентификация арендодателя"
+        },
+        "path": {
+          "label": "Callback Пут",
+          "placeholder": "/ API / Послания"
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "Идентификаторы пользователей команд, отдельная комма"
+        },
+        "host": {
+          "label": "Слушайте гостя"
+        },
+        "port": {
+          "label": "Слушать порт"
+        },
+        "replyInThread": {
+          "label": "Thread отвечает",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "mentionOnlyResponse": {
+          "label": "Ответить только упоминание"
+        },
+        "validateInboundAuth": {
+          "label": "Проверьте запросы",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "refTtlDays": {
+          "label": "Референтная продолжительность жизни (день)"
+        },
+        "pruneWebChatRefs": {
+          "label": "Чистые веб-чат ссылки",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "pruneNonPersonalRefs": {
+          "label": "Ясные групповые ссылки",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "refTouchIntervalS": {
+          "label": "Расшифровка интервала (секунд)"
+        },
+        "trustedServiceUrlHosts": {
+          "label": "Доверенные хозяева"
+        }
+      }
+    }
+  },
+  "j": {
+    "setup": {
+      "docsLabel": "Открытие NapCat",
+      "officialLabel": "Открытые ноутбуки",
+      "fields": {
+        "wsUrl": {
+          "label": "WebSocket URL",
+          "placeholder": "Ус://127.0.0.1:3001"
+        },
+        "accessToken": {
+          "label": "Доступный токен",
+          "placeholder": "Опциональный токен"
+        },
+        "groupPolicy": {
+          "label": "Правила группы",
+          "choices": {
+            "mention": "Мнения только",
+            "open": "Все сообщения",
+            "allowlist": "Допустим"
+          }
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "QQ IDs, отдельная комма"
+        },
+        "groupPolicyOverrides": {
+          "label": "Ограничения группы (JSON)"
+        },
+        "welcomeNewMembers": {
+          "label": "Добро пожаловать в новых членов",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "maxImageBytes": {
+          "label": "Ограничение размеров изображения (bytes)"
+        }
+      }
+    }
+  },
+  "k": {
+    "setup": {
+      "docsLabel": "Открытие QQ",
+      "officialLabel": "Открытая консоль QQ",
+      "sections": {
+        "credentials": "Руководящие аккредитации",
+        "advanced": "продвинутых"
+      },
+      "fields": {
+        "appId": {
+          "label": "App ID",
+          "placeholder": "QQ бот ID приложений"
+        },
+        "secret": {
+          "label": "Секретная",
+          "placeholder": "••••••"
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "Открытые ИД, отдельная COMMA"
+        },
+        "msgFormat": {
+          "label": "Формат сообщений",
+          "choices": {
+            "plain": "Плоский текст",
+            "markdown": "Markdown"
+          }
+        },
+        "ackMessage": {
+          "label": "Послание признания"
+        },
+        "mediaDir": {
+          "label": "Медийный каталог"
+        },
+        "downloadChunkSize": {
+          "label": "Размер шунка (bytes )"
+        },
+        "downloadMaxBytes": {
+          "label": "Лимит загрузки (Bites)"
+        },
+        "showCompactionNotices": {
+          "label": "Компрессионные уведомления",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        }
+      }
+    },
+    "custom": {
+      "qrAlt": "QQ связывает QR-код",
+      "scanTitle": "Сканирование с мобильным QQ",
+      "waiting": "В ожидании сканирования...",
+      "connected": "Завязать полный",
+      "stopped": "отменить",
+      "connecting": "Подготовка QR кода.",
+      "scanAgainWarning": "Повторное отключение может прервать другие приложения с использованием этого бота QQ. Если прибор Secret восстановлен, старая тайна становится недействительной, и эти приложения нуждаются в новой тайне.",
+      "configured": "Конфигурировано",
+      "bind": "Включение QQ бота",
+      "rebind": "Повторный бот",
+      "refresh": "Обновление QR-кода",
+      "retry": "ретри",
+      "expired": "КР-код истек",
+      "failed": "Завязанные неудачи",
+      "cancelFailed": "Не мог отменить",
+      "retrying": "В отставку...",
+      "manualSetup": "Введите критерия вручную"
+    }
+  },
+  "l": {
+    "setup": {
+      "docsLabel": "Открытый сигнал",
+      "officialLabel": "Открытый сигнал-кли",
+      "fields": {
+        "phoneNumber": {
+          "label": "Телефонный номер",
+          "placeholder": "+1234567890"
+        },
+        "daemonHost": {
+          "label": "Дамон Гость",
+          "placeholder": "Местный хост"
+        },
+        "daemonPort": {
+          "label": "Порт Daemon",
+          "placeholder": "8080"
+        },
+        "dm_allowFrom": {
+          "label": "Допустимые пользователи DM",
+          "placeholder": "Телефонные номера или UUID"
+        },
+        "group_allowFrom": {
+          "label": "Допустимые группы",
+          "placeholder": "Групповые ID"
+        },
+        "groupMessageBufferSize": {
+          "label": "Контекстные сообщения"
+        },
+        "attachmentsDir": {
+          "label": "Директор присоединения"
+        },
+        "dm_enabled": {
+          "label": "Умение прямых сообщений",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "dm_policy": {
+          "label": "Прямой доступ к сообщению",
+          "choices": {
+            "allowlist": "Допустим",
+            "open": "Открыто"
+          }
+        },
+        "group_enabled": {
+          "label": "Умение групп",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "group_policy": {
+          "label": "Групповый доступ",
+          "choices": {
+            "allowlist": "Допустим",
+            "open": "Открыто"
+          }
+        },
+        "group_requireMention": {
+          "label": "Требуется групповое упоминание",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        }
+      }
+    }
+  },
+  "m": {
+    "setup": {
+      "docsLabel": "Открытие Slack Setup",
+      "officialLabel": "Открытые Slack Apps",
+      "actions": {
+        "slack-manifest": "Копирование App Manifesto"
+      },
+      "fields": {
+        "appToken": {
+          "label": "Апп Токен",
+          "placeholder": "xapp- ..."
+        },
+        "botToken": {
+          "label": "Бот Токен",
+          "placeholder": "xoxb..."
+        },
+        "groupPolicy": {
+          "label": "Правила группы",
+          "choices": {
+            "mention": "Мнения только",
+            "open": "Все сообщения",
+            "allowlist": "Допустим"
+          }
+        },
+        "mode": {
+          "label": "Модуль подключения",
+          "choices": {
+            "socket": "Сокетный режим"
+          }
+        },
+        "webhookPath": {
+          "label": "Webhook Пут"
+        },
+        "replyInThread": {
+          "label": "Thread отвечает",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "reactEmoji": {
+          "label": "Читать Emoji"
+        },
+        "doneEmoji": {
+          "label": "Используйте Emoji"
+        },
+        "includeThreadContext": {
+          "label": "Третий контекст",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "threadContextLimit": {
+          "label": "Контекстные границы"
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи"
+        },
+        "groupAllowFrom": {
+          "label": "Допустимые каналы"
+        },
+        "groupRequireMention": {
+          "label": "Требуется упоминание канала",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "dm_enabled": {
+          "label": "Умение прямых сообщений",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "dm_policy": {
+          "label": "Прямой доступ к сообщению",
+          "choices": {
+            "allowlist": "Допустим",
+            "open": "Открыто"
+          }
+        },
+        "dm_allowFrom": {
+          "label": "Допустимые пользователи DM"
+        },
+        "useProxy": {
+          "label": "Используйте прокси"
+        }
+      }
+    }
+  },
+  "n": {
+    "setup": {
+      "docsLabel": "Открытый Telegram",
+      "officialLabel": "Открытый бот",
+      "fields": {
+        "token": {
+          "label": "Бот Токен",
+          "placeholder": "123456: АБК..."
+        },
+        "useProxy": {
+          "label": "Используйте прокси"
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "* или Telegram пользовательские идентификаторы"
+        },
+        "groupPolicy": {
+          "label": "Правила группы",
+          "choices": {
+            "mention": "Мнения только",
+            "open": "Все сообщения",
+            "allowlist": "Допустим"
+          }
+        },
+        "mode": {
+          "label": "Модуль подключения",
+          "choices": {
+            "polling": "Долгое просьба",
+            "webhook": "Webhook"
+          }
+        },
+        "replyToMessage": {
+          "label": "Ответ на сообщение",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "reactEmoji": {
+          "label": "Читать Emoji"
+        },
+        "connectionPoolSize": {
+          "label": "Размер бассейна"
+        },
+        "poolTimeout": {
+          "label": "Подключение бассейна Timeout"
+        },
+        "streaming": {
+          "label": "Streaming",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "inlineKeyboards": {
+          "label": "Послание кнопки",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "richMessages": {
+          "label": "Богатые сообщения",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "streamEditInterval": {
+          "label": "Обновление интервала (секунд)"
+        },
+        "webhookUrl": {
+          "label": "Webhook URL"
+        },
+        "webhookListenHost": {
+          "label": "Webhook слушать хост"
+        },
+        "webhookListenPort": {
+          "label": "Webhook Listen порт"
+        },
+        "webhookPath": {
+          "label": "Webhook Пут"
+        },
+        "webhookSecretToken": {
+          "label": "Webhook Secret Токен"
+        },
+        "webhookMaxConnections": {
+          "label": "Webhook ограничение связи"
+        }
+      }
+    }
+  },
+  "o": {
+    "setup": {
+      "docsLabel": "Открытие WebSocket",
+      "officialLabel": "Открытый местный WebUI"
+    }
+  },
+  "p": {
+    "setup": {
+      "docsLabel": "Открытие WeCom",
+      "officialLabel": "Консоль WeCom",
+      "fields": {
+        "botId": {
+          "label": "Бот ID",
+          "placeholder": "WeCom бот ID"
+        },
+        "secret": {
+          "label": "Секретная",
+          "placeholder": "••••••"
+        },
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+        },
+        "welcomeMessage": {
+          "label": "Добро пожаловать сообщение"
+        }
+      }
+    }
+  },
+  "q": {
+    "setup": {
+      "primaryAction": "Подключение WeChat",
+      "docsLabel": "Открыть WeChat",
+      "officialLabel": "Открыть WeChat",
+      "fields": {
+        "allowFrom": {
+          "label": "Допустимые пользователи",
+          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+        },
+        "token": {
+          "label": "Токен",
+          "placeholder": "Сбережение по QR Login"
+        },
+        "sendProgress": {
+          "label": "Посылаем прогресс"
+        },
+        "sendToolHints": {
+          "label": "Инструмент индикатор"
+        },
+        "streaming": {
+          "label": "Используйте Streaming API"
+        },
+        "replyProgressMessages": {
+          "label": "Подробный прогресс"
+        },
+        "replyProgressMaxMessages": {
+          "label": "Прогресс Меморандум Лимит"
+        },
+        "contextMessageBudget": {
+          "label": "Контекстные сообщения ограничения"
+        },
+        "blockStreaming": {
+          "label": "Ответ в блоках"
+        },
+        "blockStreamingMinChars": {
+          "label": "Минимальная длина блока (литературы)"
+        },
+        "blockStreamingMaxMessages": {
+          "label": "Блокирующий лимит"
+        },
+        "baseUrl": {
+          "label": "API URL"
+        },
+        "cdnBaseUrl": {
+          "label": "CDN URL"
+        },
+        "routeTag": {
+          "label": "маршрут тег"
+        },
+        "stateDir": {
+          "label": "Государственная дирекция"
+        },
+        "pollTimeout": {
+          "label": "Полное время (Seconds)"
+        }
+      }
+    },
+    "custom": {
+      "qrAlt": "WeChat login QR код",
+      "scanTitle": "Сканирование с помощью WeChat",
+      "waiting": "Я жду, пока вы сканируете с помощью WeChat...",
+      "connected": "WeChat подключен к нам.",
+      "stopped": "WeChat Login остановился.",
+      "connecting": "соединяет...",
+      "verifyTitle": "Необходимая проверка",
+      "verifyDescription": "Введите номер, указанный в WeChat, чтобы продолжить.",
+      "verifyMismatch": "Этот код не соответствовал. Введите новый номер, показанный в WeChat.",
+      "expired": "Вход в WeChat истек. Сканировать снова, чтобы снова подключиться.",
+      "failed": "Не может подключиться к WeChat. попробуйте еще раз.",
+      "verifyPlaceholder": "Код",
+      "verifySubmit": "Проверять"
+    }
+  },
+  "r": {
+    "setup": {
+      "primaryAction": "Свяжитесь с WhatsApp",
+      "docsLabel": "Открыть WhatsApp",
+      "officialLabel": "Помощь WhatsApp",
+      "fields": {
+        "allowFrom": {
+          "label": "Допустимые контакты",
+          "placeholder": "Телефонные номера или WhatsApp ID"
+        },
+        "groupPolicy": {
+          "label": "Правила группы",
+          "choices": {
+            "mention": "Мнения только",
+            "open": "Все сообщения",
+            "allowlist": "Допустим"
+          }
+        },
+        "useProxy": {
+          "label": "Используйте прокси"
+        }
+      }
+    },
+    "custom": {
+      "qrAlt": "WhatsApp связывает QR-код",
+      "scanTitle": "Ссылка на WhatsApp",
+      "scanDescription": "В WhatsApp откройте подключенные устройства, выберите подключение устройства, а затем сканируйте этот код.",
+      "waiting": "В ожидании WhatsApp...",
+      "connected": "WhatsApp уже подключен.",
+      "stopped": "Попытка подключения WhatsApp остановилась. начать снова, чтобы получить новый код.",
+      "connecting": "соединяет...",
+      "scanAgain": "Ссылки на другой счет",
+      "connect": "Ссылка на WhatsApp"
+    }
+  },
+  "s": {
+    "setup": {
+      "docsLabel": "Руководство по открытому агентству",
+      "officialLabel": "Помощь агента WhatsApp",
+      "privacyNotice": "Агентские чаты не зашифровываются в конце концов. сообщения обрабатываются наноботом и вашим конфигурированным поставщиком модели.",
+      "fields": {
+        "token": {
+          "label": "API Токен",
+          "placeholder": "В WhatsApp, открыть Настройки → Агенты, создать агента, а затем копировать ключ из чата агента → Чат info → API Ключ →"
+        },
+        "allowFrom": {
+          "label": "Допустимые посылки",
+          "placeholder": "пользователь: 1234567890"
+        },
+        "stateDir": {
+          "label": "Государственная дирекция",
+          "placeholder": "• Нанобот / WhatsApp агент"
+        },
+        "pollTimeout": {
+          "label": "Полное время (Seconds)",
+          "placeholder": "25"
+        },
+        "maxMediaMb": {
+          "label": "Максимальный размер медиа (MB)",
+          "placeholder": "16"
+        },
+        "markRead": {
+          "label": "Посылайте читаемые рецепты",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "typingIndicator": {
+          "label": "Показать типовый индикатор",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "downloadMedia": {
+          "label": "Скачать входящие СМИ",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "deleteMediaAfterDownload": {
+          "label": "Изъятие СМИ после загрузки",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "retryAmbiguousSends": {
+          "label": "Отправка неизвестный отправляет результаты",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "sendProgress": {
+          "label": "Посылайте прогресс сообщения",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        },
+        "sendToolHints": {
+          "label": "Посылайте инструмент",
+          "choices": {
+            "true": "На",
+            "false": "Отключить"
+          }
+        }
+      }
+    }
+  },
+  "t": {
+    "updates": {
+      "guide": {
+        "entry": "Обновление через {{method}}",
+        "methods": {
+          "managed": "Наноботы инсталяторы",
+          "uv": "УВ",
+          "pipx": "ПИПКС",
+          "pip": "ПИП",
+          "source": "Источник Checkout",
+          "container": "Контейнерная развертывание",
+          "system": "Системный менеджер пакетов"
+        },
+        "host": "Гейтвеи → {{host}}",
+        "where": "Используйте терминал на этом компьютере, подписанный в качестве первоначального пользователя установки. для удаленного порта, подключитесь к SSH или его серверная консоль — не компьютер вашего браузера. команд только копировать; эта страница не запускает их.",
+        "containerHost": "Это название и внутренний путь контейнера, а не хостинг. Используйте сервер или хостинг-набор, который управляет этим контейнером; не обновляйте внутри текущего контейнера.",
+        "beforeTitle": "Подготовка и остановка",
+        "before": "Завершайте задания и резервные данные конфигурации, чатов и рабочего пространства. Запретите все ворота с использованием этой установки через их оригинальный запускатель или менеджер сервиса. Сохраняйте свои профильные пути и настройки запуска.",
+        "installTitle": "Актуализация в {{shell}}",
+        "inspectCommand": "Проверьте эту установку",
+        "updateCommand": "Обновление команд",
+        "versionCommand": "Инсталлированная версия",
+        "reasons": {
+          "restart": "Целевой пакет уже установлен. не устанавливать его снова. остановить старый ворота и перезапустить с оригинального запуска и профиля, а затем проверить его текущую версию.",
+          "registry": "Используйте оригинальный реестр и аккредитации. обновления менеджера сохраняют записанные экстрасы и ограничения и могут выбрать другую допустимую стабильную версию, чем уведомление. проверьте вывод команды; не навязывайте неудачную обновление.",
+          "preview": "Предварительные пакеты распределяются на GitHub, не обязательно ваш индекс упаковки. Выберите колесо этого издания для портальной Python/платформы, проверите его сумму проверки, а затем установите его через оригинального владельца с теми же экстрадами.",
+          "policy": "Приемник имеет пин, замк, фиксированный источник, ограничение версии или неидентифицированные варианты. Проверьте его ниже и обновляйте через этот оригинальный рабочий поток, сохраняя экстрады и введенные пакеты. Не удаляйте ограничения только для обновления.",
+          "extras": "Эта пип-среда не записывает изначально запрошенные экстрады. Проверьте пакет ниже, затем переиспользуйте оригинальную пип-требование с --актуализация и намеченная версия, сохраняя свои экстрады и индексные варианты.",
+          "manager": "Использование оригинального аккаунта установки и настройки менеджера для целей вышеупомянутого пути; не используйте другую трубу или нанобот из PATH.",
+          "source": "Сначала проверяйте этот отказ. сохраните местные изменения и подтвердите намеченный отдел/реф, затем обновляйте его и восстанавливайте зависимость, WebUI и TUI с использованием рабочего потока хранилища. не заменяйте редактируемый чеккут пакетом PyPI.",
+          "container": "Выберите намеченную картинку в существующем проекте Композиция или хостинг панели, вытягивайте/будите ее и воспроизведите только услугу наноботов с ее существующими монтами, секретами и портами.",
+          "system": "Используйте менеджера пакетов операционной системы или спросите администратора этого сервера.Не используйте судо-пип или перегрузите внешне управляемую Python среду.",
+          "review": "Рецензия на установку или обновление больше не актуально. Закройте этот диалог и проверьте снова, прежде чем копировать команду обновления."
+        },
+        "verifyTitle": "Перезагрузка и проверка",
+        "verify": "Начните с того же запускателя и профиля. командный терминал проверяет только установленные файлы. Вновь подключитесь к этому же порталу, проверяйте его текущую версию против v{{version}}, и подтвердите, что ваши чаты и настройки все еще присутствуют.",
+        "check": "Проверьте проходный портал",
+        "verified": "Подтверждено: этот портал работает в{{version}}.",
+        "observed": "Данный портал сообщает в{{version}}Но не в отчете V{{target}}Проверьте выход инсталлятора и перезагрузите ту же установку; только установленный пакет не обновляет текущий процесс.",
+        "checkFailed": "Повторно подключитесь к этому же порталу и попробуйте снова; не подтвержден успех обновления."
+      },
+      "automaticRecovery": "Если обновление не удается, нанобот попытается восстановить сервис, используя предыдущую программу, когда она безопасна.",
+      "restored": "Предыдущая версия восстановлена",
+      "restoredDescription": "Обновление не завершилось. v{{version}} Ваша конфигурация и чаты не были заблокированы назад.",
+      "recoveryBeforeInstall": "Обновление прекратилось до установки. не изменились файлы пакета. восстановить сохранившуюся обновление, чтобы продолжить.",
+      "channel": {
+        "settings": "Актуализация настройки",
+        "receivePreview": "Получить обновления Preview",
+        "previewWarning": "Это предварительное издание и может иметь ошибки.",
+        "preview": "Предсказания",
+        "hint": "Сначала попробуйте новые функции.",
+        "saving": "Сэкономить...",
+        "saved": "Обновление предпочтения спасены",
+        "ahead": "Эта версия находится впереди выбранного канала. нет загрузки.",
+        "waiting_stable": "Продолжайте использовать эту версию до тех пор, пока не будет доступна новая стабильная версия.",
+        "withdrawn": "Обновление до более новой версии, когда это доступно; не спускайте текущие данные.",
+        "unavailable": "Вы не можете проверить этот канал обновления.",
+        "publishing": "Опубликовано новое издание, проверяйте позже.",
+        "unsupported": "Нет совместимых обновлений для этой версии и платформы Python.",
+        "releaseNotes": "Выпущенные ноты"
+      },
+      "reviewAgain": "Обзор обновления",
+      "reviewAgainDescription": "Никакие файлы пакета не были изменены. пересмотреть обновление еще раз, прежде чем подтвердить установку и перезагрузить.",
+      "settleFailed": "Предыдущее обновление не могло быть удалено безопасно. проверьте его статус снова или следуйте инструкциям по восстановлению.",
+      "ownerGuide": "Обновление инструкции по установке",
+      "recoveryTitle": "Восстановление на портальном компьютере",
+      "recoveryDescription": "Используйте это команду в терминале на компьютере, который работает наноботом. Он проверяет спасенную работу, прежде чем попросить поправить.",
+      "confirm": "Обновление наноботов сейчас?",
+      "reviewingTitle": "Проверка обновления...",
+      "preparing": "Скачать обновление...",
+      "installing": "Используйте обновление...",
+      "working": "Обновление наноботов.",
+      "reconnecting": "Пересоединение...",
+      "done": "Обновление полностью",
+      "failed": "Актуализация не закончилась",
+      "confirmDescription": "Обновление в v{{version}} Наноботы будут перезапускаться {{host}}Завершайте выполнение заданий, прежде чем продолжайте.",
+      "reviewing": "Проверка установки и точная цель. файлы не изменяются.",
+      "workingDescription": "Подготовка проверенных файлов, затем резервная поддержка и перезапуск выбранного порта.",
+      "reconnectingDescription": "Дождаться обновленного портала, чтобы снова подключиться. не начинать очередную обновление.",
+      "delayed": "Прогресс сохранился; вы можете закрыть это окно и снова проверить.",
+      "doneDescription": "Теперь проходит V{{version}}.",
+      "preparationFailed": "Подготовка или закрытие не удавалось. файлы пакета не изменились. завершите любые активные задачи и проверьте снова.",
+      "repairRequired": "Инсталляция или перезапуск провалились. сохранены резервные копии и записи обновлений. используйте рабочий поток восстановления обновлений; не запускайте другую установку.",
+      "reviewFailed": "Проверьте подключение и убедитесь, что ворота работают с поддерживаемым заданным запускником владельца установки.",
+      "confirmationUnknown": "Заявление может быть принято. Проверка сохранившегося прогресса перед другим действием.",
+      "statusFailed": "Вы не можете прочесть спасенную обновление. переключитесь к тому же порталу и проверите снова.",
+      "sharedInstallation": "Эта совместная установка будет восстановлена {{count}} Прогулки по воротам.",
+      "cancel": "Отменить",
+      "close": "Близость",
+      "hide": "Скрыть",
+      "return": "Доно",
+      "wait": "Пожалуйста, ждите",
+      "checkAgain": "Проверьте снова",
+      "apply": "Актуализация и рестартирование",
+      "blocked": {
+        "review_changed": "Этот отзыв изменился или истек. Закройте его и проверьте снова.",
+        "not_upgrade": "Эта цель не является обновлением. файлы не будут изменены.",
+        "installation_owner": "Обновить эту установку с помощью оригинального инструмента управления пакетами или развертывания.",
+        "installation_policy": "Источники, экстрасы или версии этой установки требуют ее оригинального рабочего потока.",
+        "external_restart": "Используйте его оригинальный инструмент запуска или развертывания, чтобы остановить, обновлять и перезапустить его.",
+        "permission": "Откройте этот портал на локальном хостеле или разрешите удаленную установку пакетов перед обновлением."
+      }
+    },
+    "remote": {
+      "compatibility": {
+        "title": "Версия проверка",
+        "client": "На этом компьютере",
+        "host": "Серверы",
+        "unreported": "Не сообщаем",
+        "compatible": "Совместим",
+        "compatibleHint": "Не требуется никакой обновления для подключения.",
+        "unknown": "Совместимость не подтверждена",
+        "unknownHint": "Мы не смогли проверить, что этот сервер поддерживает ваш локальный интерфейс. обновление нанобота на этом сервере, а затем снова подключиться.",
+        "update_host": "Обновление этого сервера",
+        "update_hostHint": "Ваш локальный интерфейс нуждается в функциях, которые этот сервер не поддерживает. обновлять наноботы на этом сервере, затем снова подключиться.",
+        "update_client": "Обновление этого компьютера",
+        "update_clientHint": "Этот сервер нуждается в новейшем локальном интерфейсе. обновление нанобота на этом компьютере; оставьте сервер таким, каким он является.",
+        "unchecked": "Пока не проверен",
+        "uncheckedHint": "Подключитесь к этому серверу, чтобы проверить совместимость. неизвестная версия не означает, что она устарела.",
+        "localUpdateHint": "Обновить локальную установку наноботов, а затем снова открыть WebUIУдаленный сервер не изменится.",
+        "serverUpdateHint": "Обновление установки, работающей на этом сервере. Защита ее конфигурации и данных, и завершение активных задач до перезапуска. Обновление этого компьютера не обновляет сервер.",
+        "guide": "Обновленный водитель",
+        "preparation": "До обновления"
+      },
+      "rename": {
+        "action": "Реноме",
+        "title": "Серверы Rename",
+        "name": "Название",
+        "hint": "Только название, которое здесь показано, меняется."
+      },
+      "sameInstance": {
+        "forgetAction": "Забыть",
+        "switchHint": "Для использования другого разрешения сначала отключите открытую связь.",
+        "title": "Наноботы уже спасены",
+        "saveAndOpen": "Спасти и открыть",
+        "pairHint": "Это разрешение также будет сохранено; существующие соединения будут сохранены.",
+        "details": "Подробности соединения",
+        "detailsHint": "Эти соединения открывают тот же нанобот. Выберите один для использования, или управлять его разрешением.",
+        "connection": "соединение {{count}}",
+        "manageConnection": "Управление связью {{count}}",
+        "forgetConnection": "Забытое соединение",
+        "forgetTitle": "Забыли эту связь?",
+        "forgetHint": "Только эта сохранившаяся связь будет удалена. Другие связи и данные на сервере останутся."
+      },
+      "activeForgetWarning": "Все клавиши, использующие это соединение, будут отключены.Незащищенная работа может быть потеряна.",
+      "saved": "Спасены",
+      "pair": {
+        "waitingForLocal": "Подключение к локальному наноботу.",
+        "expiringDevice": "Разрешение истекает {{date}}.",
+        "expiredDevice": "Утверждение истекло.Сверь этот сервер снова перед перезагрузой.",
+        "introHint": "Выполните команду на вашем сервере, чтобы получить доступ к наноботу с этого компьютера.",
+        "copiedTitle": "Команда копирована",
+        "afterCopyHint": "Загрузите его в серверный термин. После разрешения, открывайте возвращенный ссылок на этом компьютере.",
+        "copyAgain": "Копировать снова",
+        "otherWays": "Другие способы",
+        "helpTitle": "Требования и помощь",
+        "validityHint": "Команды истекают после 10 минут. пересмотреть доступ до разрешения.",
+        "linkDescription": "Выполните команду на вашем сервере, а затем следите за ее ссылкой на возвращение.",
+        "preparing": "Подготовка к вашей связи...",
+        "linkRunHint": "Введите команду в свой терминал в облаке и уполномочите этот компьютер.",
+        "showCommand": "Смотреть команду",
+        "checkingLink": "Проверьте связь...",
+        "returnTitle": "Возвращение к наноботу",
+        "returnHint": "После разрешения, открывайте ссылку терминала на этом компьютере.Мы заполним в связях подробности.",
+        "pasteInstead": "Код соединения",
+        "confirmLinkDescription": "Убедитесь, что ссылка или код поступает из вашего доверенного серверного терминала.",
+        "route": "маршрут сети",
+        "direct": "Прямая связь",
+        "savedRoute": "Спасенный маршрут",
+        "routeDescription": "Для VPN или custom SSH Путешествия .",
+        "routeHint": "Используйте спасенный SSH маршрут сети .\n\nОпционально повторно использовать маршрут сети спасенного SSH подключение к одному и тому же серверу. его логинный ключ и аккредитации не копируются.",
+        "title": "Пары серверы",
+        "description": "Выполните команду на вашем сервере, а затем введите код связи здесь.",
+        "steps": {
+          "run": "Копируйте паровую команду на ваш серверный терминал.",
+          "paste": "Введите код, который даст вам сервер.",
+          "connect": "Подтвердить сервер и открыть нанобот."
+        },
+        "requirements": "Для этого нужны Linux и nanobot.\n\nДля серверов Linux с установленным наноботом. SSH Он должен быть доступен; нет релей или общественного WebUI Это необходимо.",
+        "useSSH": "SSH связь",
+        "start": "Получите команду",
+        "runTitle": "1.Пуск на вашем сервере",
+        "runHint": "Введите команду в свой терминал в облаке и следуйте шагам. Если запрошены, подтвердите доступ администратора, чтобы продолжить.",
+        "command": "Пара команд",
+        "copy": "Копировать команду",
+        "copied": "Копировано",
+        "copyFailed": "Выберите и копируйте команду выше.",
+        "code": "Код соединения",
+        "codeHint": "Используйте код, начинающийся с nbpc1. с этого терминала. он работает только с этим местным запросом.",
+        "expired": "Этот запрос истек. генерируйте новую команду. если вы уже разрешили ее на сервере, используйте команду отмены, отпечатанную там.",
+        "restart": "Получите новую команду",
+        "review": "Обзор связи",
+        "confirmTitle": "Откройте этот нанобот?",
+        "confirmDescription": "Только продолжайте с кодом, скопированным из вашего собственного доверенного серверного терминала.",
+        "access": "Этот компьютер будет иметь полный доступ к чатам, настройкам и включенным инструментам этого нанобота.",
+        "expiry": "Утверждение устройства истекает {{date}}Ваш сервер SSH и порты наноботов остаются частными, как установлено.",
+        "security": "Управление доступным",
+        "fingerprint": "И в SSH Сервер должен соответствовать этому отпечатку от серверной консоли:",
+        "revoke": "Чтобы отменить новые соединения, запустить это на сервере и закрыть любые открытые удаленные сессии:",
+        "retryHint": "Парирование сохранилось. Вы можете выйти без повторного запуска команд сервера SSH блокируется вашей сетью или VPN, парень не может пропустить ее.",
+        "forgetHint": "Также для отмены разрешения на сервер этого устройства, запускайте на сервере:"
+      },
+      "setup": {
+        "progress": "Подключение Setup",
+        "server": "Серверы",
+        "nanobot": "Наноботы",
+        "signedIn": "SSH Связанные",
+        "changeServer": "Изменения",
+        "chooseNanobot": "Какой нанобот вы хотели бы открыть?",
+        "yourNanobot": "Ваш нанобот",
+        "serviceAccount": "Идут как {{user}}Открытие использует существующие разрешения sudo этого счета.",
+        "notFound": "Конфигурации наноботов не найдено",
+        "notFoundHint": "Убедитесь, что нанобот установлен и работает. Для Docker или персонализированной установки, спросите человека, который расположил его для конфигурационного маршрута и учетной записи сервиса.",
+        "limitedSearch": "Проверьте конфигурацию и названные услуги системы наноботов. Другие установки могут потребовать маршрута ниже.",
+        "manualLocation": "Настройка местоположения",
+        "keyHint": "Используйте путь к вашему SSH частный ключ на этом компьютере, а не его контент или модель API Ключ. пароль только SSH Login пока не поддерживается.",
+        "locationHint": "Это маршруты и счета на сервере. никаких изменений в установке или разрешении не будет.",
+        "sshSettings": "SSH Логин настройки",
+        "checking": "Подписываться и искать наноботы...",
+        "opening": "Открытие существующего нанобота.",
+        "openNanobot": "Открытый нанобот",
+        "chooseFile": "Выберите файл: {{field}}",
+        "pickingFile": "Выберите файл в диалоге системы..."
+      },
+      "searchHosts": "Поиск хозяев...",
+      "noMatchingHosts": "Не сочетаются хозяева",
+      "commandHint": "Введите user@server или выберите спасенный SSH Мы подпишемся на использование вашего существующего SSH Посмотрите, а затем ищите наноботы.",
+      "commandImported": "SSH Вы можете пересмотреть их в опциях подключения.",
+      "hostPlaceholder": "Host alias или user@server",
+      "addressHint": "Ваш существующий SSH Имя пользователя, ключ и порт используются автоматически.",
+      "manualAddress": "Никакого совпадающего alias. Вы можете подключиться к адресу выше.",
+      "connectionOptions": "Опции соединения",
+      "editDescription": "Сохраните настройки соединения; соединитесь, когда вы готовы.",
+      "save": "Сохраните изменения",
+      "saving": "Сэкономить...",
+      "connect": "Свяжитесь",
+      "localShort": "Локально",
+      "disconnectTitle": "Отключение от {{name}}?",
+      "disconnectDescription": "Отключите совместное соединение; нанобот продолжает работать.\n\nЭто закроет просмотр сервера и делится SSH Неспаренная работа может быть потеряна, и другие клавиши, использующие эту связь, будут отключены. нанобот продолжает работать на сервере.",
+      "hostBar": "Текущая связь",
+      "switchHost": "Switch хостинг",
+      "manageConnections": "Управление связями",
+      "ready": "Готовы",
+      "preparing": "Связаться с {{name}}…",
+      "cancelSwitch": "Отменить Switch",
+      "sshHosts": "От Твоей SSH Конфиг",
+      "refreshHosts": "освещены SSH Гости",
+      "useHost": "Использование {{host}}",
+      "partialHosts": "Некоторые входы не могли быть перечислены. Вы все еще можете ввести alias или адрес вручную.",
+      "discoveryError": "Не мог бы читать SSH Отправьте или введите адрес вручную.",
+      "portPlaceholder": "От SSH Конфиг",
+      "loading": "Загрузка соединений...",
+      "retry": "ретри",
+      "unavailable": "Откройте эту страницу с локального нанобота для подключения к серверам SSH.",
+      "back": "Вернуться",
+      "disconnect": "Отключение",
+      "verifyTitle": "Проверьте сервер",
+      "verifyDescription": "Посмотрите на SSH Отпечатки пальцев перед первым соединением.\n\nПрежде чем впервые подключиться, сравнить это SSH Отпечатки пальцев с вашей консолью сервера или администратором.",
+      "verifyHint": "Продолжайте только в том случае, если оно совпадает. только публичный ключ этого сервера сохраняется; ваша система SSH Конфиг не изменился.",
+      "verifyConnect": "Подключение к проверенному хосту",
+      "title": "Дальние связи",
+      "description": "Подключитесь к удаленному наноботу; чаты и настройки остаются на сервере.",
+      "local": "Местные наноботы",
+      "current": "В настоящее время используется",
+      "remote": "Далеко",
+      "returnLocal": "Возвращение к местному",
+      "add": "Подключение к удаленному наноботу",
+      "addTitle": "Добавить связь",
+      "addDescription": "Подключитесь к существующему наноботу; чаты и настройки остаются на сервере.",
+      "host": "SSH Адрес",
+      "name": "Название ( опциональное название )",
+      "namePlaceholder": "Сервер команды",
+      "sshPort": "SSH Порт",
+      "ssh_config": "SSH Конфиг",
+      "identity_file": "Частный ключевой путь",
+      "config_path": "Конфигурировать путь",
+      "runtime_user": "Счет сервиса",
+      "connecting": "соединяет...",
+      "opening": "Открыть свой сервер...",
+      "frameTitle": "Наноботы {{name}}",
+      "offline": "Затерянный сервер",
+      "noFallback": "Вы все еще используете удаленный нанобот. Ничто не отправляется на местный нанобот.",
+      "reconnect": "воссоединиться",
+      "manage": "Управление {{name}}",
+      "edit": "Edit соединение",
+      "forget": "Удаление связи",
+      "forgetTitle": "Забыть {{name}}?",
+      "forgetDescription": "Удаление сохраненого соединения; данные сервера и ключи остаются intact.\n\nТолько эта сохранившаяся связь будет удалена. nanobot, ее ключи и разговоры на сервере останутся не дотянутыми.",
+      "errors": {
+        "webui_compatibility_unknown": "Мы не смогли проверить, что этот сервер поддерживает ваш локальный интерфейс. обновление нанобота на этом сервере, а затем снова подключиться.",
+        "host_update_required": "Ваш локальный интерфейс нуждается в функциях, которые этот сервер не поддерживает. обновлять наноботы на этом сервере, затем снова подключиться.",
+        "client_update_required": "Этот сервер нуждается в новейшем локальном интерфейсе. обновление нанобота на этом компьютере; оставьте сервер таким, каким он является.",
+        "local_webui_unavailable": "Местный WebUI Поправка или восстановление нанобота на этом компьютере; сервер не нуждается в фронтальном пакете.",
+        "invalid_name": "Введите имя между 1 и 64 символами, без перерывов линии.",
+        "local_connection_unavailable": "Я не смог бы достичь местного нанобота на этом компьютере. сохраняйте его и попробуйте снова.",
+        "disconnected": "Эта совместная связь была закрыта. воссоединяйтесь, когда вы готовы.",
+        "instance_changed": "Это серверное соединение изменилось. воссоединение будет перезагружать его вид; незначительные конструкции могут быть потеряны.",
+        "pair_authorization_rejected": "Сервер больше не принимает этот ключ устройства. его разрешение может быть отменено или истекло.",
+        "pair_route_mismatch": "Выберите один SSH соединение, которое разрешается на одном и том же сервере.",
+        "pair_route_unsupported": "Этот спасенный маршрут использует скоп-хост SSH Вместо этого связь.",
+        "pair_invalid": "Этот код является недействительным или принадлежит другому запросу. копировать его снова с вашего серверного терминала.",
+        "pair_expired": "Это двойное заявление истекло. генерировать новую команду.",
+        "pair_authorization_expired": "Это разрешение на устройство истекло. Пареть сервер снова.",
+        "pair_used": "Этот запрос уже использовался. генерировать новый.",
+        "pair_limit": "Неиспользуемые окна и попробуйте снова.",
+        "pair_managed": "Повторно переключаться, чтобы изменить сервер или аккредитации.",
+        "ssh_connection_closed": "И в SSH подключение закрыто во время установки. это не подтверждает ключевую проблему. проверьте свой VPN/прокси или используйте SSH Настройки, которые работают в вашем терминале.",
+        "ssh_refused": "Сервер отказался от SSH Взаимосвязь - проверьте SSH Порт и если SSH Служба работает.",
+        "ssh_host_not_found": "Это имя сервера не может быть решено. проверьте адрес или выберите хост из вашего SSH Конфигурировать .",
+        "ssh_too_many_keys": "SSH выпробовать слишком много ключей. указать правильный ключ с помощью SSH Конфигурировать с ИдентификациямиЕсть да.",
+        "duplicate_instance": "Этот нанобот уже подключен через другой SSH Используйте его существующий вход в хостеле Switch.",
+        "ssh_agent_refused": "Твой SSH агент отказался использовать ключ. отключить или одобрить его в вашем ключевом менеджере, а затем выйти SSH Работает только в одном терминале, перезапускает наноботы с этого терминала.",
+        "ssh_key_permissions": "SSH Отклоненные разрешения частного ключевого файла.Ограничить доступ к вашему пользовательскому счету, а затем выйти.",
+        "ssh_config_invalid": "OpenSSH не смог прочитать эти настройки связи SSH Проверьте свой терминал.",
+        "ssh_forwarding_denied": "SSH подписан, но сервер блокировал перевод порта. Попросите администратора разрешить перевод в лоуп-бак порт нанобота.",
+        "probe_failed": "SSH Подписался, но не мог запустить проверку наноботов. проверите, что этот аккаунт может запустить неинтерактивные команды Python.",
+        "invalid_ssh_command": "Используйте хостинг alias, user@server, или ssh с -p, -i, -F и -l. Цитируйте пути, содержащие пространства SSH Конфиг; удаленные командные системы не поддерживаются.",
+        "view_limit": "Три просмотра сервера уже остаются открытыми. Отключите один в управлении соединениями, прежде чем открыть другой.",
+        "view_load_failed": "Вид сервера займет слишком много времени, чтобы загрузить. отключить; ваш текущий вид неизмен.",
+        "same_instance": "Это нанобот, который вы уже используете. удаленное подключение не требуется.",
+        "ssh_config_unreadable": "Это SSH Config не может быть прочитана. проверите свой путь, разрешения и формат.",
+        "local_port_in_use": "Закрыть конфликтную программу или забыть и добавить этот сервер снова.",
+        "host_key_scan_failed": "Я не смог бы получить отпечатки пальцев этого сервера. для скачки хостов, проверите его через существующий SSH Конфигурация →",
+        "unknown": "Проверьте сервер и попробуйте снова.",
+        "directory_unavailable": "Я не смог прочитать ваши спасенные серверы, пожалуйста, попробуйте снова.",
+        "ssh_unavailable": "Настроить клиент OpenSSH на эту машину для подключения.",
+        "ssh_auth_failed": "SSH Проверьте имя пользователя и ключ, и отключите ключ в системе SSH Агент в случае необходимости.",
+        "ssh_unreachable": "не может достигнуть SSH Проверьте адрес, порт и сеть.",
+        "host_key_unknown": "Этот сервер не был проверен SSH Проверьте отпечатки пальцев хоста с администратором перед подключением.",
+        "host_key_changed": "Серверы С SSH идентификация изменилась. подключение блокировано. подтвердите эту изменение с администратором; не пропустите предупреждение.",
+        "local_file_not_found": "И в SSH Конфиг или частный ключевой файл не может быть найден на этой машине.",
+        "file_picker_unavailable": "Выбор файла не может быть открыт. Вы можете поместить местный файл путь вместо.",
+        "runtime_user_denied": "SSH подписан, но не может читаться в качестве этого сервисного аккаунта без пароля.",
+        "python_unavailable": "Сервер нуждается в Python3 для обнаружения существующей конфигурации наноботов.",
+        "config_not_found": "Конфиг нанобота не найден. Настрой свой сервер-страна путь в опциях подключения.",
+        "config_permission": "Это SSH Пользователь не может прочитать конфигурацию наноботов.Настройка учетной записи наноботов в опциях подключения.",
+        "config_invalid": "Я не мог прочитать конфигурацию наноботов сервера.",
+        "webui_disabled": "Серверы С WebUI Впервые включите его на сервере.",
+        "webui_auth_required": "Сервер нуждается в WebUI Секрет логина в его конфигурации. здесь нет нужного ключа модели.",
+        "public_ws_unsupported": "Этот сервер использует публичный WebSocket URLЭта первая версия поддерживает loopback WebUI Определить SSH.",
+        "remote_auth_failed": "Сервер отказался от спасения WebUI Проверьте его функциональную конфигурацию",
+        "incompatible_gateway": "Эта конечная точка не является совместимым порталом наноботов. обновлять сервер или проверить его конфигурацию.",
+        "webui_unavailable": "Дверь идет, но ее WebUI не установлены.",
+        "remote_unreachable": "SSH Взаимодействие, но наноботы WebUI Нет ответа, проверьте, что он работает.",
+        "profile_store_invalid": "Спасенные ссылки не могут быть прочитаны. они не были переписаны.",
+        "invalid_profile": "Проверьте полюсы адреса, порта и опций подключения.",
+        "profile_not_found": "Этот спасенный сервер больше не существует. обновлять список.",
+        "profile_limit": "Вы можете сохранить до 20 соединений. удалить неиспользованное разрешение в деталях соединения или забыть неиспользованный сервер.",
+        "connection_limit": "Отключайте существующий сервер, прежде чем открыть другое соединение.",
+        "disconnect_before_edit": "Отключайте этот сервер, прежде чем его редактировать.",
+        "local_io_error": "Я не могу сохранить или открыть соединение. проверьте локальные разрешения файла.",
+        "invalid_remote_url": "Связь вернула неожиданный адрес, он был блокирован."
+      }
+    },
+    "previewTabs": {
+      "title": "Предсказания",
+      "closeTab": "Близость {{name}}",
+      "closeAll": "Просмотр ближнего пане"
+    },
+    "starPrompt": {
+      "footerAction": "Звездный нанобот GitHub",
+      "title": "Радостны, что мы могли помочь.",
+      "intro": "Если наноботы сделали ваш день немного проще,",
+      "invitation": "Мы любим звезду на GitHub.",
+      "thanks": "Ваша поддержка для нас многое значит.",
+      "action": "Звезды на GitHub",
+      "later": "Возможно позже",
+      "never": "Не спрашивайте снова",
+      "saveError": "Может возникнуть проблема с сетью.Это напоминание может появиться снова."
+    },
+    "app": {
+      "brand": "Наноботы",
+      "loading": {
+        "connecting": "Подключение к наноботу...",
+        "boot": "Загрузка наноботов.",
+        "failed": "Не смог бы загрузить этот вид. Вернитесь или перезагрузите страницу, чтобы попробовать снова."
+      },
+      "error": {
+        "title": "Не может быть наноботов",
+        "gatewayHint": "Убедитесь, что входный маршрут проходит (`nanobot gateway`и этот браузер может достичь его WebUI адрес →"
+      },
+      "auth": {
+        "title": "Подключение к наноботу",
+        "label": "WebUI пароль",
+        "helpTitle": "Где я могу найти пароль?",
+        "helpConfig": "На устройстве, работающем наноботом, открывайте конфигурационный файл, обычно на:",
+        "helpSecret": "Копируйте значение этого поля в качестве пароля:",
+        "helpFallback": "Если эта ценность пустая, используйте <code>каналы.websocket.token</code>.",
+        "showPassword": "Показать пароль",
+        "hidePassword": "Скрыть пароль",
+        "submit": "Свяжитесь",
+        "required": "Введите пароль",
+        "invalid": "Неправильный пароль"
+      },
+      "account": {
+        "section": "Счет",
+        "logoutHint": "Отключите этот браузер от портала.",
+        "logout": "Подписаться"
+      },
+      "system": {
+        "section": "Система",
+        "restartHint": "Нанобот перезапускается для изменения рабочего времени.",
+        "restartAction": "Перезагрузка",
+        "restart": "Повторное запускание наноботов",
+        "restarting": "Перезапускать...",
+        "restartEngine": "Возвращение двигателя",
+        "restartingEngine": "Возвращение двигателя..."
+      },
+      "restart": {
+        "completed": "Завершился рестарт в {{seconds}}С ."
+      },
+      "documentTitle": {
+        "base": "Наноботы",
+        "chat": "{{title}}"
+      },
+      "meta": {
+        "description": "Нанобот веб-УИ — чат с вашим нанобот рабочим пространством."
+      },
+      "pairing": {
+        "haveCode": "Вы уже получили код?",
+        "deliveryFailed": "Проверьте разрешения посылания сообщений этого бота и протоколы порта, а затем отправьте ему еще одно частное сообщение для выхода.",
+        "deliverySending": "Посылайте паровый код к вашему чату.Если это не происходит, посылайте боту еще одно частное сообщение для выхода.",
+        "title": "Пары счета",
+        "description": "Введите парольный код, полученный в чате.",
+        "code": "Пары Код",
+        "matched": "Сравнительно {{channel}}соединение...",
+        "expiresInline": "Код истекает {{expires}}.",
+        "queueCount": "{{count}} ПЕНЕНГ",
+        "noMatch": "Никакой приостановленный запрос не соответствует этому коду."
+      }
+    },
+    "temporaryChat": {
+      "title": "Временный чат",
+      "retention": "Не сохраняется в истории или памяти.",
+      "expiration": "Завершается при обновлении или закрытии страницы либо при разрыве соединения.",
+      "externalEffects": "Запросы отправляются провайдеру. Действия инструментов могут оставить изменения.",
+      "clear": "Очистить чат",
+      "sectionTitle": "Временные чаты",
+      "closeAction": "Закрыть временный чат «{{title}}»"
+    },
+    "sidebar": {
+      "resize": "Изменить ширину боковой панели",
+      "navigation": "Навигация в боковом меню",
+      "collapse": "Свернуть боковую панель",
+      "newChat": "Новый диалог",
+      "searchAria": "Поиск",
+      "searchPlaceholder": "Поиск по загруженному содержимому",
+      "searchResults": "Результаты",
+      "noSearchResults": "Подходящих диалогов нет.",
+      "recent": "Недавние диалоги",
+      "settings": "Настройки",
+      "language": {
+        "label": "Язык",
+        "ariaLabel": "Выбрать язык интерфейса"
+      },
+      "apps": "Приложения",
+      "automations": "Автоматизации",
+      "skills": {
+        "title": "Навыки"
+      }
+    },
+    "settings": {
+      "timezoneNoMatches": "Не совпадают временные периоды.",
+      "configure": "Настроить",
+      "exit": {
+        "title": "Возвращение перед выходом?",
+        "description": "Ваши изменения сохранены. перезапускать их.",
+        "later": "Позже перезапускать"
+      },
+      "network": {
+        "useProxy": "Использовать прокси",
+        "useProxyHelp": "Использует общий прокси из раздела «Дополнительно».",
+        "configureProxy": "Настроить прокси",
+        "sharedProxyScope": "Общий для всех функций, где включён прокси.",
+        "authentication": "Аутентификация (необязательно)",
+        "username": "Имя пользователя",
+        "password": "пароль",
+        "proxyReferenceAuth": "Укажите учётные данные в URL выбранного прокси."
+      },
+      "runtimeConfig": {
+        "apiSaved": "Сохранено. Перезапустите службу API, чтобы применить изменения.",
+        "commandRuntime": {
+          "custom": "Другой лимит (с)",
+          "customLabel": "Лимит времени выполнения в секундах",
+          "noLimit": "Без ограничения времени",
+          "limit": "Для команд с лимитом действует максимум {{duration}}",
+          "rangeError": "Введите целое число от 1 до {{max}} секунд или выберите «Без ограничения времени»."
+        },
+        "fields": {
+          "agents_defaults_timezone_mode": {
+            "label": "Системный часовой пояс",
+            "help": "Выключите, чтобы выбрать часовой пояс вручную."
+          },
+          "agents_defaults_timezone": {
+            "label": "Часовой пояс",
+            "help": "Выберите часовой пояс. Смещение относительно UTC указано для текущей даты."
+          },
+          "agents_defaults_dream_enabled": {
+            "label": "Консолидация памяти",
+            "help": "Автоматически систематизирует полезную информацию из диалогов. При отключении прежние воспоминания сохраняются."
+          },
+          "gateway_heartbeat_enabled": {
+            "label": "Периодическая проверка задач",
+            "help": "Регулярно проверяет задачи в HEARTBEAT.md."
+          },
+          "gateway_heartbeat_interval_s": {
+            "label": "Интервал проверок",
+            "help": "Число секунд между проверками. Расписание запускается вместе со шлюзом."
+          },
+          "agents_defaults_max_tool_iterations": {
+            "label": "Циклы вызова инструментов",
+            "help": "Максимальное число циклов обращения к модели и инструментам на один ответ."
+          },
+          "agents_defaults_max_concurrent_subagents": {
+            "label": "Лимит параллельных сабагентов",
+            "help": "Сколько сабагентов может работать одновременно."
+          },
+          "agents_defaults_max_tool_result_chars": {
+            "label": "Макс. символов в результате",
+            "help": "Максимум символов из результата одного вызова инструмента, которые получит модель."
+          },
+          "agents_defaults_provider_retry_mode": {
+            "label": "Повторять запросы при сбоях",
+            "help": "Повторяет запросы после временных ошибок. При отключении действует стандартный режим повторов."
+          },
+          "agents_defaults_tool_hint_max_length": {
+            "label": "Макс. символов в сводке",
+            "help": "Максимум символов в краткой сводке о работе инструмента, которую показывает интерфейс."
+          },
+          "tools_max_session_messages_per_minute": {
+            "label": "Частота отправки сообщений",
+            "help": "Максимальное число сообщений, которые инструменты могут отправить в одну сессию за минуту."
+          },
+          "agents_defaults_unified_session": {
+            "label": "Общие сессии",
+            "help": "Объединяет историю одного пользователя в разных каналах общения."
+          },
+          "tools_exec_enable": {
+            "label": "Инструмент Shell",
+            "help": "Разрешает агенту выполнять команды оболочки."
+          },
+          "tools_file_enable": {
+            "label": "Файловые инструменты",
+            "help": "Разрешает встроенным инструментам читать и редактировать файлы."
+          },
+          "tools_web_enable": {
+            "label": "Веб-доступ",
+            "help": "Разрешает искать информацию в интернете и читать веб-страницы."
+          },
+          "tools_cli_apps_enable": {
+            "label": "Приложения CLI",
+            "help": "Разрешает агенту устанавливать, настраивать и запускать приложения командной строки."
+          },
+          "tools_my_enable": {
+            "label": "Просмотр конфигурации",
+            "help": "Разрешает агенту читать собственную конфигурацию."
+          },
+          "tools_my_allow_set": {
+            "label": "Редактирование конфигурации",
+            "help": "Разрешает агенту менять собственную конфигурацию."
+          },
+          "tools_exec_timeout": {
+            "label": "Время выполнения команд",
+            "help": "Предельное время работы команды Shell. Ожидание и вывод команды его не продлевают. Можно выбрать «Без ограничения времени»."
+          },
+          "tools_exec_path_prepend": {
+            "label": "Приоритетные каталоги PATH",
+            "help": "Эти каталоги проверяются первыми. Разделитель в Windows — точка с запятой, в Linux и macOS — двоеточие."
+          },
+          "tools_exec_path_append": {
+            "label": "Дополнительные каталоги PATH",
+            "help": "Эти каталоги проверяются последними. Разделитель в Windows — точка с запятой, в Linux и macOS — двоеточие."
+          },
+          "tools_exec_sandbox": {
+            "label": "Песочница для команд",
+            "help": "Изолирует процессы команд. Требует bwrap в Linux или Seatbelt в macOS. Проверка путей workspace сама по себе процессы не изолирует."
+          },
+          "tools_exec_sandbox_ro_binds": {
+            "label": "Пути только для чтения",
+            "help": "Дополнительные пути, подключаемые без права записи. По одному пути на строку."
+          },
+          "tools_exec_sandbox_rw_binds": {
+            "label": "Пути с правом записи",
+            "help": "Дополнительные пути, подключаемые с правом записи. По одному пути на строку."
+          },
+          "tools_exec_allowed_env_keys": {
+            "label": "Переменные окружения",
+            "help": "Дополнительные переменные окружения, которые передаются командам. По одному имени на строку."
+          },
+          "tools_exec_allow_patterns": {
+            "label": "Разрешённые команды",
+            "help": "По одному регулярному выражению на строку. Если список задан, каждый сегмент команды должен полностью совпасть с одним из правил. Такое совпадение перекрывает запреты на команды. Ограничения workspace и сети сохраняются."
+          },
+          "tools_exec_deny_patterns": {
+            "label": "Запрещённые команды",
+            "help": "По одному регулярному выражению на строку. Эти правила действуют вместе со встроенными запретами. Команды, которые полностью совпали с разрешающим правилом, здесь не проверяются."
+          },
+          "network_proxy": {
+            "label": "Общий прокси",
+            "help": "Этот адрес используют функции, для которых включён прокси. Адрес 127.0.0.1 указывает на устройство, где запущен NanoBot."
+          },
+          "tools_web_use_proxy": {
+            "label": "Использовать прокси",
+            "help": "Использует общий прокси для веб-поиска и чтения страниц."
+          },
+          "tools_web_user_agent": {
+            "label": "Заголовок User-Agent",
+            "help": "Передаётся с веб-запросами. Оставьте поле пустым, чтобы использовать значение по умолчанию."
+          },
+          "tools_restrict_to_workspace": {
+            "label": "Доступ к файлам только в workspace",
+            "help": "Ограничивает доступ инструментов к файлам папкой workspace. Разрешения отдельных веб-чатов настраиваются отдельно."
+          },
+          "tools_ssrf_whitelist": {
+            "label": "Разрешённые IP-адреса",
+            "help": "Разрешает исходящие запросы к указанным адресам, которые иначе блокируются. Введите один IP-адрес или диапазон CIDR на строку."
+          },
+          "tools_webui_allow_remote_package_install": {
+            "label": "Удалённая установка",
+            "help": "Разрешает устанавливать дополнительные пакеты и навыки через WebUI с других устройств. Настройку можно изменить только на устройстве со шлюзом."
+          },
+          "tools_cli_apps_install_timeout": {
+            "label": "Лимит времени установки",
+            "help": "Максимальное время установки приложения CLI в секундах."
+          },
+          "tools_cli_apps_run_timeout": {
+            "label": "Лимит времени выполнения",
+            "help": "Максимальное время выполнения команды приложения CLI в секундах."
+          },
+          "tools_cli_apps_catalog_ttl_seconds": {
+            "label": "Срок хранения каталога в кэше",
+            "help": "Сколько секунд использовать кэш каталога приложений CLI перед обновлением."
+          },
+          "gateway_host": {
+            "label": "Адрес шлюза",
+            "help": "Адрес, по которому работает шлюз. Адрес WebUI настраивается отдельно в разделе «Каналы → WebSocket»."
+          },
+          "gateway_port": {
+            "label": "Порт шлюза",
+            "help": "Порт шлюза. Аргументы командной строки имеют приоритет над этой настройкой."
+          },
+          "gateway_restart_mode": {
+            "label": "Режим перезапуска",
+            "help": "Указывает, как перезапускать шлюз. В автоматическом режиме способ выбирается с учётом среды запуска."
+          },
+          "api_host": {
+            "label": "Адрес API",
+            "help": "Перед открытием API для сети задайте ключ API в разделе «Система». Чтобы применить изменения, перезапустите сервис API."
+          },
+          "api_timeout": {
+            "label": "Лимит времени ответа API",
+            "help": "Сколько секунд сервер API ждёт завершения запроса. Для применения изменений перезапустите сервер API."
+          },
+          "tools_image_generation_save_dir": {
+            "label": "Папка сохранения",
+            "help": "Укажите относительный путь внутри медиапапки NanoBot. Уже сохранённые изображения остаются на месте."
+          }
+        },
+        "groups": {
+          "chat": {
+            "title": "Разрешения WebUI",
+            "help": "Настройте доступ к локальным сервисам и правила доступа по умолчанию для веб-чатов."
+          },
+          "identity": {
+            "title": "Часовой пояс",
+            "help": "Выберите часовой пояс для запланированных задач."
+          },
+          "memory": {
+            "title": "Память",
+            "help": "Включайте и выключайте автоматическую организацию памяти."
+          },
+          "heartbeat": {
+            "title": "Расписание проверок",
+            "help": "Настройте периодичность проверки задач."
+          },
+          "execution": {
+            "title": "Лимиты работы агента",
+            "help": "Настройте число вызовов инструментов, объём их ответов и повторные запросы."
+          },
+          "sessions": {
+            "title": "Сессии",
+            "help": "Настройте общую историю диалогов на разных платформах."
+          },
+          "tools": {
+            "title": "Встроенные инструменты",
+            "help": "Выберите инструменты, которыми может пользоваться агент."
+          },
+          "shell": {
+            "title": "Shell и песочница",
+            "help": "Настройте время выполнения команд, переменные окружения и правила доступа."
+          },
+          "proxy": {
+            "title": "Общий прокси",
+            "help": "Укажите один адрес прокси для всех функций, которым он нужен."
+          },
+          "network": {
+            "title": "Веб-подключения",
+            "help": "Настройте прокси и заголовок User-Agent для веб-запросов."
+          },
+          "safety": {
+            "title": "Общие разрешения",
+            "help": "Настройте доступ к workspace, сетевые исключения и удалённую установку."
+          },
+          "cli": {
+            "title": "Лимиты приложений CLI",
+            "help": "Настройте время установки и выполнения команд, а также срок хранения каталога в кэше."
+          },
+          "gateway": {
+            "title": "Шлюз",
+            "help": "Настройте параметры запуска и перезапуска шлюза."
+          },
+          "api": {
+            "title": "Настройки API",
+            "help": "Укажите адрес прослушивания и предельное время запроса."
+          },
+          "storage": {
+            "title": "Хранение изображений",
+            "help": "Выберите, куда сохранять сгенерированные изображения."
+          },
+          "maintenance": {
+            "title": "Организация памяти",
+            "help": ""
+          },
+          "web": {
+            "title": "Веб-доступ",
+            "help": ""
+          },
+          "applications": {
+            "title": "Приложения CLI",
+            "help": ""
+          }
+        },
+        "save": "Сохранить изменения",
+        "saving": "Сохранение…",
+        "discard": "Отменить изменения",
+        "saved": "Сохранено.",
+        "restart": "Перезапустить NanoBot",
+        "restartHelp": "Перезапустите NanoBot, чтобы применить изменения. Аргументы командной строки и переменные окружения могут переопределять эти настройки.",
+        "search": "Поиск по дополнительным настройкам",
+        "noResults": "Подходящих настроек нет.",
+        "pending": "Несохранённые изменения",
+        "idleCompaction": {
+          "label": "Автосжатие контекста при неактивности",
+          "help": "После заданного времени без активности NanoBot сжимает контекст сессии, чтобы последующие запросы расходовали меньше токенов.",
+          "wait": "Время без активности",
+          "minutes": "мин",
+          "numberError": "Введите целое число минут: 0 или больше."
+        },
+        "numberError": "Введите число в допустимом диапазоне.",
+        "activeModel": "Использовать активную модель",
+        "none": "Нет",
+        "auto": "Автоматически",
+        "manual": "Вручную",
+        "standard": "Стандартный режим",
+        "persistent": "Повторять при сбоях",
+        "unavailable": "Обновите шлюз, чтобы редактировать эти настройки.",
+        "advancedOptions": "Дополнительные параметры"
+      },
+      "backToChat": "Вернуться в чат",
+      "sidebar": {
+        "title": "Настройки",
+        "ariaLabel": "Разделы настроек"
+      },
+      "nav": {
+        "about": "О программе",
+        "capabilities": "Возможности",
+        "general": "Общие",
+        "byok": "BYOK",
+        "overview": "Обзор",
+        "appearance": "Внешний вид",
+        "notifications": "Уведомления",
+        "models": "Модели",
+        "providers": "Провайдеры",
+        "image": "Изображения",
+        "voice": "Голос",
+        "browser": "Интернет",
+        "channels": "Каналы",
+        "cliApps": "Приложения CLI",
+        "mcp": "MCP",
+        "runtime": "Система",
+        "advanced": "Дополнительно",
+        "apps": "Приложения",
+        "automations": "Автоматизации",
+        "skills": "Навыки",
+        "memory": "Память"
+      },
+      "sections": {
+        "interface": "Интерфейс",
+        "ai": "ИИ",
+        "system": "Система",
+        "about": "О программе",
+        "status": "Статус",
+        "localPreferences": "Настройки интерфейса",
+        "presets": "Пресеты",
+        "imageGeneration": "Генерация изображений",
+        "imageDefaults": "Дефолт изображения",
+        "webSearch": "Поиск в интернете",
+        "webBehavior": "Веб-доступ",
+        "cliApps": "CLI Apps",
+        "mcp": "MCP Услуги",
+        "regional": "Регион и часовой пояс",
+        "webuiSafety": "Безопасность сайта",
+        "capabilities": "Возможности",
+        "apps": "Приложения",
+        "nativeHost": "Родительский гость",
+        "hostSafety": "Апп безопасности",
+        "voiceInput": "Распознавание речи"
+      },
+      "models": {
+        "requestOverridesHint": "Оставьте поля пустыми, чтобы использовать настройки поставщика. Изменение поставщика очищает эти значения.",
+        "otherPresets": "Резервные пресеты",
+        "catalogAuthRequired": "Срок авторизации истёк. Войдите снова.",
+        "catalogUnavailable": "Список не обновился. Нажмите, чтобы повторить.",
+        "catalogStale": "Список из кэша мог устареть.",
+        "catalogFallback": "Встроенный список мог устареть.",
+        "selectModel": "Выберите модель",
+        "callOrder": "Порядок использования моделей",
+        "primary": "Основная",
+        "addToOrder": "Включить пресет",
+        "newPreset": "Новый пресет",
+        "newPresetHelp": "Сохраните модель и настройки для повторного использования.",
+        "presets": "Пресеты моделей",
+        "presetName": "Название пресета",
+        "presetNameHelp": "Названия должны быть уникальными. Они также используются в команде /model.",
+        "presetNameDuplicate": "Пресет с таким названием уже есть.",
+        "presetNamePlaceholder": "Например, «Быстрые ответы»",
+        "advancedOptions": "Дополнительные параметры",
+        "requestAPI": "Подключение к API",
+        "requestAPIDescription": "Авто использует стандартные правила подключения или известные модели; он не тестирует сервис API Поддержка: Выберите специальный API Только тогда, когда ваша служба требует этого.",
+        "apiAuto": "Авто",
+        "fixedAPIDescription": "Это подключение всегда использует {{api}}.",
+        "apiFallback": "Использовать Chat Completions, если Responses не поддерживается",
+        "apiFallbackDescription": "Возврат с Chat Completions для ответов ошибок совместимости. разрешить только, если ваш сервис поддерживает этот модель через оба АПИ.",
+        "apiTranscription": "Распознавание речи",
+        "contextSummary": "Контекст: {{context}}",
+        "outputSummary": "До {{max}} токенов",
+        "contextWindowHint": "Токенов: {{tokens}}",
+        "contextWindowError": "Введите положительное число токенов, например, 200к, 1м или 131072.",
+        "maxTokens": "Максимум токенов в ответе",
+        "temperature": "Температура",
+        "reasoningEffort": "Глубина рассуждения",
+        "convertTitle": "Конвертировать настройки",
+        "convertHelp": "Преобразовать основную и резервные модели в пресеты.",
+        "converting": "Конвертировать...",
+        "convertAction": "Конвертировать в пресеты",
+        "dragToReorder": "Перетащите, чтобы изменить порядок",
+        "removeFromOrder": "Выключить пресет",
+        "disabled": "Выключено",
+        "noPresets": "Пресетов моделей пока нет",
+        "removeBeforeDelete": "Основную модель удалить нельзя",
+        "providerSetupRequired": "Нужно настроить провайдера",
+        "deletePresetTitle": "Удалить пресет модели?",
+        "deletePresetHelp": "Пресет «{{name}}» будет удалён из списка резервных моделей. Данные доступа провайдера сохранятся.",
+        "searchModels": "Выберите модель",
+        "useCustomModel": "Использовать",
+        "loadingModels": "Загрузка моделей…",
+        "searchCatalog": "Поиск по каталогу моделей провайдера.",
+        "noModelResults": "Нет соответствующих моделей.",
+        "unsupportedModelList": "Введите ID модели вручную.",
+        "providerNotConfigured": "Настройте провайдера, чтобы загрузить список моделей.",
+        "autoProviderCustomOnly": "Введите идентификатор модели вручную при использовании автоматического подбора провайдера.",
+        "availableCount": "Модели доступны: {{count}}"
+      },
+      "notifications": {
+        "scope": "Этот браузер",
+        "intro": "Выберите способ уведомления о завершении задачи.",
+        "pageRequired": "Новые уведомления не приходят, если страница закрыта, приостановлена или отключена.",
+        "revoked": "Разрешение отозвано. В настройках сайта разрешите уведомления, затем включите их здесь.",
+        "retry": "Проверить ещё раз",
+        "statusOff": "Выключены",
+        "statusPermission": "Требуется разрешение",
+        "statusOn": "Включены",
+        "statusBlocked": "Заблокированы",
+        "statusRevoked": "Разрешение отозвано",
+        "statusUnavailable": "Недоступны",
+        "statusWorker": "Служба не готова",
+        "statusBusy": "Проверка…",
+        "statusError": "Не удалось отправить",
+        "test": "Проверить уведомления",
+        "testBody": "Это тестовое уведомление.",
+        "waiting": "Ожидание ответа браузера…",
+        "insecure": "Для уведомлений откройте NanoBot по HTTPS или на localhost.",
+        "unsupported": "Этот браузер не поддерживает уведомления. попробуйте другой браузер; на iPhone или iPad, открывайте нанобот с домашнего экрана.",
+        "denied": "Уведомления заблокированы. Разрешите их в настройках сайта, затем включите здесь.",
+        "dismissed": "Разрешение не предоставлено. Включите уведомления и выберите «Разрешить».",
+        "permissionFailed": "Вы не можете попросить разрешения. попробуйте снова в поддерживаемом браузере.",
+        "workerUnavailable": "Служба уведомлений не готова. Проверьте ещё раз или обновите страницу.",
+        "displayFailed": "Браузер не смог показать уведомление. Проверьте разрешения сайта и попробуйте снова.",
+        "submitted": "Отправлено браузеру. Если уведомления нет, проверьте системные уведомления и режим «Не беспокоить».",
+        "completed": "Задача завершена. Нажмите, чтобы открыть результат.",
+        "failed": "Не удалось выполнить задачу. Нажмите для подробностей.",
+        "interrupted": "Задача требует внимания. Нажмите, чтобы продолжить."
+      },
+      "appearance": {
+        "system": "Системная",
+        "reading": "Чтение",
+        "readingHelp": "Меняет размер текста сообщений, кода и поля ввода. Размер элементов навигации сохраняется.",
+        "custom": "Свой",
+        "customSize": "Свой размер текста",
+        "customRange": "Введите целое число от {{min}} до {{max}} пикселей.\nРазмер кода меняется вместе с текстом. В поле ввода текст остаётся не меньше 16 пикселей.",
+        "customInvalid": "Допустимо целое число от {{min}} до {{max}} пикселей.\nТекущий размер: {{size}} пикселей.",
+        "small": "Мелкий",
+        "standard": "Стандартный",
+        "large": "Крупный",
+        "previewText": "**Немного пространства для мыслей.**\n\nЯсный текст и удобное чтение. Настройте это пространство под себя.",
+        "previewPlaceholder": "С чего начнём?",
+        "process": "Отображение работы агента",
+        "processHelp": "Выберите, сколько подробностей показывать, пока NanoBot работает.",
+        "autoHelp": "Показывать ход работы, а после завершения сворачивать подробности.",
+        "expandedHelp": "Показывать подробности работы в развёрнутом виде.",
+        "summaryHelp": "Показывать изменённые файлы и количество строк.",
+        "diffHelp": "Показывать изменения кода прямо в диалоге.",
+        "collapsedHelp": "Сворачивать изменения кода, пока вы их не откроете."
+      },
+      "readingTextSize": {
+        "small": "Мелкий текст",
+        "standard": "Обычный размер текста",
+        "large": "Крупный текст"
+      },
+      "rows": {
+        "theme": "Тема оформления",
+        "language": "Язык интерфейса",
+        "provider": "Провайдер",
+        "model": "Модель",
+        "restart": "Перезапустить NanoBot",
+        "configPath": "Путь к файлу конфигурации",
+        "activePreset": "Активный пресет",
+        "gateway": "Шлюз",
+        "restartState": "Статус перезапуска",
+        "pendingChanges": "Ожидающие изменения",
+        "currentModel": "Текущая конфигурация",
+        "selectedPreset": "Выбранный пресет",
+        "presetModel": "Модель пресета",
+        "readingTextSize": "Размер текста при чтении",
+        "activityMode": "Подробности работы агента",
+        "fileEditDisplay": "Показ изменений в файлах",
+        "codeWrap": "Перенос строк кода",
+        "brandLogos": "Логотипы провайдеров",
+        "browserNotifications": "Уведомления браузера",
+        "notificationSound": "Звук по завершении",
+        "maxResults": "Ограничение результатов",
+        "timeout": "Поиск Timeout",
+        "jinaReader": "Джин Читатель",
+        "imageGeneration": "Генерация изображений",
+        "imageProvider": "Провайдер",
+        "imageProviderStatus": "Статус установки",
+        "imageProviderBase": "Сервис URL",
+        "imageModel": "Модель генерации изображений",
+        "defaultAspectRatio": "Дефальтный аспект соотношения",
+        "defaultImageSize": "По умолчанию размер",
+        "maxImagesPerTurn": "Ограничение изображения",
+        "imageSaveDir": "Папка для сохранения изображений",
+        "timezone": "Часовой пояс",
+        "workspacePath": "Путь к workspace",
+        "localServiceAccess": "Доступ к локальным сервисам",
+        "webuiDefaultAccess": "Доступ по умолчанию",
+        "cliAppsCatalog": "Каталог",
+        "cliAppsFilter": "Фильтр",
+        "engine": "Движок",
+        "logs": "Журналы",
+        "diagnostics": "Диагностика",
+        "contextWindow": "Размер контекстного окна",
+        "transcription": "Распознавание речи",
+        "transcriptionProvider": "Провайдер",
+        "transcriptionProviderStatus": "Статус установки",
+        "transcriptionModel": "Модель распознавания речи",
+        "transcriptionLanguage": "Язык распознавания речи",
+        "voiceLimits": "Ограничения"
+      },
+      "help": {
+        "theme": "Переключение между светлым и темным внешним.",
+        "language": "Выберите язык интерфейса.",
+        "provider": "Выберите поставщика для новых запросов.",
+        "model": "Выберите модель для этого пресета.",
+        "configPath": "Конфигурационный файл, который использует текущий шлюз.",
+        "currentModel": "Используется для новых ответов.",
+        "selectedModelProvider": "Настроенный по выбранной модели.",
+        "selectedModelValue": "Настроенный по выбранной модели.",
+        "selectedPreset": "Редактировать спасенные прецеты в моделях.",
+        "presetModel": "Изменение модели и поставщика в моделях.",
+        "activityMode": "Выберите, как детали деятельности появляются по умолчанию.",
+        "fileEditDisplay": "Показать число редактируемой линии или расширенные изменения по умолчанию.",
+        "codeWrap": "Переносить длинные строки кода для удобства чтения.",
+        "brandLogos": "Показать логотипы провайдера и приложений в Настройки.\n\nПоказать сторонние поставщики и логотипы CLI в Настройки.",
+        "browserNotifications": "Получите уведомления о состоянии задания, пока эта страница находится в фоне.",
+        "notificationSound": "Играйте в Chime, когда заканчивается ответ, даже в фоне.",
+        "maxResults": "Максимальные результаты по поиску.",
+        "timeout": "Максимально ждать за поиском за секунду.",
+        "jinaReader": "Я предпочитаю Jina Reader для чтения страниц.\n\nИспользуйте Jina Reader для чтения веб-страниц, когда они доступны.",
+        "imageGeneration": "Настройка провайдера для создания изображений в чате.\n\nСоздайте изображения в чате после установки провайдера изображений.",
+        "imageProvider": "Выберите провайдера изображения.",
+        "imageProviderStatus": "Используйте хранимые в Поставщиках сертификаты.",
+        "imageModel": "Выберите модель изображения, поддерживаемую поставщиком.",
+        "defaultAspectRatio": "Используется, когда не уточняется аспектное соотношение.",
+        "defaultImageSize": "Размер изображения, где он поддерживается.\n\nРазмер изображения запрошен. применяется только к поставщикам, которые поддерживают эту опцию.",
+        "maxImagesPerTurn": "Максимальное количество изображений по запросу.",
+        "timezone": "Используется для расписаний и временных ответов.",
+        "cliAppsCatalog": "Инсталлировать инструменты CLI для наноботов; настольные приложения остаются неизменными.\n\nИнсталлировать инструменты командной линии для использования наноботов. это не устанавливает или не меняет соответствующие настольные приложения.",
+        "cliAppsFilter": "Поиск по названию, категории или функции.",
+        "localServiceAccess": "Команды Shell в режиме «Полный доступ» могут обращаться к сервисам на localhost.",
+        "webuiDefaultAccess": "Используется в веб-чатах, если для проекта не заданы отдельные права доступа.",
+        "securityManagedControls": "Местные и частные сети блокируются по умолчанию.\n\nВеб-запросы блокируют местные, частные и адресы сервиса метаданных, если это не разрешено.",
+        "logs": "Открывает папку журналов движка в настольном приложении.",
+        "diagnostics": "Экспортирует диагностический отчёт.",
+        "localServiceAccessNative": "Команды Shell в режиме «Полный доступ» могут обращаться к сервисам на этом Mac.",
+        "webuiDefaultAccessNative": "Используется в чатах приложения, если для проекта не заданы отдельные права доступа.",
+        "contextWindow": "Максимальный размер контекста модели в токенах.",
+        "transcription": "Переписывайте аудио в первую очередь; чат-платформы делят эти настройки.\n\nПеречислить ввод микрофона перед его отправлением. чат канал голосовые сообщения используют те же настройки.",
+        "transcriptionProvider": "Используйте хранимые в Поставщиках сертификаты.",
+        "transcriptionProviderStatus": "API Ключи хранятся в поставщиках.\n\nAPI Ключи остаются под поставщиками, а не в настройках транскрипции.",
+        "transcriptionModel": "Используйте подразумеваемое, или введите необходимый ID модели.\n\nСохраняйте стандартную модель, если ваш поставщик не требует конкретного идентификатора модели.",
+        "transcriptionLanguage": "Языковый код, например, ZH или EN.\n\nОпциональный языковой код, например, en для английского, zh для китайского, да для японского или ko для корейского."
+      },
+      "timezone": {
+        "select": "Выберите часовую зону",
+        "search": "Временная зона поиска",
+        "empty": "Не совпадают временные периоды."
+      },
+      "cliApps": {
+        "statusInstalled": "App готова",
+        "test": "Тест App",
+        "update": "Актуализация App",
+        "uninstall": "Отключение App",
+        "install": "Инсталляция App",
+        "readyStatus": "Готовы",
+        "readyTry": "Попробуйте @{{name}}",
+        "readyCopied": "Копировано",
+        "readyPrompt": "Попросите нанобота использовать @{{name}} Для этой задачи.",
+        "openChat": "Открытый чат",
+        "unavailable": "Недоступные"
+      },
+      "about": {
+        "updateNotice": "Доступно обновление",
+        "viewUpdateDetails": "Подробнее",
+        "updateNow": "Обновить",
+        "dismissUpdate": "Закрыть уведомление об обновлении",
+        "updateInstructions": "Обновите NanoBot на компьютере, где он запущен, тем же способом, которым его установили. Эта страница ничего не устанавливает и не перезапускает.",
+        "installationGuide": "Руководство по установке",
+        "documentation": "Документация",
+        "sourceCode": "Исходный код",
+        "reportIssue": "Сообщить о проблеме",
+        "version": "Версия и обновления",
+        "checking": "Проверка...",
+        "checkForUpdates": "Проверить обновления",
+        "upToDate": "Установлена актуальная версия",
+        "updateAvailable": "Доступна версия {{version}}"
+      },
+      "mcp": {
+        "allCategories": "Все категории",
+        "summary": "Включено пресетов: {{installed}} из {{total}}",
+        "filterAll": "Все",
+        "filterInstalled": "Включено",
+        "filterNotInstalled": "Не допускается",
+        "searchPlaceholder": "Поиск пресетов MCP",
+        "moreOptions": "Добавить MCP",
+        "moreOptionsSubtitle": "Подключите собственный сервер MCP или импортируйте его настройки.",
+        "customTitle": "Кстати MCP",
+        "customSubtitle": "Поддерживает Stdio, HTTP и SSE.",
+        "customAction": "Кстати",
+        "importAction": "Импорт",
+        "serverName": "Серверное имя",
+        "serverUrl": "URL",
+        "transport": "Транспорт",
+        "authentication": "аутентификация",
+        "authNone": "Никакого",
+        "authHeaders": "Главы",
+        "command": "Команды",
+        "args": "Объяснения (JSON)",
+        "headers": "Исполнитель (JSON)",
+        "oauthAfterSave": "Сохраните сервер, а затем выберите Подключаться, чтобы зарегистрироваться.",
+        "headersHelp": "Введите заголовки, требуемые службой.",
+        "env": "Происхождение экологических изменений (JSON)",
+        "timeout": "Call timeout (вторая секунда)",
+        "advancedOptions": "передовые варианты",
+        "hideAdvanced": "Скрыть передовые варианты",
+        "saveCustom": "Спасти MCP Серверы",
+        "configImport": "Использование mcp.json",
+        "importConfig": "Импорт",
+        "restartRequired": "Нанобот перезапускается для подключения обновлен MCP инструменты .",
+        "toolsFound": "{{count}} Инструменты",
+        "loading": "Загрузка MCP Презентация...",
+        "empty": "Нет MCP Пресеты соответствуют этому фильтру.",
+        "openDocs": "Открытые доки",
+        "test": "Тест",
+        "remove": "Удаление",
+        "enable": "Уметь",
+        "enabled": "Включено",
+        "setup": "Свяжитесь",
+        "configure": "Свяжитесь",
+        "reconnect": "воссоединиться",
+        "connectTitle": "Свяжитесь {{name}}",
+        "reconnectTitle": "воссоединиться {{name}}",
+        "actionsTitle": "Действия для {{name}}",
+        "connectHint": "Введите ключ сервиса, а затем сберечь для включения.",
+        "saveAndEnable": "Умение обслуживания",
+        "updateSetup": "Актуализация Setup",
+        "configured": "Конфигурировано",
+        "keepExisting": "Оставьте белый, чтобы сохранить текущую ценность",
+        "statusConfigured": "Конфигурировано",
+        "statusMissingCredentials": "Нужны ключи",
+        "connectingAccount": "соединение {{name}}",
+        "connectingLabel": "соединяет...",
+        "continueSignIn": "Продолжайте подписывать",
+        "preparingSignIn": "Подготовка к безопасной подписке...",
+        "openSignInToContinue": "Откройте страницу подписки, чтобы продолжить.",
+        "finishSignInInBrowser": "Полный вход в окно браузера.",
+        "manualCallbackRequired": "Завершайте подпись, затем нажмите звонок URL В Наноботе .",
+        "manualCallbackHelp": "После утверждения доступа, страница localhost не будет загружаться URL От адресной ленты и нажмите ее здесь.",
+        "finishingConnection": "Завершив связь...",
+        "activatingTools": "Активировать инструменты...",
+        "connected": "Взаимосвязанный",
+        "connectionFailed": "Подключение провалилось.",
+        "connectionCancelled": "Связь отменена .",
+        "reloadFailed": "Подписано, но нанобот не мог подключить инструменты.",
+        "oauthFailed": "Не можете подключиться. попробуйте подписаться снова.",
+        "statusMissingDependency": "Нужна зависимость",
+        "statusComingSoon": "Вскоре придет",
+        "comingSoon": "Вскоре придет",
+        "statusNotInstalled": "Не допускается",
+        "manage": "Управление",
+        "manageTitle": "Управление {{name}}",
+        "fixConnection": "Установить связь",
+        "overviewTab": "Обзор",
+        "connectionTab": "соединение",
+        "manageTabs": "MCP Управление секциями",
+        "about": "О",
+        "statusLabel": "Статус",
+        "transportLabel": "Транспорт",
+        "endpointLabel": "конечная точка",
+        "toolPreview": "инструменты",
+        "noToolsAvailable": "Нет доступных инструментов",
+        "loadingTools": "Загрузочные инструменты...",
+        "searchTools": "Поисковые инструменты",
+        "searchToolsPlaceholder": "Поисковые инструменты",
+        "selectedCount": "Включено: {{count}}",
+        "noMatchingTools": "Никакие инструменты не совпадают с этим поиском.",
+        "applyChanges": "Сохраните изменения",
+        "connectionDetails": "Подробности соединения",
+        "credentials": "КРЕДЕНТИИ",
+        "none": "Никакого",
+        "dangerZone": "Удаление связи",
+        "toolScope": "инструменты",
+        "allTools": "Возможность всех",
+        "noTools": "Отключить все",
+        "reloadTools": "Ремонт инструментов",
+        "presetDescriptions": {
+          "browserbase": "Автоматический браузер в облаке.",
+          "playwright": "Проверка и автоматизация локальных браузеров.",
+          "context7": "Получите текущие доки библиотеки и примеры кодов.",
+          "firecrawl": "Поиск, просматривание и вывод веб-контента.",
+          "parallel-search": "Поиск сайта и прочтение соответствующих страниц.",
+          "exa": "Поиск сайта и вывод страничного текста.",
+          "microsoft-learn": "Поиск и чтение документации Microsoft.",
+          "aws-docs": "Поиск дочек AWS и сервисных руководств.",
+          "brave-search": "Поиск в Интернете, новости, изображения, видео и местные результаты.",
+          "postman": "Управление АПИ, коллекциями и рабочими площадками.",
+          "figma": "Читайте дизайны через местный Dev Mode.",
+          "xmind": "Создание, чтение и редактирование облачных карт ума.",
+          "notion": "Читайте и обновляйте свой рабочий участок.",
+          "linear": "Найти и управлять проблемами, проектами и комментариями.",
+          "github": "Управление репозиториями, вопросами и PR.",
+          "supabase": "Просмотр и управление проектами."
+        },
+        "toolsFound_one": "{{count}} инструмент",
+        "toolsFound_other": "{{count}} инструментов",
+        "toolsFound_few": "{{count}} инструмента",
+        "toolsFound_many": "{{count}} инструментов"
+      },
+      "values": {
+        "light": "Светлая",
+        "dark": "Тёмная",
+        "notAvailable": "Недоступно",
+        "enabled": "Включено",
+        "disabled": "Выключено",
+        "restartPending": "Повторное запускание",
+        "ready": "Готовы",
+        "privateEngine": "Частный двигатель",
+        "unixSocket": "УНИКС СУКТЕ",
+        "defaultWorkspace": "Workspace по умолчанию",
+        "auto": "Авто",
+        "default": "дефолт",
+        "expanded": "Развёрнуто",
+        "summary": "Сводка",
+        "diff": "Изменения",
+        "collapsedDiff": "Свёрнутые изменения",
+        "on": "Вкл.",
+        "off": "Выкл.",
+        "defaultPermission": "Права по умолчанию",
+        "fullAccess": "Полный доступ",
+        "configured": "Настроено",
+        "notConfigured": "Не настроено",
+        "pending": "ПЕНЕНГ",
+        "restartingEngine": "Рестартирование",
+        "checking": "Проверка",
+        "running": "бегать",
+        "needsSetup": "Необходимость установки"
+      },
+      "status": {
+        "loading": "Загрузка настроек…",
+        "loadError": "Не удалось загрузить настройки",
+        "unsaved": "Есть несохранённые изменения.",
+        "upToDate": "Настройки актуальны.",
+        "savedRestart": "Сохранено. Перезапустите NanoBot, чтобы применить изменения.",
+        "restartAfterSaving": "Сохраните изменения, а затем перезагрузите нанобот, чтобы применить их.",
+        "savedRestartApply": "Сохранено. Для применения изменений нужен перезапуск.",
+        "imageProviderRestart": "Настройки изображения сохранены. перезапускать для изменения.",
+        "hostRestartAfterSaving": "Сохранить изменения и нанобот будет перезапускать двигатель.",
+        "hostRestartPending": "Настройки сохранены. ждать, пока двигатель перезапускается.",
+        "hostApiUnavailable": "Эти действия доступны только в приложении на рабочем столе.",
+        "logsOpened": "Папка журналов открыта.",
+        "logsOpenFailed": "Не удалось открыть папку журналов.",
+        "diagnosticsExported": "Отчёт диагностики сохранён в {{path}}.",
+        "diagnosticsExportFailed": "Не удалось экспортировать отчёт диагностики."
+      },
+      "actions": {
+        "save": "Сохранить",
+        "saving": "Сохранение…",
+        "saveOrder": "Сохранить порядок",
+        "savePreset": "Сохранить",
+        "edit": "Редактировать",
+        "delete": "Удалить",
+        "deleting": "Удаление...",
+        "cancel": "Отмена",
+        "dismiss": "Закрыть",
+        "open": "Открыть",
+        "export": "Экспортировать",
+        "opening": "Открытие...",
+        "exporting": "Экспорт..."
+      },
+      "byok": {
+        "description": "Добавьте сертификаты поставщика для модели пресетов.",
+        "configured": "Конфигурировано",
+        "notConfigured": "Не конфигурируются",
+        "configuredSection": "Конфигурировано",
+        "notConfiguredSection": "Не конфигурируются",
+        "showMore": "шоу {{count}} Больше",
+        "showLess": "Показать меньше",
+        "apiKey": "API Ключ",
+        "apiBase": "API URL",
+        "apiKeyPlaceholder": "Вход API Ключ",
+        "apiKeyConfiguredPlaceholder": "Оставьте белый, чтобы сохранить текущий ключ",
+        "configuredKeyHint": "Конфигурированный ключ",
+        "apiBasePlaceholder": "Использование поставщика дефолта",
+        "apiKeyRequired": "API Ключ необходим для установки этого провайдера.",
+        "showApiKey": "шоу API Ключ",
+        "hideApiKey": "Скрыть API Ключ",
+        "noConfiguredProviders": "Нет настроенных провайдеров",
+        "configureFirst": "Сначала создайте поставщика в поставщиках.",
+        "openByok": "Конфигурировать поставщиков",
+        "tabs": {
+          "ariaLabel": "Кредитный тип",
+          "llm": "LLM",
+          "webSearch": "WEB поиск"
+        },
+        "webSearch": {
+          "provider": "Поисковый провайдер",
+          "providerHelp": "Выберите сайт поисковой службы.",
+          "selectProvider": "Выберите поставщика",
+          "credentials": "КРЕДЕНТИИ",
+          "noCredentialRequired": "Никакого ключа не требуется",
+          "noCredentialHelp": "DuckDuckGo работает без спасения API Ключ →",
+          "apiKeyHelp": "Ключ скрывается после сохранения.",
+          "baseUrl": "Базы URL",
+          "baseUrlHelp": "Введите свой случай SearXNG URL.",
+          "baseUrlPlaceholder": "https://search.example.com",
+          "apiKeyRequired": "API Ключ необходим для этого провайдера поиска.",
+          "baseUrlRequired": "Базы URL Для SearXNG требуется.",
+          "missingCredential": "Добавьте необходимый сертификат перед сбережением.",
+          "saveHint": "Изменения применяются к новым запросам поиска в Интернете."
+        }
+      },
+      "overview": {
+        "model": "Текущая модель",
+        "providers": "Провайдеры",
+        "configuredCount": "Настроено: {{count}}",
+        "totalProviders": "Доступно: {{count}}",
+        "webSearch": "Поиск в интернете",
+        "imageGeneration": "Генерация изображений",
+        "voiceInput": "Распознавание речи",
+        "workspace": "Workspace"
+      },
+      "usage": {
+        "shortTitle": "Расход токенов",
+        "viewDetails": "Подробнее",
+        "cacheHitRate": "Доля попаданий в кэш",
+        "cacheRateHelp": "При подсчёте не учитываются входные токены с неизвестным статусом кэша.",
+        "dailyTrend": "Токены по дням",
+        "bySource": "Расход по источникам",
+        "modelTrend": "Расход по моделям во времени",
+        "modelsUnavailable": "Нет данных по отдельным моделям.",
+        "otherModels": "Другие или неизвестные модели",
+        "unclassified": "Без категории",
+        "unavailable": "Данные о расходе недоступны.",
+        "noActivity": "За последние 30 дней токены не расходовались.",
+        "cachedInput": "Входные токены из кэша",
+        "cacheMiss": "Входные токены вне кэша",
+        "cacheUnknown": "Статус кэша неизвестен",
+        "outputTokens": "Выходные токены",
+        "otherTokens": "Прочие токены",
+        "totalTokens": "Всего токенов",
+        "requests": "Запросы",
+        "cellTitle": "{{date}}: токенов — {{tokens}}, запросов — {{requests}}",
+        "sources": {
+          "user": "Чат",
+          "api": "API",
+          "cron": "Автоматизации",
+          "dream": "Память",
+          "system": "Служебные вызовы"
+        },
+        "systemHelp": "Включает внутренние задачи и вызовы без указанного источника."
+      },
+      "providers": {
+        "manageProviders": "Управление провайдерами",
+        "configureProvider": "Настроить {{provider}}…",
+        "sharedProviderHelp": "Изменения затронут все пресеты этого провайдера.",
+        "parameterCount": "Вход в: {{count}}",
+        "useProviderSettings": "Использовать настройки провайдера",
+        "applyToDraft": "Применить к пресету",
+        "draftHint": "Сохраните новый пресет, чтобы применить настройки.",
+        "invalidObject": "Вход в A JSON Объект, например: {«ключ»: «цена»}",
+        "stringValuesRequired": "Используйте текстовые значения для заголовков и параметров запросов.",
+        "maskedSecretMissing": "Никакая сохранившаяся тайна не совпадает с этой маской. Введите фактическую стоимость или удалите вход.",
+        "providerGroupOAuth": "ОАУТ",
+        "providerGroupApiKey": "API Ключ",
+        "providerGroupLocal": "Локальные провайдеры",
+        "title": "Провайдеры",
+        "searchPlaceholder": "Поисковые поставщики",
+        "noMatches": "Ни один поставщик не соответствует этому поиску.",
+        "addOwnProvider": "Добавить провайдера",
+        "addProvider": "Добавить провайдера",
+        "backToProviders": "Вернуться к поставщикам",
+        "customProvider": "Кстати",
+        "customProviderName": "Название",
+        "customProviderNamePlaceholder": "Мой модель поставщика",
+        "saveProvider": "Спасти провайдера",
+        "advancedOptions": "передовые варианты",
+        "saveAdvancedBeforeSignIn": "Сохраните передовые изменения перед подписью.",
+        "supportedAPIs": "Поддержанные АПИ",
+        "supportedAPIsDescription": "Выберите APIs, которые поддерживают ваши сервисы. Пресеты могут использовать только эти APIs; проверьте документацию сервиса, если не уверены.",
+        "defaultAPI": "дефолт API",
+        "defaultAPIDescription": "Автомобиль использует это APIОдин пресет может выбрать другой API Из списка поддерживаемых.",
+        "declareAPIs": "Поддерживаются APIs",
+        "openaiDefaultAPIDescription": "Поставьте дефолт API Для предсетей с использованием Авто. Авто здесь следует известным правилам модели. Индивидуальные предсеты могут перевернуть этот выбор.",
+        "thinkingStyle": "Разумный формат",
+        "region": "Регион",
+        "profile": "Профиль AWS",
+        "extraHeaders": "Главы",
+        "extraBody": "Параметры тела",
+        "extraQuery": "Параметры Query",
+        "capabilityFastMode": "Быстрый режим",
+        "capabilityFastModeHelp": "Быстрые ответы, увеличение использования.",
+        "capabilityXSearch": "X поиск",
+        "capabilityXSearchHelp": "Поддержанные модели Grok могут искать X.\n\nДозвольте поддерживаемым моделям Grok использовать xAI-хостинг X Search. Поисковая деятельность появляется в чате.",
+        "capabilityOpenAISearch": "OpenAI WEB поиск",
+        "capabilityOpenAISearchHelp": "Поддержанные модели могут искать веб-сайт.\n\nДопустим совместимые ответы API Модели для поиска в Интернете.Поисковая деятельность появляется в чате."
+      },
+      "legal": {
+        "thirdPartyBrands": "Названия продуктов, логотипы и торговые марки принадлежат их владельцам. Они используются для идентификации и не означают, что владельцы одобряют этот продукт."
+      },
+      "image": {
+        "imagesApiHint": "Используйте OpenAI Фотографии API В связи с этим URLУбедитесь, что конечная точка поддерживает генерацию изображений.",
+        "requestOverridesHint": "Только для изображений. Пусть поля пусты для использования настройки поставщика. Изменение поставщика очищает эти значения.",
+        "selectProvider": "Выберите поставщика",
+        "selectAspect": "Выбрать соотношение сторон",
+        "selectSize": "Выбрать размер",
+        "selectModel": "Выбрать модель генерации изображений",
+        "searchOrTypeModel": "Найти модель или ввести её ID",
+        "typeModelId": "Введите ID модели, которую поддерживает этот провайдер.",
+        "configureProvider": "Настройка провайдера",
+        "missingCredential": "Настройте провайдера перед включением генерации изображений."
+      },
+      "capabilities": {
+        "providerSupport": "Зависимости провайдера",
+        "providerInstallOnSave": "Нужные пакеты установятся автоматически при сохранении провайдера.",
+        "searchSupport": "Зависимости поиска",
+        "searchInstallOnSave": "Нужные пакеты Olostep установятся автоматически при сохранении.",
+        "installing": "Установка необходимых пакетов…"
+      },
+      "api": {
+        "title": "Сервер API",
+        "openaiCompatible": "API, совместимый с OpenAI",
+        "description": "Подключайтесь к NanoBot через API, совместимый с OpenAI.",
+        "start": "Запустить сервер API",
+        "starting": "Запуск…",
+        "stop": "Остановить",
+        "stopping": "Остановка…",
+        "access": "Доступ",
+        "thisDevice": "Это устройство",
+        "localNetwork": "Локальная сеть",
+        "localHelp": "Подключиться может только это устройство.",
+        "networkHelp": "Для доступа из локальной сети нужен ключ API.\n\nПосле настройки ключа к серверу смогут подключаться другие устройства.",
+        "port": "Порт",
+        "portHelp": "Локальный порт сервиса API.",
+        "apiKey": "Ключ API",
+        "apiKeyHelp": "Передавайте ключ в заголовке Authorization как токен Bearer.",
+        "apiKeyRequired": "Задайте ключ API, прежде чем открывать доступ из локальной сети.",
+        "apiKeyPlaceholder": "Введите ключ API",
+        "autoInstall": "Пакеты, необходимые серверу API, установятся автоматически при запуске."
+      },
+      "observability": {
+        "title": "Трассировка выполнения",
+        "configured": "Скриншоты для отслеживания доступны для наноботов.",
+        "environment": "Настройка LANGFUSE_SECRET_KEY и LANGFUSE_PUBLIC_KEY, а затем перезапуск нанобота.",
+        "enable": "Включить трассировку"
+      },
+      "apps": {
+        "description": "Подключайте инструменты и вызывайте их в чате через @.",
+        "cliLabel": "App →",
+        "mcpLabel": "MCP",
+        "channelLabel": "Канал",
+        "featureLabel": "Функции",
+        "filterAll": "Готовы",
+        "filterPlugins": "Плугины",
+        "filterCli": "Приложения",
+        "filterMcp": "MCP",
+        "enabledSummary": "{{count}} Готовы",
+        "searchPlaceholder": "Поиск инструментов",
+        "featured": "инструменты",
+        "mcpTools": "MCP Инструменты",
+        "loading": "Загрузка приложений...",
+        "empty": "Никакие инструменты не соответствуют вашему поиску.",
+        "emptyApps": "Приложений нет.",
+        "emptyIntegrations": "Нет MCP Доступные инструменты .",
+        "emptyReady": "Никаких инструментов пока не готовят.",
+        "clearSearch": "четкое поиск",
+        "browseApps": "Browse Apps",
+        "browseIntegrations": "Browse MCP Инструменты",
+        "emptyIntegrationsHint": "Добавьте каучу MCP Серверы ниже",
+        "restartRequired": "Наноботы снова запущены для применения обновленных приложений и MCP инструменты ."
+      },
+      "channels": {
+        "description": "Подключайте мессенджеры, электронную почту и WebUI.",
+        "searchPlaceholder": "Поиск каналов",
+        "backToChannels": "Все каналы",
+        "catalog": "Каналы",
+        "loading": "Загрузочные каналы...",
+        "empty": "Нет каналов, подходящих под фильтр.",
+        "restartRequired": "Перезапустите NanoBot, чтобы применить изменения каналов.",
+        "restartBeforeInstall": "Наноботы перезапускают перед установкой другого канала.",
+        "requires": "Требуется : {{requirements}}",
+        "setUp": "Установить",
+        "setupGuide": "Настройка водитель",
+        "configKeys": "Конфигурировать ключи",
+        "enable": "Включить канал",
+        "disable": "Выключить канал",
+        "needsConfig": "Необходимость установки",
+        "connect": "Свяжитесь",
+        "reconnect": "воссоединиться",
+        "advanced": "продвинутых",
+        "checkAndEnable": "Развитие канала",
+        "checkConnection": "Проверьте связь",
+        "connectionChecks": "Проверки соединения",
+        "open": "Открыто",
+        "checkedAndEnabled": "Проверка и разрешение.",
+        "checking": "Проверка...",
+        "help": "Помощь",
+        "checkOnly": "Проверка",
+        "commandCopied": "Командная копия .",
+        "commandCopyFailed": "Не мог копировать команду.",
+        "configuredInstances": "{{count}} Конфигурированные случаи",
+        "connectPreview": "Выполните команду ниже в вашем терминале для подключения.",
+        "copyCommand": "Копировать команду",
+        "filterAll": "Все",
+        "filterOff": "Не бегать",
+        "filterOn": "бегать",
+        "helperCopied": "{{name}} Копировано .",
+        "helperCopyFailed": "не может копировать {{name}}.",
+        "hideSecret": "Скрыть секрет",
+        "instanceConfigured": "Конфигурировано",
+        "instanceNeedsSetup": "Необходимость установки",
+        "runtimeFailed": "Неудача",
+        "runtimeStarting": "Начало",
+        "runtimeStopped": "Не бегать",
+        "managedByWebui": "Управляется WebUI",
+        "optional": "Опциональный",
+        "providerPreset": "Провайдер",
+        "requiredSetup": "Необходимая установка",
+        "savedSecret": "Спасены",
+        "savedSecretPlaceholder": "Спасенная тайна",
+        "savedSettings": "Настройки спасены",
+        "saveSettings": "Спасти настройки",
+        "selectChannel": "Вид {{name}} Настройки",
+        "showSecret": "Показать секрет",
+        "toggleChannel": "{{name}} Канал",
+        "toggleInstance": "{{name}} Инстанция",
+        "validationFailed": "Проверьте необходимую настройку перед включением.",
+        "completeSetupToEnable": "Заполните необходимую настройку ниже, тогда нанобот может включить этот канал.",
+        "chooseCredentialMethod": "Кредитный метод",
+        "or": "или",
+        "fieldRequired": "Необходимо завершить установку.",
+        "secretWillBeRemoved": "Будет удален",
+        "keepSavedSecret": "Сохраняйте доверие",
+        "removeSavedSecret": "Удаление критерия",
+        "sections": {
+          "account": "Счет",
+          "credentials": "КРЕДЕНТИИ",
+          "connection": "соединение",
+          "access": "Доступ",
+          "behavior": "поведение",
+          "security": "Безопасность"
+        },
+        "validation": {
+          "connected": "соединены",
+          "configured": "Не проверенный",
+          "needs_setup": "Необходимость установки",
+          "invalid": "Подключение провалилось",
+          "unsupported": "Ручная установка"
+        },
+        "configuredInstances_one": "{{count}} настроенный экземпляр",
+        "configuredInstances_other": "{{count}} настроенных экземпляров",
+        "validationMessages": {
+          "connected": "Подключение проверено.",
+          "unverified": "Подключение не проверено.",
+          "missing": "Заполните необходимые поля.",
+          "invalid": "Проверка подключения не успела.",
+          "unsupported": "Тестирование подключения пока не поддерживается для этого канала.",
+          "present": "Заполнен в",
+          "required": "Требуется",
+          "manual": "Тестирование подключения пока не поддерживается для этого канала."
+        },
+        "search": "поисковые каналы",
+        "filterEnabled": "Включено",
+        "noResults": "Нет соответствующих каналов",
+        "install": "Инсталляция",
+        "installChannel": "Инсталляция {{name}}",
+        "noInstallNeeded": "Не требуется никакой установки",
+        "installNeeded": "Требуется зависимость",
+        "configuredInstances_few": "{{count}} настроенных экземпляра",
+        "configuredInstances_many": "{{count}} настроенных экземпляров"
+      },
+      "nanobotFeatures": {
+        "enabled": "Включено",
+        "enable": "Уметь",
+        "disable": "Неспособность",
+        "ready": "Готовы",
+        "missingDependency": "Отсутствие поддержки",
+        "installSupport": "Инсталляция поддержки",
+        "installConfirmTitle": "Инсталляция поддержки для {{name}}?",
+        "installConfirmDescription": "Установить зависимость и позволить {{name}}.",
+        "installOnlyConfirmDescription": "Настроить пакет поддержки, затем подключиться.\n\nНаноботы устанавливают, что {{name}} Вы можете подключить его после установки.",
+        "installConfirmAction": "Инсталляция и разрешение",
+        "installOnlyConfirmAction": "Инсталляция поддержки",
+        "websocketRequired": "Необходимо для WebUI",
+        "channelDisabled": "Канал выключен",
+        "notEnabled": "Не допускается"
+      },
+      "automations": {
+        "chat": {
+          "changeBack": "Перейти обратно к «{{chat}}”",
+          "editInstructions": "Редактировать инструкцию",
+          "editInstructionsHint": "Эти редактировки сохраняются с помощью изменения чата.",
+          "saveAndChange": "Спасти и изменить",
+          "conflict": "Задача изменилась в другом месте. Ваш проект сохраняется. Откройте задачу снова, чтобы пересмотреть последние настройки.",
+          "unavailable": "Этот чат больше недоступен с тем же workspace и режимом доступа.",
+          "schedulerBusy": "Задача проходит или проходит.Почекайте, пока она закончится, а затем попробуйте снова.",
+          "label": "Встреча в чате",
+          "new": "Измениться к",
+          "current": "Текущий чат",
+          "web": "Веб чат",
+          "change": "Изменить чат",
+          "previous": "Теперь",
+          "hint": "Выберите здесь и отправьте результаты здесь по умолчанию.",
+          "effect": "С следующего тура используйте сообщения нового чата и отвечайте туда.",
+          "message": "Задача инструкции",
+          "review": "Проверьте любые получатели в инструкции. Изменение чата не меняет их. Люди в новом чате могут увидеть задание и его результаты.",
+          "history": "Старые сообщения остаются в положении; график остается неизменным.",
+          "busy": "Нельзя менять, пока эта задача выполняется или выполняется.",
+          "saved": "Изменился на «{{chat}}«Правится с следующего тура.",
+          "failed": "Вы не можете подтвердить изменение, ваш проект сохраняется.",
+          "retry": "Погрузчик Retry Loading Chat",
+          "confirm": "подтверждает изменения",
+          "saving": "Изменения...",
+          "available": "Чтобы добавить чат, сначала отправьте сообщение NanoBot. В списке показаны подключённые чаты с тем же workspace и режимом доступа."
+        },
+        "taskInfo": "Задача информации",
+        "runDetails": {
+          "loading": "Ответ на загрузку...",
+          "loadError": "Я не мог зарядить ответ.",
+          "retry": "ретри",
+          "emptyOutput": "Ответа не было создано.",
+          "result": "Результат",
+          "duration": "Продолжительность",
+          "noOutput": "Этот запис не включает в себя текст ответа."
+        },
+        "create": "Новая задача",
+        "createPrompt": "Что поручим NanoBot выполнять автоматически?",
+        "createInput": "Опишите задачу для автоматизации",
+        "errors": {
+          "legacyMissingDestination": "Эта старая автоматизация теряет свое место доставки. воспроизвести ее из связанного чата, чтобы продолжить."
+        },
+        "calendar": {
+          "previousMonth": "Предыдущий месяц",
+          "nextMonth": "Следующий месяц",
+          "today": "Сегодня",
+          "planned": "Планировано",
+          "recorded": "Запись",
+          "more": "+{{count}} Больше",
+          "less": "Показать меньше",
+          "noEntries": "В этом месяце не проходит."
+        },
+        "yourTasks": "Мои задачи",
+        "systemTasks": "Системные задания",
+        "views": {
+          "label": "Задача визита",
+          "tasks": "Задачи",
+          "calendar": "календарь"
+        },
+        "filter": "Фильтр",
+        "filteredBy": "Фильтр : {{status}}",
+        "commandCondition": "Запуск по команде",
+        "instructions": "Задача инструкции",
+        "done": "Доно",
+        "moreDetails": "Больше деталей",
+        "moreActions": "Больше действий",
+        "neverRun": "Ещё не запускалась",
+        "skipped": "Скачать",
+        "oneShotHint": "Удаление после бега",
+        "filters": {
+          "all": "Все",
+          "active": "Активный",
+          "paused": "Выключено",
+          "failed": "Нужна внимание",
+          "system": "Система"
+        },
+        "sort": {
+          "next": "Следующий Run",
+          "last": "Последний раунд",
+          "updated": "Обновлен",
+          "name": "Название"
+        },
+        "queue": "КВУЕ",
+        "loading": "Автоматизация загрузки...",
+        "noMatches": "Никакие автоматизации не совпадают с этим зрением.",
+        "empty": "Автоматизации пока нет.",
+        "emptyHint": "Скажите наноботу, что делать по графику.",
+        "emptyAction": "Открыть чат",
+        "clearFilters": "Чистые фильтры",
+        "oneShot": "Один-час",
+        "systemTask": "Системная автоматизация",
+        "localTrigger": "Трейлер CLI",
+        "labels": {
+          "schedule": "Расположение",
+          "next": "Следующая",
+          "origin": "Связанный чат",
+          "created": "Создано",
+          "updated": "Обновлен"
+        },
+        "runNow": "Двигаться сейчас",
+        "pause": "Неспособность",
+        "resume": "Уметь",
+        "edit": "ЭДИТ",
+        "delete": "Удаление",
+        "protected": "Защищены",
+        "editTitle": "Edit задание",
+        "save": "Спасти",
+        "commandCopied": "Копировано",
+        "copyCommand": "Копировать",
+        "deleteTitle": "Удаление автоматизации",
+        "deleteDescription": "Удалите задачу; сохраните историю чата.\n\nУдаление автоматизации »{{name}}Существующие чат сообщения будут сохранены.",
+        "cancel": "Отменить",
+        "status": {
+          "system": "Система",
+          "running": "бегает сейчас",
+          "paused": "Выключено",
+          "failed": "Неудача",
+          "completed": "завершены",
+          "noSchedule": "Нет расписания",
+          "active": "Активный"
+        },
+        "origin": {
+          "system": "Система",
+          "unknown": "Никакой связанный чат"
+        },
+        "channels": {
+          "api": "API",
+          "cli": "КЛИ"
+        },
+        "schedule": {
+          "weeklyAt": "Каждый {{day}} В {{time}}",
+          "at": "В {{time}}",
+          "every": "Каждый {{duration}}",
+          "cron": "Крон {{expr}}",
+          "cronWithTz": "Крон {{expr}} ({{tz}})",
+          "withTz": "{{summary}} ({{tz}})",
+          "dailyAt": "Каждый день в {{time}}",
+          "monthlyAt": "ежемесячно в день {{day}} В {{time}}",
+          "weekdaysAt": "Неделя в {{time}}",
+          "hourlyAt": "Часы на:{{minute}}",
+          "hourlyWindow": "Часы {{start}}-{{end}} в :{{minute}}",
+          "local": "Местный трейлер",
+          "custom": "Кассовый график"
+        },
+        "next": {
+          "paused": "Выключено",
+          "pending": "бегает сейчас",
+          "local": "В ожидании выхода",
+          "none": "Не следующий раунд"
+        },
+        "message": {
+          "showMore": "Показать полное сообщение",
+          "showLess": "Показать меньше"
+        },
+        "fields": {
+          "name": "Название",
+          "message": "Послание",
+          "command": "Команды",
+          "scheduleType": "Тип расписания",
+          "every": "Каждый",
+          "unit": "единица",
+          "cronExpression": "Крон выражения",
+          "timezone": "Время",
+          "runAt": "бег на",
+          "runDate": "Движение даты",
+          "runTime": "Время проходит",
+          "chooseDate": "Выберите дату"
+        },
+        "scheduleTypes": {
+          "every": "Интервал",
+          "cron": "Крон",
+          "at": "Однажды"
+        },
+        "everyUnits": {
+          "second": "секунды",
+          "minute": "минуты",
+          "hour": "Часы",
+          "day": "Дни"
+        },
+        "validation": {
+          "nameRequired": "Введите имя задания.",
+          "messageRequired": "Введите сообщение задания.",
+          "intervalRequired": "Введите положительное целое число для интервала.",
+          "cronRequired": "Введите выражение Cron.",
+          "timeRequired": "Выберите время для прогулок.",
+          "futureRequired": "Выбирайте время в будущем."
+        }
+      },
+      "oauth": {
+        "deviceCode": "Код устройств",
+        "deviceCodeHelp": "Копируйте этот код и введите его в GitHubЭто окно будет обновляться автоматически после разрешения.",
+        "waitingForDeviceApproval": "В ожидании GitHub Уполномоченность...",
+        "openGitHub": "Открыто GitHub",
+        "authentication": "ОАОТ sign-in",
+        "signIn": "Подписывайтесь",
+        "signingIn": "Подписать в...",
+        "signInAgain": "Подписывайтесь снова",
+        "signOut": "Подписаться",
+        "signedInAs": "Подписано в как {{account}}",
+        "signInHelp": "Присоединяйтесь к этому устройству; нет API Ключ хранится в Config.",
+        "remoteSignInHelp": "Выберите Присоединяйтесь, чтобы открыть xAI на вашем компьютере, а затем введите код разрешения, показанный после входа.",
+        "codexRemoteSignInHelp": "Зарегистрируйтесь через этот браузер, а затем нажмите полный localhost callback URL Вернуться в наноботы.",
+        "signInRequired": "Подписывайтесь в требуемом",
+        "signInBeforeSaving": "Подпишитесь, прежде чем сохранить этого поставщика в пресете.",
+        "signedIn": "Подписано в",
+        "notSignedIn": "не подписан в",
+        "localCodeHelp": "Если нанобот не подключается автоматически, введите код разрешения ниже.",
+        "remoteCodeHelp": "Выберите Подписываться, чтобы открыть xAI на вашем компьютере. После подписания, введите код разрешения, показанный xAI ниже.",
+        "localCallbackHelp": "Завершайте подпись с помощью вашего браузера.Если нанобот не подключается автоматически, копируйте полный URL из адресной полосы страницы localhost — даже если страница не может загружать — нажмите ее ниже, а затем выберите «Завершить подпись».",
+        "remoteCallbackHelp": "Откройте ChatGPT в этом браузере и закончите подпись.На странице localhost, копируйте полную URL из адресной ленты — даже если страница не может загружать — нажмите ее ниже, а затем выберите «Завершить подпись».",
+        "authorizationCode": "Код разрешения",
+        "callbackUrl": "Callback URL",
+        "callbackUrlPlaceholder": "Заполните полный звонок URL Здесь",
+        "openChatGPT": "Открытый ЧатГПТ",
+        "pasteCallbackToContinue": "Постарайтесь звонить URL чтобы продолжить.",
+        "waitingForCallback": "В ожидании подписания, чтобы завершить...",
+        "finishSignIn": "Окончание Sign-in"
+      },
+      "skills": {
+        "description": "Выберите навыки, доступные в чате.",
+        "views": "Умение взглядов",
+        "installedTab": "Установленные",
+        "discoverTab": "Каталог",
+        "customGroup": "Кстати",
+        "builtinGroup": "Строительство в",
+        "otherGroup": "Другие",
+        "searchInstalled": "Поиск установленных навыков",
+        "filterAll": "Все",
+        "filterEnabled": "Включено",
+        "filterDisabled": "Выключено",
+        "noMatching": "Подходящих навыков нет.",
+        "loading": "Загрузочные навыки...",
+        "catalogLoadFailed": "Не может быть нагруженных навыков.",
+        "retry": "ретри",
+        "statusDisabled": "Выключено",
+        "statusEnabled": "Включено",
+        "statusNeedsSetup": "Необходимость установки",
+        "showLess": "Показать меньше",
+        "showMore": "Показать больше",
+        "enabledControl": "Используйте навыки",
+        "enabledDescription": "Допустим использование, когда требования удовлетворяются.",
+        "enableSkill": "Уметь {{name}}",
+        "disableSkill": "Неспособность {{name}}",
+        "updateFailed": "Не смог бы обновить эту способность.",
+        "deleteTitle": "Удаление навыков",
+        "deleteDescription": "Удаление навыка из текущего workspace.",
+        "deleteAction": "Удаление",
+        "deleteFailed": "Нельзя лишить этого навыка.",
+        "deleteConfirmTitle": "Удаление {{name}}?",
+        "deleteConfirmDescription": "Файлы навыка будут удалены из workspace. Это действие нельзя отменить.",
+        "deleteConfirmAction": "Удаление навыков",
+        "instructionsTitle": "Умение инструкции",
+        "setupRequired": "Настройка требуется",
+        "setupDescription": "Настроить зависимость на хостеле порта, а затем проверить снова.\n\nНастроить пропавшую зависимость на машине, работающей наноботом, а затем проверить снова.",
+        "copySetupCommand": "Копировать команду",
+        "checkAgain": "Проверьте снова",
+        "marketplaceSearchFailed": "Не смогли бы найти умение на рынках.",
+        "marketplaceInstallFailed": "Не мог бы установить эту способность.",
+        "marketplaceSearchPlaceholder": "Поисковые навыки",
+        "marketplaceSearchLabel": "Поисковые навыки",
+        "marketplaceSearching": "поиск",
+        "marketplaceProviderFilter": "Умение источник",
+        "marketplaceProviderAll": "Все",
+        "marketplaceTrendingTitle": "Популярные навыки",
+        "marketplaceTrendingDescription": "Рейтинг и установка расчетов используют собственные меры каждого рынка.",
+        "marketplaceViewAll": "Смотреть все",
+        "marketplaceTrendingUnavailable": "Трендовые навыки временно недоступны.",
+        "marketplaceEmpty": "Никаких навыков не найдено»{{query}}”.",
+        "marketplaceConfirmTitle": "Инсталляция {{name}}?",
+        "marketplaceConfirmDescription": "Умения третьих лиц могут содержать инструкции или скрипты.\n\nЭти навыки третьей стороны поступают из {{provider}} ({{source}}) и могут включать инструкции или исполняемые скрипты.",
+        "marketplaceConfirmInstall": "Инсталляция навыков",
+        "marketplaceOpen": "Открыто {{name}} На {{provider}}",
+        "marketplaceOpenProvider": "Открыто {{provider}}",
+        "marketplaceInstalls24h": "{{formattedCount}} Инсталляция / 24h",
+        "marketplaceInstalls": "{{formattedCount}} инсталляции",
+        "marketplaceNpxRequired": "Node.js с Npx требуется",
+        "marketplaceInstalling": "Инсталляция",
+        "marketplaceInstalled": "установка",
+        "marketplaceNameConflict": "Название уже в использовании",
+        "marketplaceOriginUnknown": "Инсталлированный источник неизвестный",
+        "marketplaceConflictHelp": "Пересмотреть навыки с тем же названием в Инсталлированные, прежде чем удалить их, чтобы использовать другой источник.",
+        "marketplaceInstallConflict": "Продолжайте ждать, пока какая-либо установка будет завершена, а затем пересмотрите навыки того же названия в Инсталлированные.",
+        "marketplaceInstall": "Инсталляция",
+        "marketplaceNoTrend": "Тенденции пока нет",
+        "marketplaceTrendLabel": "8 недель установки тренда",
+        "featured": "навыки",
+        "empty": "Никаких навыков нет.",
+        "sourceWorkspace": "Кстати",
+        "sourceBuiltin": "Строительство в",
+        "statusAvailable": "Доступно",
+        "statusUnavailable": "Недоступные",
+        "unavailableReason": "Отсутствие : {{reason}}",
+        "openDetails": "Открытые детали для {{name}}",
+        "loadingDetail": "Детали загрузки навыков...",
+        "loadFailed": "Не смог бы загрузить детали навыков.",
+        "descriptionTitle": "Подробности",
+        "source": "Источник",
+        "status": "Статус",
+        "requirements": "требования",
+        "noRequirements": "Никаких дополнительных требований не было объявлено.",
+        "commands": "Команды",
+        "environment": "Экологические переменные",
+        "missingCommands": "Отсутствие инструментов",
+        "missingEnvironment": "Недостаточные экологические переменные",
+        "unavailableReasonLabel": "Что не хватает",
+        "rawInstructions": "Искусство.md",
+        "rawInstructionsEmpty": "Никакого файлового контента не имеется.",
+        "detailDescription": "Подробности для {{name}}."
+      },
+      "voice": {
+        "selectProvider": "Выбрать провайдера",
+        "configureProvider": "Настроить провайдера",
+        "languageAuto": "Автоопределение"
+      }
+    },
+    "chat": {
+      "fallbackTitle": "Диалог {{id}}",
+      "forkTitle": "Ответвление: {{title}}",
+      "loading": "Загрузка…",
+      "noSessions": "Диалогов пока нет.",
+      "showMore": "Показать ещё ({{count}})",
+      "collapsed": "Скрыто: {{count}}",
+      "showLess": "Показать меньше",
+      "actions": "Действия для диалога «{{title}}»",
+      "newInProject": "Начать диалог в проекте «{{project}}»",
+      "activity": {
+        "running": "Агент работает",
+        "complete": "Агент завершил работу",
+        "updated": "Есть обновления",
+        "recovery": "Диалог требует внимания"
+      },
+      "pin": "Закрепить",
+      "unpin": "Открепить",
+      "rename": "Переименовать",
+      "renamePlaceholder": "Название диалога",
+      "renameProjectTitle": "Переименовать проект",
+      "renameProjectDescription": "Меняет только название проекта в боковом меню WebUI.",
+      "renameProjectPlaceholder": "Название проекта",
+      "renameSave": "Сохранить",
+      "renameFailed": "Не удалось сохранить название. Попробуйте ещё раз.",
+      "archive": "Архивировать",
+      "unarchive": "Вернуть из архива",
+      "showArchived": "Показать архивные диалоги",
+      "hideArchived": "Скрыть архивные диалоги",
+      "select": "Выберите",
+      "selectedCount": "Выбрано: {{count}}",
+      "delete": "Удалить",
+      "newChat": "Новый диалог",
+      "groups": {
+        "pinned": "Закреплённые",
+        "all": "Диалоги",
+        "projects": "Проекты",
+        "today": "Сегодня",
+        "yesterday": "Вчера",
+        "earlier": "Ранее",
+        "archived": "В архиве"
+      }
+    },
+    "archiveConfirm": {
+      "title": "Архив этой темы?",
+      "titleMany": "Архив {{count}} Темы ?",
+      "unarchiveTitle": "Исключить эту тему?",
+      "unarchiveTitleMany": "неархив {{count}} Темы ?",
+      "description": "Разговоры сохраняются. Вы можете их деархивировать в любое время.",
+      "unarchiveDescription": "Эти темы вернутся к боковой панели."
+    },
+    "deleteConfirm": {
+      "title": "Удалите эту тему?",
+      "titleMany": "Удаление {{count}} В разговоре?",
+      "description": "Такой подход нельзя отменить.",
+      "descriptionMany": "Такой подход нельзя отменить.",
+      "cancel": "Отменить",
+      "confirm": "Удаление",
+      "automationsDescription": "Удаление этой темы также удаляет ее связанные автоматизации.",
+      "automationsDescriptionMany": "Также будут удалены связанные автоматизации.",
+      "moreAutomations": "+ {{count}} Больше",
+      "confirmWithAutomations": "Удаление",
+      "schedule": {
+        "at": "{{time}}",
+        "every": "Каждый {{duration}}",
+        "cron": "Крон {{expr}}",
+        "cronWithTz": "Крон {{expr}} ({{tz}})",
+        "local": "Местный трейлер",
+        "unknown": "Кассовый график"
+      },
+      "next": {
+        "label": "Следующая → {{time}}",
+        "disabled": "Пауза",
+        "local": "В ожидании выхода",
+        "none": "Не следующий раунд"
+      }
+    },
+    "connection": {
+      "idle": "Идл",
+      "connecting": "соединяет...",
+      "open": "соединены",
+      "reconnecting": "Пересоединение...",
+      "closed": "Отключен",
+      "error": "Ошибка соединения"
+    },
+    "thread": {
+      "subagents": {
+        "stopFailed": "Я не могу остановить эту задачу.",
+        "stopTask": "Спрей {{label}}",
+        "states": {
+          "queued": "КВУЕД",
+          "running": "бегать",
+          "stopping": "Прекращение",
+          "done": "завершены",
+          "incomplete": "Неполный",
+          "error": "Неудача",
+          "cancelled": "отменить",
+          "interrupted": "прерванный"
+        },
+        "interruptedHelp": "Хостинг перезапускается до завершения этой задачи. он не перезапускается автоматически.",
+        "workTitle": "Подзадачи",
+        "otherWorkTitle": "Другие задачи",
+        "unlinkedHelp": "Эти задачи не имеют соответствующих запросов в отображенных сообщениях.",
+        "progress": "{{completed}} от {{total}} завершены",
+        "running": "Игрок : {{count}}",
+        "finished": "Завершился : {{count}}",
+        "completed": "Завершился : {{count}}",
+        "needsReview": "Рецензия была необходима: {{count}}"
+      },
+      "compaction": {
+        "reasons": {
+          "idle": {
+            "started": "Автоматическое компрессирование контекста после неактивности",
+            "succeeded": "Контекст автоматически компрессирован после неактивности",
+            "failed": "Автоматическая контекстная компакция провалилась после неактивности",
+            "cancelled": "Автоматическая компакция после неактивности не закончилась"
+          },
+          "context_pressure": {
+            "started": "Создание длинного контекста",
+            "succeeded": "Длинный контекст компактный",
+            "failed": "Не успели компрессировать длинный контекст",
+            "cancelled": "Отказ от длительного контекста отменены"
+          },
+          "manual": {
+            "started": "Ручная компакция в прогрессе",
+            "succeeded": "Ручная компакция полная",
+            "failed": "Ручная компакция провалилась",
+            "cancelled": "Ручная компакция отменена"
+          },
+          "provider_native": {
+            "started": "Контекст компакции на сервере поставщика",
+            "succeeded": "Контекст компактный на сервере поставщика",
+            "failed": "Не удалось компактным контекстом на сервере поставщика",
+            "cancelled": "Контекстная компакция отменена на сервере поставщика"
+          }
+        },
+        "cancelled": "Контекстная компакция отменена",
+        "empty": "Нет ничего компактного.",
+        "started": "Компрессионный контекст",
+        "failed": "Контекстная компакция провалилась",
+        "succeeded": "Контекст компактный"
+      },
+      "loadingConversation": "Загруженный разговор...",
+      "empty": {
+        "greetings": {
+          "workOn": "Над чем поработаем?",
+          "start": "Где мы должны начать?",
+          "build": "Что мы сегодня строим?",
+          "tackle": "Чем займёмся вместе?"
+        },
+        "quickActions": {
+          "plan": {
+            "title": "Сделайте план",
+            "prompt": "Создайте краткий проектный план того, что я буду строить дальше."
+          },
+          "analyze": {
+            "title": "Анализ данных",
+            "prompt": "Помогите мне проанализировать эти данные и вызвать самые важные шаблоны."
+          },
+          "brainstorm": {
+            "title": "Исследуйте идеи",
+            "prompt": "Brainstorm несколько практических идей и торжеств для этой проблемы."
+          },
+          "code": {
+            "title": "Напишите код",
+            "prompt": "Помогите мне написать код для этой задачи, начиная с наименьшей полезной перемены."
+          },
+          "summarize": {
+            "title": "Совокупный документ",
+            "prompt": "Совокупьте этот документ и перечислите ключевые задачи."
+          },
+          "more": {
+            "title": "Больше",
+            "prompt": "Покажите мне несколько полезных способов, которые вы можете помочь в этом рабочем месте."
+          }
+        },
+        "imageQuickActions": {
+          "icon": {
+            "title": "Дизайн иконы",
+            "prompt": "Создайте чистую икону приложения 1:1 для нанобота: дружественный робот, простой векторный стиль, мягкая голубая и белая палета, без текста."
+          },
+          "sticker": {
+            "title": "Сделайте стикер",
+            "prompt": "Создайте уютную картину в стиле стикера маленького помощника робота, прозрачный, выразительный и играющий фон."
+          },
+          "poster": {
+            "title": "Создайте плакат",
+            "prompt": "Создайте полированный плакатный концепт для личного помощника ИИ, современного состава, сильной визуальной иерархии, подходит для страницы посадки."
+          },
+          "product": {
+            "title": "Продукция Mockup",
+            "prompt": "Создайте чистый продукт для мокапа изображения для веб-приложения для разговоров, минимального интерфейса, премиум-осветления, реалистичного устройства."
+          },
+          "portrait": {
+            "title": "Создайте портрет",
+            "prompt": "Создайте стилизованный портрет дружественного товарища ИИ, мягкое освещение, подробный, но доступный, современный стиль иллюстрации."
+          },
+          "edit": {
+            "title": "Редактировать изображение",
+            "prompt": "Помогите мне редактировать изображение.Попросите меня загрузить или ссылаться на изображение сначала, а затем генерировать редактированный результат."
+          }
+        }
+      },
+      "header": {
+        "toggleSidebar": "Показать или скрыть боковую панель",
+        "newChat": "Начать новый диалог",
+        "toggleTheme": "Переключить тему оформления",
+        "settings": "Открыть настройки",
+        "sessionInfo": "Сведения о диалоге"
+      },
+      "sessionInfo": {
+        "automations": "Автоматизация",
+        "count": "{{count}}",
+        "loading": "Автоматизация загрузки...",
+        "loadFailed": "Нельзя заряжать автоматизацию.",
+        "empty": "Автоматизации на этой сессии пока нет.",
+        "openCalendar": "Смотреть все в календаре",
+        "disabled": "Отключить",
+        "schedule": {
+          "at": "{{time}}",
+          "every": "Каждый {{duration}}",
+          "cron": "Крон {{expr}}",
+          "cronWithTz": "Крон {{expr}} ({{tz}})",
+          "local": "Местный трейлер",
+          "unknown": "Кассовый график"
+        },
+        "next": {
+          "label": "{{time}}",
+          "pending": "Скоро пробегает",
+          "disabled": "Пауза",
+          "local": "В ожидании выхода",
+          "none": "Не следующий раунд"
+        }
+      },
+      "composer": {
+        "placeholder": "Введите / для команд, @ для диалогов или приложений, $ для навыков",
+        "placeholderCompact": "Напиши сообщение…",
+        "placeholderOpening": "Открытие нового диалога…",
+        "inputAria": "Поле ввода сообщения",
+        "goalStateStrip": "Цель → {{label}}",
+        "goalStateFallback": "Цель",
+        "goalStateExpandAria": "Показать полную цель",
+        "goalStateSheetTitle": "Цель",
+        "goalStateCloseAria": "Закрыть цель",
+        "send": "Отправить сообщение",
+        "stop": "Остановить ответ",
+        "quotedContext": "Цитата",
+        "removeQuotedContext": "Убрать цитату",
+        "modelNotConfigured": "Модель не настроена",
+        "configureModel": "Настроить модель",
+        "shell": {
+          "run": "Командование Shell",
+          "removeContext": "Удаление приложений и цитированного текста перед выполнением команды."
+        },
+        "chooseAI": "Выберите модель",
+        "switchModel": "Сменить модель",
+        "manageModels": "Управление пресетами",
+        "fallbackNotice": "Ответ получен от резервной модели {{model}}.",
+        "checkModelSettings": "Проверить настройки модели",
+        "reauthNotice": "Авторизация у {{provider}} истекла. Войдите снова.",
+        "reauthFallback": "Ответ получен от резервной модели.",
+        "reauthSettings": "Открыть настройки модели",
+        "context": {
+          "loaded": "Загружены",
+          "unloaded": "Не загружены",
+          "expand": "Расширение контекстной панели",
+          "collapse": "Контекстный панель",
+          "noFiles": "Контекст пока не зафиксирован",
+          "estimatedNodeTokens": "О {{value}} Токент",
+          "openFile": "Открытые файлы",
+          "history": "История контекста",
+          "playHistory": "Игры История контекста",
+          "tooltip": "Контекст {{percent}}%",
+          "detailsLabel": "Использование открытого контекста",
+          "panelTitle": "Контекстное использование",
+          "contextTitle": "Контекст",
+          "cacheHitRate": "Cache Хит Рат",
+          "tokenUsage": "{{used}} / {{limit}}",
+          "duration": "Время поколения"
+        },
+        "queued": {
+          "label": "В ожидании отправки",
+          "guide": "Отправьте сейчас",
+          "delete": "Изъять сообщение",
+          "edit": "Edit сообщение",
+          "tooManyMentions": "Послание может упоминать {{max}} Чат"
+        },
+        "attachImage": "Прикрепить файлы",
+        "imageMode": {
+          "label": "Образование поколения",
+          "toggle": "Мод изображения",
+          "placeholder": "Описать или редактировать изображение...",
+          "aspectAria": "Сравнение аспекта изображения",
+          "aspectLabel": "Изображение аспект",
+          "aspect": {
+            "auto": "Автомобили",
+            "1_1": "Площадь 1:1",
+            "3_4": "Портрет 3:4",
+            "9_16": "История 9:16",
+            "4_3": "Пейзаж 4:3",
+            "16_9": "Широкий 16:9"
+          }
+        },
+        "tools": {
+          "search": "Поиск",
+          "reason": "Мыслить",
+          "deepResearch": "глубокое исследование",
+          "voice": "Вход голоса"
+        },
+        "voice": {
+          "hint": "Выберите для диктатуры или держитесь для записи.",
+          "stop": "Прекратите запись",
+          "transcribing": "Переписи...",
+          "recordingStatus": "Запись {{time}}"
+        },
+        "voiceErrors": {
+          "insecureContext": "Chrome и другие браузеры блокируют доступ микрофона на удаленных страницах HTTP для обеспечения безопасности WebUI HTTPS для голосового ввода.",
+          "unsupported": "Вход голоса не поддерживается в этом браузере.",
+          "permission": "Допустить микрофон в адресную ленту, а затем вывести.",
+          "notConfigured": "Сначала настроить провайдера транскрипции.",
+          "tooLong": "Запись слишком длинна.",
+          "tooShort": "Дайте немного больше времени, чтобы записать голос.",
+          "noInput": "Вход микрофона не обнаружен.",
+          "noDevice": "Микрофон не найден, подключите микрофон и попробуйте снова.",
+          "failed": "Я не могу переписать аудио."
+        },
+        "slash": {
+          "ariaLabel": "Скачать Slash Commands",
+          "label": "Команды",
+          "navigateHint": "↑ Навигация",
+          "selectHint": "Вход / Tab Select",
+          "closeHint": "Скорости",
+          "badges": {
+            "current": "Текущее",
+            "recent": "Недавно"
+          },
+          "details": {
+            "goalActive": "Цель идет",
+            "goalReady": "Начинать устойчивую цель",
+            "history": "Показать последние сообщения",
+            "stopRunning": "бегает сейчас"
+          },
+          "commands": {
+            "new": {
+              "title": "Новый чат",
+              "description": "Остановите эту тему и начните новую."
+            },
+            "compact": {
+              "title": "компактный контекст",
+              "description": "Совместный контекст и продолжение разговора."
+            },
+            "stop": {
+              "title": "Спрей задачу",
+              "description": "Остановите активную задачу в этом чате."
+            },
+            "restart": {
+              "title": "Повторное запускание наноботов",
+              "description": "Возвращение процесса наноботов."
+            },
+            "status": {
+              "title": "Показать статус",
+              "description": "Проверьте время работы, провайдер и статус канала."
+            },
+            "model": {
+              "title": "Модель",
+              "description": "Посмотреть или переключить текущий шаблон."
+            },
+            "history": {
+              "title": "История чата",
+              "description": "Показать последние спасенные сообщения."
+            },
+            "dream": {
+              "title": "Run мечта",
+              "description": "Организуйте память сейчас."
+            },
+            "dream_log": {
+              "title": "Мечта лог",
+              "description": "Смотреть изменения из последней сны."
+            },
+            "dream_restore": {
+              "title": "восстановление памяти",
+              "description": "Восстановите предыдущий сноуборд памяти."
+            },
+            "dream_prompt": {
+              "title": "Мечтание настройки",
+              "description": "Определите, как мечта организует память этого рабочего пространства."
+            },
+            "goal": {
+              "title": "Долгосрочная цель",
+              "description": "Пусть помощник продолжает работать на эту цель."
+            },
+            "trigger": {
+              "title": "Трейлер CLI",
+              "description": "Создайте CLI trigger для этого чата."
+            },
+            "help": {
+              "title": "Показать помощь",
+              "description": "Показать доступные командные слоты."
+            },
+            "pairing": {
+              "title": "Парень",
+              "description": "Управление двойными запросами."
+            }
+          }
+        },
+        "mentions": {
+          "ariaLabel": "Мнения",
+          "label": "Приложения",
+          "cliGroup": "CLI Apps",
+          "mcpGroup": "MCP Услуги",
+          "sessionGroup": "Наноботы",
+          "cliBadge": "КЛИ",
+          "mcpBadge": "MCP",
+          "cliDescription": "Звоните CLI с @{{name}}.",
+          "mcpDescription": "звонок MCP С @{{name}}.",
+          "cliTitle": "Приложение CLI: {{name}}",
+          "mcpTitle": "MCP Серверы : {{name}}",
+          "sessionBadge": "Нанобот разговор",
+          "sessionDescription": "Реферат @{{name}} Как и предыдущий чат"
+        },
+        "encoding": "Кодирование...",
+        "remove": "Удалить вложение",
+        "normalizedSizeHint": "{{orig}} → {{current}} (автоматически)",
+        "textTooLarge": "Текст сообщения слишком большой (макс {{max}})",
+        "imageRejected": {
+          "unsupported_type": "Неподдерживаемый тип файла",
+          "empty_file": "Пустые файлы не могут быть добавлены",
+          "too_many_attachments": "Макс {{max}} Приложения по сообщению",
+          "too_many_videos": "Макс 1 видео по сообщению",
+          "too_many_images": "Макс {{max}} Изображения по сообщению",
+          "magic_mismatch": "Файл не выглядит как реальный образ",
+          "decode_failed": "Не могу декодировать эту картину",
+          "too_large": "Дополнительно большой файл для загрузки ({{size}}• Максимально {{max}})",
+          "total_too_large": "Придатки слишком большие вместе — удалите некоторые или используйте меньшие файлы",
+          "io": "Я не мог прочитать этот файл"
+        },
+        "workspace": {
+          "accessAria": "Рабочее пространство доступа",
+          "projectAria": "Выбор проекта",
+          "default": "дефектное разрешение",
+          "defaultShort": "дефолт",
+          "full": "Полный доступ",
+          "fullShort": "Полный",
+          "defaultDescription": "Прочитайте файлы, редактируйте файлы и выполняйте команды только внутри рабочего каталога.",
+          "fullDescription": "Дозвольте доступу к файлам и команд за пределами рабочего каталога."
+        }
+      },
+      "scrollToBottom": "Скачать вниз",
+      "loadEarlier": "Загрузить предыдущие сообщения",
+      "history": {
+        "loading": "Загрузка предыдущих сообщений...",
+        "exhausted": "Никаких предыдущих сообщений",
+        "retryLabel": "Загрузка провалилась. ретри"
+      },
+      "forkedFromHistory": "Опустошенный от истории",
+      "promptNavigator": {
+        "open": "Послание навигация",
+        "title": "Мои послания",
+        "search": "Поиск сообщений",
+        "noResults": "Нет соответствующих сообщений.",
+        "jumpTo": "Пожалуйста, перейдите к сообщению: {{label}}",
+        "railAria": "Мое сообщение навигация"
+      }
+    },
+    "message": {
+      "actions": "Послание действия",
+      "streaming": "Стрейдинг",
+      "delivery": {
+        "sending": "Посылать",
+        "failed": "Не послать"
+      },
+      "assistantTyping": "Помощник пишет",
+      "toolSingle": "Использование инструмента",
+      "toolMany": "Используется {{count}} Инструменты",
+      "toolSummary": "{{count}} Инструмент",
+      "toolSummaryMany": "{{count}} Инструменты",
+      "reasoning": "Мыслить",
+      "reasoningStreaming": "Думая...",
+      "reasoningSummary": "Мыслить",
+      "agentActivityToolsOnly": "{{tools}} Инструмент звонка",
+      "activityThinkingFor": "Думая о {{duration}}",
+      "activityThought": "Мысли",
+      "activityThoughtFor": "Подумайте о {{duration}}",
+      "activityWorkingFor": "Работая для {{duration}}",
+      "activityWorked": "Работал",
+      "activityWorkedFor": "Работал для {{duration}}",
+      "agentActivity": {
+        "reviewingSources": "Обзор источников",
+        "reviewedSources": "Ревидированные источники",
+        "reviewSourcesFailed": "Не смог бы пересмотреть источники",
+        "searchingFiles": "Поиск файлов",
+        "searchedFiles": "Поиск файлов",
+        "searchFilesFailed": "Не смог бы найти файлы",
+        "findingFiles": "Найти файлы",
+        "foundFiles": "Файлы поисковой работы завершены",
+        "findFilesFailed": "Не смог найти файлы",
+        "listingFiles": "Список файлов",
+        "listedFiles": "Список файлов",
+        "listFilesFailed": "не может перечислить файлы",
+        "readingSource": "Читать источник",
+        "readSource": "Читать источник",
+        "readSourceFailed": "Источник не может быть прочитан",
+        "readingFile": "Читать файл",
+        "readFile": "Читать файл",
+        "readFileFailed": "Не могу читать файл",
+        "searchingMemory": "Поиск памяти",
+        "searchedMemory": "Поиск памяти",
+        "searchMemoryFailed": "Не смогли найти память",
+        "generatingImage": "генерировать изображение",
+        "generatedImage": "генерируемый образ",
+        "generateImageFailed": "не может генерировать изображение",
+        "delegatingTask": "Создание подзадачи",
+        "delegatedTask": "Подзадачи созданы",
+        "delegateTaskFailed": "Не может быть создана субзада",
+        "checkingSubtask": "Проверка подзадачного статуса",
+        "checkedSubtask": "Подзадачный статус восстановлен",
+        "checkSubtaskFailed": "Не смог бы проверить статус подзадачи",
+        "messagingSubtask": "Послание сообщения в субтаск",
+        "queuedSubtaskMessage": "Послание к субзадачам",
+        "messageSubtaskFailed": "Не могу отправить сообщение в субтаск",
+        "stoppingSubtask": "Задержка подзадачи",
+        "requestedSubtaskStop": "Прекратить обработку запроса",
+        "stopSubtaskFailed": "Нельзя остановить подзадачу",
+        "managingSubtasks": "Управление подзадачкой",
+        "managedSubtasks": "Подзадачная операция завершена",
+        "manageSubtasksFailed": "Операция подзадачи провалилась",
+        "sendingMessage": "Посылает сообщение",
+        "sentMessage": "Отправляем сообщение",
+        "sendMessageFailed": "Не могу послать сообщение",
+        "updatingAgentSettings": "Обновление агентских настроек",
+        "updatedAgentSettings": "Актуальные настройки агентов",
+        "updateAgentSettingsFailed": "Не могу обновить настройки агента",
+        "checkingAgentSettings": "Проверка агентских настроек",
+        "checkedAgentSettings": "Проверенные агентские настройки",
+        "checkAgentSettingsFailed": "Не смог бы проверить настройки агента",
+        "schedulingAutomation": "Планирование автоматизации",
+        "scheduledAutomation": "Планированная автоматизация",
+        "scheduleAutomationFailed": "Не мог запланировать автоматизация",
+        "removingAutomation": "Удаление автоматизации",
+        "removedAutomation": "Удаленная автоматизация",
+        "removeAutomationFailed": "Автоматизация не удаляется",
+        "checkingAutomations": "Проверка автоматизации",
+        "checkedAutomations": "Проверенная автоматизация",
+        "checkAutomationsFailed": "Не смогли проверить автоматизацию",
+        "startingLongTask": "Начало долгих задач",
+        "startedLongTask": "Началась долгая задача",
+        "startLongTaskFailed": "Не могу начать долгую задачу",
+        "updatingLongTask": "Обновление долгих задач",
+        "updatedLongTask": "Обновленная долгая задача",
+        "updateLongTaskFailed": "Долгое задание не может быть обновлено",
+        "continuingCommand": "Продолжающий командование",
+        "continuedCommand": "Постоянное командование",
+        "continueCommandFailed": "Не мог продолжать командование",
+        "checkingRunningCommands": "Проверка команд",
+        "checkedRunningCommands": "Проверка команд",
+        "checkRunningCommandsFailed": "Не смог бы проверить командные работы",
+        "capturingScreenshot": "Запись экрана",
+        "capturedScreenshot": "Запись экрана",
+        "captureScreenshotFailed": "Не смог снимать экран",
+        "runningTool": "бегать {{name}}",
+        "completedTool": "завершены {{name}}",
+        "completeToolFailed": "не может быть завершен {{name}}",
+        "files_one": "{{count}} файл",
+        "files_other": "{{count}} файлов",
+        "searches_one": "{{count}} поисковый запрос",
+        "searches_other": "{{count}} поисковых запросов",
+        "actions_one": "{{count}} действие",
+        "actions_other": "{{count}} действий",
+        "searching": "поиск {{target}}",
+        "searched": "Поиск {{target}}",
+        "searchFailed": "Не смог бы искать {{target}}",
+        "web": "WEB →",
+        "reading": "Читать",
+        "read": "Читать",
+        "readFailed": "не мог читать",
+        "privateAddress": "частный адрес",
+        "writingFile": "Писание файлов",
+        "wroteFile": "Написать файл",
+        "writeFileFailed": "Не могу написать файл",
+        "editingFile": "Редактирование файлов",
+        "editedFile": "Редактированный файл",
+        "editFileFailed": "не может редактировать файл",
+        "working": "Работать",
+        "completedStep": "Завершенный шаг",
+        "stepFailed": "Шаг провалился",
+        "checkingCurrentTime": "Проверка текущего времени",
+        "checkedCurrentTime": "Проверьте текущее время",
+        "checkCurrentTimeFailed": "Не смог бы проверить текущее время",
+        "runningCommand": "Командование запуска",
+        "ranCommand": "Командование РАН",
+        "commandFailed": "Командование провалилось",
+        "command": "Команды",
+        "scriptLines_one": "{{count}} строка скрипта",
+        "scriptLines_other": "{{count}} строк скрипта",
+        "opening": "Открытие",
+        "opened": "Открыто",
+        "openFailed": "Не мог открыть",
+        "clicking": "Клик",
+        "clicked": "Кликнут",
+        "clickFailed": "Не могу кликнуть",
+        "enteringText": "Входный текст",
+        "enteredText": "Встроенный текст",
+        "enterTextFailed": "не может ввести текст",
+        "inTarget": "В {{target}}",
+        "pressing": "давление",
+        "pressed": "Напряженный",
+        "pressFailed": "не может давить",
+        "hovering": "Перемещение над",
+        "hovered": "Перевернулся",
+        "hoverFailed": "Не мог бы пересечь",
+        "selecting": "Выбор",
+        "selected": "Выбраны",
+        "selectFailed": "Не мог выбрать",
+        "inspectingPage": "Проверка страницы",
+        "inspectedPage": "Инспектируемая страница",
+        "inspectPageFailed": "Не смог бы проверить страницу",
+        "waitingForPage": "В ожидании страницы",
+        "waitedForPage": "В ожидании страницы",
+        "pageNotReady": "Страница не была готова",
+        "searchingPlain": "поиск",
+        "searchedPlain": "Поиск",
+        "searchFailedPlain": "Не смог бы искать",
+        "toolFailed": "{{name}} Неудачи",
+        "toolCompleted": "{{name}} завершены",
+        "toolCall": "Инструмент звонка",
+        "actionTarget": "{{action}} {{target}}",
+        "actionTargetRich": "<action>{{action}}</action> <target></target>",
+        "deleteFileFailed": "не может быть удален",
+        "editFileFailedShort": "не может редактировать",
+        "deletingFile": "Удаление",
+        "editingFileShort": "Редактирование",
+        "deletedFile": "Изъяты",
+        "createdFile": "Создано",
+        "editedFileShort": "редактировано",
+        "files_few": "{{count}} файла",
+        "files_many": "{{count}} файлов",
+        "searches_few": "{{count}} поисковых запроса",
+        "searches_many": "{{count}} поисковых запросов",
+        "actions_few": "{{count}} действия",
+        "actions_many": "{{count}} действий",
+        "scriptLines_few": "{{count}} строки скрипта",
+        "scriptLines_many": "{{count}} строк скрипта"
+      },
+      "collapseActivity": "Распад детали деятельности",
+      "activityShow": "Смотреть деятельность",
+      "activityShowFor": "Смотреть деятельность {{duration}}",
+      "activityHide": "Скрытая деятельность",
+      "traceDetailsLoadFailed": "Полные детали деятельности не могут быть загружены.",
+      "retryTraceDetails": "ретри",
+      "retryConnection": "Подключение провалилось",
+      "retryTimeout": "Модель вышла на время",
+      "retryRateLimit": "Ограниченная ставка",
+      "retryServer": "Модель недоступна",
+      "retryUnknown": "Модель запроса провалилась",
+      "retryWaiting": "{{error}} В отставку в {{seconds}}С",
+      "retrying": "{{error}} ПЕРТИРОВАНИЕ",
+      "retryExhausted": "{{error}} Окончательный поворот",
+      "cliActivityRunningOne": "Использование {{name}}",
+      "cliActivityRanOne": "Используется {{name}}",
+      "cliActivityFailedOne": "не мог использовать {{name}}",
+      "cliActivityRunningMany": "Использование {{count}} CLI Apps",
+      "cliActivityRanMany": "Используется {{count}} CLI Apps",
+      "cliActivityFailedMany": "{{count}} Апп неудачно",
+      "cliRunRunning": "Использование",
+      "cliRunRan": "Используется",
+      "cliRunFailed": "Неудача",
+      "imageAttachment": "Image привязка",
+      "videoAttachment": "Видео привязанности",
+      "fileAttachment": "Файлы Приложение",
+      "downloadAttachment": "Скачать {{name}}",
+      "attachmentUnavailable": "Доставка недоступна",
+      "dataTable": "Таблица данных",
+      "fileEditPreparing": "Подготовка файла Edit...",
+      "openLink": "Открытый линк : {{label}}",
+      "openAttachment": "Открыто {{name}}",
+      "skill": "Умение : {{name}}",
+      "automationSourceFallback": "Автоматизация",
+      "automationTriggered": "Автоматически триггеры",
+      "askAboutSelection": "Задайте вопрос о выборе",
+      "forkFromHere": "Новый чат отсюда",
+      "fallbackResponse": "Этот ответ перешел на Fallback Model, ответил {{preset}}.",
+      "copyReply": "Копировать",
+      "copiedReply": "Копировано",
+      "turnLatencyTitle": "Время ответа (End-to-End)",
+      "fileEditViewDiff": "Смотреть изменения",
+      "fileEditViewLargeDiff": "Расширение изменений",
+      "fileEditUnchangedLinesHidden": "{{count}} Неизменные линии скрыты",
+      "fileEditShowMoreLines": "шоу {{count}} Больше линий",
+      "fileEditShowFewerLines": "Показать меньше линий",
+      "fileEditOpenFile": "Открытые файлы",
+      "fileEditDiffTruncated": "Откройте файл для полной перемены.",
+      "usage": {
+        "context": "Контекст сейчас: {{tokens}}{{capacity}}",
+        "requests": "{{count}} Это называется поворотом"
+      }
+    },
+    "recovery": {
+      "actionFailed": "Процесс восстановления провалился, попробуйте еще раз.",
+      "interrupted": "Задача прервана",
+      "completed": "Задача завершена",
+      "failed": "Реставрация заданий провалилась",
+      "failedHelp": "Спасенная задача не может быть безопасно восстановлена. пересмотреть ее до продолжения.",
+      "resuming": "Реставрация перерванной задачи.",
+      "review": "Проверьте задачу перед продолжением. инструменты не будут автоматически воспроизведены.",
+      "replyPreserved": "Ответ спасен, вы можете продолжить.",
+      "safeResume": "Продолжение от спасенного контекста.",
+      "dismiss": "Дисмисс",
+      "continue": "Продолжайте"
+    },
+    "diagram": {
+      "graph": "Диаграмма",
+      "source": "Источник",
+      "copy": "Копирование источника",
+      "enlarge": "Расширенная диаграмма",
+      "title": "Диаграмма Моря",
+      "errors": {
+        "syntax": "Проверьте синтаксис диаграммы в источнике.",
+        "unsupported": "Этот тип диаграммы не поддерживается.Посмотреть источник.",
+        "policy": "Этот диаграмма использует не поддерживаемые стилирования или ресурсы.",
+        "limit": "Этот диаграмма превышает предельный показатель.Показать источник.",
+        "load": "Не смог бы загрузить графический рендерер. попробуйте снова.",
+        "deadline": "Диаграмма заняла слишком много времени, чтобы сделать рейтинг. упростить источник или попробовать снова.",
+        "worker": "Я не смог сделать диаграмму, попробуй еще раз.",
+        "image": "Диаграмма не может быть отображана. попробуйте снова.",
+        "capability": "Диаграмма рендера не доступна в этом браузере.Посмотреть источник."
+      }
+    },
+    "lightbox": {
+      "viewAll": "Смотреть все {{count}} Фотографии",
+      "zoomIn": "Зом в",
+      "zoomOut": "Зом выходит",
+      "resetZoom": "Подходит изображение",
+      "gestures": "Нажмите или двойным кликом на зум. Нажмите, чтобы двигаться, когда зум. Используйте +, − или 0 для зума или перезагрузки.",
+      "title": "Предварительный образ",
+      "open": "Смотреть изображение",
+      "prev": "Предыдущий образ",
+      "next": "Следующая картинка",
+      "close": "Ближайшие изображения Preview"
+    },
+    "fileActions": {
+      "menu": "Файлы действий для {{name}}",
+      "title": "Файлы действия",
+      "preview": "Предсказания",
+      "copyAbsolute": "Копирование абсолютного пути",
+      "copyRelative": "Копирование относительного пути",
+      "copyReference": "Копирование ссылки",
+      "copied": "Копировано",
+      "failed": "Я не могу копировать, прошу попробовать снова.",
+      "unavailable": "Вы не можете разрешить этот файл. Вы можете копировать оригинальную ссылку.",
+      "loading": "Решение файлов...",
+      "gatewayPath": "Пут относится к портальной машине."
+    },
+    "filePreview": {
+      "displayMode": "Дисплейный режим",
+      "preview": "Предсказания",
+      "source": "Источник",
+      "aria": "Файлы Preview",
+      "breadcrumb": "Фильм Путь",
+      "close": "Просмотр файлов Preview",
+      "loading": "Предыдущая запись Предыдущая запись...",
+      "failed": "Не смог бы пересмотреть этот файл.",
+      "routeMissing": "Файл-преглед требует последней порты. перезапустить порты наноботов и попробовать снова.",
+      "resize": "Предыдущая записьFile Preview",
+      "truncated": "Предыдущая запись затеряется, потому что этот файл большой."
+    },
+    "code": {
+      "fallbackLanguage": "Код",
+      "copyAria": "Копирование кода",
+      "copy": "Копировать",
+      "copied": "Копировано"
+    },
+    "workbench": {
+      "aria": "Рабочий банк",
+      "panes": "Панель",
+      "tabAria": "Группа «{{title}}»",
+      "panesInTab": "Панели в группе «{{title}}»",
+      "collapseTabGroup": "Раскол пана в {{title}}",
+      "expandTabGroup": "Расширяйте панели в {{title}}",
+      "dropPane": "Перемещение {{pane}} Внутри {{tab}}",
+      "createGroup": "Создать группу",
+      "moveTo": "Переместить в",
+      "renameGroupTitle": "Рейны Группа",
+      "renameGroupDescription": "Дайте этой группе имя.",
+      "renameGroupPlaceholder": "Групповое имя",
+      "dissolveTab": "Разгруппировать",
+      "layout": "Лайоут",
+      "addPane": "Добавьте пане",
+      "paneLimit": "Максимальный {{count}} Панель",
+      "deleteConversations": "Удалить все чаты",
+      "movePane": "Перемещение {{title}} Пане",
+      "movePaneHint": "Нажмите, чтобы двигаться, или используйте ключи стрелки.",
+      "resizePaneBoundary": "Открытие пане границы {{index}}",
+      "promotePane": "Сделать {{title}} Первичный пан",
+      "paneActions": "Действия с панелью «{{title}}»",
+      "detachPane": "Убрать панель",
+      "composerAria": "Послание {{title}}",
+      "layouts": {
+        "columns": "Колонны",
+        "rows": "Розы",
+        "grid": "сеть",
+        "bsp": "БСП",
+        "main-stack": "Главная и Stack"
+      }
+    },
+    "common": {
+      "retry": "ретри",
+      "dismiss": "Дисмисс",
+      "close": "Близость",
+      "current": "Текущее",
+      "cancel": "Отменить"
+    },
+    "errors": {
+      "messageTooBig": {
+        "title": "Послание слишком большое",
+        "body": "Сервер отклонил ваше последнее сообщение, потому что оно превысило границу размеров. удалить некоторые изображения или попробовать более мелкие файлы, а затем отправить снова."
+      },
+      "workspaceScopeRejected": {
+        "title": "Рабочее пространство не изменилось",
+        "body": "Вратах отказался этот проект или режим доступа. Выберите существующий проект или другой режим доступа, а затем попробуйте снова."
+      },
+      "turnRejected": {
+        "title": "Послание не было отправлено",
+        "body": "Гейтвер отверг это сообщение. пересмотреть его текст или приставки, а затем попробовать снова."
+      },
+      "modelRequestFailed": {
+        "authenticationTitle": "Модель поставщика лицензии не получилась",
+        "authenticationBody": "Зарегистрируйтесь снова или проверьте поставщика API Ключ в модели настройки.",
+        "billingTitle": "Квота на модель поставщика недоступна",
+        "billingBody": "Добавьте кредит или проверьте расчет на учетную запись провайдера, а затем попробуйте снова.",
+        "connectionTitle": "Модель соединения провалилась",
+        "timeoutTitle": "Модель поставщика запроса отложен",
+        "rateLimitTitle": "Ограничение ставки поставщика моделей достигло",
+        "serverTitle": "Ошибка сервиса провайдера",
+        "unknownTitle": "Модель провайдера провалилась",
+        "bodyWithAttempt": "Остановился после {{attempts}} Попробуйте снова позже или выберите другой вариант.",
+        "body": "Попробуйте еще раз позже или выберите другую модель."
+      }
+    },
+    "workspace": {
+      "dialog": {
+        "manual": "Пастый путь",
+        "absolutePathRequired": "Введите абсолютный паспорт на этой машине."
+      },
+      "picker": {
+        "favorites": "Любимые",
+        "recent": "Недавние проекты",
+        "pin": "Пин {{name}}",
+        "unpin": "Унпин {{name}}",
+        "description": "Выберите папку на этом хостеле, а затем подтвердите ее применение.",
+        "shortcuts": "Спасенные места",
+        "favoriteHint": "Используйте звезду папки, чтобы добавить ее здесь.",
+        "loading": "Загрузить папки...",
+        "truncated": "Показать 500 пап. Продолжайте вводить путь, чтобы сократить список.",
+        "hidden": "Показать скрытые",
+        "select": "подтверждает",
+        "title": "Выберите директорию",
+        "back": "Вернуться",
+        "forward": "Напредь",
+        "history": "Последний посещенный папку",
+        "editPath": "Edit Путь",
+        "location": "Текущее местоположение",
+        "filter": "Фильтр папки",
+        "pathNotFound": "Не совпадает с папкой. проверьте маршрут и попробуйте снова.",
+        "empty": "Никаких подлодок",
+        "noMatches": "Никаких сопоставимых пап.",
+        "retry": "Попробуйте снова",
+        "cancel": "Отменить",
+        "switchDirectory": "Диалог Switch"
+      }
+    }
+  }
+}

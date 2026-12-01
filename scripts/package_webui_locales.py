@@ -12,10 +12,12 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 DIST = "nanobot/web/dist/"
-LABELS = {"de": "Deutsch", "el": "Ελληνικά"}
+LABELS = {"de": "Deutsch", "el": "Ελληνικά", "pl": "Polski", "ru": "Русский"}
 BOOT_COPY = {
     "de": {"boot": "NanoBot wird geladen…", "description": "NanoBot-Weboberfläche für Ihren Arbeitsbereich."},
     "el": {"boot": "Φόρτωση του NanoBot…", "description": "Διεπαφή ιστού NanoBot για τον χώρο εργασίας σας."},
+    "pl": {"boot": "Wczytywanie NanoBot…", "description": "Interfejs webowy NanoBot dla Twojego obszaru roboczego."},
+    "ru": {"boot": "Загрузка NanoBot…", "description": "Веб-интерфейс NanoBot для вашего рабочего пространства."},
 }
 LOADER = re.compile(
     r'"(?P<key>[^"]+/locales/en(?:\.json|/common\.json))":'
@@ -49,6 +51,22 @@ def locale_entry(source, catalogs, filenames):
     source = LOADER.sub(register, source)
     if not namespaces or any(namespaces != set(catalog) for catalog in catalogs.values()):
         raise ValueError("NanoBot locale modules do not match the bundled catalog namespaces")
+    setters = list(re.finditer(
+        r"async function ([\w$]+)\(([\w$]+)\)\{await [\w$]+\(\),"
+        r"await [\w$]+\(\2\),await [\w$]+\.changeLanguage\(\2\)\}",
+        source,
+    ))
+    if len(setters) != 1:
+        raise ValueError("NanoBot WebUI language setter not found uniquely")
+    setter = setters[0]
+    bridge = (
+        f";window.aiLampSetWebUiLanguage=locale=>{setter[1]}(locale)"
+        '.catch(error=>console.warn("AI-Lamp: WebUI language change failed",error));'
+        "if(window.aiLampPendingWebUiLanguage){"
+        "window.aiLampSetWebUiLanguage(window.aiLampPendingWebUiLanguage);"
+        "delete window.aiLampPendingWebUiLanguage;}"
+    )
+    source = source[:setter.end()] + bridge + source[setter.end():]
     return source
 
 

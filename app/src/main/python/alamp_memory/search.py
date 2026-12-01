@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass, asdict
 from typing import Any
 
+from .chunk_text import get_selector, parse_message_extra, passes_filter, prepare_message_text
 from .fts_escape import fts5_escape
 
 logger = logging.getLogger(__name__)
@@ -165,7 +166,7 @@ def _search_vector(
     blob = _vec_to_blob(query_embedding)
     cur = conn.execute(
         """
-        SELECT v.distance, c.id, c.content, c.kind, c.ts_from, c.session_key,
+        SELECT v.distance, c.id, c.kind, c.ts_from, c.session_key,
                c.message_id_from, c.message_id_to
         FROM vec_chunks v
         JOIN chunks c ON c.id = v.rowid
@@ -178,7 +179,7 @@ def _search_vector(
 
     return [
         SearchResult(
-            content=r["content"] or "",
+            content=_chunk_preview(conn, r),
             kind=r["kind"] or "chunk",
             source="chunk",
             timestamp=str(r["ts_from"] or ""),
@@ -239,10 +240,49 @@ def _get_context_for_id(
 
 def _chunk_result(row: dict) -> SearchResult:
     return SearchResult(
-        content=row["content"] or "", kind=row["kind"] or "chunk", source="chunk",
+        content=row.get("content") or "", kind=row["kind"] or "chunk", source="chunk",
         timestamp=str(row["ts_from"] or ""), source_id=row["id"], session_key=row["session_key"] or "",
         memory_id_from=row["message_id_from"], memory_id_to=row["message_id_to"],
     )
+
+
+_SESSION_MEMORIES = (
+    "SELECT id, content, role, timestamp, seq, extra FROM memories WHERE session_key = ?"
+)
+
+
+def _chunk_source_rows(conn, chunk):
+    session = chunk["session_key"]
+    start, end = chunk["message_id_from"], chunk["message_id_to"]
+    if not session or start is None or end is None or start > end:
+        return []
+    return conn.execute(
+        _SESSION_MEMORIES + " AND id BETWEEN ? AND ? ORDER BY seq, id", (session, start, end)
+    ).fetchall()
+
+
+def _clean_memory_row(row):
+    msg = {**row, "extra": parse_message_extra(row["extra"])}
+    if not passes_filter(msg["role"], msg["content"] or "", msg["extra"]):
+        return ""
+    text = prepare_message_text(msg)
+    return get_selector(msg) + text if text else ""
+
+
+def _chunk_preview(conn, chunk):
+    preview = []
+    remaining = 400
+    for row in _chunk_source_rows(conn, chunk):
+        text = _clean_memory_row(row)
+        if text:
+            preview.append(text[:remaining])
+            remaining -= len(text) + 2
+            if remaining <= 0 or len(preview) == 6:
+                break
+    if preview:
+        return "\n\n".join(preview)
+    stored = conn.execute("SELECT * FROM chunks WHERE id = ?", (chunk["id"],)).fetchone()
+    return (stored.get("content") or "")[:400] if stored else ""
 
 
 def _get_chunk_context(conn, chunk_id, before, after, view):
@@ -251,7 +291,9 @@ def _get_chunk_context(conn, chunk_id, before, after, view):
         return []
     match = _chunk_result(chunk)
     session = chunk["session_key"]
-    start, end = match.memory_id_from, match.memory_id_to
+    start = match.memory_id_from
+    if view == "chunks" and "content" not in chunk:
+        view = "cleaned"
     if view == "chunks":
         if not session or start is None:
             return [match]
@@ -268,29 +310,27 @@ def _get_chunk_context(conn, chunk_id, before, after, view):
             neighbors.append([_chunk_result(row) for row in rows])
         return [*reversed(neighbors[0]), match, *neighbors[1]]
 
-    if not session or start is None or end is None or start > end:
-        return [match]
-    fields = "SELECT id, content, role, timestamp, seq FROM memories WHERE session_key = ?"
-    matched = conn.execute(
-        fields + " AND id BETWEEN ? AND ? ORDER BY seq, id", (session, start, end),
-    ).fetchall()
+    matched = _chunk_source_rows(conn, chunk)
     if not matched:
         return [match]
     preceding = conn.execute(
-        fields + " AND (seq, id) < (?, ?) ORDER BY seq DESC, id DESC LIMIT ?",
+        _SESSION_MEMORIES + " AND (seq, id) < (?, ?) ORDER BY seq DESC, id DESC LIMIT ?",
         (session, matched[0]["seq"], matched[0]["id"], before),
     ).fetchall()
     following = conn.execute(
-        fields + " AND (seq, id) > (?, ?) ORDER BY seq, id LIMIT ?",
+        _SESSION_MEMORIES + " AND (seq, id) > (?, ?) ORDER BY seq, id LIMIT ?",
         (session, matched[-1]["seq"], matched[-1]["id"], after),
     ).fetchall()
-    return [
-        SearchResult(
-            content=row["content"] or "", kind="memory", source=row["role"] or "?",
+    results = []
+    for row in [*reversed(preceding), *matched, *following]:
+        content = _clean_memory_row(row) if view == "cleaned" else row["content"] or ""
+        if view == "cleaned" and not content:
+            continue
+        results.append(SearchResult(
+            content=content, kind="memory", source=row["role"] or "?",
             timestamp=str(row["timestamp"] or ""), source_id=row["id"], session_key=session,
-        )
-        for row in [*reversed(preceding), *matched, *following]
-    ]
+        ))
+    return results or [match]
 
 
 def _expand_results(conn, results, before, after):
@@ -298,7 +338,7 @@ def _expand_results(conn, results, before, after):
     for result in results:
         if result.source == "chunk":
             expanded.append(result)
-            context = _get_chunk_context(conn, result.source_id, before, after, "raw")
+            context = _get_chunk_context(conn, result.source_id, before, after, "cleaned")
             if context and context[0].source != "chunk":
                 expanded.extend(context)
         else:
@@ -427,13 +467,15 @@ def memory_recall_context(
     after: int = 5,
     *,
     chunk_id: int | None = None,
-    view: str = "raw",
+    view: str | None = None,
 ) -> list[SearchResult]:
     """Read neighboring memories or chunks with explicit ID namespaces."""
     if (source_id is None) == (chunk_id is None):
         raise ValueError("Укажите ровно один идентификатор: source_id или chunk_id.")
-    if view not in ("raw", "chunks") or (view == "chunks" and chunk_id is None):
-        raise ValueError("Режим chunks доступен только по chunk_id.")
+    if view is None:
+        view = "cleaned" if chunk_id is not None else "raw"
+    if view not in ("raw", "cleaned", "chunks") or (view != "raw" and chunk_id is None):
+        raise ValueError("Для source_id доступен только режим raw.")
     before, after = min(25, max(0, before)), min(25, max(0, after))
     conn = _open_db(db_path)
     try:

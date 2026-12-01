@@ -35,6 +35,7 @@ def prepare(source, target, signature):
                     db.execute("DELETE FROM chunks")
                     db.execute("DELETE FROM embedding_errors")
                     vectorize.set_state(db, 0, {})
+                    db.execute("DROP TABLE IF EXISTS alamp_reindex_job")
                     db.execute("CREATE TABLE alamp_reindex_job (signature TEXT NOT NULL)")
                     db.execute("INSERT INTO alamp_reindex_job VALUES (?)", (signature,))
         os.link(staged, target)

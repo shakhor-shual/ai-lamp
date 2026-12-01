@@ -48,6 +48,14 @@
                 android:drawableStart="@android:drawable/ic_menu_myplaces"
                 android:text="@string/app_language" />
 
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/shell_settings_sync_web_language"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/sync_web_language" />
+
             <Button
                 android:id="@+id/shell_settings_text_size"
                 style="@style/ShellAction"

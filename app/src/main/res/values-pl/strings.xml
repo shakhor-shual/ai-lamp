@@ -9,6 +9,7 @@
     <string name="repeat_diagnostics">Powtórz sprawdzenie</string>
     <string name="app_language">Język aplikacji</string>
     <string name="app_language_current">Język aplikacji · %1$s</string>
+    <string name="sync_web_language">Synchronizuj język NanoBot z językiem aplikacji</string>
     <string name="app_language_system">Język systemu</string>
     <string name="cancel">Anuluj</string>
     <string name="back_to_chat">Wróć do czatu</string>

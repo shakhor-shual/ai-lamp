@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
@@ -25,6 +26,7 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.widget.SwitchCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
@@ -74,6 +76,8 @@ class MainActivity : AppCompatActivity() {
         private const val PROFILE_SETUP_PENDING = "profile_setup_pending"
         private const val WEBUI_URL_STATE = "webui_url"
         private const val WEBUI_URL = "http://localhost:8766/webui/"
+        private const val SYNC_WEB_LANGUAGE = "sync_web_language"
+        private const val SYSTEM_ENGLISH_FALLBACK = "system_english_fallback"
         private val appLanguages = listOf(
             "en" to "English", "ru" to "Русский", "pl" to "Polski",
             "de" to "Deutsch", "fr" to "Français", "es" to "Español", "el" to "Ελληνικά",
@@ -83,6 +87,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val firstRunPreferences by lazy { getSharedPreferences("first_run", MODE_PRIVATE) }
+    private val shellPreferences by lazy { getSharedPreferences("shell_settings", MODE_PRIVATE) }
 
     private val exportDestination = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip")
@@ -164,6 +169,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applySystemLanguageFallback()
         setContentView(R.layout.activity_main)
 
         if (!Python.isStarted()) {
@@ -175,11 +181,18 @@ class MainActivity : AppCompatActivity() {
         shellSettings = findViewById(R.id.shell_settings)
         findViewById<View>(R.id.shell_settings_back).setOnClickListener { showShellSettings(false) }
         findViewById<Button>(R.id.shell_settings_language).apply {
-            val current = AppCompatDelegate.getApplicationLocales().get(0)?.language
+            val current = selectedAppLanguage()
             val name = appLanguages.firstOrNull { it.first == current }?.second
                 ?: getString(R.string.app_language_system)
             text = getString(R.string.app_language_current, name)
             setOnClickListener { chooseAppLanguage() }
+        }
+        findViewById<SwitchCompat>(R.id.shell_settings_sync_web_language).apply {
+            isChecked = shellPreferences.getBoolean(SYNC_WEB_LANGUAGE, true)
+            setOnCheckedChangeListener { _, checked ->
+                shellPreferences.edit().putBoolean(SYNC_WEB_LANGUAGE, checked).apply()
+                syncWebLanguage()
+            }
         }
         findViewById<View>(R.id.shell_settings_text_size).setOnClickListener {
             startActivity(Intent(this, TextSizeSettingsActivity::class.java))
@@ -548,6 +561,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applySystemLanguageFallback()
         val preferences = VoiceSettings.preferences(this)
         webView.setKeyboardHidden(preferences.getBoolean(VoiceSettings.HIDE_WEB_KEYBOARD, false))
         val chatZoom = TextSizePreference.WEB_CHAT.read(preferences)
@@ -613,6 +627,7 @@ class MainActivity : AppCompatActivity() {
                     blankPage?.complete(Unit)
                     return
                 }
+                if (url?.let(::isNanobotPage) == true) syncWebLanguage()
                 webView.applyKeyboardSetting()
                 if (ttsEnabled) {
                     checkUrlAndAttach()
@@ -804,19 +819,71 @@ class MainActivity : AppCompatActivity() {
             uri.path?.trimEnd('/') == "/webui"
     }
 
-    private fun chooseAppLanguage() {
+    private fun systemLanguage() = Resources.getSystem().configuration.locales[0].language
+
+    private fun supportedAppLanguage(language: String?) = appLanguages.any { it.first == language }
+
+    private fun selectedAppLanguage(): String? {
         val current = AppCompatDelegate.getApplicationLocales().get(0)?.language
+        return current.takeUnless {
+            it == "en" && shellPreferences.getBoolean(SYSTEM_ENGLISH_FALLBACK, false)
+        }
+    }
+
+    private fun applySystemLanguageFallback() {
+        if (selectedAppLanguage() == null) setAppLanguage(null)
+    }
+
+    private fun setAppLanguage(language: String?) {
+        val englishFallback = language == null && !supportedAppLanguage(systemLanguage())
+        val tag = language ?: if (englishFallback) "en" else ""
+        if (shellPreferences.getBoolean(SYSTEM_ENGLISH_FALLBACK, false) != englishFallback) {
+            shellPreferences.edit().putBoolean(SYSTEM_ENGLISH_FALLBACK, englishFallback).apply()
+        }
+        val locales = LocaleListCompat.forLanguageTags(tag)
+        if (AppCompatDelegate.getApplicationLocales() != locales) {
+            AppCompatDelegate.setApplicationLocales(locales)
+        }
+    }
+
+    private fun chooseAppLanguage() {
+        val current = selectedAppLanguage()
         val selected = appLanguages.indexOfFirst { it.first == current } + 1
         val names = listOf(getString(R.string.app_language_system)) + appLanguages.map { it.second }
         AlertDialog.Builder(this)
             .setTitle(R.string.app_language)
             .setSingleChoiceItems(names.toTypedArray(), selected) { dialog, index ->
                 dialog.dismiss()
-                val tag = appLanguages.getOrNull(index - 1)?.first.orEmpty()
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                val language = appLanguages.getOrNull(index - 1)?.first
+                syncWebLanguage(language ?: systemLanguage())
+                setAppLanguage(language)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    private fun syncWebLanguage(language: String = selectedAppLanguage() ?: systemLanguage()) {
+        if (!::webView.isInitialized || webView.url?.let(::isNanobotPage) != true) return
+        val enabled = shellPreferences.getBoolean(SYNC_WEB_LANGUAGE, true)
+        val tag = if (supportedAppLanguage(language)) language else "en"
+        val command = if (enabled) {
+            val locale = JSONObject.quote(tag)
+            """
+                if (typeof window.aiLampSetWebUiLanguage === "function") {
+                    window.aiLampSetWebUiLanguage($locale);
+                } else {
+                    window.aiLampPendingWebUiLanguage = $locale;
+                }
+            """.trimIndent()
+        } else {
+            "delete window.aiLampPendingWebUiLanguage;"
+        }
+        webView.evaluateJavascript("""
+            if (location.origin === "http://localhost:8766" &&
+                (location.pathname === "/webui/" || location.pathname === "/webui")) {
+                $command
+            }
+        """.trimIndent(), null)
     }
 
     private fun startNanobotGateway() {

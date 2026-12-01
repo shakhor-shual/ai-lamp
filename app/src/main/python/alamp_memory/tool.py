@@ -73,10 +73,9 @@ def _fmt_results(results: list[SearchResult], query: str, mode_info: str = "") -
 
     if chunk_example is not None:
         lines.extend((
-            "Для проверки деталей открой исходные сообщения:",
-            f"  memory_recall_context(chunk_id={chunk_example}, view=\"raw\", before=5, after=5)",
-            "Для краткого обзора открой соседние очищенные чанки:",
-            f"  memory_recall_context(chunk_id={chunk_example}, view=\"chunks\", before=2, after=2)",
+            "Чтобы прочитать очищенный диалог вокруг совпадения:",
+            f"  memory_recall_context(chunk_id={chunk_example}, before=2, after=5)",
+            "Чтобы увидеть исходные реплики дословно, добавь view=\"raw\".",
             "Число из chunk_id передавай только как chunk_id.",
         ))
     if memory_example is not None and chunk_example is None:
@@ -132,15 +131,13 @@ def _merge_chunk_text(results: list[SearchResult]) -> str:
     return "\n\n---\n\n".join(sections)
 
 
-def _fmt_context(results: list[SearchResult], identifier: int, *, chunk: bool, view: str) -> str:
+def _fmt_context(results: list[SearchResult], identifier: int, *, chunk: bool, view: str | None) -> str:
     id_name = "chunk_id" if chunk else "memory_id"
     reference = f"{id_name}={identifier}"
     if not results:
         return f"Запись [{reference}] не найдена."
 
-    if chunk and view == "raw" and results[0].source == "chunk":
-        title = f"Исходные сообщения для [{reference}] недоступны. Найденный чанк:"
-    elif chunk and view == "chunks":
+    if chunk and view == "chunks" and results[0].source == "chunk" and results[0].content:
         refs = [
             _reference(result) + (" ← НАЙДЕН" if result.source_id == identifier else "")
             for result in results
@@ -150,6 +147,12 @@ def _fmt_context(results: list[SearchResult], identifier: int, *, chunk: bool, v
         if len(text) > limit:
             text = text[:limit] + "\n\n… Контекст сокращён."
         return "\n".join([f"Очищенный контекст вокруг [{reference}]:", *refs, "", text])
+    elif chunk and results[0].source == "chunk":
+        title = f"Исходный контекст для [{reference}] недоступен."
+        if results[0].content:
+            title += " Сохранённый фрагмент:"
+    elif chunk and view != "raw":
+        title = f"Очищенный диалог вокруг [{reference}]:"
     else:
         title = f"Исходный диалог вокруг [{reference}]:"
     lines = [title]
@@ -268,7 +271,7 @@ class MemoryRecallContextTool(Tool):
     name = "memory_recall_context"
     description = (
         "Раскрывает исходную запись по source_id (memory_id) или векторный чанк по chunk_id. "
-        "Для чанка raw показывает исходный диалог, chunks — объединённый очищенный контекст."
+        "По умолчанию для чанка показывает очищенные исходные реплики, а для source_id — дословные."
     )
     parameters = {
         "type": "object",
@@ -283,9 +286,11 @@ class MemoryRecallContextTool(Tool):
             },
             "view": {
                 "type": "string",
-                "enum": ["raw", "chunks"],
-                "default": "raw",
-                "description": "raw — исходные сообщения, chunks — очищенный контекст со склейкой перекрытий.",
+                "enum": ["raw", "cleaned", "chunks"],
+                "description": (
+                    "raw — дословные сообщения, cleaned — очистка исходных реплик по chunk_id, "
+                    "chunks — просмотр сохранённых окон. Обычно можно не указывать."
+                ),
             },
             "before": {
                 "type": "integer",
@@ -316,7 +321,7 @@ class MemoryRecallContextTool(Tool):
 
     async def execute(
         self, source_id: int | None = None, before: int = 5, after: int = 5,
-        chunk_id: int | None = None, view: str = "raw",
+        chunk_id: int | None = None, view: str | None = None,
     ) -> str:
         try:
             results = await asyncio.to_thread(

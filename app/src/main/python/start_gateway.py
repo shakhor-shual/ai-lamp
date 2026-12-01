@@ -24,13 +24,14 @@ except Exception:
 # --- Monkey-patch: регистрируем инструменты alamp_memory ---
 try:
     from nanobot.agent.tools.registry import ToolRegistry
+    from alamp_memory.sql_tool import MemorySqlTool
     from alamp_memory.tool import MemoryRecallTool, MemoryRecallContextTool
 
     _orig_tool_registry_init = ToolRegistry.__init__
 
     def _patched_tool_registry_init(self, *args, **kwargs):
         _orig_tool_registry_init(self, *args, **kwargs)
-        for tool_cls in (MemoryRecallTool, MemoryRecallContextTool):
+        for tool_cls in (MemoryRecallTool, MemoryRecallContextTool, MemorySqlTool):
             try:
                 tool = tool_cls.create(self)
                 self.register(tool)

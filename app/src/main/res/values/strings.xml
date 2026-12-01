@@ -10,6 +10,7 @@
     <string name="repeat_diagnostics">Run checks again</string>
     <string name="app_language">App language</string>
     <string name="app_language_current">App language · %1$s</string>
+    <string name="sync_web_language">Sync NanoBot language with the app</string>
     <string name="app_language_system">System language</string>
     <string name="cancel">Cancel</string>
     <string name="back_to_chat">Back to chat</string>

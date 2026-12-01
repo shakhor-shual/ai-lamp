@@ -39,6 +39,7 @@ cat > "$BUILD_DIR/$DIST_INFO/entry_points.txt" << 'EP'
 [alamp_memory.tools]
 memory_recall = alamp_memory.tool:MemoryRecallTool
 memory_recall_context = alamp_memory.tool:MemoryRecallContextTool
+memory_sql = alamp_memory.sql_tool:MemorySqlTool
 EP
 
 # Собираем RECORD

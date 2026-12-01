@@ -9,6 +9,7 @@
     <string name="repeat_diagnostics">Επανάληψη ελέγχων</string>
     <string name="app_language">Γλώσσα εφαρμογής</string>
     <string name="app_language_current">Γλώσσα εφαρμογής · %1$s</string>
+    <string name="sync_web_language">Συγχρονισμός της γλώσσας NanoBot με τη γλώσσα της εφαρμογής</string>
     <string name="app_language_system">Γλώσσα συστήματος</string>
     <string name="cancel">Ακύρωση</string>
     <string name="back_to_chat">Επιστροφή στο chat</string>

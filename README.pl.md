@@ -1,0 +1,63 @@
+# AI-Lamp
+
+[English](README.md) · [Русский](README.ru.md)
+
+AI-Lamp uruchamia system agentowy NanoBot 0.4.1 na telefonach i tabletach z Androidem. W głównym oknie zobaczysz standardowy interfejs NanoBot. AI-Lamp ułatwia podłączenie modelu, umożliwia rozmowy głosowe, pozwala spersonalizować rozmowę i przenieść agenta na inne urządzenie.
+
+**[Pobierz podpisany plik APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk)** · [Wydania i sumy kontrolne](https://github.com/shakhor-shual/ai-lamp/releases)
+
+## Zrzuty ekranu
+
+<p>
+  <img src="docs/screenshots/nanobot-chat.jpg" alt="Czat NanoBot w AI-Lamp" width="260">
+  <img src="docs/screenshots/ai-lamp-menu.jpg" alt="Menu boczne AI-Lamp" width="260">
+</p>
+
+## Instalacja i pierwsze uruchomienie
+
+Potrzebujesz telefonu lub tabletu z **Androidem 7.0 (API 24) lub nowszym** i obsługą **ARM64 (`arm64-v8a`)**.
+
+1. Pobierz i otwórz plik APK na urządzeniu. Jeśli Android poprosi o zgodę na instalowanie aplikacji z tego źródła, zezwól na to aplikacji, w której otwierasz plik.
+2. Otwórz AI-Lamp i przesuń palcem po ekranie, aby przejrzeć wprowadzenie. Na ostatnim ekranie stuknij **Zacznij korzystać**.
+3. Wybierz dostawcę usług w chmurze lub wpisz adres lokalnego serwera. Jeśli potrzebujesz klucza API, wklej go lub zaimportuj z pliku tekstowego. Wyszukaj model w katalogu dostawcy albo wpisz jego identyfikator ręcznie, a następnie stuknij **Sprawdź i zapisz**.
+4. Jeśli chcesz, podaj swoje imię, imię asystenta, preferowaną formę gramatyczną jego odpowiedzi i język rozmowy. AI-Lamp podpowie język urządzenia i użyje danych z profilu do personalizacji początkowych instrukcji NanoBot. Obsługa języka zależy od wybranego modelu.
+
+NanoBot działa na urządzeniu z Androidem. Gdy korzystasz z modelu w chmurze, wiadomości trafiają do wybranego dostawcy. Jeśli korzystasz z modelu lokalnego, urządzenie musi mieć dostęp do serwera ze zgodnym API.
+
+## Dwa menu
+
+- **NanoBot** otworzysz ikoną w lewym górnym rogu głównego okna. Znajdziesz tam rozmowy i standardowe funkcje NanoBot.
+- **AI-Lamp** otworzysz, przesuwając palcem w lewo od prawej krawędzi ekranu. W menu znajdziesz tryb głosowy, ustawienia agenta, ustawienia aplikacji, diagnostykę usług i informacje o aplikacji.
+
+AI-Lamp jest dostępny po angielsku, rosyjsku, polsku, niemiecku, francusku, hiszpańsku i grecku. Język interfejsu NanoBot możesz wybrać osobno w ustawieniach NanoBot.
+
+## Podłączone modele
+
+Otwórz **Ustawienia agenta → Zarządzaj podłączonymi modelami**, aby dodawać presety i wybrać domyślny model czatu. Gdy dodajesz kolejny model tego samego dostawcy, możesz użyć zapisanego klucza API.
+
+Gdy agent zgromadzi już trochę informacji, na tym samym ekranie możesz dodać model embeddingów do obsługi pamięci asocjacyjnej. W większości przypadków zalecamy `BAAI/bge-m3`. Jeśli zmienisz model po zindeksowaniu pamięci, zindeksuj ją ponownie.
+
+## Rozmowy głosowe
+
+Otwórz **Tryb głosowy** w menu AI-Lamp i stuknij mikrofon. Rozpoznawany tekst pojawia się na ekranie w trakcie dyktowania.
+
+- Przesuń palcem **w górę** lub stuknij **Wyślij**, aby wysłać wiadomość.
+- Przesuń palcem **w lewo**, aby usunąć ostatnią rozpoznaną wypowiedź.
+- Na ekranie odpowiedzi możesz przełączać się między odczytem głosowym a tekstem. Stuknij mikrofon, aby znów zacząć mówić. Przeciągnij pływający panel za uchwyt, aby umieścić przyciski w zasięgu kciuka.
+
+Rozpoznawanie i odczytywanie mowy skonfigurujesz osobno w **Ustawieniach aplikacji**.
+
+## Przenoszenie agenta
+
+W **Ustawieniach agenta** możesz wyeksportować agenta do archiwum ZIP i zaimportować je na innym urządzeniu. Archiwum zawiera historię rozmów, profil agenta, ustawienia, prompty i pamięć. Import zastępuje dane bieżącego agenta. Archiwum może zawierać klucze API i prywatne rozmowy, więc przechowuj je w miejscu dostępnym tylko dla Ciebie.
+
+## Kompilacja ze źródeł
+
+Potrzebujesz JDK 17, Pythona 3.12, programu `zip` i Android SDK z platformą 34. Ustaw zmienną `ANDROID_HOME` lub podaj ścieżkę do SDK w pliku `local.properties`.
+
+```bash
+./build_wheel.sh
+CHAQUOPY_BUILD_PYTHON="$(command -v python3.12)" ./gradlew :app:assembleDebug
+```
+
+Plik APK znajdziesz w `app/build/outputs/apk/debug/app-debug.apk`. Podpisane wersje APK powstają w [GitHub Actions](.github/workflows/android-release.yml). Schemat SQLite znajdziesz w [dokumentacji bazy danych](docs/db-schema.md).

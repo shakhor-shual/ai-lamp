@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [Polski](README.pl.md)
 
-AI-Lamp runs the NanoBot 0.4.1 agent system on Android phones and tablets. The main window shows the standard NanoBot interface. AI-Lamp adds guided model setup, voice conversations, conversation personalization, and agent transfer between devices.
+AI-Lamp runs the NanoBot 0.4.2 agent system on Android phones and tablets. The main window shows the standard NanoBot interface. AI-Lamp adds guided model setup, voice conversations, conversation personalization, and agent transfer between devices.
 
 **[Download the signed APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk)** · [Releases and checksums](https://github.com/shakhor-shual/ai-lamp/releases)
 

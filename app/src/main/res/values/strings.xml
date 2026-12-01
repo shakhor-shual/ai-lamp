@@ -176,7 +176,7 @@
     <string name="archive_finishing">4 of 4 · Finishing write…</string>
     <string name="about_title">About</string>
     <string name="about_description">AI-Lamp is an agent system based on Nanobot %1$s, ported to Android.</string>
-    <string name="about_nanobot_version" translatable="false">0.4.1</string>
+    <string name="about_nanobot_version" translatable="false">0.4.2</string>
     <string name="text_size_web">Nanobot chat</string>
     <string name="text_size_dictation">Voice dictation</string>
     <string name="text_size_reply">Agent reply in voice mode</string>

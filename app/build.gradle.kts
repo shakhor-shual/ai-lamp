@@ -40,7 +40,7 @@ android {
 
 val buildPythonExecutable = providers.environmentVariable("CHAQUOPY_BUILD_PYTHON")
     .getOrElse("/usr/bin/python3")
-val nanobotWheel = layout.projectDirectory.file("nanobot_ai-0.4.1-py3-none-any.whl")
+val nanobotWheel = layout.projectDirectory.file("nanobot_ai-0.4.2-py3-none-any.whl")
 val localizedNanobotWheel = layout.buildDirectory.file("localized-wheel/${nanobotWheel.asFile.name}")
 val packageWebUiLocales = tasks.register<Exec>("packageWebUiLocales") {
     val script = rootProject.file("scripts/package_webui_locales.py")

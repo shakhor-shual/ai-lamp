@@ -1,4 +1,4 @@
-"""Запуск шлюза nanobot 0.4.1 на Android."""
+"""Запуск шлюза nanobot 0.4.2 на Android."""
 
 import asyncio
 import sys

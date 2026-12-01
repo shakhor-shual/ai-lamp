@@ -31,7 +31,7 @@ def dump(value):
 
 
 def locale_entry(source, catalogs, filenames):
-    """Extend NanoBot 0.4.1's existing locale registry and lazy imports."""
+    """Extend NanoBot's existing locale registry and lazy imports."""
     registry = re.search(r'("nanobot\.locale",[\w$]+=\[)([^]]+)(\])', source)
     if not registry:
         raise ValueError("NanoBot locale registry not found")
@@ -53,7 +53,7 @@ def locale_entry(source, catalogs, filenames):
         raise ValueError("NanoBot locale modules do not match the bundled catalog namespaces")
     setters = list(re.finditer(
         r"async function ([\w$]+)\(([\w$]+)\)\{await [\w$]+\(\),"
-        r"await [\w$]+\(\2\),await [\w$]+\.changeLanguage\(\2\)\}",
+        r"await [\w$]+\(\2\),await [\w$]+\.changeLanguage\(\2\)(?:,[\w$]+\(\2\))?\}",
         source,
     ))
     if len(setters) != 1:

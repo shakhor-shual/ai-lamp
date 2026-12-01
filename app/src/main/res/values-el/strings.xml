@@ -230,6 +230,7 @@
     <string name="model_setup_connection">Η σύνδεση με τον πάροχο απέτυχε. Ελέγξτε τη διεύθυνση API και τη σύνδεσή σας.</string>
     <string name="model_setup_empty_reply">Το μοντέλο έφτασε στο όριο παραγωγής του πριν επιστρέψει το κείμενο.</string>
     <string name="model_setup_search_models">Αναζήτηση με όνομα ή αναγνωριστικό</string>
+    <string name="model_setup_catalog_token_limit">Όριο token σύμφωνα με τον κατάλογο: %1$,d</string>
     <string name="model_setup_no_matches">Δεν βρέθηκαν αντίστοιχα μοντέλα</string>
     <string name="intro_welcome">Καλώς ήρθατε στο AI-Lamp</string>
     <string name="intro_welcome_body">Το AI-Lamp είναι μια εφαρμογή Android για το σύστημα πρακτόρων NanoBot. Εκτελεί το NanoBot στη συσκευή σας, απλοποιεί τη ρύθμιση και προσθέτει φωνητική λειτουργία. Το κύριο παράθυρο εμφανίζει τη γνωστή διεπαφή του NanoBot. Ανοίξτε το μενού του από το εικονίδιο επάνω αριστερά.</string>
@@ -274,4 +275,18 @@
     <string name="connected_models_remove_message">Να αφαιρεθεί το %1$s από τα συνδεδεμένα μοντέλα; Αν είναι το προεπιλεγμένο, θα το αντικαταστήσει το επόμενο διαθέσιμο μοντέλο της ενότητας.</string>
     <string name="connected_models_delete">Αφαίρεση</string>
     <string name="model_setup_reuse_key">Χρήση αποθηκευμένου κλειδιού παρόχου</string>
+    <string name="agent_context_window_title">Παράθυρο συμφραζομένων</string>
+    <string name="agent_context_window_range">Εισαγάγετε έναν αριθμό από %1$,d έως %2$,d tokens.</string>
+    <string name="agent_context_window_read_failed">Δεν ήταν δυνατή η ανάγνωση του μεγέθους του παραθύρου συμφραζομένων.</string>
+    <string name="agent_context_window_save_failed">Δεν ήταν δυνατή η αποθήκευση του μεγέθους του παραθύρου συμφραζομένων.</string>
+    <string name="diag_services_tab">Υπηρεσίες</string>
+    <string name="diag_presets_tab">Προρυθμίσεις</string>
+    <string name="diag_presets_failed">Δεν ήταν δυνατός ο έλεγχος της ρύθμισης του μοντέλου.</string>
+    <string name="diag_check_preset">Δοκιμή μοντέλου</string>
+    <string name="diag_preset_checking">Αποστολή δοκιμαστικού αιτήματος…</string>
+    <string name="diag_preset_ok">Το μοντέλο απάντησε</string>
+    <string name="diag_window_small">Παράθυρο διακομιστή: %1$,d tokens (κάτω από το όριο του πράκτορα)</string>
+    <string name="diag_window_runtime">Παράθυρο διακομιστή: %1$,d tokens</string>
+    <string name="diag_window_catalog">Κατάλογος: %1$,d tokens · Άγνωστο παράθυρο διακομιστή</string>
+    <string name="diag_window_unknown">Ο διακομιστής δεν ανέφερε το μέγεθος του παραθύρου συμφραζομένων</string>
 </resources>

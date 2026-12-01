@@ -68,6 +68,27 @@ def saved_chat_config(data_dir):
     return json.loads(path.read_text(encoding="utf-8")) if data_dir and path.is_file() else {}
 
 
+def context_window(data_dir):
+    return _validate(saved_chat_config(data_dir)).resolve_preset().context_window_tokens
+
+
+def save_context_window(data_dir, tokens):
+    if not 32_000 <= tokens <= 256_000:
+        raise ValueError("Context window is outside the slider range")
+    path = _config_path(data_dir)
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    active = _validate(raw).agents.defaults.model_preset
+    if active and active != "default":
+        presets = raw.get("modelPresets", raw.get("model_presets", {}))
+        target = presets[active]
+    else:
+        target = raw.setdefault("agents", {}).setdefault("defaults", {})
+    target.pop("context_window_tokens", None)
+    target["contextWindowTokens"] = tokens
+    _validate(raw)
+    _write_config(path, raw)
+
+
 def provider_connection(config, spec):
     alias = ProvidersConfig.model_fields[spec.name].alias or spec.name
     providers = config.get("providers", {})
@@ -190,7 +211,7 @@ def _validate(raw):
     return Config.model_validate(_migrate_config(deepcopy(raw)))
 
 
-async def _check(config, preset_name):
+async def _check(config, preset_name, **generation):
     from nanobot.providers.factory import make_provider
 
     preset = config.resolve_preset(preset_name)
@@ -201,6 +222,7 @@ async def _check(config, preset_name):
                 messages=[{"role": "user", "content": "Reply with OK."}],
                 model=preset.model,
                 retry_mode=config.agents.defaults.provider_retry_mode,
+                **generation,
             ),
             timeout=45,
         )
@@ -236,7 +258,11 @@ def run_setup(data_dir, template, operation, provider, base, key, model):
                 _validate(raw), {"provider": [selected_provider]}, http_get=httpx.get,
             )
             models = [
-                {"id": row["id"], "label": row.get("label") or row["id"]}
+                {
+                    "id": row["id"],
+                    "label": row.get("label") or row["id"],
+                    "context_window": row.get("context_window"),
+                }
                 for row in result["models"]
                 if provider != "openrouter" or not (
                     row["id"].casefold().endswith(":batch")

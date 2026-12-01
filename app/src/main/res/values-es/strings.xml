@@ -230,6 +230,7 @@
     <string name="model_setup_connection">No se pudo conectar con el proveedor. Comprueba la dirección de la API y tu conexión.</string>
     <string name="model_setup_empty_reply">El modelo alcanzó su límite de salida antes de devolver el texto.</string>
     <string name="model_setup_search_models">Buscar por nombre o ID del modelo</string>
+    <string name="model_setup_catalog_token_limit">Límite de tokens según el catálogo: %1$,d</string>
     <string name="model_setup_no_matches">No hay modelos que coincidan</string>
     <string name="intro_welcome">Te damos la bienvenida a AI-Lamp</string>
     <string name="intro_welcome_body">AI-Lamp es una aplicación de Android para el sistema de agentes NanoBot. Ejecuta NanoBot en tu dispositivo, facilita la configuración y añade un modo de voz. La ventana principal muestra la interfaz habitual de NanoBot. Abre su menú con el icono de la esquina superior izquierda.</string>
@@ -274,4 +275,18 @@
     <string name="connected_models_remove_message">¿Eliminar %1$s de los modelos conectados? Si es el modelo predeterminado, lo sustituirá el siguiente modelo disponible de esta sección.</string>
     <string name="connected_models_delete">Eliminar</string>
     <string name="model_setup_reuse_key">Usar la clave guardada del proveedor</string>
+    <string name="agent_context_window_title">Ventana de contexto</string>
+    <string name="agent_context_window_range">Introduce un valor de %1$,d a %2$,d tokens.</string>
+    <string name="agent_context_window_read_failed">No se pudo leer el tamaño de la ventana de contexto.</string>
+    <string name="agent_context_window_save_failed">No se pudo guardar el tamaño de la ventana de contexto.</string>
+    <string name="diag_services_tab">Servicios</string>
+    <string name="diag_presets_tab">Preajustes</string>
+    <string name="diag_presets_failed">No se pudo comprobar la configuración del modelo.</string>
+    <string name="diag_check_preset">Probar modelo</string>
+    <string name="diag_preset_checking">Enviando una solicitud de prueba…</string>
+    <string name="diag_preset_ok">El modelo respondió</string>
+    <string name="diag_window_small">Ventana del servidor: %1$,d tokens (inferior al límite del agente)</string>
+    <string name="diag_window_runtime">Ventana del servidor: %1$,d tokens</string>
+    <string name="diag_window_catalog">Catálogo: %1$,d tokens · Ventana del servidor desconocida</string>
+    <string name="diag_window_unknown">El servidor no indicó el tamaño de su ventana de contexto</string>
 </resources>

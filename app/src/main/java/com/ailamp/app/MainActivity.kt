@@ -24,6 +24,10 @@ import android.widget.TextView
 import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.Toast
+import android.widget.SeekBar
+import android.widget.EditText
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SwitchCompat
@@ -355,7 +359,104 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun loadContextWindowSlider() {
+        val slider = findViewById<SeekBar>(R.id.agent_context_window_slider)
+        val label = findViewById<TextView>(R.id.agent_context_window_label)
+        val input = findViewById<EditText>(R.id.agent_context_window_input)
+        val minimum = 32_000
+        val maximum = 256_000
+        val step = 1_000
+        slider.setOnSeekBarChangeListener(null)
+        input.onFocusChangeListener = null
+        input.setOnEditorActionListener(null)
+        slider.isEnabled = false
+        input.isEnabled = false
+        input.error = null
+        slider.max = (maximum - minimum) / step
+
+        val dataDir = filesDir.absolutePath
+        val setup = Python.getInstance().getModule("model_setup")
+        var saved = try {
+            setup.callAttr("context_window", dataDir).toInt()
+        } catch (_: Exception) {
+            input.text.clear()
+            label.setText(R.string.agent_context_window_read_failed)
+            return
+        }
+
+        fun showSaved() {
+            input.error = null
+            input.setText(saved.toString())
+            slider.progress = ((saved - minimum + step / 2) / step).coerceIn(0, slider.max)
+        }
+
+        fun save(tokens: Int): Boolean {
+            if (tokens != saved) {
+                try {
+                    setup.callAttr("save_context_window", dataDir, tokens)
+                    saved = tokens
+                } catch (_: Exception) {
+                    showSaved()
+                    Toast.makeText(this, R.string.agent_context_window_save_failed, Toast.LENGTH_SHORT).show()
+                    return false
+                }
+            }
+            showSaved()
+            return true
+        }
+
+        fun saveInput(): Boolean {
+            val tokens = input.text.toString().toIntOrNull()
+            if (tokens == saved) return true
+            if (tokens == null || tokens !in minimum..maximum) {
+                input.error = getString(R.string.agent_context_window_range, minimum, maximum)
+                return false
+            }
+            return save(tokens)
+        }
+
+        label.setText(R.string.agent_context_window_title)
+        showSaved()
+        slider.isEnabled = true
+        input.isEnabled = true
+        input.setOnEditorActionListener { _, action, _ ->
+            if (action != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
+            if (saveInput()) {
+                getSystemService(InputMethodManager::class.java)
+                    .hideSoftInputFromWindow(input.windowToken, 0)
+                input.clearFocus()
+            }
+            true
+        }
+        input.setOnFocusChangeListener { _, focused ->
+            if (!focused) saveInput()
+        }
+
+        var tracking = false
+        var changed = false
+        slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(view: SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val tokens = minimum + progress * step
+                input.error = null
+                input.setText(tokens.toString())
+                if (tracking) changed = true else save(tokens)
+            }
+
+            override fun onStartTrackingTouch(view: SeekBar) {
+                tracking = true
+                changed = false
+            }
+
+            override fun onStopTrackingTouch(view: SeekBar) {
+                tracking = false
+                if (changed) save(minimum + view.progress * step)
+            }
+        })
+    }
+
     private fun showAgentManagement(open: Boolean) {
+        if (open) loadContextWindowSlider()
         agentManagement.visibility = if (open) View.VISIBLE else View.GONE
         webView.visibility = if (open) View.INVISIBLE else View.VISIBLE
         setShellMenuEnabled(!open)

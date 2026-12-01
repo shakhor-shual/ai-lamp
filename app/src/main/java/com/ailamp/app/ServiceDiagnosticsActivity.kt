@@ -3,11 +3,15 @@ package com.ailamp.app
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import com.chaquo.python.Python
+import com.google.android.material.tabs.TabLayout
 import androidx.appcompat.widget.TooltipCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +34,7 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
@@ -82,6 +87,125 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
         TooltipCompat.setTooltipText(testButton, testButton.contentDescription)
         testButton.setOnClickListener { testServices() }
         testServices()
+        val tabs = findViewById<TabLayout>(R.id.diagnostics_tabs)
+        tabs.addTab(tabs.newTab().setText(R.string.diag_services_tab))
+        tabs.addTab(tabs.newTab().setText(R.string.diag_presets_tab))
+        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) = showPresets(tab.position == 1)
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
+        tabs.getTabAt(savedInstanceState?.getInt("diagnostic_tab") ?: 0)?.select()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("diagnostic_tab", findViewById<TabLayout>(R.id.diagnostics_tabs).selectedTabPosition)
+    }
+
+    private fun showPresets(show: Boolean) {
+        findViewById<View>(R.id.diagnostics_service_controls).isVisible = !show
+        findViewById<View>(R.id.diagnostics_service_scroll).isVisible = !show
+        findViewById<View>(R.id.diagnostics_preset_scroll).isVisible = show
+        val list = findViewById<LinearLayout>(R.id.diagnostics_preset_results)
+        if (!show || list.childCount != 0) return
+
+        val message = TextView(this).apply {
+            val padding = (16 * resources.displayMetrics.density).toInt()
+            setPadding(padding, padding, padding, padding)
+            setText(R.string.connected_models_loading)
+        }
+        list.addView(message)
+        scope.launch {
+            val presets = withContext(Dispatchers.IO) {
+                runCatching { JSONArray(presetCall("list_presets")) }.getOrNull()
+            }
+            if (presets == null || presets.length() == 0) {
+                message.setText(if (presets == null) R.string.diag_presets_failed else R.string.connected_models_empty)
+                return@launch
+            }
+            list.removeView(message)
+            for (index in 0 until presets.length()) {
+                val preset = presets.getJSONObject(index)
+                val id = preset.getString("id")
+                val model = preset.getString("model")
+                val title = if (id == "default") model else id
+                val row = layoutInflater.inflate(R.layout.diagnostic_service, list, false) as LinearLayout
+                row.findViewById<TextView>(R.id.diagnostic_service_name).text = title
+                val provider = preset.getString("provider")
+                row.findViewById<TextView>(R.id.diagnostic_service_url).text =
+                    listOf(if (title == model) "" else model, provider).filter(String::isNotEmpty).joinToString(" · ")
+                val result = row.findViewById<TextView>(R.id.diagnostic_service_result)
+                val context = TextView(row.context).apply { isVisible = false }
+                row.addView(context)
+                val button = Button(row.context).apply {
+                    setText(R.string.diag_check_preset)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+                    )
+                }
+                row.addView(button)
+                list.addView(row)
+                button.setOnClickListener {
+                    button.isEnabled = false
+                    result.setText(R.string.diag_preset_checking)
+                    result.setTextColor(ContextCompat.getColor(row.context, R.color.shell_accent))
+                    context.isVisible = false
+                    scope.launch {
+                        val verdict = withContext(Dispatchers.IO) {
+                            runCatching { JSONObject(presetCall("check_preset", id)) }.getOrNull()
+                        }
+                        val error = verdict?.optString("error").orEmpty()
+                        val http = verdict?.optInt("http") ?: 0
+                        val label = when {
+                            verdict == null -> R.string.diag_presets_failed
+                            error.isEmpty() -> R.string.diag_preset_ok
+                            error == "key" || http == 401 -> R.string.diag_key_rejected
+                            http == 403 -> R.string.diag_forbidden
+                            http == 402 -> R.string.diag_payment
+                            http == 429 -> R.string.diag_rate_limit
+                            error == "empty_reply" -> R.string.model_setup_empty_reply
+                            error == "timeout" -> R.string.diag_timeout
+                            error == "connection" -> R.string.diag_connection_error
+                            else -> R.string.diag_test_rejected
+                        }
+                        result.text = if (http > 0) getString(R.string.diag_http_result, getString(label), http)
+                            else getString(label)
+                        val state = when {
+                            verdict != null && error.isEmpty() -> State.OK
+                            error == "empty_reply" -> State.PARTIAL
+                            else -> State.FAILED
+                        }
+                        result.setTextColor(ContextCompat.getColor(this@ServiceDiagnosticsActivity, state.color))
+                        if (verdict != null) showPresetWindow(verdict, context)
+                        button.isEnabled = true
+                    }
+                }
+            }
+        }
+    }
+
+    private fun presetCall(method: String, vararg arguments: String): String =
+        Python.getInstance().getModule("preset_diagnostics")
+            .callAttr(method, filesDir.absolutePath, *arguments).toString()
+
+    private fun showPresetWindow(verdict: JSONObject, label: TextView) {
+        val runtime = verdict.optLong("runtime")
+        val catalog = verdict.optLong("catalog")
+        val tooSmall = runtime > 0 && runtime < verdict.optLong("configured")
+        label.text = when {
+            tooSmall -> getString(R.string.diag_window_small, runtime)
+            runtime > 0 -> getString(R.string.diag_window_runtime, runtime)
+            catalog > 0 -> getString(R.string.diag_window_catalog, catalog)
+            else -> getString(R.string.diag_window_unknown)
+        }
+        val state = when {
+            tooSmall -> State.FAILED
+            runtime > 0 -> State.OK
+            else -> State.PARTIAL
+        }
+        label.setTextColor(ContextCompat.getColor(this, state.color))
+        label.isVisible = true
     }
 
     private fun testServices() {

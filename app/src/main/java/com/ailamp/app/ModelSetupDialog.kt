@@ -261,12 +261,16 @@ internal suspend fun MainActivity.showModelSetup(
     saveUnverified.setOnClickListener { submit("save_unverified") }
 }
 
-private data class CatalogModel(val id: String, val label: String)
+private data class CatalogModel(val id: String, val label: String, val contextWindow: Long?)
 
 private fun MainActivity.showModelCatalog(models: JSONArray, onSelected: (String) -> Unit) {
     val rows = (0 until models.length()).map { index ->
         val item = models.getJSONObject(index)
-        CatalogModel(item.getString("id"), item.getString("label"))
+        CatalogModel(
+            item.getString("id"),
+            item.getString("label"),
+            item.optLong("context_window").takeIf { it > 0 },
+        )
     }
     val search = EditText(this).apply {
         setHint(R.string.model_setup_search_models)
@@ -288,6 +292,12 @@ private fun MainActivity.showModelCatalog(models: JSONArray, onSelected: (String
                         val start = length
                         append(row.id)
                         setSpan(TypefaceSpan("monospace"), start, length, flags)
+                        setSpan(RelativeSizeSpan(0.82f), start, length, flags)
+                    }
+                    row.contextWindow?.let { tokens ->
+                        append('\n')
+                        val start = length
+                        append(getString(R.string.model_setup_catalog_token_limit, tokens))
                         setSpan(RelativeSizeSpan(0.82f), start, length, flags)
                     }
                 }

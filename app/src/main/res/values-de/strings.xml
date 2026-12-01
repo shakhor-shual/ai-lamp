@@ -230,6 +230,7 @@
     <string name="model_setup_connection">Verbindung zum Anbieter fehlgeschlagen. Prüfen Sie die API-Adresse und Ihre Verbindung.</string>
     <string name="model_setup_empty_reply">Das Modell erreichte seine Ausgangsgrenze, bevor es den Text zurückgab.</string>
     <string name="model_setup_search_models">Nach Name oder Modell-ID suchen</string>
+    <string name="model_setup_catalog_token_limit">Tokenlimit laut Katalog: %1$,d</string>
     <string name="model_setup_no_matches">Keine passenden Modelle</string>
     <string name="intro_welcome">Willkommen bei AI-Lamp</string>
     <string name="intro_welcome_body">AI-Lamp ist eine Android-Oberfläche für das Agentensystem NanoBot. Sie führt NanoBot auf Ihrem Gerät aus, erleichtert die Einrichtung und ergänzt einen Sprachmodus. Im Hauptfenster sehen Sie die gewohnte NanoBot-Oberfläche. Das NanoBot-Menü öffnen Sie über das Symbol oben links.</string>
@@ -274,4 +275,18 @@
     <string name="connected_models_remove_message">%1$s aus den verbundenen Modellen entfernen? War es das Standardmodell, übernimmt das nächste verfügbare Modell in diesem Abschnitt.</string>
     <string name="connected_models_delete">Entfernen</string>
     <string name="model_setup_reuse_key">Gespeicherten Anbieterschlüssel verwenden</string>
+    <string name="agent_context_window_title">Kontextfenster</string>
+    <string name="agent_context_window_range">Gib eine Zahl zwischen %1$,d und %2$,d Tokens ein.</string>
+    <string name="agent_context_window_read_failed">Die Größe des Kontextfensters konnte nicht gelesen werden.</string>
+    <string name="agent_context_window_save_failed">Die Größe des Kontextfensters konnte nicht gespeichert werden.</string>
+    <string name="diag_services_tab">Dienste</string>
+    <string name="diag_presets_tab">Presets</string>
+    <string name="diag_presets_failed">Die Modellkonfiguration konnte nicht geprüft werden.</string>
+    <string name="diag_check_preset">Modell testen</string>
+    <string name="diag_preset_checking">Testanfrage wird gesendet…</string>
+    <string name="diag_preset_ok">Modell hat geantwortet</string>
+    <string name="diag_window_small">Serverfenster: %1$,d Tokens (unter dem Agentenlimit)</string>
+    <string name="diag_window_runtime">Serverfenster: %1$,d Tokens</string>
+    <string name="diag_window_catalog">Katalog: %1$,d Tokens · Serverfenster unbekannt</string>
+    <string name="diag_window_unknown">Der Server hat die Größe des Kontextfensters nicht gemeldet</string>
 </resources>

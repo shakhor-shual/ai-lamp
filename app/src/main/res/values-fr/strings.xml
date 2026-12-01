@@ -230,6 +230,7 @@
     <string name="model_setup_connection">Impossible de se connecter au fournisseur. Vérifiez l’adresse de l’API et votre connexion.</string>
     <string name="model_setup_empty_reply">Le modèle a atteint sa limite de sortie avant de retourner le texte.</string>
     <string name="model_setup_search_models">Rechercher par nom ou identifiant</string>
+    <string name="model_setup_catalog_token_limit">Limite de jetons selon le catalogue : %1$,d</string>
     <string name="model_setup_no_matches">Aucun modèle correspondant</string>
     <string name="intro_welcome">Bienvenue dans AI-Lamp</string>
     <string name="intro_welcome_body">AI-Lamp est une application Android pour le système d’agents NanoBot. Elle exécute NanoBot sur votre appareil, facilite sa configuration et ajoute un mode vocal. La fenêtre principale affiche l’interface habituelle de NanoBot. Ouvrez son menu avec l’icône en haut à gauche.</string>
@@ -274,4 +275,18 @@
     <string name="connected_models_remove_message">Supprimer %1$s des modèles connectés ? Si c’était le modèle par défaut, le prochain modèle disponible dans cette section le remplacera.</string>
     <string name="connected_models_delete">Supprimer</string>
     <string name="model_setup_reuse_key">Utiliser la clé enregistrée du fournisseur</string>
+    <string name="agent_context_window_title">Fenêtre de contexte</string>
+    <string name="agent_context_window_range">Saisissez un nombre de jetons compris entre %1$,d et %2$,d.</string>
+    <string name="agent_context_window_read_failed">Impossible de lire la taille de la fenêtre de contexte.</string>
+    <string name="agent_context_window_save_failed">Impossible d’enregistrer la taille de la fenêtre de contexte.</string>
+    <string name="diag_services_tab">Services</string>
+    <string name="diag_presets_tab">Préréglages</string>
+    <string name="diag_presets_failed">Impossible de vérifier la configuration du modèle.</string>
+    <string name="diag_check_preset">Tester le modèle</string>
+    <string name="diag_preset_checking">Envoi de la requête de test…</string>
+    <string name="diag_preset_ok">Le modèle a répondu</string>
+    <string name="diag_window_small">Fenêtre du serveur : %1$,d jetons (sous la limite de l’agent)</string>
+    <string name="diag_window_runtime">Fenêtre du serveur : %1$,d jetons</string>
+    <string name="diag_window_catalog">Catalogue : %1$,d jetons · Fenêtre du serveur inconnue</string>
+    <string name="diag_window_unknown">Le serveur a omis la taille de sa fenêtre de contexte</string>
 </resources>

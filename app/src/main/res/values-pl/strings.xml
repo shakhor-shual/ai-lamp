@@ -235,6 +235,7 @@
     <string name="model_setup_connection">Nie udało się połączyć z dostawcą. Sprawdź adres API i połączenie.</string>
     <string name="model_setup_empty_reply">Model osiągnął limit odpowiedzi przed zwróceniem tekstu.</string>
     <string name="model_setup_search_models">Szukaj według nazwy lub identyfikatora modelu</string>
+    <string name="model_setup_catalog_token_limit">Limit tokenów według katalogu: %1$,d</string>
     <string name="model_setup_no_matches">Brak pasujących modeli</string>
     <string name="intro_welcome">Witamy w AI-Lamp</string>
     <string name="intro_welcome_body">AI-Lamp to powłoka systemu agentowego NanoBot na Androida. Uruchamia NanoBot na urządzeniu, ułatwia konfigurację i dodaje rozmowy głosowe. Główne okno pokazuje standardowy interfejs NanoBot. Jego menu otworzysz ikoną w lewym górnym rogu.</string>
@@ -279,4 +280,18 @@
     <string name="connected_models_remove_message">Usunąć %1$s z podłączonych modeli? Jeśli to model domyślny, zastąpi go następny dostępny model w tej sekcji.</string>
     <string name="connected_models_delete">Usuń</string>
     <string name="model_setup_reuse_key">Użyj zapisanego klucza dostawcy</string>
+    <string name="agent_context_window_title">Okno kontekstu</string>
+    <string name="agent_context_window_range">Wpisz liczbę tokenów od %1$,d do %2$,d.</string>
+    <string name="agent_context_window_read_failed">Nie udało się odczytać rozmiaru okna kontekstu.</string>
+    <string name="agent_context_window_save_failed">Nie udało się zapisać rozmiaru okna kontekstu.</string>
+    <string name="diag_services_tab">Usługi</string>
+    <string name="diag_presets_tab">Presety</string>
+    <string name="diag_presets_failed">Nie udało się sprawdzić konfiguracji modelu.</string>
+    <string name="diag_check_preset">Sprawdź model</string>
+    <string name="diag_preset_checking">Wysyłanie zapytania testowego…</string>
+    <string name="diag_preset_ok">Model odpowiedział</string>
+    <string name="diag_window_small">Okno serwera: %1$,d tokenów (poniżej limitu agenta)</string>
+    <string name="diag_window_runtime">Okno serwera: %1$,d tokenów</string>
+    <string name="diag_window_catalog">Katalog: %1$,d tokenów · Okno serwera nieznane</string>
+    <string name="diag_window_unknown">Serwer nie podał rozmiaru okna kontekstu</string>
 </resources>

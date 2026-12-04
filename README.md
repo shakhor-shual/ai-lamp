@@ -49,7 +49,7 @@ Speech recognition and playback are configured separately under **App settings**
 
 ## Transfer an agent
 
-In **Agent settings**, export the agent to a ZIP archive and import it on another device. The archive includes chat history, the agent profile, settings, prompts, and memory. Import replaces the current agent data. The ZIP can contain API keys and private conversations, so store it in a private location.
+In **Agent settings**, you can export an agent and import it on another device. The bundle includes chat history, the agent profile, settings, prompts, and memory. Password-encrypted transfer works with both local files and cloud storage selected through Android. Encrypted exports include the separate credential database used for external connections, including saved SSH credentials, HTTP API tokens, SMB passwords, and VPN credentials. Use the export password when importing on the other device. Unencrypted ZIP export is also available and can omit the credential database. Import replaces the current agent data.
 
 ## Build from source
 

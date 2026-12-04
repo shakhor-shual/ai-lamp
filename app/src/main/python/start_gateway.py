@@ -26,12 +26,18 @@ try:
     from nanobot.agent.tools.registry import ToolRegistry
     from alamp_memory.sql_tool import MemorySqlTool
     from alamp_memory.tool import MemoryRecallTool, MemoryRecallContextTool
+    from ssh_exec_tool import SshExecTool, SshListTool
+    from ssh_terminal_tool import SshTerminalTool
+    from ssh_file_tools import SshEditFileTool, SshListDirTool, SshReadFileTool
 
     _orig_tool_registry_init = ToolRegistry.__init__
 
     def _patched_tool_registry_init(self, *args, **kwargs):
         _orig_tool_registry_init(self, *args, **kwargs)
-        for tool_cls in (MemoryRecallTool, MemoryRecallContextTool, MemorySqlTool):
+        for tool_cls in (
+            MemoryRecallTool, MemoryRecallContextTool, MemorySqlTool,
+            SshListTool, SshExecTool, SshTerminalTool, SshListDirTool, SshReadFileTool, SshEditFileTool,
+        ):
             try:
                 tool = tool_cls.create(self)
                 self.register(tool)
@@ -75,12 +81,14 @@ def start_gateway(data_dir: str) -> str:
         return f"ERROR: {e}"
 
 
-def export_agent(data_dir: str, archive_path: str, progress=None) -> None:
+def export_agent(data_dir: str, archive_path: str, progress=None, password=None, include_ssh=False, codec=None) -> None:
     """Останавливает шлюз на время подготовки снимка агента."""
     from tempfile import TemporaryDirectory
     from pathlib import Path
 
-    from agent_export import snapshot_agent, write_archive
+    from agent_export import snapshot_agent, snapshot_database, write_archive
+    from remote_catalog import prepare_catalog
+    from remote_credentials import FILENAME, convert_store, store_path
 
     archive = Path(archive_path)
     with TemporaryDirectory(prefix="agent-export-", dir=archive.parent) as directory:
@@ -98,18 +106,34 @@ def export_agent(data_dir: str, archive_path: str, progress=None) -> None:
                 if progress is not None:
                     progress.accept(2)
                 snapshot_agent(snapshot, *paths)
+                if password is not None or include_ssh:
+                    credentials_copy = snapshot / FILENAME
+                    agent_id = prepare_catalog(paths[1])
+                    snapshot_database(store_path(data_dir, agent_id), credentials_copy)
+                    convert_store(credentials_copy, agent_id, codec, exporting=True)
             finally:
                 _run_gateway(data_dir, check_bootstrap=False)
 
         if progress is not None:
             progress.accept(3)
-        write_archive(snapshot, archive)
+        if password is None:
+            write_archive(snapshot, archive)
+        else:
+            from bundle_crypto import encrypted_zip
+
+            with encrypted_zip(archive, password) as output:
+                write_archive(snapshot, output)
 
 
-def import_agent(data_dir: str, archive_path: str, progress=None) -> None:
+def import_agent(data_dir: str, archive_path: str, progress=None, password=None, codec=None) -> bool:
     from pathlib import Path
     from tempfile import TemporaryDirectory
 
+    from cryptography.exceptions import InvalidTag
+
+    from bundle_crypto import MAGIC, decrypt_zip
+    from remote_catalog import prepare_catalog
+    from remote_credentials import FILENAME, convert_store, initialize_store, store_path, validate_store
     from agent_import import replace_agent, retarget_session_workspaces, unpack_archive, validate_database
     from nanobot.config.loader import _migrate_config
     from nanobot.config.schema import Config
@@ -117,7 +141,22 @@ def import_agent(data_dir: str, archive_path: str, progress=None) -> None:
 
     with TemporaryDirectory(prefix=".agent-import-", dir=data_dir) as directory:
         stage = Path(directory)
-        unpack_archive(Path(archive_path), stage)
+        archive = Path(archive_path)
+        with archive.open("rb") as source:
+            encrypted = source.read(len(MAGIC)) == MAGIC
+        if encrypted:
+            if password is None:
+                return False
+            plaintext = stage / ".decrypted.zip"
+            try:
+                decrypt_zip(archive, plaintext, password)
+            except InvalidTag:
+                return False
+            archive = plaintext
+        unpack_archive(archive, stage)
+        if encrypted:
+            archive.unlink()
+        has_credentials_store = (stage / FILENAME).is_file()
         config_file = stage / "config.json"
         config = json.loads(config_file.read_text(encoding="utf-8"))
         services = json.loads((stage / "alamp_config.json").read_text(encoding="utf-8"))
@@ -128,6 +167,15 @@ def import_agent(data_dir: str, archive_path: str, progress=None) -> None:
         if progress is not None:
             progress.accept(5)
         validate_database(stage / "sessions.sqlite3", len(_SCHEMA_MIGRATIONS), os.getenv("SQLITE_VEC_SO_PATH"))
+        agent_id = prepare_catalog(stage / "sessions.sqlite3", revoke_remote_permissions=True)
+        if has_credentials_store:
+            staged_credentials = stage / FILENAME
+            owner = validate_store(staged_credentials, allow_legacy=True, encoding=2)
+            if owner is None:
+                staged_credentials.unlink()
+                initialize_store(staged_credentials, agent_id)
+            else:
+                convert_store(staged_credentials, agent_id, codec, exporting=False)
 
         with _gateway_lock:
             paths = _gateway_paths
@@ -145,9 +193,14 @@ def import_agent(data_dir: str, archive_path: str, progress=None) -> None:
             _gateway_stop.set()
             _gateway_thread.join()
             try:
-                replace_agent(stage, *paths)
+                credentials_target = store_path(data_dir, agent_id) if has_credentials_store else None
+                if credentials_target is not None:
+                    credentials_target.parent.mkdir(parents=True, exist_ok=True)
+                replace_agent(stage, *paths, credentials_store=credentials_target)
             finally:
                 _run_gateway(data_dir, check_bootstrap=False)
+
+    return True
 
 
 def _retarget_import_config(config, workspace) -> None:
@@ -290,8 +343,8 @@ def _extract_vec_so(data_dir: str) -> str | None:
 
 
 
-def _seed_session_database(database):
-    """Install the empty packaged database before Nanobot opens a new workspace."""
+def _seed_database(database, template):
+    """Install a packaged database if it has no local copy yet."""
     from tempfile import NamedTemporaryFile
     from com.chaquo.python import Python as ChaquopyPython
 
@@ -300,9 +353,9 @@ def _seed_session_database(database):
     assets = ChaquopyPython.getPlatform().getApplication().getAssets()
     temporary_path = None
     try:
-        with NamedTemporaryFile(dir=database.parent, prefix=".sessions-template-", delete=False) as output:
+        with NamedTemporaryFile(dir=database.parent, prefix=".database-template-", delete=False) as output:
             temporary_path = output.name
-            source = assets.open("sessions_template.sqlite3")
+            source = assets.open(template)
             try:
                 buffer = bytearray(65536)
                 while (length := source.read(buffer)) > 0:
@@ -351,6 +404,8 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
         try:
             from pathlib import Path
             from agent_import import retarget_session_workspaces
+            from remote_catalog import prepare_catalog
+            from remote_credentials import TEMPLATE, bind_store, store_path
             from nanobot.config.loader import load_config, set_config_path
             from nanobot.cli import gateway_runtime
             from nanobot.gateway.runtime import GatewayInstance
@@ -368,7 +423,12 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
             # SessionManager использует тот же workspace и тот же алгоритм выбора каталога.
             location = SessionLocation(config_obj.workspace_path)
             memory_db_path = SqliteSessionStore(location.sessions_dir).path
-            _seed_session_database(memory_db_path)
+            _seed_database(memory_db_path, "sessions_template.sqlite3")
+            agent_id = prepare_catalog(memory_db_path)
+            credentials = store_path(data_dir, agent_id)
+            credentials.parent.mkdir(parents=True, exist_ok=True)
+            _seed_database(credentials, TEMPLATE)
+            bind_store(credentials, agent_id)
             repaired_scopes = retarget_session_workspaces(
                 memory_db_path, location.workspace, _legacy_workspaces(data_dir),
             )

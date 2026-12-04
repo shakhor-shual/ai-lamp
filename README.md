@@ -42,7 +42,7 @@ You can also add an embedding model for associative memory in this screen after 
 Open **Voice mode** from the AI-Lamp menu and tap the microphone. Your words appear on screen as you dictate.
 
 - Swipe **up** or tap Send to send the message.
-- Swipe **left** to remove the last recognized phrase.
+- Swipe **left** to delete the last word or **down** to remove the last recognized phrase.
 - On the reply screen, switch between speech playback and text. Tap the microphone to start your next turn. Drag the floating controls by their handle to bring the buttons within reach of your thumb.
 
 Speech recognition and playback are configured separately under **App settings**.

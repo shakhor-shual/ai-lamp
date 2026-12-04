@@ -14,8 +14,8 @@ android {
         applicationId = "com.ailamp.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.4.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -74,6 +74,10 @@ chaquopy {
             install("pydantic==2.12.5")
             install("jsonschema==4.23.0")
             install("mcp==1.26.0")
+            install("paramiko==5.1.0")
+            install("bcrypt==3.2.2")
+            install("PyNaCl==1.5.0")
+            install("invoke==3.0.3")
             install(localizedNanobotWheel.get().asFile.absolutePath)
             install("./alamp_memory-0.1.0-py3-none-any.whl")
         }
@@ -119,4 +123,6 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.hierynomus:smbj:0.14.0")
+    implementation("com.rapid7.client:dcerpc:0.12.9")
 }

@@ -7,9 +7,19 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Rect
 import android.net.Uri
+import android.net.VpnService
+import android.content.res.ColorStateList
+import androidx.appcompat.widget.AppCompatButton
+import androidx.core.widget.TextViewCompat
+import vn.unlimit.softether.model.ConnectionConfig
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.text.InputType
+import android.text.method.PasswordTransformationMethod
+import android.widget.CheckBox
+import android.view.WindowManager
+import android.widget.LinearLayout
 import android.view.MenuItem
 import android.view.View
 import android.webkit.WebView
@@ -93,19 +103,39 @@ class MainActivity : AppCompatActivity() {
     private val firstRunPreferences by lazy { getSharedPreferences("first_run", MODE_PRIVATE) }
     private val shellPreferences by lazy { getSharedPreferences("shell_settings", MODE_PRIVATE) }
 
+    private var pendingExportPassword: String? = null
+    private var pendingPlainExport: Boolean? = null
+
     private val exportDestination = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip")
+        ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri ->
-        if (uri != null) exportAgent(uri)
+        val password = pendingExportPassword
+        pendingExportPassword = null
+        if (uri != null && password != null) exportAgent(uri, password)
+    }
+
+    private val localExportDestination = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val includeSsh = pendingPlainExport
+        pendingPlainExport = null
+        val uri = result.data?.data
+        if (result.resultCode == RESULT_OK && uri != null && includeSsh != null) {
+            if (uri.authority in setOf("com.android.externalstorage.documents", "com.android.providers.downloads.documents")) {
+                exportAgent(uri, includeSsh = includeSsh)
+            } else {
+                Toast.makeText(this, R.string.archive_local_only, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private val importSource = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             AlertDialog.Builder(this)
-                .setTitle(getString(R.string.agent_import))
-                .setMessage(getString(R.string.archive_import_confirm))
-                .setNegativeButton(getString(R.string.cancel), null)
-                .setPositiveButton(getString(R.string.archive_replace_button)) { _, _ -> importAgent(uri) }
+                .setTitle(R.string.agent_import)
+                .setMessage(R.string.archive_import_confirm)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.archive_replace_button) { _, _ -> prepareAgentImport(uri) }
                 .show()
         }
     }
@@ -147,6 +177,140 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var webView: ChatWebView
+    private lateinit var vpnHeader: AppCompatButton
+    private var vpnProfiles = emptyList<JSONObject>()
+    private var vpnBusy = false
+    private var vpnRefresh: Job? = null
+    private var vpnConnect: Job? = null
+    private data class QuickVpn(val config: ConnectionConfig, val pin: String, val reconnect: Boolean)
+    private var pendingQuickVpn: QuickVpn? = null
+    private val quickVpnPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val request = pendingQuickVpn
+        pendingQuickVpn = null
+        vpnBusy = false
+        if (result.resultCode == RESULT_OK && request != null) {
+            AgentVpn.start(this, request.config, request.pin, request.reconnect)
+        }
+        updateVpnHeader()
+    }
+    private val vpnMenuObserver: () -> Unit = { updateVpnHeader() }
+
+    private fun updateVpnHeader() {
+        val needsProfile = !AgentVpn.active && vpnProfiles.isEmpty()
+        vpnHeader.isEnabled = !vpnBusy
+        vpnHeader.isSelected = AgentVpn.connected
+        vpnHeader.contentDescription = when {
+            vpnBusy -> getString(R.string.remote_vpn_connecting)
+            needsProfile -> getString(R.string.remote_vpn_setup_required)
+            else -> AgentVpn.label(this)
+        }
+        TextViewCompat.setCompoundDrawableTintList(vpnHeader, ColorStateList.valueOf(when {
+            AgentVpn.connected -> 0xFF75E58D.toInt()
+            AgentVpn.active || vpnBusy -> 0xFFFFCF78.toInt()
+            else -> 0xFFC3CED8.toInt()
+        }))
+        vpnHeader.alpha = if (needsProfile && !vpnBusy) 0.65f else 1f
+    }
+
+    private fun refreshVpnHeader() {
+        vpnRefresh?.cancel()
+        vpnRefresh = CoroutineScope(Dispatchers.Main).launch {
+            val items = AgentVpn.manage(this@MainActivity, "list").optJSONArray("profiles")
+            vpnProfiles = items?.let { list ->
+                (0 until list.length()).map(list::getJSONObject).filter(AgentVpn::isConfigured)
+            }.orEmpty()
+            updateVpnHeader()
+        }
+    }
+
+    private fun toggleVpnFromHeader() {
+        if (AgentVpn.active) {
+            AgentVpn.stop(this)
+            return
+        }
+        val preferred = AgentVpn.preferredProfile(this)
+        val profile = vpnProfiles.firstOrNull { it.optString("id") == preferred } ?: vpnProfiles.singleOrNull()
+        when {
+            profile != null -> connectVpnFromHeader(profile)
+            vpnProfiles.isEmpty() -> showVpnSetupHint()
+            else -> AlertDialog.Builder(this)
+                .setTitle(R.string.remote_vpn_connections)
+                .setMessage(R.string.remote_vpn_pick_profile)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.remote_vpn_open_settings) { _, _ -> openVpnSettings() }
+                .show()
+        }
+    }
+
+    private fun showVpnSetupHint() {
+        val preferences = VoiceSettings.preferences(this)
+        val key = "hide_vpn_setup_hint"
+        if (preferences.getBoolean(key, false)) return
+
+        val optOut = CheckBox(this).apply { setText(R.string.remote_vpn_hide_setup_hint) }
+        val padding = (24 * resources.displayMetrics.density).toInt()
+        val footer = android.widget.FrameLayout(this).apply {
+            setPadding(padding, 0, padding, 0)
+            addView(optOut)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.remote_vpn_connections)
+            .setMessage(R.string.remote_vpn_setup_required)
+            .setView(footer)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.remote_vpn_open_settings) { _, _ -> openVpnSettings() }
+            .create().apply {
+                setOnDismissListener {
+                    if (optOut.isChecked) preferences.edit().putBoolean(key, true).apply()
+                }
+                show()
+            }
+    }
+
+    private fun openVpnSettings() {
+        startActivity(Intent(this, RemoteConnectionsActivity::class.java)
+            .putExtra(RemoteConnectionsActivity.EXTRA_KIND, "vpn"))
+    }
+
+    private fun connectVpnFromHeader(profile: JSONObject) {
+        if (vpnBusy || AgentVpn.active) return
+        vpnBusy = true
+        updateVpnHeader()
+        vpnConnect = CoroutineScope(Dispatchers.Main).launch {
+            val profileId = profile.getString("id")
+            val prepared = AgentVpn.manage(this@MainActivity, "prepare_vpn", JSONObject()
+                .put("id", profileId).put("kind", "vpn").put("settings", profile.getJSONObject("settings")))
+            val settings = prepared.optJSONObject("settings")
+            val pin = settings?.optString("certificate_pin").orEmpty()
+            val matches = if (pin.isEmpty() || settings == null) false else withContext(Dispatchers.IO) {
+                try {
+                    VpnServerCertificate.fingerprint(settings.getString("host"), settings.getString("port").toInt()) == pin
+                } catch (_: java.io.IOException) {
+                    false
+                }
+            }
+            if (!matches || settings == null) {
+                vpnBusy = false
+                updateVpnHeader()
+                startActivity(Intent(this@MainActivity, RemoteConnectionsActivity::class.java)
+                    .putExtra(RemoteConnectionsActivity.EXTRA_KIND, "vpn")
+                    .putExtra(RemoteConnectionsActivity.EXTRA_VPN_PROFILE, profileId))
+                return@launch
+            }
+            val config = AgentVpn.config(this@MainActivity, settings, prepared.getString("password"), profile.getString("name"))
+            val reconnect = settings.optBoolean("auto_reconnect")
+            val permission = VpnService.prepare(this@MainActivity)
+            if (permission == null) {
+                vpnBusy = false
+                AgentVpn.start(this@MainActivity, config, pin, reconnect)
+                updateVpnHeader()
+            } else {
+                pendingQuickVpn = QuickVpn(config, pin, reconnect)
+                quickVpnPermission.launch(permission)
+            }
+        }
+    }
+
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var navView: NavigationView
     private lateinit var shellSettings: View
@@ -239,6 +403,10 @@ class MainActivity : AppCompatActivity() {
             R.id.agent_management_model to {
                 showConnectedModels { embedding -> openModelSetup(embedding = embedding) }
             },
+            R.id.agent_management_remote_ssh to { openRemoteConnections("ssh") },
+            R.id.agent_management_remote_http to { openRemoteConnections("http") },
+            R.id.agent_management_remote_smb to { openRemoteConnections("smb") },
+            R.id.agent_management_remote_vpn to { openRemoteConnections("vpn") },
             R.id.agent_management_configs to { openAgentEditor(AgentEditorActivity.CONFIGS) },
             R.id.agent_management_prompts to { openAgentEditor(AgentEditorActivity.PROMPTS) },
             R.id.agent_management_system_prompts to { openAgentEditor(AgentEditorActivity.SYSTEM_PROMPTS) },
@@ -266,6 +434,18 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        vpnHeader = navView.getHeaderView(0).findViewById(R.id.header_vpn)
+        vpnHeader.setOnClickListener { toggleVpnFromHeader() }
+        vpnHeader.setOnLongClickListener {
+            openVpnSettings()
+            true
+        }
+        AgentVpn.observe(vpnMenuObserver)
+        drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerOpened(drawerView: View) {
+                refreshVpnHeader()
+            }
+        })
         navView.setNavigationItemSelectedListener { item ->
             drawerLayout.closeDrawer(navView)
             handleMenuItem(item)
@@ -553,31 +733,139 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun openRemoteConnections(kind: String) {
+        startActivity(Intent(this, RemoteConnectionsActivity::class.java)
+            .putExtra(RemoteConnectionsActivity.EXTRA_KIND, kind))
+    }
+
     private fun openAgentEditor(section: String) {
         agentEditor.launch(
             Intent(this, AgentEditorActivity::class.java).putExtra(AgentEditorActivity.SECTION, section)
         )
     }
 
-    private fun importAgent(source: Uri) {
+    private fun prepareAgentImport(source: Uri) {
+        CoroutineScope(Dispatchers.Main).launch {
+            val encrypted = try {
+                withContext(Dispatchers.IO) {
+                    val magic = byteArrayOf(65, 73, 76, 65, 77, 80, 0, 1)
+                    val input = contentResolver.openInputStream(source)
+                        ?: throw IOException("Cannot open selected archive")
+                    input.use { stream -> magic.all { stream.read() == it.toInt() } }
+                }
+            } catch (_: IOException) {
+                Toast.makeText(this@MainActivity, R.string.archive_import_failed, Toast.LENGTH_LONG).show()
+                return@launch
+            } catch (_: SecurityException) {
+                Toast.makeText(this@MainActivity, R.string.archive_import_failed, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            if (isDestroyed) return@launch
+            if (encrypted) askBundlePassword(exporting = false) { importAgent(source, it) }
+            else importAgent(source)
+        }
+    }
+
+    private suspend fun savedBundlePassword(): String? = withContext(Dispatchers.IO) {
+        runCatching { BundlePasswordStore.read(applicationContext) }.getOrNull()
+    }
+
+    private fun rememberBundlePassword(password: String) {
+        val context = applicationContext
+        CoroutineScope(Dispatchers.Main).launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching { BundlePasswordStore.save(context, password) }.isSuccess
+            }
+            if (!saved) Toast.makeText(context, R.string.archive_password_save_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun askBundlePassword(exporting: Boolean, onPassword: (String) -> Unit) {
+        CoroutineScope(Dispatchers.Main).launch {
+            val saved = savedBundlePassword()
+            if (!isDestroyed) showBundlePassword(exporting, saved, onPassword)
+        }
+    }
+
+    private fun showBundlePassword(exporting: Boolean, saved: String?, onPassword: (String) -> Unit) {
+        val fields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val padding = (24 * resources.displayMetrics.density).toInt()
+            setPadding(padding, 0, padding, 0)
+        }
+        val input = EditText(this).apply {
+            setHint(R.string.archive_password)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            isSingleLine = true
+            isSaveEnabled = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            }
+            setText(saved)
+        }
+        fields.addView(input)
+        fields.addView(CheckBox(this).apply {
+            setText(R.string.archive_password_show)
+            setOnCheckedChangeListener { _, visible ->
+                input.transformationMethod = if (visible) null else PasswordTransformationMethod.getInstance()
+                input.setSelection(input.length())
+            }
+        })
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(if (exporting) R.string.archive_encrypt else R.string.archive_password)
+            .setView(fields)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(if (exporting) R.string.archive_choose_destination else android.R.string.ok, null)
+            .create()
+        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.setOnDismissListener { input.text.clear() }
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val password = input.text.toString()
+            when {
+                exporting && password.length < 12 -> input.setError(getString(R.string.archive_password_short))
+                password.isEmpty() -> input.setError(getString(R.string.archive_password_required))
+                else -> {
+                    dialog.dismiss()
+                    onPassword(password)
+                }
+            }
+        }
+    }
+
+    private suspend fun offerToRememberImportedPassword(password: String) {
+        val saved = savedBundlePassword()
+        if (saved == password || isDestroyed) return
+        AlertDialog.Builder(this)
+            .setMessage(if (saved == null) R.string.archive_password_remember else R.string.archive_password_replace)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ -> rememberBundlePassword(password) }
+            .show()
+    }
+
+    private fun importAgent(source: Uri, password: String? = null) {
         if (!exportInProgress.compareAndSet(false, true)) return
         val context = applicationContext
         exportProgress.value = ExportProgress(R.string.archive_reading)
         CoroutineScope(Dispatchers.Main).launch {
             try {
-                withContext(Dispatchers.IO) {
-                    val archive = File.createTempFile("alamp-import-", ".zip", context.cacheDir)
+                val imported = withContext(Dispatchers.IO) {
+                    val archive = File.createTempFile("alamp-import-", ".bundle", context.cacheDir)
                     try {
                         val input = context.contentResolver.openInputStream(source)
                             ?: throw IOException("Cannot open selected archive")
                         input.use { stream -> archive.outputStream().use { stream.copyTo(it) } }
                         exportProgress.value = ExportProgress(R.string.archive_unpack)
                         Python.getInstance().getModule("start_gateway").callAttr(
-                            "import_agent", context.filesDir.absolutePath, archive.absolutePath, ExportStageReporter()
-                        )
+                            "import_agent", context.filesDir.absolutePath, archive.absolutePath, ExportStageReporter(), password, RemoteCredentialCodec()
+                        ).toBoolean()
                     } finally {
                         archive.delete()
                     }
+                }
+                if (!imported) {
+                    Toast.makeText(context, R.string.archive_decryption_failed, Toast.LENGTH_LONG).show()
+                    return@launch
                 }
                 if (!isDestroyed) {
                     lastChatId = null
@@ -585,6 +873,7 @@ class MainActivity : AppCompatActivity() {
                     waitForGateway()
                 }
                 Toast.makeText(context, getString(R.string.archive_imported), Toast.LENGTH_LONG).show()
+                if (password != null) offerToRememberImportedPassword(password)
             } catch (e: Exception) {
                 Log.w(getString(R.string.app_name), "Agent import failed (${e.javaClass.simpleName})")
                 Toast.makeText(context, getString(R.string.archive_import_failed), Toast.LENGTH_LONG).show()
@@ -601,27 +890,56 @@ class MainActivity : AppCompatActivity() {
             return
         }
         AlertDialog.Builder(this)
-            .setTitle(getString(R.string.agent_export))
-            .setMessage(R.string.archive_export_confirm)
-            .setNegativeButton(getString(R.string.cancel), null)
-            .setPositiveButton(getString(R.string.archive_choose_destination)) { _, _ ->
-                val date = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
-                exportDestination.launch("AI-Lamp-agent-$date.zip")
+            .setTitle(R.string.agent_export)
+            .setMessage(R.string.archive_export_mode)
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.archive_plain) { _, _ -> chooseLocalExport() }
+            .setPositiveButton(R.string.archive_encrypt) { _, _ ->
+                askBundlePassword(exporting = true) { password ->
+                    pendingExportPassword = password
+                    exportDestination.launch(archiveName("ailamp"))
+                }
             }
             .show()
     }
 
-    private fun exportAgent(destination: Uri) {
+    private fun archiveName(extension: String): String {
+        val date = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
+        return "AI-Lamp-agent-$date.$extension"
+    }
+
+    private fun chooseLocalExport() {
+        var includeSsh = false
+        AlertDialog.Builder(this)
+            .setTitle(R.string.archive_plain)
+            .setMultiChoiceItems(arrayOf(getString(R.string.archive_include_ssh)), booleanArrayOf(false)) { _, _, checked ->
+                includeSsh = checked
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.archive_choose_destination) { _, _ ->
+                pendingPlainExport = includeSsh
+                localExportDestination.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/zip"
+                    putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+                    putExtra(Intent.EXTRA_TITLE, archiveName("zip"))
+                })
+            }
+            .show()
+    }
+
+    private fun exportAgent(destination: Uri, password: String? = null, includeSsh: Boolean = false) {
         if (!exportInProgress.compareAndSet(false, true)) return
         val context = applicationContext
         exportProgress.value = ExportProgress(R.string.archive_preparing)
         CoroutineScope(Dispatchers.Main).launch {
             val message = try {
                 withContext(Dispatchers.IO) {
-                    val archive = File.createTempFile("alamp-agent-", ".zip", context.cacheDir)
+                    val archive = File.createTempFile("alamp-agent-", ".bundle", context.cacheDir)
                     try {
                         Python.getInstance().getModule("start_gateway").callAttr(
-                            "export_agent", context.filesDir.absolutePath, archive.absolutePath, ExportStageReporter()
+                            "export_agent", context.filesDir.absolutePath, archive.absolutePath, ExportStageReporter(),
+                            password, includeSsh, RemoteCredentialCodec()
                         )
                         exportProgress.value = ExportProgress(R.string.archive_writing, 0)
                         val output = context.contentResolver.openOutputStream(destination, "wt")
@@ -648,6 +966,7 @@ class MainActivity : AppCompatActivity() {
                         archive.delete()
                     }
                 }
+                if (password != null) rememberBundlePassword(password)
                 getString(R.string.archive_exported)
             } catch (e: Exception) {
                 Log.w(getString(R.string.app_name), "Agent export failed (${e.javaClass.simpleName})")
@@ -662,6 +981,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        refreshVpnHeader()
         applySystemLanguageFallback()
         val preferences = VoiceSettings.preferences(this)
         webView.setKeyboardHidden(preferences.getBoolean(VoiceSettings.HIDE_WEB_KEYBOARD, false))
@@ -1034,6 +1354,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        AgentVpn.remove(vpnMenuObserver)
+        vpnRefresh?.cancel()
+        vpnConnect?.cancel()
+        pendingQuickVpn = null
         gatewayCheckJob?.cancel()
         exportProgressJob?.cancel()
         voiceChat.destroy()

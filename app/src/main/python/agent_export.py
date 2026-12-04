@@ -12,11 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 def snapshot_agent(
     snapshot: Path, workspace: Path, database: Path, config: Path, embedding_config: Path
 ) -> None:
-    # SQLite backup читает согласованное состояние, включая зафиксированные страницы WAL.
-    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as source:
-        with closing(sqlite3.connect(snapshot / "sessions.sqlite3")) as target:
-            source.backup(target)
-            target.execute("PRAGMA journal_mode=DELETE")
+    snapshot_database(database, snapshot / "sessions.sqlite3")
 
     shutil.copyfile(config, snapshot / "config.json")
     shutil.copyfile(embedding_config, snapshot / "alamp_config.json")
@@ -41,7 +37,15 @@ def snapshot_agent(
         shutil.copyfile(source, destination)
 
 
-def write_archive(snapshot: Path, archive: Path) -> None:
+def snapshot_database(database: Path, destination: Path) -> None:
+    # SQLite backup читает согласованное состояние, включая зафиксированные страницы WAL.
+    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as source:
+        with closing(sqlite3.connect(destination)) as target:
+            source.backup(target)
+            target.execute("PRAGMA journal_mode=DELETE")
+
+
+def write_archive(snapshot: Path, archive) -> None:
     manifest = {"format": "alamp-agent", "version": 1, "files": {}}
     with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=3) as bundle:
         for file in sorted(snapshot.rglob("*")):

@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.io.IOException
+import java.text.BreakIterator
 
 internal class VoiceChatPanel(
     private val activity: AppCompatActivity,
@@ -94,13 +95,14 @@ internal class VoiceChatPanel(
             canSwipe = { swipe ->
                 when (swipe) {
                     VoiceChatSwipe.UP -> sendButton.isEnabled
-                    VoiceChatSwipe.LEFT -> recording.isVisible && phrases.isNotEmpty() && !sendAfterRecognition
+                    VoiceChatSwipe.LEFT, VoiceChatSwipe.DOWN -> recording.isVisible && phrases.isNotEmpty() && !sendAfterRecognition
                 }
             },
             onSwipe = { swipe ->
                 when (swipe) {
                     VoiceChatSwipe.UP -> requestSend()
-                    VoiceChatSwipe.LEFT -> undoLastPhrase()
+                    VoiceChatSwipe.LEFT -> removeFromDraft(wordOnly = true)
+                    VoiceChatSwipe.DOWN -> removeFromDraft(wordOnly = false)
                 }
             },
         )
@@ -238,24 +240,48 @@ internal class VoiceChatPanel(
         }
     }
 
-    private fun undoLastPhrase() {
+    private fun removeFromDraft(wordOnly: Boolean) {
         if (phrases.isEmpty()) return
         undoNotice?.dismiss()
         val index = phrases.lastIndex
-        val removed = phrases.removeAt(index)
+        val original = phrases[index]
+        val remaining = if (wordOnly) withoutLastWord(original) else ""
+        if (remaining.isEmpty()) phrases.removeAt(index) else phrases[index] = remaining
         if (sendWhenReady && phrases.isEmpty()) {
             sendWhenReady = false
             showStatus("")
         }
         renderDraft()
-        undoNotice = Snackbar.make(view, activity.getString(R.string.voice_phrase_removed), Snackbar.LENGTH_LONG)
+        val message = if (wordOnly) R.string.voice_word_removed else R.string.voice_phrase_removed
+        undoNotice = Snackbar.make(view, activity.getString(message), Snackbar.LENGTH_LONG)
             .setAction(activity.getString(R.string.undo)) {
                 if (isOpen && recording.isVisible) {
-                    phrases.add(index.coerceAtMost(phrases.size), removed)
+                    if (remaining.isEmpty()) {
+                        phrases.add(index.coerceAtMost(phrases.size), original)
+                    } else if (phrases.getOrNull(index) == remaining) {
+                        phrases[index] = original
+                    }
                     renderDraft()
                 }
             }
         undoNotice?.show()
+    }
+
+    private fun withoutLastWord(phrase: String): String {
+        val words = BreakIterator.getWordInstance(activity.resources.configuration.locales[0])
+        words.setText(phrase)
+        var end = words.last()
+        var start = words.previous()
+        while (start != BreakIterator.DONE) {
+            if (phrase.substring(start, end).codePoints().anyMatch(Character::isLetterOrDigit)) {
+                return phrase.substring(0, start).trimEnd()
+            }
+            end = start
+            start = words.previous()
+        }
+        // Keep punctuation-only or emoji-only fragments editable as well.
+        val text = phrase.trimEnd()
+        return text.dropLastWhile { !it.isWhitespace() }.trimEnd()
     }
 
     private fun finishRecording() {
@@ -272,7 +298,10 @@ internal class VoiceChatPanel(
             else (phrases + partial).joinToString(" ")
         if (prompt.text.toString() != visibleText) {
             prompt.text = visibleText
-            transcriptScroll.post { transcriptScroll.scrollTo(0, (prompt.height - transcriptScroll.height).coerceAtLeast(0)) }
+            transcriptScroll.post {
+                val bottom = transcriptScroll.height - transcriptScroll.paddingBottom
+                transcriptScroll.scrollTo(0, (prompt.bottom - bottom).coerceAtLeast(0))
+            }
         }
         val listening = speech != null
         microphone.isEnabled = !finishing

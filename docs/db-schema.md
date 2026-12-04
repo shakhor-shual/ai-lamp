@@ -151,3 +151,5 @@ memories ──→ memories_fts (memories.id = memories_fts.rowid)
 4. Получаем эмбеддинги через bge-m3 (1024 dims)
 5. Пишем в `chunks` (текстовые данные) и `vec_chunks` (BLOB)
 6. Обновляем `worker_state.last_processed_id`
+
+Каталог удалённых подключений в основной базе и отдельное хранилище секретов описаны в [схеме удалённых подключений](remote-connections.md).

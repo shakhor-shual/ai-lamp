@@ -67,7 +67,7 @@
                     android:layout_weight="1"
                     android:padding="8dp">
 
-                    <ScrollView
+                    <com.ailamp.app.VoiceTranscriptScrollView
                         android:id="@+id/voice_chat_transcript_scroll"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -82,7 +82,7 @@
                             android:gravity="center_vertical"
                             android:padding="20dp"
                             android:textSize="26sp" />
-                    </ScrollView>
+                    </com.ailamp.app.VoiceTranscriptScrollView>
                 </FrameLayout>
 
                 <com.ailamp.app.VoiceWaveView

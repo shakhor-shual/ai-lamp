@@ -186,6 +186,34 @@
 
             <TextView
                 style="@style/ShellSectionHeading"
+                android:text="@string/remote_connections" />
+
+            <Button
+                android:id="@+id/agent_management_remote_ssh"
+                style="@style/ShellAction"
+                android:drawableStart="@android:drawable/ic_menu_share"
+                android:text="@string/remote_ssh" />
+
+            <Button
+                android:id="@+id/agent_management_remote_http"
+                style="@style/ShellAction"
+                android:drawableStart="@android:drawable/ic_menu_view"
+                android:text="@string/remote_http_services" />
+
+            <Button
+                android:id="@+id/agent_management_remote_smb"
+                style="@style/ShellAction"
+                android:drawableStart="@android:drawable/ic_menu_agenda"
+                android:text="@string/remote_smb_networks" />
+
+            <Button
+                android:id="@+id/agent_management_remote_vpn"
+                style="@style/ShellAction"
+                android:drawableStart="@android:drawable/ic_lock_lock"
+                android:text="@string/remote_vpn_connections" />
+
+            <TextView
+                style="@style/ShellSectionHeading"
                 android:text="@string/agent_profile_title" />
 
             <Button

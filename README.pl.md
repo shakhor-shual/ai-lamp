@@ -42,7 +42,7 @@ Gdy agent zgromadzi już trochę informacji, na tym samym ekranie możesz dodać
 Otwórz **Tryb głosowy** w menu AI-Lamp i stuknij mikrofon. Rozpoznawany tekst pojawia się na ekranie w trakcie dyktowania.
 
 - Przesuń palcem **w górę** lub stuknij **Wyślij**, aby wysłać wiadomość.
-- Przesuń palcem **w lewo**, aby usunąć ostatnią rozpoznaną wypowiedź.
+- Przesuń palcem **w lewo**, aby usunąć ostatnie słowo, lub **w dół**, aby usunąć ostatnią rozpoznaną wypowiedź.
 - Na ekranie odpowiedzi możesz przełączać się między odczytem głosowym a tekstem. Stuknij mikrofon, aby znów zacząć mówić. Przeciągnij pływający panel za uchwyt, aby umieścić przyciski w zasięgu kciuka.
 
 Rozpoznawanie i odczytywanie mowy skonfigurujesz osobno w **Ustawieniach aplikacji**.

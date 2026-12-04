@@ -10,6 +10,8 @@ from pathlib import Path, PurePosixPath
 from uuid import uuid4
 from zipfile import ZipFile
 
+from remote_credentials import FILENAME as REMOTE_CREDENTIALS
+
 REQUIRED = {"sessions.sqlite3", "config.json", "alamp_config.json"}
 WORKSPACE_DIRS = ("prompts", "skills", "memory")
 
@@ -18,7 +20,7 @@ def _allowed(name: str) -> bool:
     path = PurePosixPath(name)
     if path.as_posix() != name or "\\" in name or ".." in path.parts:
         return False
-    if name in REQUIRED:
+    if name in REQUIRED or name == REMOTE_CREDENTIALS:
         return True
     if len(path.parts) < 2 or path.parts[0] != "workspace":
         return False
@@ -119,7 +121,7 @@ def retarget_session_workspaces(database: Path, workspace: Path, source_paths) -
     return updated
 
 
-def replace_agent(stage: Path, workspace: Path, database: Path, config: Path, embeddings: Path) -> None:
+def replace_agent(stage: Path, workspace: Path, database: Path, config: Path, embeddings: Path, credentials_store: Path | None = None) -> None:
     """Заменяет только переносимые данные и возвращает старые файлы при ошибке записи."""
     incoming = stage / "workspace"
     markdown = {file.name for file in workspace.glob("*.md") if file.is_file() or file.is_symlink()}
@@ -129,6 +131,8 @@ def replace_agent(stage: Path, workspace: Path, database: Path, config: Path, em
     moves.extend((None, target.with_name(target.name + ".bak")) for target in (config, embeddings))
     moves.extend((None, Path(str(database) + suffix)) for suffix in ("-wal", "-shm", "-journal"))
     moves.append((stage / "sessions.sqlite3", database))
+    if credentials_store is not None:
+        moves.append((stage / REMOTE_CREDENTIALS, credentials_store))
     rollback = stage / "previous"
     rollback.mkdir()
     saved = []

@@ -87,6 +87,13 @@ jobs:
             gh release upload "$RELEASE_TAG" --clobber \
               dist/AI-Lamp-arm64.apk dist/AI-Lamp-arm64.apk.sha256
           else
-            gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
+            tag_ref="$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG")"
+            notes=(--generate-notes)
+            if [[ "$(jq -r .object.type <<< "$tag_ref")" == tag ]]; then
+              tag_sha="$(jq -r .object.sha <<< "$tag_ref")"
+              gh api "repos/$GH_REPO/git/tags/$tag_sha" --jq .message > "$RUNNER_TEMP/release-notes.md"
+              notes=(--notes-file "$RUNNER_TEMP/release-notes.md")
+            fi
+            gh release create "$RELEASE_TAG" --verify-tag "${notes[@]}" \
               dist/AI-Lamp-arm64.apk dist/AI-Lamp-arm64.apk.sha256
           fi

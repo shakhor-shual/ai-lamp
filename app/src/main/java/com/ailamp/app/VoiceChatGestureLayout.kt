@@ -7,10 +7,11 @@ import android.view.View
 import android.widget.LinearLayout
 import kotlin.math.abs
 
-internal enum class VoiceChatSwipe { UP, LEFT }
+internal enum class VoiceChatSwipe { UP, LEFT, DOWN }
 
 internal fun voiceChatSwipe(dx: Float, dy: Float, threshold: Float): VoiceChatSwipe? = when {
     dy <= -threshold && -dy > abs(dx) * 1.5f -> VoiceChatSwipe.UP
+    dy >= threshold && dy > abs(dx) * 1.5f -> VoiceChatSwipe.DOWN
     dx <= -threshold && -dx > abs(dy) * 1.5f -> VoiceChatSwipe.LEFT
     else -> null
 }
@@ -64,7 +65,7 @@ class VoiceChatGestureLayout(context: Context, attrs: AttributeSet) : LinearLayo
                 }
             }
         }
-        return super.dispatchTouchEvent(event)
+        return super.dispatchTouchEvent(event) || trackingSwipe
     }
 
     private fun contains(view: View?, x: Float, y: Float): Boolean {

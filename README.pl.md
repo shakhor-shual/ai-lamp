@@ -49,7 +49,7 @@ Rozpoznawanie i odczytywanie mowy skonfigurujesz osobno w **Ustawieniach aplikac
 
 ## Przenoszenie agenta
 
-W **Ustawieniach agenta** możesz wyeksportować agenta do archiwum ZIP i zaimportować je na innym urządzeniu. Archiwum zawiera historię rozmów, profil agenta, ustawienia, prompty i pamięć. Import zastępuje dane bieżącego agenta. Archiwum może zawierać klucze API i prywatne rozmowy, więc przechowuj je w miejscu dostępnym tylko dla Ciebie.
+W **Ustawieniach agenta** możesz wyeksportować agenta i zaimportować go na innym urządzeniu. Pakiet zawiera historię rozmów, profil agenta, ustawienia, prompty i pamięć. Szyfrowanie hasłem działa przy przenoszeniu przez plik lokalny lub chmurę wybraną w Androidzie. Zaszyfrowany pakiet zawiera oddzielną bazę danych uwierzytelniających połączeń zewnętrznych, w tym dane SSH, tokeny HTTP API, hasła SMB i dane VPN. Do importu na drugim urządzeniu potrzebne jest hasło eksportu. Możesz też wyeksportować zwykły plik ZIP i pominąć bazę danych uwierzytelniających. Import zastępuje dane bieżącego agenta.
 
 ## Kompilacja ze źródeł
 

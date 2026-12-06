@@ -4037,7 +4037,7 @@
       "review": "Überprüfen Sie die Aufgabe, bevor Sie fortfahren. Die Tools werden nicht automatisch wiedergegeben.",
       "replyPreserved": "Die Antwort ist gerettet, Sie können weitergehen.",
       "safeResume": "Aus einem gesicherten Kontext.",
-      "dismiss": "Vermischung",
+      "dismiss": "Schließen",
       "continue": "weiter"
     },
     "diagram": {
@@ -4137,7 +4137,7 @@
     },
     "common": {
       "retry": "Erneut versuchen",
-      "dismiss": "Ausblenden",
+      "dismiss": "Schließen",
       "close": "Schließen",
       "current": "Aktuell",
       "cancel": "Abbrechen"
@@ -4156,17 +4156,17 @@
         "body": "Die Gateway hat diese Nachricht abgelehnt. Überprüfen Sie ihren Text oder Anhänge und versuchen Sie dann erneut."
       },
       "modelRequestFailed": {
-        "authenticationTitle": "Modellierungsanbieter-Autorisierung versagt",
-        "authenticationBody": "Melden Sie sich erneut ein oder überprüfen Sie den API-Schlüssel des Anbieters in den Modellsetzungen.",
-        "billingTitle": "Die Quota des Modells ist nicht verfügbar",
-        "billingBody": "Hinzufügen von Kredit oder überprüfen Sie die Rechnung für das Anbieter-Konto, dann versuchen Sie erneut.",
-        "connectionTitle": "Modellverbindung versagt",
-        "timeoutTitle": "Modellanbieter Anfrage Timed Out",
-        "rateLimitTitle": "Modelle Anbieter-Zinsgrenze erreicht",
-        "serverTitle": "Service-Modellversorgungsfehler",
-        "unknownTitle": "Modellanbieter-Anfrage fehlte",
-        "bodyWithAttempt": "Stoppete nach {{attempts}} versuchen. versuchen Sie später wieder oder wählen Sie ein anderes Modell.",
-        "body": "Versuchen Sie später noch einmal oder wählen Sie ein anderes Modell aus."
+        "authenticationTitle": "Anmeldung beim Modellanbieter fehlgeschlagen",
+        "authenticationBody": "Melden Sie sich erneut an oder prüfen Sie den API-Schlüssel des Anbieters in den Modelleinstellungen.",
+        "billingTitle": "Kontingent beim Modellanbieter nicht verfügbar",
+        "billingBody": "Laden Sie Guthaben auf oder prüfen Sie die Abrechnung Ihres Anbieterkontos und versuchen Sie es erneut.",
+        "connectionTitle": "Verbindung zum Modell fehlgeschlagen",
+        "timeoutTitle": "Zeitüberschreitung bei der Anfrage an den Modellanbieter",
+        "rateLimitTitle": "Anfragelimit des Modellanbieters erreicht",
+        "serverTitle": "Dienstfehler beim Modellanbieter",
+        "unknownTitle": "Anfrage an den Modellanbieter fehlgeschlagen",
+        "bodyWithAttempt": "Anzahl der Versuche: {{attempts}}. Versuchen Sie es später erneut oder wählen Sie ein anderes Modell.",
+        "body": "Versuchen Sie es später erneut oder wählen Sie ein anderes Modell."
       }
     },
     "workspace": {

@@ -146,7 +146,7 @@ class TtsSettingsActivity : AppCompatActivity() {
             engines.indexOfFirst { it.name == settings.engine } + 1) { index ->
             val selected = engines.getOrNull(index - 1)?.name
             if (selected != settings.engine) {
-                preferences.edit().putString("tts_engine", selected).remove("tts_voice").apply()
+                VoiceSettings.save(this, "tts_engine" to selected, "tts_voice" to null)
                 connectEngine()
             }
         }
@@ -159,7 +159,7 @@ class TtsSettingsActivity : AppCompatActivity() {
             languages.indexOfFirst { it.toLanguageTag() == settings.language }) { index ->
             val selected = languages[index].toLanguageTag()
             if (selected != settings.language) {
-                preferences.edit().putString("tts_lang", selected).remove("tts_voice").apply()
+                VoiceSettings.save(this, "tts_lang" to selected, "tts_voice" to null)
                 render()
             }
         }
@@ -170,7 +170,7 @@ class TtsSettingsActivity : AppCompatActivity() {
         val voices = voicesFor(settings.language)
         choose(getString(R.string.tts_voice), listOf(getString(R.string.tts_default)) + voices.map(::voiceLabel),
             voices.indexOfFirst { it.name == settings.voice } + 1) { index ->
-            preferences.edit().putString("tts_voice", voices.getOrNull(index - 1)?.name).apply()
+            VoiceSettings.save(this, "tts_voice" to voices.getOrNull(index - 1)?.name)
             render()
         }
     }
@@ -212,7 +212,7 @@ class TtsSettingsActivity : AppCompatActivity() {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     val updated = (progress + min) / 10f
                     caption.text = localizedLabel(title, String.format(displayLocale, "%.1f×", updated))
-                    if (fromUser) preferences.edit().putFloat(key, updated).apply()
+                    if (fromUser) VoiceSettings.save(this@TtsSettingsActivity, key to updated)
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
                 override fun onStopTrackingTouch(seekBar: SeekBar) = Unit

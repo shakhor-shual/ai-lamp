@@ -377,6 +377,9 @@ class MainActivity : AppCompatActivity() {
             @Suppress("DEPRECATION")
             overridePendingTransition(0, 0)
         }
+        findViewById<View>(R.id.shell_settings_voice_controls).setOnClickListener {
+            showVoiceControlsSettings()
+        }
         drawerLayout.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             updateDrawerGestureArea()
         }
@@ -387,6 +390,7 @@ class MainActivity : AppCompatActivity() {
         startupRetry = findViewById(R.id.gateway_startup_retry)
         webView = findViewById(R.id.webview)
         agentManagement = findViewById(R.id.agent_management)
+        setupAgentSections()
         findViewById<View>(R.id.agent_management_back).setOnClickListener { showAgentManagement(false) }
         val actions = listOf(
             R.id.agent_management_user_profile to {
@@ -396,6 +400,7 @@ class MainActivity : AppCompatActivity() {
             R.id.agent_management_assistant_profile to {
                 startActivity(Intent(this, AgentProfileActivity::class.java))
             },
+            R.id.agent_management_lan to { openLanTransferScreen() },
             R.id.agent_management_export to { chooseExportDestination() },
             R.id.agent_management_import to {
                 importSource.launch(arrayOf("application/zip", "application/octet-stream"))
@@ -406,6 +411,7 @@ class MainActivity : AppCompatActivity() {
             R.id.agent_management_remote_ssh to { openRemoteConnections("ssh") },
             R.id.agent_management_remote_http to { openRemoteConnections("http") },
             R.id.agent_management_remote_smb to { openRemoteConnections("smb") },
+            R.id.agent_management_remote_mail to { openRemoteConnections("mail") },
             R.id.agent_management_remote_vpn to { openRemoteConnections("vpn") },
             R.id.agent_management_configs to { openAgentEditor(AgentEditorActivity.CONFIGS) },
             R.id.agent_management_prompts to { openAgentEditor(AgentEditorActivity.PROMPTS) },
@@ -418,6 +424,24 @@ class MainActivity : AppCompatActivity() {
         when {
             savedInstanceState?.getBoolean(MANAGEMENT_OPEN) == true -> showAgentManagement(true)
             savedInstanceState?.getBoolean(SETTINGS_OPEN) == true -> showShellSettings(true)
+        }
+        val lanAction = findViewById<Button>(R.id.agent_management_lan)
+        lanStatusJob = CoroutineScope(Dispatchers.Main).launch {
+            (application as AiLampApplication).lanAvailability.state.collect { state ->
+                val label = when (state) {
+                    LanAvailability.State.NO_NETWORKS -> R.string.archive_lan_state_no_networks
+                    LanAvailability.State.OUTSIDE_HOME -> R.string.archive_lan_state_outside
+                    LanAvailability.State.STARTING -> R.string.archive_lan_state_starting
+                    LanAvailability.State.AVAILABLE -> R.string.archive_lan_state_available
+                    LanAvailability.State.FAILED -> R.string.archive_lan_state_failed
+                }
+                val color = if (state == LanAvailability.State.AVAILABLE)
+                    R.color.diagnostic_success else R.color.diagnostic_failure
+                lanAction.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(this@MainActivity, color)
+                )
+                lanAction.contentDescription = "${lanAction.text}. ${getString(label)}"
+            }
         }
         val exportPanel = findViewById<View>(R.id.export_progress_panel)
         val exportLabel = findViewById<TextView>(R.id.export_progress_label)
@@ -478,16 +502,105 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val updatePreferences by lazy { getSharedPreferences("app_updates", MODE_PRIVATE) }
+    private var automaticUpdateChecked = false
+    private var updateCheckJob: Job? = null
+    private var pendingAppRelease: AppReleaseCheck.Release? = null
+
+    private fun automaticUpdatesEnabled() = updatePreferences.getBoolean("automatic", true)
+
+    private fun installedAppVersion(): String = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+
+    private fun showAbout() {
+        val automatic = CheckBox(this).apply {
+            setText(R.string.app_update_automatic)
+            isChecked = automaticUpdatesEnabled()
+            setOnCheckedChangeListener { _, enabled ->
+                updatePreferences.edit().putBoolean("automatic", enabled).apply()
+                if (!enabled) pendingAppRelease = null
+            }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.about_title)
+            .setMessage(getString(R.string.about_description, getString(R.string.about_nanobot_version)) +
+                "\n\n" + getString(R.string.app_update_installed, installedAppVersion()))
+            .setView(updateCheckboxContainer(automatic))
+            .setNeutralButton(R.string.app_update_check) { _, _ -> checkAppUpdate(manual = true) }
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun updateCheckboxContainer(checkBox: CheckBox) = android.widget.FrameLayout(this).apply {
+        val padding = (24 * resources.displayMetrics.density).toInt()
+        setPadding(padding, 0, padding, 0)
+        addView(checkBox)
+    }
+
+    private fun checkAppUpdate(manual: Boolean) {
+        if (!manual && (automaticUpdateChecked || !automaticUpdatesEnabled())) return
+        if (!manual && updateCheckJob?.isActive == true) return
+        automaticUpdateChecked = true
+        updateCheckJob?.cancel()
+        if (manual) Toast.makeText(this, R.string.remote_working, Toast.LENGTH_SHORT).show()
+        updateCheckJob = CoroutineScope(Dispatchers.Main).launch {
+            val installed = installedAppVersion()
+            val found = withContext(Dispatchers.IO) { runCatching { AppReleaseCheck.findUpdate(installed) } }
+            if (manual) {
+                val release = found.getOrNull()
+                if (release != null) {
+                    pendingAppRelease = null
+                    showAppUpdate(release)
+                } else {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(R.string.app_update_check)
+                        .setMessage(if (found.isSuccess) R.string.app_update_current else R.string.app_update_failed)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+            } else if (automaticUpdatesEnabled()) {
+                pendingAppRelease = found.getOrNull()
+                showPendingAppUpdate()
+            }
+        }
+    }
+
+    private fun showPendingAppUpdate() {
+        val release = pendingAppRelease ?: return
+        if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
+        pendingAppRelease = null
+        showAppUpdate(release)
+    }
+
+    private fun showAppUpdate(release: AppReleaseCheck.Release) {
+        val builder = AlertDialog.Builder(this)
+            .setTitle(R.string.app_update_available)
+            .setMessage(getString(R.string.app_update_offer, release.tag))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.app_update_open_release) { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.url)))
+                } catch (_: android.content.ActivityNotFoundException) {
+                    Toast.makeText(this, R.string.app_update_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+        if (automaticUpdatesEnabled()) {
+            builder.setView(updateCheckboxContainer(CheckBox(this).apply {
+                setText(R.string.app_update_disable)
+                setOnCheckedChangeListener { _, checked ->
+                    updatePreferences.edit().putBoolean("automatic", !checked).apply()
+                }
+            }))
+        }
+        builder.show()
+    }
+
     private fun handleMenuItem(item: MenuItem) {
         when (item.itemId) {
             R.id.action_voice_chat -> openVoiceChat()
             R.id.action_agent_management -> showAgentManagement(true)
+            R.id.action_agent_permissions -> openRemoteConnections("permissions")
             R.id.action_shell_settings -> showShellSettings(true)
-            R.id.action_about -> AlertDialog.Builder(this)
-                .setTitle(R.string.about_title)
-                .setMessage(getString(R.string.about_description, getString(R.string.about_nanobot_version)))
-                .setPositiveButton(android.R.string.ok, null)
-                .show()
+            R.id.action_about -> showAbout()
             R.id.action_service_diagnostics -> {
                 startActivity(Intent(this, ServiceDiagnosticsActivity::class.java))
                 @Suppress("DEPRECATION")
@@ -495,6 +608,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    private var orientationBeforeVoice: Int? = null
 
     private fun openVoiceChat() {
         if (voiceChat.isOpen) return
@@ -514,11 +629,17 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.getInsetsController(window, webView).hide(WindowInsetsCompat.Type.ime())
         webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         setShellMenuEnabled(false)
+        if (VoiceSettings.preferences(this).getBoolean(VoiceSettings.LOCK_ORIENTATION, false)) {
+            orientationBeforeVoice = requestedOrientation
+            requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED
+        }
         voiceChat.open(chatId)
     }
 
     private fun closeVoiceChat() {
         val newChat = voiceChat.close()
+        orientationBeforeVoice?.let { requestedOrientation = it }
+        orientationBeforeVoice = null
         ttsBridge?.setVoiceChat(false)
         webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         setShellMenuEnabled(true)
@@ -635,11 +756,89 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun setupAgentSections() {
+        val sections = mapOf(
+            "context" to (R.id.agent_context_window_label to R.id.agent_section_context_body),
+            "quick" to (R.id.agent_section_quick_heading to R.id.agent_section_quick_body),
+            "remote" to (R.id.agent_section_remote_heading to R.id.agent_section_remote_body),
+            "profiles" to (R.id.agent_section_profiles_heading to R.id.agent_section_profiles_body),
+            "archive" to (R.id.agent_section_archive_heading to R.id.agent_section_archive_body),
+            "advanced" to (R.id.agent_section_advanced_heading to R.id.agent_section_advanced_body),
+        )
+        for ((section, views) in sections) {
+            val (headingId, bodyId) = views
+            val heading = findViewById<Button>(headingId)
+            val body = findViewById<View>(bodyId)
+            val preference = "agent_section_expanded_$section"
+
+            fun render(expanded: Boolean) {
+                body.isVisible = expanded
+                val icon = if (expanded) R.drawable.ic_section_collapse else R.drawable.ic_section_expand
+                heading.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, icon, 0)
+                val state = if (expanded) R.string.agent_section_expanded else R.string.agent_section_collapsed
+                ViewCompat.setStateDescription(heading, getString(state))
+            }
+
+            render(shellPreferences.getBoolean(preference, false))
+            heading.setOnClickListener {
+                val expanded = !body.isVisible
+                if (!expanded && body.hasFocus()) {
+                    body.findFocus()?.let { focused ->
+                        getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(focused.windowToken, 0)
+                        focused.clearFocus()
+                    }
+                }
+                render(expanded)
+                shellPreferences.edit().putBoolean(preference, expanded).apply()
+            }
+        }
+    }
+
     private fun showAgentManagement(open: Boolean) {
         if (open) loadContextWindowSlider()
         agentManagement.visibility = if (open) View.VISIBLE else View.GONE
         webView.visibility = if (open) View.INVISIBLE else View.VISIBLE
         setShellMenuEnabled(!open)
+    }
+
+    private fun showVoiceControlsSettings() {
+        val preferences = VoiceSettings.preferences(this)
+        val padding = (24 * resources.displayMetrics.density + 0.5f).toInt()
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padding, 0, padding, 0)
+        }
+        val microphoneRight = SwitchCompat(this).apply {
+            setText(R.string.voice_controls_mic_right)
+            isChecked = preferences.getBoolean(VoiceSettings.DOCK_MIC_RIGHT, false)
+            minimumHeight = (48 * resources.displayMetrics.density + 0.5f).toInt()
+        }
+        val lockOrientation = SwitchCompat(this).apply {
+            setText(R.string.voice_controls_lock_orientation)
+            isChecked = preferences.getBoolean(VoiceSettings.LOCK_ORIENTATION, false)
+            minimumHeight = microphoneRight.minimumHeight
+        }
+        val transparency = SeekBar(this).apply {
+            max = VoiceSettings.DOCK_MAX_TRANSPARENCY
+            progress = preferences.getInt(VoiceSettings.DOCK_TRANSPARENCY, 0)
+            contentDescription = getString(R.string.voice_controls_transparency)
+        }
+        content.addView(microphoneRight, LinearLayout.LayoutParams(-1, -2))
+        content.addView(lockOrientation, LinearLayout.LayoutParams(-1, -2))
+        content.addView(TextView(this).apply { setText(R.string.voice_controls_transparency) })
+        content.addView(transparency, LinearLayout.LayoutParams(-1, -2))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.voice_controls_settings)
+            .setView(content)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.remote_save) { _, _ ->
+                preferences.edit()
+                    .putBoolean(VoiceSettings.DOCK_MIC_RIGHT, microphoneRight.isChecked)
+                    .putBoolean(VoiceSettings.LOCK_ORIENTATION, lockOrientation.isChecked)
+                    .putInt(VoiceSettings.DOCK_TRANSPARENCY, transparency.progress)
+                    .apply()
+            }
+            .show()
     }
 
     private fun showShellSettings(open: Boolean) {
@@ -675,8 +874,10 @@ class MainActivity : AppCompatActivity() {
     private fun openFirstRunIntro(returning: Boolean = false) {
         setShellMenuEnabled(false)
         showFirstRunIntro(returning) {
-            firstRunPreferences.edit().putBoolean(PROFILE_SETUP_PENDING, true).apply()
-            openModelSetup(firstRun = true)
+            showFirstRunApiKeyHelp(onBack = { openFirstRunIntro(returning = true) }) {
+                firstRunPreferences.edit().putBoolean(PROFILE_SETUP_PENDING, true).apply()
+                openModelSetup(firstRun = true)
+            }
         }
     }
 
@@ -870,6 +1071,7 @@ class MainActivity : AppCompatActivity() {
                 if (!isDestroyed) {
                     lastChatId = null
                     ttsClient?.stop()
+                    ttsBridge?.reloadSettings()
                     waitForGateway()
                 }
                 Toast.makeText(context, getString(R.string.archive_imported), Toast.LENGTH_LONG).show()
@@ -882,6 +1084,20 @@ class MainActivity : AppCompatActivity() {
                 exportInProgress.set(false)
             }
         }
+    }
+
+    private var lanStatusJob: Job? = null
+    private val lanTransferScreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) {
+            lastChatId = null
+            ttsClient?.stop()
+            ttsBridge?.reloadSettings()
+            waitForGateway()
+        }
+    }
+
+    internal fun openLanTransferScreen() {
+        lanTransferScreen.launch(Intent(this, LanTransferActivity::class.java))
     }
 
     private fun chooseExportDestination() {
@@ -935,6 +1151,7 @@ class MainActivity : AppCompatActivity() {
         CoroutineScope(Dispatchers.Main).launch {
             val message = try {
                 withContext(Dispatchers.IO) {
+                    VoiceSettings.seedPortable(context)
                     val archive = File.createTempFile("alamp-agent-", ".bundle", context.cacheDir)
                     try {
                         Python.getInstance().getModule("start_gateway").callAttr(
@@ -977,6 +1194,11 @@ class MainActivity : AppCompatActivity() {
             }
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        window.decorView.post { showPendingAppUpdate() }
     }
 
     override fun onResume() {
@@ -1175,6 +1397,7 @@ class MainActivity : AppCompatActivity() {
                 }
             } else if (loaded) {
                 startup.isVisible = false
+                checkAppUpdate(manual = false)
             } else {
                 webView.stopLoading()
                 startupProgress.isVisible = false
@@ -1354,6 +1577,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        lanStatusJob?.cancel()
+        updateCheckJob?.cancel()
         AgentVpn.remove(vpnMenuObserver)
         vpnRefresh?.cancel()
         vpnConnect?.cancel()

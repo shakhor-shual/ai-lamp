@@ -7,6 +7,11 @@ import json
 import threading
 import traceback
 
+# Android's app sandbox can terminate the process on pidfd_open instead of
+# returning an error. Select the waitpid-based watcher before asyncio tries
+# to detect pidfd support or starts a subprocess.
+asyncio.set_child_watcher(asyncio.ThreadedChildWatcher())
+
 # --- Monkey-patch: подменяем sqlite3 на pysqlite3 (с поддержкой load_extension) ---
 # Должен быть ДО любого импорта alamp_memory, который импортирует sqlite3
 try:
@@ -29,6 +34,11 @@ try:
     from ssh_exec_tool import SshExecTool, SshListTool
     from ssh_terminal_tool import SshTerminalTool
     from ssh_file_tools import SshEditFileTool, SshListDirTool, SshReadFileTool
+    from smb_file_tools import SmbBrowseTool
+    from remote_download_tool import RemoteDownloadTool
+    from remote_upload_tool import RemoteUploadTool
+    from document_file import DocumentFileTool
+    from mail_inbox_tool import MailTool
 
     _orig_tool_registry_init = ToolRegistry.__init__
 
@@ -37,6 +47,7 @@ try:
         for tool_cls in (
             MemoryRecallTool, MemoryRecallContextTool, MemorySqlTool,
             SshListTool, SshExecTool, SshTerminalTool, SshListDirTool, SshReadFileTool, SshEditFileTool,
+            SmbBrowseTool, RemoteDownloadTool, RemoteUploadTool, DocumentFileTool, MailTool,
         ):
             try:
                 tool = tool_cls.create(self)
@@ -125,7 +136,7 @@ def export_agent(data_dir: str, archive_path: str, progress=None, password=None,
                 write_archive(snapshot, output)
 
 
-def import_agent(data_dir: str, archive_path: str, progress=None, password=None, codec=None) -> bool:
+def import_agent(data_dir: str, archive_path: str, progress=None, password=None, codec=None, preserve_lan_networks=False) -> bool:
     from pathlib import Path
     from tempfile import TemporaryDirectory
 
@@ -181,6 +192,20 @@ def import_agent(data_dir: str, archive_path: str, progress=None, password=None,
             paths = _gateway_paths
             if paths is None or _gateway_thread is None or not _gateway_thread.is_alive():
                 raise RuntimeError("Шлюз ещё не готов")
+            if preserve_lan_networks:
+                source_preferences = services.get("android_preferences")
+                if not isinstance(source_preferences, dict):
+                    source_preferences = {}
+                local = json.loads(paths[3].read_text(encoding="utf-8")).get("android_preferences")
+                names = []
+                for settings in (source_preferences, local):
+                    if isinstance(settings, dict) and isinstance(settings.get("home_wifi_ssids"), list):
+                        names.extend(name for name in settings["home_wifi_ssids"] if isinstance(name, str) and name)
+                if names:
+                    source_preferences["home_wifi_ssids"] = list(dict.fromkeys(names))
+                    services["android_preferences"] = source_preferences
+                    (stage / "alamp_config.json").write_text(json.dumps(services, ensure_ascii=False, indent=2),
+                                                             encoding="utf-8")
             _retarget_import_config(config, paths[0])
             Config.model_validate(_migrate_config(json.loads(json.dumps(config))))
             config_file.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")

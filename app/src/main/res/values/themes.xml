@@ -32,4 +32,9 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:textAppearance">?android:attr/textAppearanceMedium</item>
     </style>
+    <style name="AgentSectionToggle" parent="ShellAction">
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:drawableEnd">@drawable/ic_section_expand</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>

@@ -3,7 +3,7 @@
     android:id="@+id/voice_chat"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/shell_surface"
+    android:background="@color/voice_input_surface"
     android:clickable="true"
     android:orientation="vertical"
     android:visibility="gone">

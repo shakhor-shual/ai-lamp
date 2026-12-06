@@ -4049,7 +4049,7 @@
       "review": "Przegląd zadania przed kontynuacją. narzędzia nie będą odtwarzane automatycznie.",
       "replyPreserved": "Odpowiedź została uratowana, możesz kontynuować.",
       "safeResume": "Zachowaj z zachowanego kontekstu rozmowy.",
-      "dismiss": "Dismiss",
+      "dismiss": "Zamknij",
       "continue": "kontynuuj"
     },
     "diagram": {
@@ -4148,10 +4148,10 @@
       }
     },
     "common": {
-      "retry": "Powrót",
-      "dismiss": "Dismiss",
-      "close": "blisko",
-      "current": "Aktualności",
+      "retry": "Spróbuj ponownie",
+      "dismiss": "Zamknij",
+      "close": "Zamknij",
+      "current": "Bieżący",
       "cancel": "anulowanie"
     },
     "errors": {
@@ -4168,16 +4168,16 @@
         "body": "Portret odrzucił tę wiadomość. przeglądać jej tekst lub załączniki, a następnie spróbować ponownie."
       },
       "modelRequestFailed": {
-        "authenticationTitle": "Model dostawcy nie udzielił zgody",
-        "authenticationBody": "Zarejestruj się ponownie lub sprawdź dostawcę API Klucz w ustawieniach modelu.",
-        "billingTitle": "Kwota dostawcy nie jest dostępna",
-        "billingBody": "Dodaj kredyt lub sprawdź fakturę na konto dostawcy, a następnie spróbuj ponownie.",
-        "connectionTitle": "Modelowe połączenie nie powiodło",
-        "timeoutTitle": "Wniosek dostawcy modelów terminowany",
-        "rateLimitTitle": "Dostępny limit kursu dostawcy",
-        "serverTitle": "Błąd dostawcy usług",
-        "unknownTitle": "Wniosek dostawcy nie zdołał",
-        "bodyWithAttempt": "Zatrzymany po {{attempts}} Spróbuj ponownie później lub wybierz inny model.",
+        "authenticationTitle": "Błąd uwierzytelniania u dostawcy modelu",
+        "authenticationBody": "Zaloguj się ponownie lub sprawdź klucz API dostawcy w ustawieniach modelu.",
+        "billingTitle": "Limit użycia u dostawcy modelu jest niedostępny",
+        "billingBody": "Doładuj saldo lub sprawdź rozliczenia na koncie dostawcy i spróbuj ponownie.",
+        "connectionTitle": "Nie udało się połączyć z modelem",
+        "timeoutTitle": "Dostawca modelu nie odpowiedział na czas",
+        "rateLimitTitle": "Osiągnięto limit liczby zapytań u dostawcy modelu",
+        "serverTitle": "Błąd usługi dostawcy modelu",
+        "unknownTitle": "Zapytanie do dostawcy modelu nie powiodło się",
+        "bodyWithAttempt": "Liczba prób: {{attempts}}. Spróbuj ponownie później lub wybierz inny model.",
         "body": "Spróbuj ponownie później lub wybierz inny model."
       }
     },

@@ -1,5 +1,9 @@
 package com.ailamp.app
 
+import android.accounts.AccountManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -13,6 +17,7 @@ import android.text.method.PasswordTransformationMethod
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.view.autofill.AutofillManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -22,6 +27,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -49,19 +55,57 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         }
     }
 
+    private var mailAccountSelection: ((String) -> Unit)? = null
+    private val mailAccountPicker =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val accept = mailAccountSelection
+            mailAccountSelection = null
+            if (result.resultCode == RESULT_OK && accept != null) {
+                val address = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME).orEmpty().trim()
+                if (android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
+                    accept(address)
+                } else {
+                    Toast.makeText(this, R.string.remote_mail_enter_manually, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+    private fun chooseMailAddress(googleOnly: Boolean, accept: (String) -> Unit) {
+        val accountTypes = if (googleOnly) arrayOf("com.google") else null
+        mailAccountSelection = accept
+        val picker = AccountManager.newChooseAccountIntent(null, null, accountTypes, null, null, null, null)
+        try {
+            mailAccountPicker.launch(picker)
+        } catch (_: ActivityNotFoundException) {
+            mailAccountSelection = null
+            Toast.makeText(this, R.string.remote_mail_enter_manually, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openMailSetupGuide(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.remote_mail_browser_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     companion object {
         const val EXTRA_KIND = "connection_kind"
         const val EXTRA_VPN_PROFILE = "open_vpn_profile"
+        const val EXTRA_OPEN_APPROVALS = "open_approvals"
     }
 
     private val kind by lazy {
         when (val value = intent.getStringExtra(EXTRA_KIND)) {
-            "http", "vpn", "smb" -> value
+            "http", "vpn", "smb", "mail", "permissions" -> value
             else -> "ssh"
         }
     }
 
     private val pageTitle get() = when (kind) {
+        "permissions" -> R.string.agent_permissions
+        "mail" -> R.string.remote_mail
         "http" -> R.string.remote_http_services
         "vpn" -> R.string.remote_vpn_connections
         "smb" -> R.string.remote_smb_networks
@@ -69,6 +113,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
     }
 
     private val formTitle get() = when (kind) {
+        "mail" -> R.string.remote_mail
         "http" -> R.string.remote_http
         "vpn" -> R.string.remote_softether
         "smb" -> R.string.remote_smb_networks
@@ -104,11 +149,142 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             setText(if (kind == "smb") R.string.remote_smb_manual else R.string.remote_add)
             setOnClickListener { edit(JSONObject()) }
         }
-        root.addView(addButton)
+        if (kind != "permissions") root.addView(addButton)
+        if (kind == "mail" || kind == "permissions") root.addView(Button(this).apply {
+            setText(R.string.remote_mail_pending)
+            setOnClickListener { showMailRequests(openSingle = true) }
+        })
         list = column()
         root.addView(ScrollView(this).apply { addView(list) }, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         refresh()
+        if (kind == "permissions" && intent.getBooleanExtra(EXTRA_OPEN_APPROVALS, false)) {
+            intent.removeExtra(EXTRA_OPEN_APPROVALS)
+            showMailRequests(openSingle = true)
+        }
+    }
+
+    private fun showMailRequests(openSingle: Boolean = false) {
+        scope.launch {
+            val result = call("mail_pending")
+            val entries = result.optJSONArray("requests")
+            if (isFinishing || isDestroyed) return@launch
+            if (entries == null || entries.length() == 0) {
+                val message = if (entries == null) R.string.remote_mail_action_error else R.string.remote_mail_pending_empty
+                AlertDialog.Builder(this@RemoteConnectionsActivity)
+                    .setTitle(R.string.remote_mail_pending)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, null).show()
+                return@launch
+            }
+            val requests = List(entries.length(), entries::getJSONObject)
+            if (openSingle && requests.size == 1) {
+                reviewMailRequest(requests.single())
+                return@launch
+            }
+            val labels = requests.map { request ->
+                if (request.optString("action") == "send") {
+                    getString(R.string.remote_mail_send_preview, request.optString("account"), request.optString("subject"))
+                } else {
+                    getString(R.string.remote_mail_trash_preview, request.optInt("count"), request.optString("account"))
+                }
+            }
+            AlertDialog.Builder(this@RemoteConnectionsActivity)
+                .setTitle(R.string.remote_mail_pending)
+                .setItems(labels.toTypedArray()) { _, index -> reviewMailRequest(requests[index]) }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        }
+    }
+
+    private fun reviewMailRequest(request: JSONObject) {
+        val sending = request.optString("action") == "send"
+        val content = column()
+        fun line(label: Int, value: String) {
+            content.addView(TextView(this).apply {
+                setText(label)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+            content.addView(TextView(this).apply {
+                text = value
+                setPadding(0, 0, 0, dp(8))
+            })
+        }
+        fun arrayText(key: String) = request.optJSONArray(key)?.let { values ->
+            List(values.length()) { values.optString(it) }.joinToString("\n")
+        }.orEmpty()
+        line(R.string.remote_mail_address, request.optString("account"))
+        val excluded = linkedSetOf<String>()
+        if (sending) {
+            line(R.string.remote_mail_to, arrayText("to"))
+            line(R.string.remote_mail_subject, request.optString("subject"))
+            line(R.string.remote_mail_body, request.optString("body"))
+            arrayText("attachments").takeIf(String::isNotEmpty)?.let {
+                line(R.string.remote_mail_attachments, it)
+            }
+        } else {
+            val count = request.optInt("count")
+            val summary = TextView(this).apply {
+                text = getString(R.string.remote_mail_trash_preview, count, request.optString("account"))
+            }
+            content.addView(summary)
+            line(R.string.remote_mail_folder, request.optString("folder"))
+            request.optJSONObject("criteria")?.let { criteria ->
+                for ((key, label) in listOf(
+                    "sender" to R.string.remote_mail_from, "subject" to R.string.remote_mail_subject,
+                    "since" to R.string.remote_mail_since, "before" to R.string.remote_mail_before,
+                )) {
+                    criteria.optString(key).takeIf(String::isNotEmpty)?.let { line(label, it) }
+                }
+                if (criteria.optBoolean("unread")) content.addView(TextView(this).apply {
+                    setText(R.string.remote_mail_unread)
+                })
+            }
+            request.optJSONArray("sample")?.let { sample ->
+                if (sample.length() > 0) content.addView(TextView(this).apply { setText(R.string.remote_mail_sample) })
+                for (index in 0 until sample.length()) {
+                    val message = sample.getJSONObject(index)
+                    content.addView(CheckBox(this).apply {
+                        text = "${message.optString("from")} \n${message.optString("subject")}"
+                        isChecked = true
+                        setOnCheckedChangeListener { _, checked ->
+                            val uid = message.optString("uid")
+                            if (checked) excluded.remove(uid) else excluded.add(uid)
+                            summary.text = getString(R.string.remote_mail_trash_preview,
+                                count - excluded.size, request.optString("account"))
+                        }
+                    })
+                }
+            }
+        }
+        fun respond(approve: Boolean) {
+            scope.launch {
+                val data = JSONObject().put("id", request.getString("id"))
+                    .put("exclude", org.json.JSONArray(excluded.toList()))
+                val result = call(if (approve) "mail_approve" else "mail_reject", data)
+                if (isFinishing || isDestroyed) return@launch
+                val resource = when (result.optString("status")) {
+                    "done" -> R.string.remote_mail_action_done
+                    "rejected" -> R.string.remote_mail_action_rejected
+                    "partial" -> R.string.remote_mail_action_partial
+                    "unknown" -> R.string.remote_mail_action_expired
+                    else -> R.string.remote_mail_action_error
+                }
+                val dialog = AlertDialog.Builder(this@RemoteConnectionsActivity)
+                    .setTitle(R.string.remote_mail_pending)
+                    .setMessage(getString(resource))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .create()
+                dialog.show()
+            }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(if (sending) R.string.remote_mail_send else R.string.remote_mail_delete)
+            .setView(ScrollView(this).apply { addView(content) })
+            .setNegativeButton(R.string.agent_approval_later, null)
+            .setNeutralButton(R.string.remote_mail_reject) { _, _ -> respond(false) }
+            .setPositiveButton(if (sending) R.string.remote_mail_send else R.string.remote_mail_delete) { _, _ ->
+                respond(true)
+            }.show()
     }
 
     private fun discoverSmb() {
@@ -173,6 +349,10 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         }.orEmpty()
         addButton.isEnabled = true
         list.removeAllViews()
+        if (kind == "permissions") {
+            renderAgentPermissions(profiles)
+            return@launch
+        }
         val matching = profiles?.let { items ->
             (0 until items.length()).map(items::getJSONObject).filter { it.optString("kind") == kind }
         }.orEmpty()
@@ -221,8 +401,122 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 .joinToString(" / ")
             list.addView(Button(this@RemoteConnectionsActivity).apply {
                 text = title
+                if (kind == "mail") isAllCaps = false
                 setOnClickListener { edit(item) }
             })
+        }
+    }
+
+    private fun renderAgentPermissions(profiles: org.json.JSONArray?) {
+        val categories = linkedMapOf("mail" to R.string.remote_mail, "ssh" to R.string.remote_ssh,
+            "smb" to R.string.remote_smb_networks)
+        val rows = profiles?.let { values -> List(values.length(), values::getJSONObject) }.orEmpty()
+        if (rows.none { it.optString("kind") in categories }) {
+            list.addView(TextView(this).apply {
+                setText(if (profiles == null) R.string.remote_unavailable else R.string.remote_empty)
+            })
+            return
+        }
+        for ((type, label) in categories) {
+            val matching = rows.filter { it.optString("kind") == type }
+            if (matching.isEmpty()) continue
+            list.addView(TextView(this).apply {
+                setText(label)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(0, dp(12), 0, dp(4))
+            })
+            for (row in matching) list.addView(Button(this).apply {
+                isAllCaps = false
+                val name = listOf(row.optString("group"), row.optString("name"))
+                    .filter(String::isNotBlank).joinToString(" / ")
+                val summary = when (type) {
+                    "mail" -> listOf(
+                        if (row.optBoolean("mail_read")) getString(R.string.remote_mail_read) else null,
+                        mailPolicySummary(R.string.remote_mail_delete, row.optString("mail_delete")),
+                        mailPolicySummary(R.string.remote_mail_send, row.optString("mail_send")),
+                    ).filterNotNull().joinToString(" · ")
+                    "ssh" -> getString(sshModes[row.optString("access_mode")] ?: R.string.remote_access_none)
+                    else -> listOf(
+                        if (row.optBoolean("smb_read")) getString(R.string.remote_smb_allow_agent_read) else null,
+                        if (row.optBoolean("smb_write")) getString(R.string.remote_smb_allow_agent_write) else null,
+                    ).filterNotNull().joinToString(" · ").ifBlank { getString(R.string.remote_access_none) }
+                }
+                text = "$name\n$summary"
+                setOnClickListener { editAgentPermissions(row) }
+            })
+        }
+    }
+
+    private val mailModes = linkedMapOf("none" to R.string.remote_access_none,
+        "confirm" to R.string.remote_mail_ask, "allow" to R.string.remote_mail_allow)
+    private val sshModes = linkedMapOf("none" to R.string.remote_access_none,
+        "read_only" to R.string.remote_access_read_only, "full" to R.string.remote_access_full)
+
+    private fun mailPolicySummary(label: Int, mode: String) =
+        getString(R.string.agent_permission_summary, getString(label),
+            getString(mailModes[mode] ?: R.string.remote_access_none))
+
+    private fun editAgentPermissions(profile: JSONObject) {
+        val fields = column()
+        val values = JSONObject().put("id", profile.getString("id")).put("kind", profile.getString("kind"))
+        val collect = mutableListOf<() -> Unit>()
+        fun checkbox(label: Int, key: String) {
+            val check = CheckBox(this).apply {
+                setText(label)
+                isChecked = profile.optBoolean(key)
+            }
+            fields.addView(check)
+            collect.add { values.put(key, check.isChecked) }
+        }
+        fun mode(label: Int, key: String, choices: Map<String, Int>, enabled: Boolean = true) {
+            fields.addView(TextView(this).apply { setText(label) })
+            val keys = choices.keys.toList()
+            val spinner = Spinner(this).apply {
+                contentDescription = getString(label)
+                adapter = ArrayAdapter(this@RemoteConnectionsActivity, android.R.layout.simple_spinner_dropdown_item,
+                    choices.values.map { getString(it) })
+                setSelection(keys.indexOf(profile.optString(key)).coerceAtLeast(0))
+                isEnabled = enabled
+            }
+            fields.addView(spinner)
+            collect.add { values.put(key, if (enabled) keys.getOrElse(spinner.selectedItemPosition) { "none" } else "none") }
+        }
+        when (profile.optString("kind")) {
+            "mail" -> {
+                checkbox(R.string.remote_mail_read, "mail_read")
+                mode(R.string.remote_mail_delete, "mail_delete", mailModes)
+                val smtp = profile.optJSONObject("settings")?.optString("smtp_host").orEmpty().isNotBlank()
+                mode(R.string.remote_mail_send, "mail_send", mailModes, enabled = smtp)
+                if (!smtp) fields.addView(TextView(this).apply { setText(R.string.remote_mail_action_note) })
+            }
+            "ssh" -> mode(R.string.remote_ssh_access, "access_mode", sshModes)
+            "smb" -> {
+                checkbox(R.string.remote_smb_allow_agent_read, "smb_read")
+                checkbox(R.string.remote_smb_allow_agent_write, "smb_write")
+            }
+        }
+        val dialog = AlertDialog.Builder(this).setTitle(profile.getString("name"))
+            .setView(ScrollView(this).apply { addView(fields) })
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.remote_save, null).create()
+        dialog.show()
+        val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        save.setOnClickListener {
+            collect.forEach { it() }
+            save.isEnabled = false
+            scope.launch {
+                val result = call("agent_permissions", values)
+                if (!dialog.isShowing) return@launch
+                if (result.optString("status") == "ok") {
+                    dialog.dismiss()
+                    refresh()
+                } else {
+                    save.isEnabled = true
+                    val message = if (result.optString("status") == "unpinned") R.string.remote_exec_unpinned
+                        else R.string.remote_unavailable
+                    Toast.makeText(this@RemoteConnectionsActivity, message, Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
@@ -264,6 +558,9 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 }
                 isSingleLine = !multiline
                 isSaveEnabled = !secret
+                if (kind == "mail" && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+                }
                 if (secret) transformationMethod = PasswordTransformationMethod.getInstance()
                 setText(initial)
             }
@@ -291,7 +588,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             }
         }
 
-        val name = field(R.string.remote_name, item.optString("name"))
+        val name = field(R.string.remote_name, item.optString("name")).apply { isVisible = kind != "mail" }
         val selectedGroup = item.optString("group")
         val availableGroups = groups
         val newGroupPosition = availableGroups.size + 1
@@ -301,7 +598,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 listOf(getString(R.string.remote_no_group)) + availableGroups + getString(R.string.remote_new_group))
             setSelection((availableGroups.indexOf(selectedGroup) + 1).coerceAtLeast(0))
         }
-        form.addView(groupChoice)
+        if (kind != "mail") form.addView(groupChoice)
         val newGroup = field(R.string.remote_group_name, "").apply { isVisible = false }
         groupChoice.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
@@ -310,7 +607,105 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             }
         }
         val description = field(R.string.remote_description, item.optString("description"))
-        if (kind == "http") {
+        val mailPresets = listOf("gmail", "yandex", "mailru", "icloud", "custom")
+        val mailPreset = Spinner(this)
+        val smtpEnabled = CheckBox(this).apply {
+            setText(R.string.remote_mail_smtp)
+            isChecked = settings.optString("smtp_host").isNotEmpty()
+        }
+        val smtpSecurity = Spinner(this)
+        val mailPasswordHelp = TextView(this)
+        val mailSetupGuide = Button(this).apply { setText(R.string.remote_mail_setup_guide) }
+        val mailGuides = listOf(
+            R.string.remote_mail_gmail_help to "https://support.google.com/accounts/answer/185833",
+            R.string.remote_mail_yandex_help to "https://yandex.ru/support/yandex-360/customers/mail/ru/mail-clients/others",
+            R.string.remote_mail_mailru_help to "https://help.mail.ru/mail/login/mailer/",
+            R.string.remote_mail_icloud_help to "https://support.apple.com/102525",
+            R.string.remote_mail_custom_help to null,
+        )
+        val mailRead = CheckBox(this).apply {
+            setText(R.string.remote_mail_read)
+            isChecked = item.optBoolean("mail_read")
+        }
+        val mailActionModes = listOf("none", "confirm", "allow")
+        fun mailAction(label: Int, key: String): Spinner {
+            form.addView(TextView(this).apply { setText(label) })
+            return Spinner(this).apply {
+                contentDescription = getString(label)
+                adapter = ArrayAdapter(this@RemoteConnectionsActivity, android.R.layout.simple_spinner_dropdown_item,
+                    listOf(R.string.remote_access_none, R.string.remote_mail_ask, R.string.remote_mail_allow)
+                        .map { getString(it) })
+                setSelection(mailActionModes.indexOf(item.optString(key)).coerceAtLeast(0))
+                form.addView(this)
+            }
+        }
+        var mailDelete: Spinner? = null
+        var mailSend: Spinner? = null
+        if (kind == "mail") {
+            mailPreset.contentDescription = getString(R.string.remote_mail_provider)
+            mailPreset.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+                listOf("Gmail", "Yandex", "Mail.ru", "iCloud", getString(R.string.remote_mail_custom)))
+            form.addView(mailPreset)
+            mailPreset.setSelection(mailPresets.indexOf(settings.optString("preset")).coerceAtLeast(0))
+            setting("username", R.string.remote_mail_address)
+            val address = open.getValue("username").apply {
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            }
+            form.addView(Button(this).apply {
+                setText(R.string.remote_mail_choose_account)
+                setOnClickListener {
+                    val preset = mailPreset.selectedItemPosition
+                    chooseMailAddress(googleOnly = preset == 0) { selected ->
+                        if (address.isAttachedToWindow && mailPreset.selectedItemPosition == preset &&
+                            address.text.toString().trim() != selected
+                        ) {
+                            address.setText(selected)
+                            secrets["password"]?.text?.clear()
+                        }
+                    }
+                }
+            })
+            setting("imap_host", R.string.remote_mail_imap_host)
+            setting("imap_port", R.string.remote_mail_imap_port, "993", numeric = true)
+            form.addView(smtpEnabled)
+            setting("smtp_host", R.string.remote_mail_smtp_host)
+            setting("smtp_port", R.string.remote_mail_smtp_port, "465", numeric = true)
+            smtpSecurity.contentDescription = getString(R.string.remote_mail_smtp_security)
+            smtpSecurity.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+                listOf("TLS", "STARTTLS"))
+            form.addView(smtpSecurity)
+            smtpSecurity.setSelection(if (settings.optString("smtp_security") == "starttls") 1 else 0)
+            form.addView(mailRead)
+            mailDelete = mailAction(R.string.remote_mail_delete, "mail_delete")
+            val send = mailAction(R.string.remote_mail_send, "mail_send")
+            mailSend = send
+            form.addView(TextView(this).apply { setText(R.string.remote_mail_action_note) })
+            fun updateMailFields() {
+                val custom = mailPreset.selectedItemPosition == mailPresets.lastIndex
+                for (key in listOf("imap_host", "imap_port")) open.getValue(key).isVisible = custom
+                for (key in listOf("smtp_host", "smtp_port")) {
+                    open.getValue(key).isVisible = custom && smtpEnabled.isChecked
+                }
+                smtpSecurity.isVisible = custom && smtpEnabled.isChecked
+                send.isEnabled = smtpEnabled.isChecked
+                val (hint, url) = mailGuides[mailPreset.selectedItemPosition.coerceAtLeast(0)]
+                mailPasswordHelp.setText(hint)
+                mailSetupGuide.isVisible = url != null
+                mailSetupGuide.setOnClickListener(if (url == null) null else View.OnClickListener {
+                    openMailSetupGuide(url)
+                })
+                secrets["password"]?.hint = getString(
+                    if (custom) R.string.remote_password else R.string.remote_mail_password
+                )
+            }
+            mailPreset.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) =
+                    updateMailFields()
+            }
+            smtpEnabled.setOnCheckedChangeListener { _, _ -> updateMailFields() }
+            updateMailFields()
+        } else if (kind == "http") {
             setting("url", R.string.remote_url)
             setting("test_path", R.string.remote_test_path, "/")
         } else {
@@ -344,7 +739,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 authOptions.values.map { getString(it) })
             setSelection(authOptions.keys.indexOf(settings.optString("auth")).coerceAtLeast(0))
         }
-        if (kind != "vpn") form.addView(auth)
+        if (kind != "vpn" && kind != "mail") form.addView(auth)
         when (kind) {
             "ssh" -> {
                 secret("password", R.string.remote_password, showLabel = R.string.remote_show_password)
@@ -354,6 +749,13 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             "http" -> {
                 setting("header", R.string.remote_header)
                 secret("api_token", R.string.remote_token, showLabel = R.string.remote_show_token)
+            }
+            "mail" -> {
+                form.addView(mailPasswordHelp)
+                form.addView(mailSetupGuide)
+                secret("password",
+                    if (mailPreset.selectedItemPosition == mailPresets.lastIndex) R.string.remote_password
+                    else R.string.remote_mail_password, showLabel = R.string.remote_show_password)
             }
             else -> secret("password", R.string.remote_password, showLabel = R.string.remote_show_password)
         }
@@ -408,6 +810,18 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             setSelection(accessModes.indexOf(item.optString("access_mode")).coerceAtLeast(0))
         }
         if (kind == "ssh") form.addView(sshAccess)
+        val smbRead = CheckBox(this).apply {
+            setText(R.string.remote_smb_allow_agent_read)
+            isChecked = item.optBoolean("smb_read")
+        }
+        val smbWrite = CheckBox(this).apply {
+            setText(R.string.remote_smb_allow_agent_write)
+            isChecked = item.optBoolean("smb_write")
+        }
+        if (kind == "smb") {
+            form.addView(smbRead)
+            form.addView(smbWrite)
+        }
 
         val autoReconnect = Switch(this).apply {
             setText(R.string.remote_vpn_auto_reconnect)
@@ -461,12 +875,21 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         if (item.has("id")) builder.setNeutralButton(R.string.remote_delete, null)
         val dialog = builder.create()
         dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        fun cancelMailAutofill() {
+            if (kind == "mail" && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                dialog.context.getSystemService(AutofillManager::class.java)?.cancel()
+            }
+        }
         dialog.setOnDismissListener {
+            cancelMailAutofill()
             if (kind == "vpn") AgentVpn.remove(vpnObserver)
             filledSecrets.clear()
             secrets.values.forEach { it.text.clear() }
         }
         if (kind == "vpn") AgentVpn.observe(vpnObserver)
+        if (kind == "mail" && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            dialog.window?.decorView?.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        }
         dialog.show()
         val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
         val delete = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
@@ -494,6 +917,11 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 publicSettings.put("udp_acceleration", udpAcceleration.isChecked)
                 if (endpoint(publicSettings) == vpnPinEndpoint) publicSettings.put("certificate_pin", vpnPin)
             }
+            if (kind == "mail") {
+                publicSettings.put("preset", mailPresets[mailPreset.selectedItemPosition])
+                publicSettings.put("smtp_enabled", smtpEnabled.isChecked)
+                publicSettings.put("smtp_security", if (smtpSecurity.selectedItemPosition == 1) "starttls" else "tls")
+            }
             publicSettings.put("auth", authOptions.keys.elementAt(auth.selectedItemPosition.coerceAtLeast(0)))
             if (kind == "ssh" && endpoint(publicSettings) == trustedEndpoint) {
                 publicSettings.put("fingerprint", trustedFingerprint)
@@ -514,13 +942,22 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 .put("name", name.text.toString()).put("group", group)
                 .put("description", description.text.toString()).put("kind", kind)
                 .put("settings", publicSettings).put("secrets", privateSettings)
+                .put("mail_read", kind == "mail" && mailRead.isChecked)
+                .put("mail_delete", mailDelete?.let { mailActionModes.getOrElse(it.selectedItemPosition) { "none" } } ?: "none")
+                .put("mail_send", mailSend?.takeIf { smtpEnabled.isChecked }
+                    ?.let { mailActionModes.getOrElse(it.selectedItemPosition) { "none" } } ?: "none")
+                .put("smb_read", kind == "smb" && smbRead.isChecked)
+                .put("smb_write", kind == "smb" && smbWrite.isChecked)
                 .put("access_mode", if (kind == "ssh") accessModes[sshAccess.selectedItemPosition] else "none")
         }
 
+        val statusDefaultColor = status.textColors
         fun run(operation: String, data: JSONObject) {
             save.isEnabled = false
             delete.isEnabled = false
             test.isEnabled = false
+            cancelMailAutofill()
+            status.setTextColor(statusDefaultColor)
             status.setText(R.string.remote_working)
             scope.launch {
                 val result = call(operation, data)
@@ -573,6 +1010,16 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                     "https_required" -> R.string.remote_https_required
                     "credentials_required" -> R.string.remote_credentials_required
                     "connection" -> R.string.remote_connection_failed
+                    "mail_tls_failed" -> R.string.remote_mail_tls_failed
+                    "mail_vault_failed" -> R.string.remote_mail_vault_failed
+                    "mail_test_failed" -> R.string.remote_mail_test_failed
+                    "unavailable" -> if (kind == "mail" && operation == "test")
+                        R.string.remote_mail_test_failed else R.string.remote_unavailable
+                    "mail_imap_ok" -> R.string.remote_mail_imap_ok
+                    "mail_both_ok" -> R.string.remote_mail_both_ok
+                    "mail_imap_denied" -> R.string.remote_mail_imap_denied
+                    "mail_imap_failed" -> R.string.remote_mail_imap_failed
+                    "mail_smtp_failed" -> R.string.remote_mail_smtp_failed
                     "smb_share" -> R.string.remote_smb_share_failed
                     "invalid_vpn_routes" -> R.string.remote_vpn_invalid_routes
                     "invalid" -> R.string.remote_invalid
@@ -585,7 +1032,8 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                     else -> getString(resource)
                 }
                 val color = when (code) {
-                    "ok" -> R.color.diagnostic_success
+                    "ok", "mail_imap_ok", "mail_both_ok" -> R.color.diagnostic_success
+                    "mail_smtp_failed" -> R.color.diagnostic_partial
                     else -> R.color.diagnostic_failure
                 }
                 status.setTextColor(ContextCompat.getColor(this@RemoteConnectionsActivity, color))

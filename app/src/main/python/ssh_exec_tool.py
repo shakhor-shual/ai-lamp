@@ -32,7 +32,7 @@ _ERRORS = {
 }
 
 
-def _lookup(data_dir, profile, group, codec, *, sftp_only=False):
+def _lookup(data_dir, profile, group, codec, *, sftp_only=False, expected_id=None):
     database, owner, vault = _active(data_dir)
     with closing(_connect(database)) as db:
         db.execute("PRAGMA query_only=ON")
@@ -45,6 +45,8 @@ def _lookup(data_dir, profile, group, codec, *, sftp_only=False):
         if len(matches) != 1:
             raise ProfileError("ambiguous" if matches else "profile")
         row = matches[0]
+        if expected_id is not None and row["id"] != expected_id:
+            raise ProfileError("profile")
         mode = row["access_mode"]
         if mode == "read_only" and not sftp_only:
             raise ProfileError("read_only")

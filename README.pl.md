@@ -19,7 +19,7 @@ Potrzebujesz telefonu lub tabletu z **Androidem 7.0 (API 24) lub nowszym** i obs
 
 1. Pobierz i otwórz plik APK na urządzeniu. Jeśli Android poprosi o zgodę na instalowanie aplikacji z tego źródła, zezwól na to aplikacji, w której otwierasz plik.
 2. Otwórz AI-Lamp i przesuń palcem po ekranie, aby przejrzeć wprowadzenie. Na ostatnim ekranie stuknij **Zacznij korzystać**.
-3. Wybierz dostawcę usług w chmurze lub wpisz adres lokalnego serwera. Jeśli potrzebujesz klucza API, wklej go lub zaimportuj z pliku tekstowego. Wyszukaj model w katalogu dostawcy albo wpisz jego identyfikator ręcznie, a następnie stuknij **Sprawdź i zapisz**.
+3. Ekran konfiguracji podpowiada, jak uzyskać bezpłatny klucz OpenRouter. Wybierz dostawcę usług w chmurze lub wpisz adres lokalnego serwera. Jeśli potrzebujesz klucza API, wklej go lub zaimportuj z pliku tekstowego. Wyszukaj model w katalogu dostawcy albo wpisz jego identyfikator ręcznie, a następnie stuknij **Sprawdź i zapisz**.
 4. Jeśli chcesz, podaj swoje imię, imię asystenta, preferowaną formę gramatyczną jego odpowiedzi i język rozmowy. AI-Lamp podpowie język urządzenia i użyje danych z profilu do personalizacji początkowych instrukcji NanoBot. Obsługa języka zależy od wybranego modelu.
 
 NanoBot działa na urządzeniu z Androidem. Gdy korzystasz z modelu w chmurze, wiadomości trafiają do wybranego dostawcy. Jeśli korzystasz z modelu lokalnego, urządzenie musi mieć dostęp do serwera ze zgodnym API.
@@ -47,9 +47,25 @@ Otwórz **Tryb głosowy** w menu AI-Lamp i stuknij mikrofon. Rozpoznawany tekst 
 
 Rozpoznawanie i odczytywanie mowy skonfigurujesz osobno w **Ustawieniach aplikacji**.
 
+W **Ustawieniach aplikacji → Sterowanie trybem głosowym** można wybrać stronę mikrofonu, ustawić przezroczystość tła przycisków i zablokować bieżącą orientację ekranu na czas trybu głosowego.
+
+## Połączenia zewnętrzne
+
+W **Ustawieniach agenta → Połączenia zewnętrzne** można skonfigurować pocztę, udziały Windows i NAS, usługi HTTP, SSH oraz VPN SoftEther.
+
+- **Poczta.** Podłącz kilka kont IMAP i SMTP. Agent może wyszukiwać i czytać wiadomości, wysyłać pocztę oraz przenosić wybrane wiadomości do kosza. Uprawnieniami i potwierdzeniami wysyłki lub przenoszenia grup wiadomości zarządza się w sekcji **Uprawnienia agenta**.
+- **Pliki sieciowe.** AI-Lamp wykrywa udziały SMB w systemie Windows, na serwerach Samba i urządzeniach NAS. Agent może przeglądać katalogi, wyszukiwać pliki według nazwy i pobierać kopie robocze przez SMB lub SFTP. Zmienioną kopię można przesłać pod nową nazwą, zachowując oryginał.
+- **Dokumenty.** Agent może odczytywać i edytować pliki Word (DOCX), Excel (XLSX) oraz PDF w swoim obszarze roboczym. W PDF można zmieniać kolejność i obrót stron oraz wypełniać obsługiwane pola formularzy.
+
 ## Przenoszenie agenta
 
 W **Ustawieniach agenta** możesz wyeksportować agenta i zaimportować go na innym urządzeniu. Pakiet zawiera historię rozmów, profil agenta, ustawienia, prompty i pamięć. Szyfrowanie hasłem działa przy przenoszeniu przez plik lokalny lub chmurę wybraną w Androidzie. Zaszyfrowany pakiet zawiera oddzielną bazę danych uwierzytelniających połączeń zewnętrznych, w tym dane SSH, tokeny HTTP API, hasła SMB i dane VPN. Do importu na drugim urządzeniu potrzebne jest hasło eksportu. Możesz też wyeksportować zwykły plik ZIP i pominąć bazę danych uwierzytelniających. Import zastępuje dane bieżącego agenta.
+
+Aby przenieść agenta bezpośrednio, otwórz **Ustawienia agenta → Transfer przez Wi-Fi**. Zezwól na transfer w bieżącej sieci na obu urządzeniach, potwierdź parowanie i wybierz kierunek transferu. Bezpośredni transfer zawiera zapisane dane uwierzytelniające połączeń i używa niezaszyfrowanego archiwum. Korzystaj z niego w zaufanej sieci.
+
+## Aktualizacje
+
+W sekcji **O aplikacji** można sprawdzić, czy na GitHubie pojawiła się nowsza wersja. AI-Lamp może też powiadamiać o dostępnych aktualizacjach.
 
 ## Kompilacja ze źródeł
 

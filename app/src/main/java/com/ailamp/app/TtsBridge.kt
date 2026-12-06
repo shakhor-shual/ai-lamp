@@ -17,7 +17,6 @@ class TtsBridge(
     private data class Playback(val pending: MutableSet<String>, val onFinished: (Boolean) -> Unit)
 
     private val main = Handler(Looper.getMainLooper())
-    private val preferences = VoiceSettings.preferences(context)
     private var settings = VoiceSettings.read(context)
     private var tts: TextToSpeech? = null
     private var generation = 0
@@ -131,7 +130,7 @@ class TtsBridge(
     fun setSpeed(speed: Float) {
         if (!speed.isFinite()) return
         main.post {
-            preferences.edit().putFloat("tts_speed", speed.coerceIn(0.3f, 3f)).apply()
+            VoiceSettings.save(context, "tts_speed" to speed.coerceIn(0.3f, 3f))
             reloadSettings()
         }
     }
@@ -142,7 +141,7 @@ class TtsBridge(
         if (language == "und") return
         main.post {
             if (settings.language != language) {
-                preferences.edit().putString("tts_lang", language).remove("tts_voice").apply()
+                VoiceSettings.save(context, "tts_lang" to language, "tts_voice" to null)
                 reloadSettings()
             }
         }

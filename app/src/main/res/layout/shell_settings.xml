@@ -74,6 +74,12 @@
                 android:drawableStart="@drawable/ic_shell_speaker"
                 android:text="@string/tts_heading" />
 
+            <Button
+                android:id="@+id/shell_settings_voice_controls"
+                style="@style/ShellAction"
+                android:drawableStart="@android:drawable/ic_menu_preferences"
+                android:text="@string/voice_controls_settings" />
+
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

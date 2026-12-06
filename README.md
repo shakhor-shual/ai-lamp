@@ -19,7 +19,7 @@ You need a phone or tablet running **Android 7.0 (API 24) or later** with **ARM6
 
 1. Download and open the APK on Android. If Android asks for permission to install from this source, allow it for the app you used to open the file.
 2. Open AI-Lamp and swipe through the introduction. On the last page, tap **Start setup**.
-3. Choose a cloud provider or enter the address of a local server. If you need an API key, paste it or import it from a text file. Search the provider's model catalog or enter a model ID manually, then tap **Check and save**.
+3. The setup screen offers help getting a free OpenRouter key. Choose a cloud provider or enter the address of a local server. If you need an API key, paste it or import it from a text file. Search the provider's model catalog or enter a model ID manually, then tap **Check and save**.
 4. Optionally enter your name, the assistant's name, its preferred grammatical form, and a conversation language. AI-Lamp suggests your device language and uses the profile to personalize NanoBot's starting prompts. Language support depends on the model you choose.
 
 NanoBot runs on your Android device. When you use a cloud model, messages go to the selected provider. For a local model, your device needs to be able to reach a server with a compatible API.
@@ -47,9 +47,25 @@ Open **Voice mode** from the AI-Lamp menu and tap the microphone. Your words app
 
 Speech recognition and playback are configured separately under **App settings**.
 
+In **App settings → Voice mode controls**, choose the microphone side, adjust the dock background transparency, or lock the current orientation while voice mode is open.
+
+## External connections
+
+Open **Agent settings → External connections** to set up mail accounts, Windows and NAS shares, HTTP services, SSH, or SoftEther VPN.
+
+- **Mail.** Connect multiple IMAP and SMTP accounts. The agent can search and read messages, send mail, and move selected messages to Trash. Manage permissions and review confirmations for sending and batch trash actions under **Agent permissions**.
+- **Network files.** Discover SMB shares on Windows, Samba, and NAS devices. The agent can browse folders, find files by name, and download workspace copies over SMB or SFTP. Edited copies can be uploaded under a new name to preserve the original.
+- **Documents.** The agent can inspect Word (DOCX), Excel (XLSX), and PDF files in its workspace. It can change text or spreadsheet cells, rearrange or rotate PDF pages, and fill supported PDF form fields.
+
 ## Transfer an agent
 
 In **Agent settings**, you can export an agent and import it on another device. The bundle includes chat history, the agent profile, settings, prompts, and memory. Password-encrypted transfer works with both local files and cloud storage selected through Android. Encrypted exports include the separate credential database used for external connections, including saved SSH credentials, HTTP API tokens, SMB passwords, and VPN credentials. Use the export password when importing on the other device. Unencrypted ZIP export is also available and can omit the credential database. Import replaces the current agent data.
+
+For direct transfer, open **Agent settings → Transfer over Wi-Fi** on two devices. Allow the current Wi-Fi network on each device, pair them with confirmation, then send or receive the agent. Direct Wi-Fi transfer includes saved connection credentials and uses an unencrypted archive. Use it on a trusted network.
+
+## Updates
+
+Open **About** to check GitHub for a newer version. AI-Lamp can also notify you when an update is available.
 
 ## Build from source
 

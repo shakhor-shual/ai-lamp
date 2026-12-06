@@ -32,12 +32,13 @@ class SmbConnectionCheck {
             .toList()
     }
 
-    private fun <T> withSession(
+    internal fun <T> withSession(
         host: String, port: Int, domain: String, username: String, password: String, anonymous: Boolean,
         action: (com.hierynomus.smbj.session.Session) -> T,
     ): T {
         val config = SmbConfig.builder()
             .withSigningRequired(!anonymous)
+            .withDfsEnabled(false)
             .withTimeout(5, TimeUnit.SECONDS)
             .withSoTimeout(5, TimeUnit.SECONDS)
             .apply {

@@ -1,6 +1,10 @@
 package com.ailamp.app
 
 import android.app.Dialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -31,6 +35,52 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.text.Collator
 import java.util.Locale
+
+private const val AI_LAMP_PROJECT_URL = "https://github.com/shakhor-shual/ai-lamp"
+private const val NANOBOT_PROJECT_URL = "https://github.com/HKUDS/nanobot"
+
+private fun googleSearch(query: String): Uri = Uri.parse("https://www.google.com/search").buildUpon()
+    .appendQueryParameter("q", query)
+    .build()
+
+private fun MainActivity.openIntroLink(uri: Uri) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, uri))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.intro_api_key_browser_missing, Toast.LENGTH_SHORT).show()
+    }
+}
+
+internal fun MainActivity.showFirstRunApiKeyHelp(onBack: () -> Unit, onContinue: () -> Unit) {
+    val content = setupColumn()
+    content.setupText(R.string.intro_api_key_body)
+    val dialog = AlertDialog.Builder(this)
+        .setTitle(R.string.intro_api_key_title)
+        .setView(ScrollView(this).apply { addView(content) })
+        .setOnCancelListener { onBack() }
+        .create()
+
+    val search = googleSearch(getString(R.string.intro_api_key_query, AI_LAMP_PROJECT_URL))
+    for ((label, uri) in listOf(
+        R.string.intro_api_key_help to search,
+        R.string.intro_api_key_openrouter to Uri.parse("https://openrouter.ai/settings/keys"),
+    )) {
+        content.addView(Button(this).apply {
+            isAllCaps = false
+            setText(label)
+            setOnClickListener { openIntroLink(uri) }
+        })
+    }
+    content.addView(Button(this).apply {
+        isAllCaps = false
+        setText(R.string.intro_api_key_continue)
+        setOnClickListener {
+            dialog.dismiss()
+            onContinue()
+        }
+    })
+    dialog.show()
+}
 
 internal fun MainActivity.showFirstRunIntro(returning: Boolean, onStart: () -> Unit) {
     val pages = listOf(
@@ -88,6 +138,16 @@ internal fun MainActivity.showFirstRunIntro(returning: Boolean, onStart: () -> U
 
             centeredText(page.title, 30f, heading = true)
             centeredText(page.body, 18f)
+            if (position == 0) {
+                column.addView(Button(this@showFirstRunIntro).apply {
+                    setText(R.string.intro_nanobot_help)
+                    isAllCaps = false
+                    setOnClickListener {
+                        val query = getString(R.string.intro_nanobot_query, NANOBOT_PROJECT_URL, AI_LAMP_PROJECT_URL)
+                        openIntroLink(googleSearch(query))
+                    }
+                }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(12) })
+            }
             if (position == 1) {
                 menuItems.forEach { (title, detail) ->
                     centeredText(title, 17f, heading = true).setPadding(0, dp(10), 0, 0)

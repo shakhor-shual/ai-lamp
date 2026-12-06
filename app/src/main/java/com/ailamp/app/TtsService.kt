@@ -47,7 +47,7 @@ class TtsService : Service(), TextToSpeech.OnInitListener {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        tts = TextToSpeech(this, this)
+        tts = TextToSpeech(this, this, VoiceSettings.read(this).engine)
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 isSpeaking = true
@@ -177,9 +177,6 @@ class TtsService : Service(), TextToSpeech.OnInitListener {
 
     private fun speak(text: String) {
         if (text.isBlank()) return
-        val prefs = getSharedPreferences("ai-lamp", Context.MODE_PRIVATE)
-        val speed = prefs.getFloat("tts_speed", 1.0f)
-        tts.setSpeechRate(speed)
 
         val utteranceId = UUID.randomUUID().toString()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {

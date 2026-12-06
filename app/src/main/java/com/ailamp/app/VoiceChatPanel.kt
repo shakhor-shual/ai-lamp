@@ -113,6 +113,7 @@ internal class VoiceChatPanel(
         chatId = chat
         agentName = null
         userName = null
+        view.findViewById<VoiceControlDock>(R.id.voice_chat_dock).applyAppearance()
         view.isVisible = true
         showRecording()
         avatar.setImageResource(R.drawable.voice_agent_avatar)
@@ -333,7 +334,7 @@ internal class VoiceChatPanel(
         response.isVisible = false
         sendButton.isVisible = true
         replyMode.isVisible = false
-        view.setBackgroundColor(ContextCompat.getColor(activity, R.color.shell_surface))
+        view.setBackgroundColor(ContextCompat.getColor(activity, R.color.voice_input_surface))
         updateHeading()
         showStatus("")
         renderDraft()

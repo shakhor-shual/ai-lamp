@@ -57,6 +57,7 @@
     </LinearLayout>
 
     <ScrollView
+        android:id="@+id/agent_management_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -67,198 +68,274 @@
             android:orientation="vertical"
             android:paddingHorizontal="12dp">
 
-            <TextView
+            <Button
                 android:id="@+id/agent_context_window_label"
-                style="@style/ShellSectionHeading"
-                android:labelFor="@+id/agent_context_window_input"
+                style="@style/AgentSectionToggle"
                 android:text="@string/agent_context_window_title" />
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                xmlns:app="http://schemas.android.com/apk/res-auto"
+            <LinearLayout
+                android:id="@+id/agent_section_context_body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layoutDirection="ltr"
-                android:paddingHorizontal="16dp">
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:visibility="gone">
 
-                <androidx.constraintlayout.widget.Guideline
-                    android:id="@+id/context_mark_64"
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    xmlns:app="http://schemas.android.com/apk/res-auto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layoutDirection="ltr"
+                    android:paddingHorizontal="16dp">
+
+                    <androidx.constraintlayout.widget.Guideline
+                        android:id="@+id/context_mark_64"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        app:layout_constraintGuide_percent="0.142857" />
+
+                    <androidx.constraintlayout.widget.Guideline
+                        android:id="@+id/context_mark_128"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        app:layout_constraintGuide_percent="0.428571" />
+
+                    <androidx.constraintlayout.widget.Guideline
+                        android:id="@+id/context_mark_196"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        app:layout_constraintGuide_percent="0.732143" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/context_mark_32"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/context_mark_64"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        app:layout_constraintEnd_toStartOf="@id/context_mark_64"
+                        app:layout_constraintStart_toEndOf="@id/context_mark_64"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/context_mark_128"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        app:layout_constraintEnd_toStartOf="@id/context_mark_128"
+                        app:layout_constraintStart_toEndOf="@id/context_mark_128"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/context_mark_196"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        app:layout_constraintEnd_toStartOf="@id/context_mark_196"
+                        app:layout_constraintStart_toEndOf="@id/context_mark_196"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/context_mark_256"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <SeekBar
+                    android:id="@+id/agent_context_window_slider"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/agent_context_window_title"
+                    android:layoutDirection="ltr"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="16dp"
+                    android:saveEnabled="false" />
+
+                <EditText
+                    android:id="@+id/agent_context_window_input"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    app:layout_constraintGuide_percent="0.142857" />
+                    android:layout_gravity="center_horizontal"
+                    android:contentDescription="@string/agent_context_window_title"
+                    android:ems="6"
+                    android:gravity="center"
+                    android:imeOptions="actionDone"
+                    android:inputType="number"
+                    android:saveEnabled="false"
+                    android:singleLine="true" />
+            </LinearLayout>
 
-                <androidx.constraintlayout.widget.Guideline
-                    android:id="@+id/context_mark_128"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    app:layout_constraintGuide_percent="0.428571" />
-
-                <androidx.constraintlayout.widget.Guideline
-                    android:id="@+id/context_mark_196"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    app:layout_constraintGuide_percent="0.732143" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/context_mark_32"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/context_mark_64"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    app:layout_constraintEnd_toStartOf="@id/context_mark_64"
-                    app:layout_constraintStart_toEndOf="@id/context_mark_64"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/context_mark_128"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    app:layout_constraintEnd_toStartOf="@id/context_mark_128"
-                    app:layout_constraintStart_toEndOf="@id/context_mark_128"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/context_mark_196"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    app:layout_constraintEnd_toStartOf="@id/context_mark_196"
-                    app:layout_constraintStart_toEndOf="@id/context_mark_196"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/context_mark_256"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <SeekBar
-                android:id="@+id/agent_context_window_slider"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/agent_context_window_title"
-                android:layoutDirection="ltr"
-                android:minHeight="48dp"
-                android:paddingHorizontal="16dp"
-                android:saveEnabled="false" />
-
-            <EditText
-                android:id="@id/agent_context_window_input"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:ems="6"
-                android:gravity="center"
-                android:imeOptions="actionDone"
-                android:inputType="number"
-                android:saveEnabled="false"
-                android:singleLine="true" />
-
-            <TextView
-                style="@style/ShellSectionHeading"
+            <Button
+                android:id="@+id/agent_section_quick_heading"
+                style="@style/AgentSectionToggle"
                 android:text="@string/agent_quick_setup" />
 
-            <Button
-                android:id="@+id/agent_management_model"
-                style="@style/ShellAction"
-                android:drawableStart="@drawable/ic_connected_models"
-                android:text="@string/connected_models_title" />
+            <LinearLayout
+                android:id="@+id/agent_section_quick_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/agent_management_model"
+                    style="@style/ShellAction"
+                    android:drawableStart="@drawable/ic_connected_models"
+                    android:text="@string/connected_models_title" />
+
+                <Button
+                    android:id="@+id/agent_management_prompts"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_edit"
+                    android:text="@string/agent_prompts" />
+            </LinearLayout>
 
             <Button
-                android:id="@+id/agent_management_prompts"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_edit"
-                android:text="@string/agent_prompts" />
-
-            <TextView
-                style="@style/ShellSectionHeading"
+                android:id="@+id/agent_section_remote_heading"
+                style="@style/AgentSectionToggle"
                 android:text="@string/remote_connections" />
 
-            <Button
-                android:id="@+id/agent_management_remote_ssh"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_share"
-                android:text="@string/remote_ssh" />
+            <LinearLayout
+                android:id="@+id/agent_section_remote_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/agent_management_remote_mail"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_dialog_email"
+                    android:text="@string/remote_mail" />
+
+                <Button
+                    android:id="@+id/agent_management_remote_smb"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_agenda"
+                    android:text="@string/remote_smb_networks" />
+
+                <TextView
+                    style="@style/ShellSectionHeading"
+                    android:text="@string/remote_advanced_connections" />
+
+                <Button
+                    android:id="@+id/agent_management_remote_http"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_view"
+                    android:text="@string/remote_http_services" />
+
+                <Button
+                    android:id="@+id/agent_management_remote_ssh"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_share"
+                    android:text="@string/remote_ssh" />
+
+                <Button
+                    android:id="@+id/agent_management_remote_vpn"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_lock_lock"
+                    android:text="@string/remote_vpn_connections" />
+            </LinearLayout>
 
             <Button
-                android:id="@+id/agent_management_remote_http"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_view"
-                android:text="@string/remote_http_services" />
-
-            <Button
-                android:id="@+id/agent_management_remote_smb"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_agenda"
-                android:text="@string/remote_smb_networks" />
-
-            <Button
-                android:id="@+id/agent_management_remote_vpn"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_lock_lock"
-                android:text="@string/remote_vpn_connections" />
-
-            <TextView
-                style="@style/ShellSectionHeading"
+                android:id="@+id/agent_section_profiles_heading"
+                style="@style/AgentSectionToggle"
                 android:text="@string/agent_profile_title" />
 
-            <Button
-                android:id="@+id/agent_management_user_profile"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_myplaces"
-                android:text="@string/profile_user" />
+            <LinearLayout
+                android:id="@+id/agent_section_profiles_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/agent_management_user_profile"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_myplaces"
+                    android:text="@string/profile_user" />
+
+                <Button
+                    android:id="@+id/agent_management_assistant_profile"
+                    style="@style/ShellAction"
+                    android:drawableStart="@drawable/ic_assistant_profile"
+                    android:text="@string/profile_assistant" />
+            </LinearLayout>
 
             <Button
-                android:id="@+id/agent_management_assistant_profile"
-                style="@style/ShellAction"
-                android:drawableStart="@drawable/ic_assistant_profile"
-                android:text="@string/profile_assistant" />
-
-            <TextView
-                style="@style/ShellSectionHeading"
+                android:id="@+id/agent_section_archive_heading"
+                style="@style/AgentSectionToggle"
                 android:text="@string/agent_archive" />
 
-            <Button
-                android:id="@+id/agent_management_export"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_upload"
-                android:text="@string/agent_export" />
+            <LinearLayout
+                android:id="@+id/agent_section_archive_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/agent_management_export"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_upload"
+                    android:text="@string/agent_export" />
+
+                <Button
+                    android:id="@+id/agent_management_import"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_save"
+                    android:text="@string/agent_import" />
+
+                <Button
+                    android:id="@+id/agent_management_lan"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_share"
+                    android:drawableTint="@color/diagnostic_failure"
+                    android:text="@string/archive_lan_title" />
+            </LinearLayout>
 
             <Button
-                android:id="@+id/agent_management_import"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_save"
-                android:text="@string/agent_import" />
-
-            <TextView
-                style="@style/ShellSectionHeading"
+                android:id="@+id/agent_section_advanced_heading"
+                style="@style/AgentSectionToggle"
                 android:text="@string/agent_advanced" />
 
-            <Button
-                android:id="@+id/agent_management_configs"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_preferences"
-                android:text="@string/agent_configs" />
+            <LinearLayout
+                android:id="@+id/agent_section_advanced_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:visibility="gone">
 
-            <Button
-                android:id="@+id/agent_management_system_prompts"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_edit"
-                android:text="@string/agent_system_prompts" />
+                <Button
+                    android:id="@+id/agent_management_configs"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_preferences"
+                    android:text="@string/agent_configs" />
+
+                <Button
+                    android:id="@+id/agent_management_system_prompts"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_edit"
+                    android:text="@string/agent_system_prompts" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>

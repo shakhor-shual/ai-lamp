@@ -12,6 +12,11 @@
         android:title="@string/agent_management_title" />
 
     <item
+        android:id="@+id/action_agent_permissions"
+        android:icon="@android:drawable/ic_lock_lock"
+        android:title="@string/agent_permissions" />
+
+    <item
         android:id="@+id/action_shell_settings"
         android:icon="@android:drawable/ic_menu_preferences"
         android:title="@string/shell_settings_title" />

@@ -54,6 +54,14 @@ class VoiceControlDock(context: Context, attrs: AttributeSet) : LinearLayout(con
         }
     }
 
+    fun applyAppearance() {
+        layoutDirection = if (preferences.getBoolean(VoiceSettings.DOCK_MIC_RIGHT, false))
+            View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        val transparency = preferences.getInt(VoiceSettings.DOCK_TRANSPARENCY, 0)
+            .coerceIn(0, VoiceSettings.DOCK_MAX_TRANSPARENCY)
+        background?.mutate()?.alpha = (100 - transparency) * 255 / 100
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         container?.addOnLayoutChangeListener(containerLayout)

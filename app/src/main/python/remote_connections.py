@@ -14,16 +14,18 @@ from uuid import uuid4
 
 import httpx
 
-from remote_catalog import prepare_catalog
+from remote_catalog import MAIL_ACTION_GRANTS, MAIL_ACTIONS, MAIL_MODES, prepare_catalog
 from remote_credentials import store_path, validate_store
 
 _FIELDS = {
+    "mail": ("preset", "username", "imap_host", "imap_port", "smtp_host", "smtp_port", "smtp_security"),
     "ssh": ("host", "port", "username", "directory", "fingerprint", "auth"),
     "http": ("url", "test_path", "auth", "header"),
     "vpn": ("host", "port", "hub", "username"),
     "smb": ("host", "port", "share", "directory", "domain", "username", "auth"),
 }
 _SLOTS = {
+    "mail": {"password": ("password",)},
     "ssh": {"none": (), "password": ("password",), "key": ("private_key", "key_passphrase")},
     "http": {"none": (), "bearer": ("api_token",), "header": ("api_token",)},
     "vpn": {"password": ("password",)},
@@ -61,17 +63,49 @@ def _list(db):
         permissions = {operation for operation, in db.execute(
             "SELECT operation FROM remote_profile_permissions WHERE profile_id=?", (profile_id,)
         )}
+        mail_modes = {
+            action: next((mode for mode in MAIL_MODES if f"{action}_{mode}" in permissions), "none")
+            for action in MAIL_ACTIONS
+        }
         result.append(dict(id=profile_id, name=name, kind=kind, description=description,
                            group=group, settings=json.loads(settings), slots=slots,
+                           mail_read="mail_read" in permissions,
+                           smb_read="smb_read" in permissions,
+                           smb_write="smb_write" in permissions,
                            access_mode="full" if "ssh_exec" in permissions else (
                                "read_only" if "ssh_sftp_readonly" in permissions else "none"
-                           )))
+                           ), **mail_modes))
     return result
 
 
 def _settings(kind, submitted):
     raw = submitted.get("settings", {})
     settings = {field: str(raw.get(field, "")).strip() for field in _FIELDS[kind]}
+    if kind == "mail":
+        from mail_connection import PRESETS
+
+        preset = settings["preset"]
+        if preset in PRESETS:
+            imap, smtp, port, security = PRESETS[preset]
+            settings.update(imap_host=imap, imap_port="993", smtp_host=smtp,
+                            smtp_port=port, smtp_security=security)
+        elif preset != "custom":
+            raise ProfileError("invalid")
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+", settings["username"]):
+            raise ProfileError("invalid")
+        if raw.get("smtp_enabled") is not True:
+            settings.update(smtp_host="", smtp_port="", smtp_security="")
+        elif not settings["smtp_host"] or settings["smtp_security"] not in ("tls", "starttls"):
+            raise ProfileError("invalid")
+        for protocol in ("imap", "smtp"):
+            host, port = settings[f"{protocol}_host"], settings[f"{protocol}_port"]
+            if protocol == "smtp" and not host:
+                continue
+            if (not host or any(c.isspace() or c in "/@\\\0" for c in host)
+                    or not port.isascii() or not port.isdecimal() or not 1 <= int(port) <= 65535):
+                raise ProfileError("invalid")
+        settings["auth"] = "password"
+        return settings
     if kind == "vpn":
         settings.update(driver="softether", auth="password")
         pin = str(raw.get("certificate_pin", "")).replace(":", "").strip().lower()
@@ -141,6 +175,8 @@ def _binding(kind, settings):
         "vpn": ("host", "port", "hub", "username"),
         "smb": ("host", "port", "share", "domain", "username", "auth"),
     }
+    if kind == "mail":
+        return tuple(settings[field] for field in _FIELDS[kind])
     return tuple(settings.get(field, "") for field in fields[kind])
 
 
@@ -229,15 +265,107 @@ def read_profile_secrets(db, owner, codec, references, secrets):
             secrets[slot] = bytes(codec.open(row[0], f"{owner}/{credential_id}")).decode()
 
 
+def _test_mail(db, owner, vault, submitted, codec):
+    settings = _settings("mail", submitted)
+    secrets = {"password": submitted.get("secrets", {}).get("password", "")}
+    if not secrets["password"] and submitted.get("id"):
+        previous = next((row for row in _list(db) if row["id"] == submitted["id"]), None)
+        if (previous and previous["kind"] == "mail"
+                and _binding("mail", previous["settings"]) == _binding("mail", settings)):
+            try:
+                if validate_store(vault) != owner:
+                    raise ValueError("Invalid credential store owner")
+                db.execute("ATTACH DATABASE ? AS vault", (vault.as_uri() + "?mode=ro",))
+                read_profile_secrets(db, owner, codec, _secret_map(db, previous["id"]), secrets)
+            except Exception:
+                raise ProfileError("mail_vault_failed") from None
+    if not secrets["password"]:
+        raise ProfileError("credentials_required")
+    from mail_connection import check
+
+    return {"status": check(settings, secrets["password"])}
+
+
+def _mail_signal():
+    from mail_actions import has_pending, pending_ids
+    from start_gateway import _gateway_paths
+
+    if _gateway_paths is None or not has_pending():
+        return {"requests": []}
+    with closing(_connect(_gateway_paths[1])) as db:
+        row = db.execute("SELECT value FROM alamp_meta WHERE key='ami_uuid'").fetchone()
+    return {"requests": pending_ids(row[0]) if row else []}
+
+
+def _mail_grants(settings, submitted):
+    enabled = ["mail_read"] if submitted.get("mail_read") is True else []
+    for action in MAIL_ACTIONS:
+        mode = submitted.get(action, "none")
+        if mode not in ("none", *MAIL_MODES):
+            raise ProfileError("invalid")
+        if mode != "none" and (action != "mail_send" or settings.get("smtp_host")):
+            enabled.append(f"{action}_{mode}")
+    return enabled
+
+
+def _set_agent_permissions(db, submitted):
+    db.execute("PRAGMA foreign_keys = ON")
+    db.execute("BEGIN IMMEDIATE")
+    profile_id = submitted.get("id")
+    profile = next((row for row in _list(db) if row["id"] == profile_id), None)
+    if profile is None or profile["kind"] != submitted.get("kind"):
+        raise ProfileError("unavailable")
+    kind = profile["kind"]
+    if kind == "mail":
+        operations = ("mail_read", *MAIL_ACTION_GRANTS)
+        enabled = _mail_grants(profile["settings"], submitted)
+    elif kind == "smb":
+        operations = ("smb_read", "smb_write")
+        enabled = [key for key in operations if submitted.get(key) is True]
+    elif kind == "ssh":
+        operations = ("ssh_exec", "ssh_read", "ssh_edit", "ssh_sftp_readonly")
+        mode = submitted.get("access_mode", "none")
+        if mode not in ("none", "read_only", "full"):
+            raise ProfileError("invalid")
+        if mode != "none" and not profile["settings"].get("fingerprint"):
+            raise ProfileError("unpinned")
+        enabled = {"none": [], "read_only": ["ssh_sftp_readonly"], "full": ["ssh_exec"]}[mode]
+    else:
+        raise ProfileError("invalid")
+    placeholders = ",".join("?" for _ in operations)
+    db.execute(f"DELETE FROM remote_profile_permissions WHERE profile_id=? "
+               f"AND operation IN ({placeholders})", (profile_id, *operations))
+    db.executemany("INSERT INTO remote_profile_permissions VALUES (?, ?)",
+                   ((profile_id, grant) for grant in enabled))
+    if kind == "mail":
+        from mail_actions import discard_disabled
+
+        owner = db.execute("SELECT value FROM alamp_meta WHERE key='ami_uuid'").fetchone()
+        db.commit()
+        if owner:
+            discard_disabled(owner[0], profile_id, enabled)
+    return {"status": "ok"}
+
+
 def manage(data_dir, operation, payload, codec):
+    submitted = {}
     try:
-        database, owner, vault = _active(data_dir)
         submitted = json.loads(payload)
+        if operation == "mail_signal":
+            return json.dumps(_mail_signal())
+        if operation in ("mail_pending", "mail_approve", "mail_reject"):
+            from mail_inbox_tool import manage_mail
+            return json.dumps(manage_mail(data_dir, operation, submitted, codec))
+        database, owner, vault = _active(data_dir)
         with closing(_connect(database)) as db, db:
             if operation == "list":
                 groups = sorted((name for name, in db.execute("SELECT name FROM remote_groups")),
                                 key=str.casefold)
                 return json.dumps({"profiles": _list(db), "groups": groups})
+            if operation == "agent_permissions":
+                return json.dumps(_set_agent_permissions(db, submitted))
+            if operation == "test" and submitted.get("kind") == "mail":
+                return json.dumps(_test_mail(db, owner, vault, submitted, codec))
             db.execute("PRAGMA foreign_keys = ON")
             db.execute("ATTACH DATABASE ? AS vault", (str(vault),))
             if validate_store(vault) != owner:
@@ -297,7 +425,10 @@ def manage(data_dir, operation, payload, codec):
                     return json.dumps({"status": str(status)})
                 raise ProfileError("vpn_pending")
 
-            name = submitted.get("name", "").strip()
+            name = settings["username"] if kind == "mail" else submitted.get("name", "").strip()
+            if kind == "mail" and not (secrets["password"] or previous_secrets.get("password")):
+                raise ProfileError("credentials_required")
+            mail_grants = _mail_grants(settings, submitted) if kind == "mail" else []
             if operation != "save" or not name:
                 raise ProfileError("invalid")
             access_mode = submitted.get("access_mode", "none") if kind == "ssh" else "none"
@@ -308,8 +439,14 @@ def manage(data_dir, operation, payload, codec):
             profile_id = profile_id or str(uuid4())
             group = submitted.get("group", "").strip()
             group_id = None
-            if group:
+            if kind == "mail":
                 db.execute("BEGIN IMMEDIATE")
+                if any(row["id"] != profile_id and row["kind"] == "mail"
+                       and row["name"].casefold() == name.casefold() for row in _list(db)):
+                    raise ProfileError("conflict")
+            if group:
+                if kind != "mail":
+                    db.execute("BEGIN IMMEDIATE")
                 groups = {name: identifier for identifier, name in db.execute("SELECT id, name FROM remote_groups")}
                 group_id = groups.get(group) or next(
                     (identifier for name, identifier in groups.items() if name.casefold() == group.casefold()), None,
@@ -336,11 +473,26 @@ def manage(data_dir, operation, payload, codec):
                     db.execute("INSERT INTO remote_profile_credentials VALUES (?,?,?)",
                                (profile_id, slot, credential_id))
             db.execute("DELETE FROM remote_profile_permissions WHERE profile_id=? AND operation IN "
-                       "('ssh_exec','ssh_read','ssh_edit','ssh_sftp_readonly')", (profile_id,))
+                       "('ssh_exec','ssh_read','ssh_edit','ssh_sftp_readonly','smb_read','smb_write','mail_read')", (profile_id,))
             if access_mode != "none":
                 grant = "ssh_exec" if access_mode == "full" else "ssh_sftp_readonly"
                 db.execute("INSERT INTO remote_profile_permissions VALUES (?, ?)", (profile_id, grant))
+            if kind == "smb":
+                for permission in ("smb_read", "smb_write"):
+                    if submitted.get(permission) is True:
+                        db.execute("INSERT INTO remote_profile_permissions VALUES (?, ?)", (profile_id, permission))
+            if kind == "mail":
+                placeholders = ",".join("?" for _ in MAIL_ACTION_GRANTS)
+                db.execute(f"DELETE FROM remote_profile_permissions WHERE profile_id=? "
+                           f"AND operation IN ({placeholders})", (profile_id, *MAIL_ACTION_GRANTS))
+                db.executemany("INSERT INTO remote_profile_permissions VALUES (?, ?)",
+                               ((profile_id, grant) for grant in mail_grants))
             _remove_orphans(db)
+            if kind == "mail":
+                from mail_actions import discard_disabled
+
+                db.commit()
+                discard_disabled(owner, profile_id, mail_grants if same and not secrets["password"] else ())
             return json.dumps({"status": "ok", "id": profile_id})
     except ProfileError as error:
         return json.dumps({"status": str(error)})
@@ -350,6 +502,16 @@ def manage(data_dir, operation, payload, codec):
         return json.dumps({"status": "connection"})
     except (ValueError, KeyError):
         return json.dumps({"status": "invalid"})
+    except Exception as error:
+        if operation != "test" or submitted.get("kind") != "mail":
+            raise
+        from pathlib import Path
+        from traceback import extract_tb
+
+        frames = extract_tb(error.__traceback__)[-5:]
+        location = " > ".join(f"{Path(frame.filename).name}:{frame.lineno}" for frame in frames)
+        print(f"Mail connection test failed: {type(error).__name__} at {location}", flush=True)
+        return json.dumps({"status": "mail_test_failed"})
 
 
 def _remove_orphans(db):

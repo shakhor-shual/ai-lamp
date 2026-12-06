@@ -5,10 +5,14 @@ from contextlib import closing
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
+MAIL_ACTIONS = ("mail_delete", "mail_send")
+MAIL_MODES = ("confirm", "allow")
+MAIL_ACTION_GRANTS = tuple(f"{action}_{mode}" for action in MAIL_ACTIONS for mode in MAIL_MODES)
+
 PROFILE_SCHEMA = """CREATE TABLE IF NOT EXISTS remote_profiles (
         id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL UNIQUE,
         group_id TEXT REFERENCES remote_groups(id) ON DELETE SET NULL,
-        kind TEXT NOT NULL CHECK (kind IN ('ssh', 'http', 'vpn', 'smb')),
+        kind TEXT NOT NULL CHECK (kind IN ('ssh', 'http', 'vpn', 'smb', 'mail')),
         description TEXT NOT NULL DEFAULT '',
         settings_json TEXT NOT NULL DEFAULT '{}' CHECK (json_type(settings_json) = 'object'),
         vpn_profile_id TEXT REFERENCES remote_profiles(id) ON DELETE SET NULL
@@ -58,7 +62,7 @@ def prepare_catalog(database, *, assign_identity=True, revoke_remote_permissions
         existing = db.execute(
             "SELECT sql FROM sqlite_schema WHERE name='remote_profiles' AND type='table'"
         ).fetchone()
-        if existing and "'smb'" not in existing[0]:
+        if existing and "'mail'" not in existing[0]:
             # Keep profile IDs and all referencing rows when extending the kind constraint.
             db.execute(PROFILE_SCHEMA.replace("IF NOT EXISTS remote_profiles", "remote_profiles_upgrade", 1))
             columns = "id, name, group_id, kind, description, settings_json, vpn_profile_id"
@@ -68,5 +72,8 @@ def prepare_catalog(database, *, assign_identity=True, revoke_remote_permissions
         for statement in CATALOG_SCHEMA:
             db.execute(statement)
         if revoke_remote_permissions:
-            db.execute("DELETE FROM remote_profile_permissions WHERE operation IN ('ssh_exec','ssh_read','ssh_edit','ssh_sftp_readonly')")
+            grants = ("ssh_exec", "ssh_read", "ssh_edit", "ssh_sftp_readonly",
+                      "smb_read", "smb_write", "mail_read", *MAIL_ACTION_GRANTS)
+            placeholders = ",".join("?" for _ in grants)
+            db.execute(f"DELETE FROM remote_profile_permissions WHERE operation IN ({placeholders})", grants)
         return agent_id

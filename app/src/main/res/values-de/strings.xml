@@ -336,6 +336,10 @@
     <string name="app_update_failed">Die Suche nach Updates ist fehlgeschlagen. Versuche es später erneut.</string>
     <string name="app_update_available">AI-Lamp-Update verfügbar</string>
     <string name="app_update_offer">Version %1$s ist auf GitHub verfügbar.</string>
+    <string name="app_update_install">Herunterladen und installieren</string>
+    <string name="app_update_downloading">Update wird heruntergeladen…</string>
+    <string name="app_update_install_failed">Das Update konnte nicht heruntergeladen oder geöffnet werden.</string>
+    <string name="app_update_incompatible">Diese APK kann die App nicht aktualisieren. Prüfe Version und Signaturschlüssel.</string>
     <string name="app_update_open_release">Release auf GitHub öffnen</string>
     <string name="app_update_disable">Update-Hinweise beim Start deaktivieren</string>
     <string name="remote_smb_allow_agent_write">Dem Agenten das Hochladen neuer Dateien erlauben</string>

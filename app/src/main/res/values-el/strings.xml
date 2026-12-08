@@ -336,6 +336,10 @@
     <string name="app_update_failed">Δεν ήταν δυνατός ο έλεγχος ενημερώσεων. Δοκιμάστε ξανά αργότερα.</string>
     <string name="app_update_available">Διαθέσιμη ενημέρωση AI-Lamp</string>
     <string name="app_update_offer">Η έκδοση %1$s είναι διαθέσιμη στο GitHub.</string>
+    <string name="app_update_install">Λήψη και εγκατάσταση</string>
+    <string name="app_update_downloading">Λήψη ενημέρωσης…</string>
+    <string name="app_update_install_failed">Δεν ήταν δυνατή η λήψη ή το άνοιγμα της ενημέρωσης.</string>
+    <string name="app_update_incompatible">Αυτό το APK δεν μπορεί να ενημερώσει την εφαρμογή. Ελέγξτε την έκδοση και το κλειδί υπογραφής.</string>
     <string name="app_update_open_release">Άνοιγμα έκδοσης στο GitHub</string>
     <string name="app_update_disable">Απενεργοποίηση ειδοποιήσεων ενημέρωσης κατά την εκκίνηση</string>
     <string name="remote_smb_allow_agent_write">Να επιτρέπεται στον πράκτορα να ανεβάζει νέα αρχεία</string>

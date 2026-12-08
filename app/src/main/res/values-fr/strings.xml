@@ -336,6 +336,10 @@
     <string name="app_update_failed">Impossible de rechercher les mises à jour. Réessayez plus tard.</string>
     <string name="app_update_available">Mise à jour d’AI-Lamp disponible</string>
     <string name="app_update_offer">La version %1$s est disponible sur GitHub.</string>
+    <string name="app_update_install">Télécharger et installer</string>
+    <string name="app_update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="app_update_install_failed">Impossible de télécharger ou d’ouvrir la mise à jour.</string>
+    <string name="app_update_incompatible">Cet APK ne peut pas mettre à jour l’application. Vérifiez la version et la clé de signature.</string>
     <string name="app_update_open_release">Ouvrir la version sur GitHub</string>
     <string name="app_update_disable">Désactiver les notifications de mise à jour au démarrage</string>
     <string name="remote_smb_allow_agent_write">Autoriser l’agent à téléverser de nouveaux fichiers</string>

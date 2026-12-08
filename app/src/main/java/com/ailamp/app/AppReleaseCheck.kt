@@ -11,8 +11,11 @@ internal object AppReleaseCheck {
     private val versionPattern = Regex("""v?([0-9]{1,9})\.([0-9]{1,9})\.([0-9]{1,9})""")
     private val client = OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build()
 
-    data class Release(val tag: String) {
+    private const val APK_NAME = "AI-Lamp-arm64.apk"
+
+    data class Release(val tag: String, val apkSize: Long?) {
         val url: String get() = "https://github.com/$REPOSITORY/releases/tag/$tag"
+        val apkUrl: String get() = "https://github.com/$REPOSITORY/releases/download/$tag/$APK_NAME"
     }
 
     private fun version(value: String): List<Int>? =
@@ -32,8 +35,12 @@ internal object AppReleaseCheck {
             val tag = release.getString("tag_name")
             val available = version(tag) ?: throw IOException("Unrecognized release tag")
             val firstDifference = available.indices.firstOrNull { available[it] != installed[it] }
-            if (firstDifference != null && available[firstDifference] > installed[firstDifference]) Release(tag)
-            else null
+            if (firstDifference == null || available[firstDifference] < installed[firstDifference]) return@use null
+            val assets = release.optJSONArray("assets")
+            val apk = (0 until (assets?.length() ?: 0))
+                .mapNotNull { assets?.optJSONObject(it) }
+                .firstOrNull { it.optString("name") == APK_NAME && it.optString("state") == "uploaded" }
+            Release(tag, apk?.optLong("size")?.takeIf { it > 0 })
         }
     }
 }

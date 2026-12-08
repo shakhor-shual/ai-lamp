@@ -425,6 +425,10 @@
     <string name="app_update_failed">Не удалось проверить обновления. Попробуйте позже.</string>
     <string name="app_update_available">Доступно обновление AI-Lamp</string>
     <string name="app_update_offer">На GitHub доступна версия %1$s.</string>
+    <string name="app_update_install">Скачать и установить</string>
+    <string name="app_update_downloading">Загрузка обновления…</string>
+    <string name="app_update_install_failed">Не удалось скачать или открыть обновление.</string>
+    <string name="app_update_incompatible">Этот APK не подходит для обновления. Проверьте версию и ключ подписи.</string>
     <string name="app_update_open_release">Открыть релиз на GitHub</string>
     <string name="app_update_disable">Отключить уведомления об обновлениях при запуске</string>
     <string name="remote_smb_allow_agent_write">Разрешить агенту загружать новые файлы</string>

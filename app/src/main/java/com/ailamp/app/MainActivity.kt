@@ -522,6 +522,16 @@ class MainActivity : AppCompatActivity() {
     private val updatePreferences by lazy { getSharedPreferences("app_updates", MODE_PRIVATE) }
     private var automaticUpdateChecked = false
     private var updateCheckJob: Job? = null
+    private var updateDownloadJob: Job? = null
+    private var updateAwaitingPermission: AppReleaseCheck.Release? = null
+    private val updateInstallPermission = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val release = updateAwaitingPermission
+        updateAwaitingPermission = null
+        if (release != null && packageManager.canRequestPackageInstalls()) downloadAppUpdate(release)
+    }
+
     private var pendingAppRelease: AppReleaseCheck.Release? = null
 
     private fun automaticUpdatesEnabled() = updatePreferences.getBoolean("automatic", true)
@@ -593,13 +603,12 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.app_update_available)
             .setMessage(getString(R.string.app_update_offer, release.tag))
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.app_update_open_release) { _, _ ->
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.url)))
-                } catch (_: android.content.ActivityNotFoundException) {
-                    Toast.makeText(this, R.string.app_update_failed, Toast.LENGTH_SHORT).show()
-                }
-            }
+        if (release.apkSize != null) {
+            builder.setPositiveButton(R.string.app_update_install) { _, _ -> downloadAppUpdate(release) }
+            builder.setNeutralButton(R.string.app_update_open_release) { _, _ -> openAppRelease(release) }
+        } else {
+            builder.setPositiveButton(R.string.app_update_open_release) { _, _ -> openAppRelease(release) }
+        }
         if (automaticUpdatesEnabled()) {
             builder.setView(updateCheckboxContainer(CheckBox(this).apply {
                 setText(R.string.app_update_disable)
@@ -609,6 +618,65 @@ class MainActivity : AppCompatActivity() {
             }))
         }
         builder.show()
+    }
+
+    private fun openAppRelease(release: AppReleaseCheck.Release) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.url)))
+        } catch (_: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, R.string.app_update_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun downloadAppUpdate(release: AppReleaseCheck.Release) {
+        if (updateDownloadJob?.isCompleted == false) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            try {
+                updateAwaitingPermission = release
+                updateInstallPermission.launch(
+                    Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                )
+            } catch (_: android.content.ActivityNotFoundException) {
+                updateAwaitingPermission = null
+                openAppRelease(release)
+            }
+            return
+        }
+
+        val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.app_update_downloading)
+            .setView(progress)
+            .setNegativeButton(android.R.string.cancel) { _, _ -> updateDownloadJob?.cancel() }
+            .setOnCancelListener { updateDownloadJob?.cancel() }
+            .show()
+
+        updateDownloadJob = CoroutineScope(Dispatchers.Main).launch {
+            try {
+                val apk = withContext(Dispatchers.IO) {
+                    AppUpdateInstaller.download(applicationContext, release) { percent ->
+                        progress.post { progress.progress = percent }
+                    }
+                }
+                AppUpdateInstaller.install(this@MainActivity, apk)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w("AppUpdate", "Unable to install update", error)
+                val message = if (error is AppUpdateInstaller.IncompatibleApk) {
+                    R.string.app_update_incompatible
+                } else {
+                    R.string.app_update_install_failed
+                }
+                AlertDialog.Builder(this@MainActivity)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .setNeutralButton(R.string.app_update_open_release) { _, _ -> openAppRelease(release) }
+                    .show()
+            } finally {
+                dialog.dismiss()
+            }
+        }
     }
 
     private fun handleMenuItem(item: MenuItem) {
@@ -1609,6 +1677,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         lanStatusJob?.cancel()
         updateCheckJob?.cancel()
+        updateDownloadJob?.cancel()
         AgentVpn.remove(vpnMenuObserver)
         vpnRefresh?.cancel()
         vpnConnect?.cancel()

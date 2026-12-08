@@ -243,7 +243,9 @@
     <string name="intro_menu_about">Versionen von App und NanoBot ansehen.</string>
     <string name="intro_voice_body">Tippen Sie zum Diktieren auf das Mikrofon. Wischen Sie zum Senden nach oben, zum Löschen des letzten Worts nach links oder zum Löschen der letzten erkannten Phrase nach unten. Antworten können Sie anhören oder lesen. Tippen Sie erneut auf das Mikrofon, um weiterzusprechen.\n\nAuf beiden Bildschirmen können Sie die Steuerleiste so verschieben, dass Sie die Tasten bequem mit dem Daumen erreichen.\n\nDas Bild bei der Sprachausgabe lässt sich in den Assistenteneinstellungen durch eine eigene Bilddatei ersetzen.</string>
     <string name="intro_begin">Erste Schritte</string>
-    <string name="intro_begin_body">Verbinden Sie ein lokales Modell oder ein Cloud-Modell. Halten Sie für einen Cloud-Anbieter seinen API-Schlüssel bereit. Anschließend können Sie Ihren Namen, den Namen des Assistenten und die Gesprächssprache in die Start-Prompts übernehmen.\n\nSobald der Agent Informationen gesammelt hat, können Sie unter „Agenteneinstellungen → Verbundene Modelle verwalten“ ein Embedding-Modell für das assoziative Gedächtnis hinzufügen.</string>
+    <string name="intro_begin_body">Richte einen neuen Agenten mit einem lokalen Modell oder einem Cloud-Modell ein. Für einen Cloud-Anbieter brauchst du einen API-Schlüssel. Wenn du bereits einen Agenten hast, stelle ihn aus einem Archiv wieder her oder übertrage ihn von einem anderen Gerät in deinem Netzwerk.</string>
+    <string name="intro_import_agent">Agenten aus Datei importieren</string>
+    <string name="intro_receive_agent">Agenten über das Netzwerk empfangen</string>
     <string name="intro_page">%1$d von %2$d</string>
     <string name="intro_back">Zurück</string>
     <string name="intro_start">Einrichtung starten</string>

@@ -250,7 +250,9 @@
     <string name="intro_menu_about">See app and NanoBot version information.</string>
     <string name="intro_voice_body">Tap the microphone to dictate. Swipe up to send, left to delete the last word, or down to remove the last recognized phrase. You can listen to replies or read them. Tap the microphone again to start the next turn.\n\nBoth screens have a floating control panel. Drag it within reach of your thumb to use it one-handed.\n\nYou can change the avatar shown during playback in Assistant settings by choosing an image file.</string>
     <string name="intro_begin">Get started</string>
-    <string name="intro_begin_body">Connect a local or cloud model. For a cloud provider, have its API key ready. Next, you can add your name, the assistant’s name and a conversation language to the agent’s starting prompts.\n\nLater, when the agent has accumulated some information, you can add an embedding model for associative memory in Agent settings → Manage connected models.</string>
+    <string name="intro_begin_body">Set up a new agent with a local or cloud model. For a cloud provider, have your API key ready. If you already have an agent, restore it from an archive or receive it from another device on your network.</string>
+    <string name="intro_import_agent">Import agent from file</string>
+    <string name="intro_receive_agent">Receive agent over the network</string>
     <string name="intro_page">%1$d of %2$d</string>
     <string name="intro_back">Back</string>
     <string name="intro_start">Start setup</string>

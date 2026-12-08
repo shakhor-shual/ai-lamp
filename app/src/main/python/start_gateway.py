@@ -67,6 +67,7 @@ except ImportError:
 # --- Конец monkey-patch ---
 
 _gateway_lock = threading.Lock()
+_gateway_ready = threading.Event()
 _gateway_thread = None
 _gateway_stop = None
 _gateway_paths = None
@@ -177,6 +178,9 @@ def import_agent(data_dir: str, archive_path: str, progress=None, password=None,
         source_workspace = imported_config.agents.defaults.workspace
         if progress is not None:
             progress.accept(5)
+        # First-run restoration can finish copying while the background gateway is starting.
+        if not _gateway_ready.wait(timeout=30):
+            raise RuntimeError("Шлюз ещё не готов")
         validate_database(stage / "sessions.sqlite3", len(_SCHEMA_MIGRATIONS), os.getenv("SQLITE_VEC_SO_PATH"))
         agent_id = prepare_catalog(stage / "sessions.sqlite3", revoke_remote_permissions=True)
         if has_credentials_store:
@@ -419,6 +423,7 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
     stop = threading.Event()
     _gateway_stop = stop
     _gateway_paths = None
+    _gateway_ready.clear()
 
     nanobot_dir = os.path.join(data_dir, "nanobot")
     config_path = os.path.join(nanobot_dir, "config.json")
@@ -501,6 +506,7 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
                 async def wait_for_shutdown_request(self, shutdown_event):
                     global _gateway_paths
                     _gateway_paths = (location.workspace, memory_db_path, Path(config_path), Path(services_path))
+                    _gateway_ready.set()
                     while not stop.is_set():
                         await asyncio.sleep(0.2)
                     shutdown_event.set()
@@ -518,6 +524,7 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
             finally:
                 gateway_runtime.GatewayRuntime = runtime_class
                 _gateway_paths = None
+                _gateway_ready.clear()
 
         except Exception as e:
             tb = _tb.format_exc()

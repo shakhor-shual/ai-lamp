@@ -248,7 +248,9 @@
     <string name="intro_menu_about">Sprawdź wersję aplikacji i NanoBot.</string>
     <string name="intro_voice_body">Dotknij mikrofonu i mów. Przesuń palcem w górę, aby wysłać wiadomość, w lewo, aby usunąć ostatnie słowo, lub w dół, aby usunąć ostatnią rozpoznaną frazę. Odpowiedzi możesz słuchać lub czytać. Ponownie dotknij mikrofonu, aby zacząć kolejną wypowiedź.\n\nNa obu ekranach jest ruchomy panel. Przeciągnij go w zasięg kciuka, aby obsługiwać go jedną ręką.\n\nAwatar na ekranie odsłuchu możesz zmienić w ustawieniach asystenta, wybierając plik obrazu.</string>
     <string name="intro_begin">Zacznij korzystać</string>
-    <string name="intro_begin_body">Podłącz model lokalny lub w chmurze. W przypadku dostawcy chmurowego przygotuj klucz API. Następnie możesz dodać swoje imię, imię asystenta i język rozmowy do początkowych promptów agenta.\n\nGdy agent zgromadzi informacje, możesz dodać model embeddingów dla pamięci asocjacyjnej w ustawieniach agenta → Zarządzaj podłączonymi modelami.</string>
+    <string name="intro_begin_body">Skonfiguruj nowego agenta z modelem lokalnym lub w chmurze. Do modelu w chmurze potrzebny jest klucz API. Jeśli masz już agenta, przywróć go z archiwum lub przenieś z innego urządzenia w tej samej sieci.</string>
+    <string name="intro_import_agent">Importuj agenta z pliku</string>
+    <string name="intro_receive_agent">Pobierz agenta przez sieć</string>
     <string name="intro_page">%1$d z %2$d</string>
     <string name="intro_back">Wstecz</string>
     <string name="intro_start">Rozpocznij konfigurację</string>

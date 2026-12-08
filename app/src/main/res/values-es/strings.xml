@@ -243,7 +243,9 @@
     <string name="intro_menu_about">Consulta las versiones de la aplicación y de NanoBot.</string>
     <string name="intro_voice_body">Toca el micrófono para dictar. Desliza hacia arriba para enviar el mensaje, hacia la izquierda para borrar la última palabra o hacia abajo para borrar la última frase reconocida. Puedes escuchar o leer las respuestas. Toca de nuevo el micrófono para seguir hablando.\n\nEn ambas pantallas puedes mover el panel de control para tener los botones al alcance del pulgar.\n\nPuedes cambiar el avatar que aparece durante la reproducción en los ajustes del asistente seleccionando un archivo de imagen.</string>
     <string name="intro_begin">Primeros pasos</string>
-    <string name="intro_begin_body">Conecta un modelo local o en la nube. Si usas un proveedor en la nube, ten a mano tu clave API. Después puedes añadir tu nombre, el del asistente y el idioma de conversación a las instrucciones iniciales del agente.\n\nCuando el agente haya acumulado información, puedes añadir un modelo de embeddings para la memoria asociativa en Ajustes del agente → Gestionar modelos conectados.</string>
+    <string name="intro_begin_body">Configura un agente nuevo con un modelo local o en la nube. Para un proveedor en la nube necesitarás una clave API. Si ya tienes un agente, restáuralo desde un archivo o transfiérelo desde otro dispositivo de tu red.</string>
+    <string name="intro_import_agent">Importar agente desde un archivo</string>
+    <string name="intro_receive_agent">Recibir agente por la red</string>
     <string name="intro_page">%1$d de %2$d</string>
     <string name="intro_back">Atrás</string>
     <string name="intro_start">Iniciar configuración</string>

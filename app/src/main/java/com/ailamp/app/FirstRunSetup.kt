@@ -82,7 +82,12 @@ internal fun MainActivity.showFirstRunApiKeyHelp(onBack: () -> Unit, onContinue:
     dialog.show()
 }
 
-internal fun MainActivity.showFirstRunIntro(returning: Boolean, onStart: () -> Unit) {
+internal fun MainActivity.showFirstRunIntro(
+    returning: Boolean,
+    onStart: () -> Unit,
+    onImport: () -> Unit,
+    onReceive: () -> Unit,
+) {
     val pages = listOf(
         IntroPage(R.string.intro_welcome, R.string.intro_welcome_body, R.mipmap.ic_launcher),
         IntroPage(R.string.intro_menu, R.string.intro_menu_body, android.R.drawable.ic_menu_preferences),
@@ -182,6 +187,19 @@ internal fun MainActivity.showFirstRunIntro(returning: Boolean, onStart: () -> U
                         onStart()
                     }
                 }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(16) })
+                for ((label, action) in listOf(
+                    R.string.intro_import_agent to onImport,
+                    R.string.intro_receive_agent to onReceive,
+                )) {
+                    column.addView(Button(this@showFirstRunIntro).apply {
+                        setText(label)
+                        isAllCaps = false
+                        setOnClickListener {
+                            dialog.dismiss()
+                            action()
+                        }
+                    })
+                }
             }
             (holder.itemView as ScrollView).scrollTo(0, 0)
         }

@@ -419,9 +419,7 @@ class MainActivity : AppCompatActivity() {
             },
             R.id.agent_management_lan to { openLanTransferScreen() },
             R.id.agent_management_export to { chooseExportDestination() },
-            R.id.agent_management_import to {
-                importSource.launch(arrayOf("application/zip", "application/octet-stream"))
-            },
+            R.id.agent_management_import to ::chooseAgentArchive,
             R.id.agent_management_model to {
                 showConnectedModels { embedding -> openModelSetup(embedding = embedding) }
             },
@@ -962,12 +960,32 @@ class MainActivity : AppCompatActivity() {
 
     private fun openFirstRunIntro(returning: Boolean = false) {
         setShellMenuEnabled(false)
-        showFirstRunIntro(returning) {
-            showFirstRunApiKeyHelp(onBack = { openFirstRunIntro(returning = true) }) {
-                firstRunPreferences.edit().putBoolean(PROFILE_SETUP_PENDING, true).apply()
-                openModelSetup(firstRun = true)
-            }
+        showFirstRunIntro(
+            returning,
+            onStart = {
+                showFirstRunApiKeyHelp(onBack = { openFirstRunIntro(returning = true) }) {
+                    firstRunPreferences.edit().putBoolean(PROFILE_SETUP_PENDING, true).apply()
+                    openModelSetup(firstRun = true)
+                }
+            },
+            onImport = { openFirstRunRestore(::chooseAgentArchive) },
+            onReceive = { openFirstRunRestore(::openLanTransferScreen) },
+        )
+    }
+
+    private fun openFirstRunRestore(openRestore: () -> Unit) {
+        continueWithoutModel()
+        showAgentManagement(true)
+        val archiveHeading = findViewById<Button>(R.id.agent_section_archive_heading)
+        if (!findViewById<View>(R.id.agent_section_archive_body).isVisible) archiveHeading.performClick()
+        archiveHeading.post {
+            archiveHeading.requestRectangleOnScreen(Rect(0, 0, archiveHeading.width, archiveHeading.height))
         }
+        openRestore()
+    }
+
+    private fun chooseAgentArchive() {
+        importSource.launch(arrayOf("application/zip", "application/octet-stream"))
     }
 
     private fun openModelSetup(firstRun: Boolean = false, embedding: Boolean = false) {

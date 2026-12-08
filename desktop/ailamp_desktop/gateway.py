@@ -24,6 +24,7 @@ class Gateway:
 
     def spawn(self, command, *, env, **kwargs):
         env.update({
+            "ALAMP_MANAGED_UPDATES": "1",
             "ALAMP_CONFIG_PATH": str(self.instance.config_path.with_name("alamp_config.json")),
             "ALAMP_WEBUI_PORT": str(self.web_port),
             "ALAMP_HEALTH_PORT": str(self.health_port),

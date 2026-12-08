@@ -413,6 +413,7 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
     """Создаёт конфиг и запускает шлюз."""
     global _gateway_thread, _gateway_stop, _gateway_paths
 
+    os.environ["ALAMP_MANAGED_UPDATES"] = "1"
     web_port = webui_port()
     health_port = int(os.environ["ALAMP_HEALTH_PORT"])
     stop = threading.Event()

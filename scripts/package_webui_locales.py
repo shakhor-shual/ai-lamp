@@ -121,9 +121,28 @@ def localize(entries, catalogs):
     return relocated
 
 
+def route_updates_through_ai_lamp(entries):
+    path = "nanobot/webui/settings_routes.py"
+    source = entries[path].decode()
+    marker = '        if action.startswith("update-") and self._runtime_surface == "native":'
+    if source.count(marker) != 1:
+        raise ValueError("NanoBot updater dispatch guard not found uniquely")
+    guard = (
+        '        if os.environ.get("ALAMP_MANAGED_UPDATES") == "1" and (\n'
+        '            action.startswith("update-") or action == "version-check"\n'
+        '        ):\n'
+        '            return SettingsRouteResult.failure(409, "Update this installation through AI-Lamp.")\n'
+    )
+    if "\nimport os\n" not in source:
+        source = source.replace("from __future__ import annotations\n",
+                                "from __future__ import annotations\n\nimport os\n", 1)
+    entries[path] = source.replace(marker, guard + marker, 1).encode()
+
+
 def pack(source, target, catalogs):
     with ZipFile(source) as wheel:
         entries = {name: wheel.read(name) for name in wheel.namelist() if not name.endswith("/")}
+    route_updates_through_ai_lamp(entries)
     entries = localize(entries, catalogs)
     record = next(name for name in entries if name.endswith(".dist-info/RECORD"))
     buffer = io.StringIO()

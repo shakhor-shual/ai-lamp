@@ -2,7 +2,7 @@
 
 [English](README.md) · [Русский](README.ru.md)
 
-AI-Lamp uruchamia system agentowy NanoBot 0.4.2 na telefonach i tabletach z Androidem. W głównym oknie zobaczysz standardowy interfejs NanoBot. AI-Lamp ułatwia podłączenie modelu, umożliwia rozmowy głosowe, pozwala spersonalizować rozmowę i przenieść agenta na inne urządzenie.
+AI-Lamp uruchamia system agentowy NanoBot 0.5.0 na telefonach i tabletach z Androidem. W głównym oknie zobaczysz standardowy interfejs NanoBot. AI-Lamp ułatwia podłączenie modelu, umożliwia rozmowy głosowe, pozwala spersonalizować rozmowę i przenieść agenta na inne urządzenie.
 
 **[Pobierz podpisany plik APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk)** · [Wydania i sumy kontrolne](https://github.com/shakhor-shual/ai-lamp/releases)
 

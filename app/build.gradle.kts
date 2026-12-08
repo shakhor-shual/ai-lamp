@@ -14,8 +14,8 @@ android {
         applicationId = "com.ailamp.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.5.0"
+        versionCode = 7
+        versionName = "1.6.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -23,6 +23,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (providers.gradleProperty("isolatedNanoBotTest").orNull == "true") {
+                applicationIdSuffix = ".nanobottest"
+            }
+        }
         release {
             isMinifyEnabled = false
         }
@@ -40,7 +45,7 @@ android {
 
 val buildPythonExecutable = providers.environmentVariable("CHAQUOPY_BUILD_PYTHON")
     .getOrElse("/usr/bin/python3")
-val nanobotWheel = layout.projectDirectory.file("nanobot_ai-0.4.2-py3-none-any.whl")
+val nanobotWheel = layout.projectDirectory.file("nanobot_ai-0.5.0-py3-none-any.whl")
 val localizedNanobotWheel = layout.buildDirectory.file("localized-wheel/${nanobotWheel.asFile.name}")
 val packageWebUiLocales = tasks.register<Exec>("packageWebUiLocales") {
     val script = rootProject.file("scripts/package_webui_locales.py")
@@ -78,6 +83,13 @@ chaquopy {
             install("bcrypt==3.2.2")
             install("PyNaCl==1.5.0")
             install("invoke==3.0.3")
+            // Make these NanoBot channels available without installing packages in the app.
+            install("discord.py==2.7.1")
+            install("slack-sdk==3.49.0")
+            install("slackify-markdown==0.2.4")
+            install("python-telegram-bot[socks,webhooks]==22.8")
+            install("python-socks[asyncio]==2.8.2")
+            install("tornado==6.5.2")
             install(localizedNanobotWheel.get().asFile.absolutePath)
             install("./alamp_memory-0.1.0-py3-none-any.whl")
         }

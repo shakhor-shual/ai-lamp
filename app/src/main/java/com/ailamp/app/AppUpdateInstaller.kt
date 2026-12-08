@@ -71,17 +71,21 @@ internal object AppUpdateInstaller {
 
     @Suppress("DEPRECATION")
     private fun verify(context: Context, apk: File, expectedVersion: String) {
-        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES
-        else PackageManager.GET_SIGNATURES
+        // Some Android versions only collect archive certificates when GET_SIGNATURES is set.
+        val flags = PackageManager.GET_SIGNATURES or
+            (if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else 0)
         val pm = context.packageManager
         val candidate = pm.getPackageArchiveInfo(apk.absolutePath, flags) ?: throw IncompatibleApk()
         val installed = pm.getPackageInfo(context.packageName, flags)
+
         fun signers(info: PackageInfo) =
-            (if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else info.signatures)
-                ?.toSet().orEmpty()
+            (if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else null)
+                ?.toSet() ?: info.signatures?.toSet().orEmpty()
+
+        val candidateSigners = signers(candidate)
         if (candidate.packageName != context.packageName || candidate.versionName != expectedVersion ||
-            candidate.versionCode <= installed.versionCode || signers(candidate).isEmpty() ||
-            signers(candidate) != signers(installed)
+            candidate.versionCode <= installed.versionCode || candidateSigners.isEmpty() ||
+            candidateSigners != signers(installed)
         ) throw IncompatibleApk()
     }
 

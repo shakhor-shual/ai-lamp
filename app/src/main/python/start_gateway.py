@@ -1,4 +1,4 @@
-"""Запуск шлюза nanobot 0.4.2 на Android."""
+"""Запуск шлюза nanobot 0.5.0 на Android."""
 
 import asyncio
 import sys
@@ -509,7 +509,7 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
             gateway_runtime.GatewayRuntime = AndroidGatewayRuntime
             try:
                 gateway_runtime._run_gateway(
-                    config_obj, port=health_port, gateway_instance=instance,
+                    config_obj, port=health_port, webui_port=web_port, gateway_instance=instance,
                     unconfigured_provider_error=(
                         "Connect a model in AI-Lamp." if not config_obj.agents.defaults.model.strip()
                         and not config_obj.agents.defaults.model_preset else None

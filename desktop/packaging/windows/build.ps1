@@ -46,7 +46,7 @@ foreach ($filename in 'alamp_config_template.json', 'sessions_template.sqlite3')
     Copy-Item "..\..\..\app\src\main\assets\$filename" "$stage\app\src\main\assets"
 }
 
-$wheel = 'nanobot_ai-0.4.2-py3-none-any.whl'
+$wheel = 'nanobot_ai-0.5.0-py3-none-any.whl'
 $dependencyDir = Join-Path $PSScriptRoot '.build'
 $null = New-Item -ItemType Directory -Path $dependencyDir -Force
 $localizedWheel = Join-Path $dependencyDir $wheel

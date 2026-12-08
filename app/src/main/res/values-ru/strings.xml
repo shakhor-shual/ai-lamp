@@ -161,7 +161,7 @@
     <string name="archive_replace">4 из 4 · Замена данных и перезапуск шлюза…</string>
     <string name="archive_import_confirm">Архив полностью заменит текущую историю, настройки, промпты и память агента. Продолжить?</string>
     <string name="archive_replace_button">Заменить данные</string>
-    <string name="voice_open_chat">Открой новый или существующий диалог Nanobot</string>
+    <string name="voice_open_chat">Чат не выбран. Чтобы включить голосовой режим, начните новый чат или откройте один из предыдущих.</string>
     <string name="archive_reading">1 из 4 · Чтение архива…</string>
     <string name="archive_unpack">2 из 4 · Распаковка и проверка ZIP…</string>
     <string name="archive_imported">Данные агента импортированы</string>
@@ -449,7 +449,7 @@
     <string name="remote_mail_enter_manually">Введите адрес почты вручную.</string>
     <string name="remote_mail_setup_guide">Открыть инструкцию сервиса</string>
     <string name="remote_mail_browser_unavailable">На телефоне нет доступного браузера.</string>
-    <string name="remote_mail_gmail_help">Нужен отдельный пароль приложения. Обычный пароль аккаунта Google сюда вводить не нужно. Создайте пароль приложения в настройках аккаунта Google через браузер. Для этого нужна двухэтапная проверка.</string>
+    <string name="remote_mail_gmail_help">Нужен отдельный пароль приложения. Обычный пароль аккаунта Google сюда вводить не нужно. Создайте пароль приложения в настройках аккаунта Google через браузер.</string>
     <string name="remote_mail_yandex_help">В веб-настройках Яндекс Почты разрешите доступ почтовым программам по IMAP, затем создайте пароль приложения для Почты в Яндекс ID.</string>
     <string name="remote_mail_mailru_help">В веб-настройках Mail.ru проверьте, что разрешён доступ по IMAP и SMTP, и создайте пароль для внешнего приложения.</string>
     <string name="remote_mail_icloud_help">Создайте пароль приложения в настройках аккаунта Apple через браузер.</string>
@@ -576,4 +576,5 @@
     <string name="intro_nanobot_help">Что такое NanoBot?</string>
     <string name="intro_nanobot_query">Я установил на свой телефон приложение AI-Lamp, это NanoBot, портированный под Android. Но я мало знаком с агентскими системами. Сначала изучи страницы проектов NanoBot (%1$s) и AI-Lamp для Android (%2$s). Затем простыми словами объясни, что такое NanoBot, что я могу с ним делать и как начать пользоваться им в AI-Lamp. Приведи несколько практических примеров.</string>
     <string name="archive_lan_screen_title">Миграция агента</string>
+    <string name="model_setup_continue_without_model">Пропустить настройку модели</string>
 </resources>

@@ -20,7 +20,7 @@ Consignez ici les préférences du projet, les habitudes de travail et les instr
 Le cron Heartbeat protégé vérifie périodiquement `HEARTBEAT.md`. `nanobot gateway` l’enregistre lorsque `gateway.heartbeat.enabled` est activé. Créez une tâche distincte uniquement si l’utilisateur a désactivé la tâche intégrée et demande un horaire personnalisé.
 
 - Utilisez `apply_patch` pour les modifications courantes de la liste, en particulier pour plusieurs lignes.
-- Utilisez `edit_file` uniquement pour remplacer de courts passages repris exactement du fichier `HEARTBEAT.md` actuel.
+- Utilisez `apply_patch` uniquement pour remplacer de courts passages repris exactement du fichier `HEARTBEAT.md` actuel.
 - Utilisez `write_file` pour créer le fichier ou le réécrire entièrement.
 
 Utilisez `HEARTBEAT.md` pour des contrôles en arrière-plan à horaires souples, avec notification uniquement si une action est nécessaire. Heartbeat ne garantit ni heure ni intervalle. « Surveille les tickets ouverts et préviens-moi si je dois agir » convient à Heartbeat. Pour « envoie-moi un rapport chaque jour à 8 h », utilisez `cron`.

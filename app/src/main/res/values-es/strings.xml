@@ -159,7 +159,7 @@
     <string name="archive_replace">4 de 4 · Sustituyendo datos y reiniciando la puerta de enlace…</string>
     <string name="archive_import_confirm">El archivo sustituirá el historial, los ajustes, las instrucciones y la memoria actuales. ¿Continuar?</string>
     <string name="archive_replace_button">Substitución de datos</string>
-    <string name="voice_open_chat">Abre una nueva o existente Nanobot chat</string>
+    <string name="voice_open_chat">No hay ningún chat seleccionado. Inicia un chat nuevo o abre uno anterior para usar el modo de voz.</string>
     <string name="archive_reading">1 de 4 · Leyendo el archivo…</string>
     <string name="archive_unpack">2 de 4 · Extracción y verificación de ZIP...</string>
     <string name="archive_imported">Los datos de los agentes importados</string>
@@ -359,4 +359,5 @@
     <string name="archive_lan_title">Migrar el agente entre dispositivos</string>
     <string name="archive_lan_screen_title">Migración del agente</string>
     <string name="archive_lan_devices">Dispositivos disponibles para la migración</string>
+    <string name="model_setup_continue_without_model">Omitir la configuración del modelo</string>
 </resources>

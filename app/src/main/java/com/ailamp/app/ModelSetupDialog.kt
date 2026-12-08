@@ -40,7 +40,8 @@ internal suspend fun MainActivity.showModelSetup(
     firstRun: Boolean,
     embedding: Boolean,
     onSaved: () -> Unit,
-    onSkip: () -> Unit,
+    onBack: () -> Unit,
+    onContinueWithoutModel: (() -> Unit)? = null,
 ) {
     val (template, module, options) = withContext(Dispatchers.IO) {
         val template = if (embedding) "" else assets.open("config_template.json").bufferedReader().use { it.readText() }
@@ -139,13 +140,18 @@ internal suspend fun MainActivity.showModelSetup(
         .setView(ScrollView(this).apply { addView(form) })
         .setPositiveButton(R.string.model_setup_save, null)
         .setNegativeButton(if (firstRun) R.string.intro_back else R.string.cancel) { _, _ ->
-            onSkip()
+            onBack()
         }
         .setCancelable(!firstRun)
+        .apply {
+            if (onContinueWithoutModel != null) {
+                setNeutralButton(R.string.model_setup_continue_without_model) { _, _ -> onContinueWithoutModel() }
+            }
+        }
         .create()
 
     var job: Job? = null
-    dialog.setOnCancelListener { onSkip() }
+    dialog.setOnCancelListener { onBack() }
     dialog.setOnDismissListener {
         job?.cancel()
         key.text.clear()
@@ -153,7 +159,8 @@ internal suspend fun MainActivity.showModelSetup(
     dialog.show()
     val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
     val dismiss = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-    val controls = listOf(providers, address, reuseKey, key, paste, importKey, catalog, model, save, dismiss, saveUnverified)
+    val controls = listOfNotNull(providers, address, reuseKey, key, paste, importKey, catalog, model,
+        save, dismiss, dialog.getButton(AlertDialog.BUTTON_NEUTRAL), saveUnverified)
     importKey.setOnClickListener {
         val providerPosition = providers.selectedItemPosition
         pickModelKey { uri ->

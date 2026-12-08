@@ -161,7 +161,7 @@
     <string name="archive_replace">4 z 4 · Zastępowanie danych i ponowne uruchamianie bramy…</string>
     <string name="archive_import_confirm">Archiwum zastąpi bieżącą historię, ustawienia, prompty i pamięć agenta. Kontynuować?</string>
     <string name="archive_replace_button">Zastąp dane</string>
-    <string name="voice_open_chat">Otwórz nowy lub istniejący czat Nanobota</string>
+    <string name="voice_open_chat">Nie wybrano czatu. Aby włączyć tryb głosowy, rozpocznij nowy czat lub otwórz wcześniejszy.</string>
     <string name="archive_reading">1 z 4 · Odczytywanie archiwum…</string>
     <string name="archive_unpack">2 z 4 · Rozpakowywanie i sprawdzanie ZIP…</string>
     <string name="archive_imported">Zaimportowano dane agenta</string>
@@ -364,4 +364,5 @@
     <string name="archive_lan_title">Migracja agenta między urządzeniami</string>
     <string name="archive_lan_screen_title">Migracja agenta</string>
     <string name="archive_lan_devices">Urządzenia dostępne do migracji</string>
+    <string name="model_setup_continue_without_model">Pomiń konfigurację modelu</string>
 </resources>

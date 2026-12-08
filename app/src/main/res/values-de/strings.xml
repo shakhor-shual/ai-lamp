@@ -159,7 +159,7 @@
     <string name="archive_replace">4 von 4 · Daten werden ersetzt und Gateway neu gestartet…</string>
     <string name="archive_import_confirm">Das Archiv ersetzt Verlauf, Einstellungen, Prompts und Gedächtnis. Fortfahren?</string>
     <string name="archive_replace_button">Daten ersetzen</string>
-    <string name="voice_open_chat">Öffnen Sie einen neuen oder bestehenden Nanobot-Chat</string>
+    <string name="voice_open_chat">Kein Chat ausgewählt. Starte einen neuen Chat oder öffne einen früheren, um den Sprachmodus zu nutzen.</string>
     <string name="archive_reading">1 von 4 · Archiv wird gelesen…</string>
     <string name="archive_unpack">2 von 4 · Extraktion und Überprüfung ZIP...</string>
     <string name="archive_imported">Agentdaten eingeführt</string>
@@ -359,4 +359,5 @@
     <string name="archive_lan_title">Agent zwischen Geräten migrieren</string>
     <string name="archive_lan_screen_title">Agentenmigration</string>
     <string name="archive_lan_devices">Für die Migration verfügbare Geräte</string>
+    <string name="model_setup_continue_without_model">Modelleinrichtung überspringen</string>
 </resources>

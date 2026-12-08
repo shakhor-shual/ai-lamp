@@ -159,7 +159,7 @@
     <string name="archive_replace">4 sur 4 · Remplacement des données et redémarrage de la passerelle…</string>
     <string name="archive_import_confirm">L’archive remplacera l’historique, les paramètres, les instructions et la mémoire actuels. Continuer ?</string>
     <string name="archive_replace_button">Remplacer les données</string>
-    <string name="voice_open_chat">Ouvrir un nouveau ou existant Nanobot chat</string>
+    <string name="voice_open_chat">Aucune conversation sélectionnée. Pour utiliser le mode vocal, démarrez une conversation ou ouvrez-en une précédente.</string>
     <string name="archive_reading">1 sur 4 · Lecture de l’archive…</string>
     <string name="archive_unpack">2 sur 4 · Extraction et vérification de ZIP...</string>
     <string name="archive_imported">Les données d’agent importées</string>
@@ -359,4 +359,5 @@
     <string name="archive_lan_title">Migrer l’agent entre appareils</string>
     <string name="archive_lan_screen_title">Migration de l’agent</string>
     <string name="archive_lan_devices">Appareils disponibles pour la migration</string>
+    <string name="model_setup_continue_without_model">Ignorer la configuration du modèle</string>
 </resources>

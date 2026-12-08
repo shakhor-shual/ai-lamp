@@ -180,6 +180,20 @@ def _binding(kind, settings):
     return tuple(settings.get(field, "") for field in fields[kind])
 
 
+def _same_connection(kind, previous, settings):
+    if _binding(kind, previous) == _binding(kind, settings):
+        return True
+    if kind != "mail" or previous.get("smtp_host"):
+        return False
+
+    # A legacy incoming-only preset now gains its built-in SMTP endpoint.
+    from mail_connection import PRESETS
+
+    preset = settings["preset"]
+    return preset in PRESETS and all(previous.get(field) == settings[field]
+                                    for field in ("preset", "username", "imap_host", "imap_port"))
+
+
 def _secret_map(db, profile_id):
     return dict(db.execute(
         "SELECT slot, credential_id FROM remote_profile_credentials WHERE profile_id=?", (profile_id,)
@@ -271,7 +285,7 @@ def _test_mail(db, owner, vault, submitted, codec):
     if not secrets["password"] and submitted.get("id"):
         previous = next((row for row in _list(db) if row["id"] == submitted["id"]), None)
         if (previous and previous["kind"] == "mail"
-                and _binding("mail", previous["settings"]) == _binding("mail", settings)):
+                and _same_connection("mail", previous["settings"], settings)):
             try:
                 if validate_store(vault) != owner:
                     raise ValueError("Invalid credential store owner")
@@ -388,8 +402,8 @@ def manage(data_dir, operation, payload, codec):
                 return json.dumps({"status": "ok"})
             kind = submitted["kind"]
             settings = _settings(kind, submitted)
-            same = previous is not None and previous["kind"] == kind and (
-                _binding(kind, previous["settings"]) == _binding(kind, settings)
+            same = previous is not None and previous["kind"] == kind and _same_connection(
+                kind, previous["settings"], settings,
             )
             previous_secrets = _secret_map(db, profile_id) if same else {}
             secrets = {slot: submitted.get("secrets", {}).get(slot, "") for slot in _SLOTS[kind][settings["auth"]]}

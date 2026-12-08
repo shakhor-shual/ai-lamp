@@ -609,10 +609,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         val description = field(R.string.remote_description, item.optString("description"))
         val mailPresets = listOf("gmail", "yandex", "mailru", "icloud", "custom")
         val mailPreset = Spinner(this)
-        val smtpEnabled = CheckBox(this).apply {
-            setText(R.string.remote_mail_smtp)
-            isChecked = settings.optString("smtp_host").isNotEmpty()
-        }
         val smtpSecurity = Spinner(this)
         val mailPasswordHelp = TextView(this)
         val mailSetupGuide = Button(this).apply { setText(R.string.remote_mail_setup_guide) }
@@ -625,7 +621,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         )
         val mailRead = CheckBox(this).apply {
             setText(R.string.remote_mail_read)
-            isChecked = item.optBoolean("mail_read")
+            isChecked = profileId.isBlank() || item.optBoolean("mail_read")
         }
         val mailActionModes = listOf("none", "confirm", "allow")
         fun mailAction(label: Int, key: String): Spinner {
@@ -667,7 +663,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             })
             setting("imap_host", R.string.remote_mail_imap_host)
             setting("imap_port", R.string.remote_mail_imap_port, "993", numeric = true)
-            form.addView(smtpEnabled)
             setting("smtp_host", R.string.remote_mail_smtp_host)
             setting("smtp_port", R.string.remote_mail_smtp_port, "465", numeric = true)
             smtpSecurity.contentDescription = getString(R.string.remote_mail_smtp_security)
@@ -675,19 +670,18 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 listOf("TLS", "STARTTLS"))
             form.addView(smtpSecurity)
             smtpSecurity.setSelection(if (settings.optString("smtp_security") == "starttls") 1 else 0)
+            form.addView(mailPasswordHelp)
+            form.addView(mailSetupGuide)
+            secret("password", R.string.remote_mail_password, showLabel = R.string.remote_show_password)
             form.addView(mailRead)
             mailDelete = mailAction(R.string.remote_mail_delete, "mail_delete")
-            val send = mailAction(R.string.remote_mail_send, "mail_send")
-            mailSend = send
-            form.addView(TextView(this).apply { setText(R.string.remote_mail_action_note) })
+            mailSend = mailAction(R.string.remote_mail_send, "mail_send")
             fun updateMailFields() {
                 val custom = mailPreset.selectedItemPosition == mailPresets.lastIndex
-                for (key in listOf("imap_host", "imap_port")) open.getValue(key).isVisible = custom
-                for (key in listOf("smtp_host", "smtp_port")) {
-                    open.getValue(key).isVisible = custom && smtpEnabled.isChecked
+                for (key in listOf("imap_host", "imap_port", "smtp_host", "smtp_port")) {
+                    open.getValue(key).isVisible = custom
                 }
-                smtpSecurity.isVisible = custom && smtpEnabled.isChecked
-                send.isEnabled = smtpEnabled.isChecked
+                smtpSecurity.isVisible = custom
                 val (hint, url) = mailGuides[mailPreset.selectedItemPosition.coerceAtLeast(0)]
                 mailPasswordHelp.setText(hint)
                 mailSetupGuide.isVisible = url != null
@@ -703,7 +697,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) =
                     updateMailFields()
             }
-            smtpEnabled.setOnCheckedChangeListener { _, _ -> updateMailFields() }
             updateMailFields()
         } else if (kind == "http") {
             setting("url", R.string.remote_url)
@@ -750,13 +743,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 setting("header", R.string.remote_header)
                 secret("api_token", R.string.remote_token, showLabel = R.string.remote_show_token)
             }
-            "mail" -> {
-                form.addView(mailPasswordHelp)
-                form.addView(mailSetupGuide)
-                secret("password",
-                    if (mailPreset.selectedItemPosition == mailPresets.lastIndex) R.string.remote_password
-                    else R.string.remote_mail_password, showLabel = R.string.remote_show_password)
-            }
+            "mail" -> Unit
             else -> secret("password", R.string.remote_password, showLabel = R.string.remote_show_password)
         }
         if (kind == "smb") {
@@ -898,6 +885,9 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 val result = call("load_form_secrets", JSONObject().put("id", profileId).put("kind", kind))
                 val saved = result.optJSONObject("secrets") ?: return@launch
                 if (!dialog.isShowing) return@launch
+                if (kind == "mail" &&
+                    (open.getValue("username").text.toString().trim() != settings.optString("username") ||
+                        mailPresets[mailPreset.selectedItemPosition] != settings.optString("preset"))) return@launch
                 for (key in secretToggles.keys) {
                     val field = secrets.getValue(key)
                     val value = saved.optString(key)
@@ -919,7 +909,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             }
             if (kind == "mail") {
                 publicSettings.put("preset", mailPresets[mailPreset.selectedItemPosition])
-                publicSettings.put("smtp_enabled", smtpEnabled.isChecked)
+                publicSettings.put("smtp_enabled", true)
                 publicSettings.put("smtp_security", if (smtpSecurity.selectedItemPosition == 1) "starttls" else "tls")
             }
             publicSettings.put("auth", authOptions.keys.elementAt(auth.selectedItemPosition.coerceAtLeast(0)))
@@ -944,8 +934,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 .put("settings", publicSettings).put("secrets", privateSettings)
                 .put("mail_read", kind == "mail" && mailRead.isChecked)
                 .put("mail_delete", mailDelete?.let { mailActionModes.getOrElse(it.selectedItemPosition) { "none" } } ?: "none")
-                .put("mail_send", mailSend?.takeIf { smtpEnabled.isChecked }
-                    ?.let { mailActionModes.getOrElse(it.selectedItemPosition) { "none" } } ?: "none")
+                .put("mail_send", mailSend?.let { mailActionModes.getOrElse(it.selectedItemPosition) { "none" } } ?: "none")
                 .put("smb_read", kind == "smb" && smbRead.isChecked)
                 .put("smb_write", kind == "smb" && smbWrite.isChecked)
                 .put("access_mode", if (kind == "ssh") accessModes[sshAccess.selectedItemPosition] else "none")

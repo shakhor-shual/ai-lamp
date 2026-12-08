@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-wheel=nanobot_ai-0.4.2-py3-none-any.whl
+wheel=nanobot_ai-0.5.0-py3-none-any.whl
 mkdir -p .build
 python3 ../scripts/package_webui_locales.py "../app/$wheel" ".build/$wheel"
 uv venv --allow-existing --python 3.12 .venv

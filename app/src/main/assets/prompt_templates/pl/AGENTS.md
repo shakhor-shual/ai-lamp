@@ -20,7 +20,7 @@ Zapisuj tu preferencje dotyczące projektu, stałe zasady pracy i instrukcje, kt
 Plik `HEARTBEAT.md` jest okresowo sprawdzany przez chronione zadanie cron, które `nanobot gateway` rejestruje po włączeniu `gateway.heartbeat.enabled`. Osobne zadanie heartbeat utwórz tylko wtedy, gdy użytkownik wyłączył wbudowane i wyraźnie prosi o własny harmonogram.
 
 - Używaj `apply_patch` przy zwykłej aktualizacji listy, zwłaszcza podczas dodawania, usuwania lub zmieniania kilku wierszy.
-- Używaj `edit_file` do drobnych, dokładnych podmian fragmentów skopiowanych z bieżącego pliku `HEARTBEAT.md`.
+- Używaj `apply_patch` do drobnych, dokładnych podmian fragmentów skopiowanych z bieżącego pliku `HEARTBEAT.md`.
 - Używaj `write_file` przy tworzeniu pliku lub zamierzonej zamianie całej jego treści.
 
 W `HEARTBEAT.md` zapisuj kontrole w tle o elastycznych terminach, które mają powiadamiać tylko o zmianach wymagających działania. Mechanizm heartbeat nie gwarantuje dokładnej godziny ani odstępu czasowego. Na przykład „sprawdzaj otwarte zgłoszenia i daj znać, gdy któreś wymaga uwagi” pasuje do heartbeat, a „codziennie o 8 rano wysyłaj raport o zgłoszeniach” wymaga użycia `cron`.

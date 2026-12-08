@@ -159,7 +159,7 @@
     <string name="archive_replace">4 από 4 · Αντικατάσταση δεδομένων και επανεκκίνηση πύλης…</string>
     <string name="archive_import_confirm">Το αρχείο θα αντικαταστήσει το ιστορικό, τις ρυθμίσεις, τις οδηγίες και τη μνήμη. Να συνεχιστεί η εισαγωγή;</string>
     <string name="archive_replace_button">Αντικατάσταση δεδομένων</string>
-    <string name="voice_open_chat">Ανοίξτε ένα νέο ή υπάρχον Nanobot chat</string>
+    <string name="voice_open_chat">Δεν έχει επιλεγεί συνομιλία. Ξεκινήστε μια νέα ή ανοίξτε μια προηγούμενη για να χρησιμοποιήσετε τη φωνητική λειτουργία.</string>
     <string name="archive_reading">1 από 4 · Ανάγνωση αρχείου…</string>
     <string name="archive_unpack">2 από 4 · Εξαγωγή και έλεγχος ZIP...</string>
     <string name="archive_imported">Εισαγωγή δεδομένων</string>
@@ -359,4 +359,5 @@
     <string name="archive_lan_title">Μεταφορά πράκτορα μεταξύ συσκευών</string>
     <string name="archive_lan_screen_title">Μεταφορά πράκτορα</string>
     <string name="archive_lan_devices">Συσκευές διαθέσιμες για μεταφορά</string>
+    <string name="model_setup_continue_without_model">Παράλειψη ρύθμισης μοντέλου</string>
 </resources>

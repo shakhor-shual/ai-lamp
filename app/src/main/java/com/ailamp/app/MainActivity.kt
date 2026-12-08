@@ -328,6 +328,21 @@ class MainActivity : AppCompatActivity() {
     private var lastChatId: String? = null
     private val gatewayPorts get() = (application as AiLampApplication).gatewayPorts
     private val webUiUrl get() = "${gatewayPorts.webOrigin}/webui/"
+    private val webUiBuild by lazy {
+        @Suppress("DEPRECATION")
+        packageManager.getPackageInfo(packageName, 0).lastUpdateTime.toString()
+    }
+
+    private fun freshWebUiPage(page: String): String {
+        val uri = Uri.parse(page)
+        if (uri.getQueryParameter("alamp_build") == webUiBuild) return page
+        val builder = uri.buildUpon().clearQuery()
+        for (key in uri.queryParameterNames - "alamp_build") {
+            for (value in uri.getQueryParameters(key)) builder.appendQueryParameter(key, value)
+        }
+        return builder.appendQueryParameter("alamp_build", webUiBuild).build().toString()
+    }
+
 
     private var gatewayCheckJob: Job? = null
     private var exportProgressJob: Job? = null
@@ -615,13 +630,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun openVoiceChat() {
         if (voiceChat.isOpen) return
-        val url = webView.url ?: return
+        val url = webView.url.orEmpty()
         val uri = Uri.parse(url)
         val route = uri.encodedFragment.orEmpty()
         val isNewChat = route in setOf("", "/", "/new")
         val chatId = if (route.startsWith("/chat/")) extractChatId(url) else null
         if (!isNanobotPage(url) || (chatId == null && !isNewChat)) {
-            Toast.makeText(this, getString(R.string.voice_open_chat), Toast.LENGTH_SHORT).show()
+            AlertDialog.Builder(this)
+                .setTitle(R.string.voice_chat_title)
+                .setMessage(R.string.voice_open_chat)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
             return
         }
         if (shellSettings.visibility == View.VISIBLE) showShellSettings(false)
@@ -893,14 +912,14 @@ class MainActivity : AppCompatActivity() {
                     } else {
                         showConnectedModels { next -> openModelSetup(embedding = next) }
                     }
-                }, onSkip = {
+                }, onBack = {
                     if (firstRun) {
                         firstRunPreferences.edit().remove(PROFILE_SETUP_PENDING).apply()
                         openFirstRunIntro(returning = true)
                     } else {
                         showConnectedModels { next -> openModelSetup(embedding = next) }
                     }
-                })
+                }, onContinueWithoutModel = if (firstRun) ::continueWithoutModel else null)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -916,6 +935,13 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun continueWithoutModel() {
+        firstRunPreferences.edit().remove(PROFILE_SETUP_PENDING).apply()
+        setShellMenuEnabled(true)
+        startNanobotGateway()
+        waitForGateway()
     }
 
     private fun restartGatewayAndOpenChat() {
@@ -1380,7 +1406,7 @@ class MainActivity : AppCompatActivity() {
                         }
                         val pending = CompletableDeferred<Boolean>()
                         pageCommit = pending
-                        webView.loadUrl(page)
+                        webView.loadUrl(freshWebUiPage(page))
                         committed = pending.await()
                     }
                     if (!committed) delay(2_000)

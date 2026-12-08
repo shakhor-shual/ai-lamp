@@ -20,7 +20,7 @@ Halten Sie hier Projektpräferenzen, wiederkehrende Arbeitsabläufe und Anweisun
 Die geschützte Heartbeat-Aufgabe prüft `HEARTBEAT.md` regelmäßig. `nanobot gateway` registriert sie, wenn `gateway.heartbeat.enabled` aktiv ist. Legen Sie eine eigene Aufgabe nur an, wenn der Nutzer die integrierte Aufgabe deaktiviert und ausdrücklich einen eigenen Zeitplan wünscht.
 
 - Verwenden Sie `apply_patch` für übliche Änderungen an der Aufgabenliste, insbesondere für mehrere Zeilen.
-- Verwenden Sie `edit_file` nur für kleine, exakte Ersetzungen von Text aus der aktuellen Datei `HEARTBEAT.md`.
+- Verwenden Sie `apply_patch` nur für kleine, exakte Ersetzungen von Text aus der aktuellen Datei `HEARTBEAT.md`.
 - Verwenden Sie `write_file` zum erstmaligen Anlegen oder vollständigen Neuschreiben der Datei.
 
 Verwenden Sie `HEARTBEAT.md` für flexible Hintergrundprüfungen, die nur bei Handlungsbedarf melden. Heartbeat garantiert keinen Zeitpunkt und kein Intervall. „Beobachte offene Tickets und melde Handlungsbedarf“ passt zu Heartbeat, „Sende täglich um 8 Uhr einen Bericht“ zu `cron`.

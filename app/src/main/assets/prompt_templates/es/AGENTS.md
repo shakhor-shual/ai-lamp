@@ -20,7 +20,7 @@ Anota aquí las preferencias del proyecto, las convenciones de trabajo y las ins
 La tarea protegida de Heartbeat revisa `HEARTBEAT.md` periódicamente. `nanobot gateway` la registra cuando `gateway.heartbeat.enabled` está activo. Crea una tarea propia solo si el usuario ha desactivado la integrada y pide un horario personalizado.
 
 - Usa `apply_patch` para actualizar la lista de tareas, sobre todo si cambian varias líneas.
-- Usa `edit_file` solo para reemplazos pequeños y exactos, copiando el texto del archivo `HEARTBEAT.md` actual.
+- Usa `apply_patch` solo para reemplazos pequeños y exactos, copiando el texto del archivo `HEARTBEAT.md` actual.
 - Usa `write_file` para crear el archivo o reescribirlo por completo.
 
 Usa `HEARTBEAT.md` para comprobaciones de fondo con horario flexible que solo avisen cuando haya algo que atender. Heartbeat no garantiza una hora ni un intervalo. «Vigila las incidencias abiertas y avísame si alguna requiere atención» encaja en Heartbeat. Para «envíame un informe cada día a las 8», usa `cron`.

@@ -74,6 +74,20 @@ def digest(contents):
     return hashlib.sha256(contents).hexdigest()
 
 
+def update_email_preset_fields(entries):
+    """Apply the selected Email preset to hosts and ports already filled in."""
+    original = 'Object.entries(ce.values).filter(([X])=>!(ve[X]??"").trim())'
+    for name in entries:
+        if name.startswith(DIST) and "/SettingsView-" in name and name.endswith(".js"):
+            source = entries[name].decode()
+            if source.count(original) != 1:
+                continue
+            updated = source.replace(original, 'Object.entries(ce.values).filter(([X])=>n.name==="email"||!(ve[X]??"").trim())', 1)
+            entries[name] = updated.encode()
+            return entries[name]
+    raise ValueError("NanoBot 0.5.0 Email preset handler not found uniquely")
+
+
 def localize(entries, catalogs):
     manifest_path = DIST + "asset-manifest.json"
     manifest = json.loads(entries[manifest_path])
@@ -93,8 +107,22 @@ def localize(entries, catalogs):
     if index.count(marker) != 1:
         raise ValueError("NanoBot boot locale dictionary not found")
     entries[index_path] = index.replace(marker, marker + boot_copy).encode()
-    revision = digest(entries[index_path] + entries[entry])[:12]
+    preset_patch = b""
+    if any(name.startswith("nanobot_ai-0.5.0.dist-info/") for name in entries):
+        preset_patch = update_email_preset_fields(entries)
+    revision = digest(entries[index_path] + entries[entry] + preset_patch)[:12]
     asset_dir = f"assets-ailamp-{revision}"
+
+    worker_path = DIST + "sw.js"
+    worker = entries.get(worker_path)
+    if worker:
+        worker = re.sub(rb'const CACHE_NAME = `\$\{CACHE_PREFIX\}v\d+`;',
+                        f'const CACHE_NAME = `${{CACHE_PREFIX}}ailamp-{revision}`;'.encode(), worker)
+        worker = worker.replace(b"  const networkResponse = fetch(request);",
+                                b'  const networkResponse = fetch(request, { cache: "no-cache" });')
+        entries[worker_path] = worker
+        if worker_path + ".gz" in entries:
+            entries[worker_path + ".gz"] = gzip.compress(worker, mtime=0)
 
     for code, filename in filenames.items():
         path = f"assets/{filename}"

@@ -1,56 +1,56 @@
 {
   "a": {
     "setup": {
-      "docsLabel": "Открытый дискорд",
-      "officialLabel": "Открытый портал дискурса",
+      "docsLabel": "Настройка Discord",
+      "officialLabel": "Портал разработчика Discord",
       "fields": {
         "token": {
-          "label": "Бот Токен",
-          "placeholder": "Дискортный бот токен"
+          "label": "Токен бота",
+          "placeholder": "Токен бота Discord"
         },
         "allowChannels": {
-          "label": "Допустимые каналы",
-          "placeholder": "Идентификаторы каналов, COMMA разделены"
+          "label": "Разрешённые каналы",
+          "placeholder": "ID каналов через запятую"
         },
         "groupPolicy": {
-          "label": "Правила группы",
+          "label": "Приём сообщений в каналах",
           "choices": {
-            "mention": "Мнения только",
+            "mention": "Только при упоминании бота",
             "open": "Все сообщения",
-            "allowlist": "Допустим"
+            "allowlist": "По списку"
           }
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+          "label": "Разрешённые пользователи",
+          "placeholder": "ID пользователей через запятую"
         },
         "useProxy": {
-          "label": "Используйте прокси"
+          "label": "Использовать прокси"
         },
         "intents": {
-          "label": "Gateway намерены"
+          "label": "События шлюза (intents)"
         },
         "readReceiptEmoji": {
-          "label": "Читать Emoji"
+          "label": "Эмодзи при прочтении"
         },
         "workingEmoji": {
-          "label": "Рабочий эмоджи"
+          "label": "Эмодзи во время работы"
         },
         "workingEmojiDelay": {
-          "label": "Эмоджи задержка (секунд)"
+          "label": "Задержка перед показом эмодзи (с)"
         },
         "streaming": {
-          "label": "Streaming",
+          "label": "Потоковая выдача",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "replyToMessage": {
-          "label": "Ответ на сообщение",
+          "label": "Отвечать на исходное сообщение",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         }
       }
@@ -58,12 +58,12 @@
   },
   "b": {
     "setup": {
-      "docsLabel": "Открыть электронную почту",
-      "officialLabel": "Открытый приклад пароль",
-      "presetLabel": "Быстрый заполнение",
+      "docsLabel": "Настройка почты",
+      "officialLabel": "Как создать пароль приложения",
+      "presetLabel": "Быстрая настройка",
       "sections": {
         "receiving": "Получение почты",
-        "sending": "Посылаем почту"
+        "sending": "Отправка почты"
       },
       "presets": {
         "gmail": "Gmail",
@@ -72,150 +72,150 @@
       },
       "fields": {
         "consentGranted": {
-          "label": "Электронный доступ",
+          "label": "Доступ к почте",
           "choices": {
-            "true": "Грантирован",
-            "false": "Не предоставляется"
+            "true": "Разрешён",
+            "false": "Недоступно"
           }
         },
         "imapHost": {
-          "label": "IMAP хостинг",
-          "placeholder": "Имп.gmail.com"
+          "label": "Сервер IMAP",
+          "placeholder": "Адрес сервера IMAP"
         },
         "imapUsername": {
-          "label": "IMAP пользовательское имя",
-          "placeholder": "На сайте bot@example.com"
+          "label": "Логин IMAP",
+          "placeholder": "bot@example.com"
         },
         "imapPassword": {
-          "label": "IMAP пароль",
-          "placeholder": "Приложение Password"
+          "label": "Пароль IMAP",
+          "placeholder": "Пароль приложения"
         },
         "smtpHost": {
-          "label": "SMTP хостинг",
-          "placeholder": "Смтп.gmail.com"
+          "label": "Сервер SMTP",
+          "placeholder": "Адрес сервера SMTP"
         },
         "smtpUsername": {
-          "label": "SMTP пользовательское имя",
-          "placeholder": "На сайте bot@example.com"
+          "label": "Логин SMTP",
+          "placeholder": "bot@example.com"
         },
         "smtpPassword": {
-          "label": "SMTP пароль",
-          "placeholder": "Приложение Password"
+          "label": "Пароль SMTP",
+          "placeholder": "Пароль приложения"
         },
         "imapPort": {
           "label": "Порт IMAP",
           "placeholder": "993"
         },
         "smtpPort": {
-          "label": "СМТП порт",
+          "label": "Порт SMTP",
           "placeholder": "587"
         },
         "fromAddress": {
-          "label": "От адреса",
-          "placeholder": "На сайте bot@example.com"
+          "label": "Адрес отправителя",
+          "placeholder": "bot@example.com"
         },
         "pollIntervalSeconds": {
-          "label": "Проверка интервала (секунд)",
+          "label": "Интервал проверки (с)",
           "placeholder": "30"
         },
         "allowFrom": {
-          "label": "Допустимые посылки",
-          "placeholder": "Адрес электронной почты, отдельная comma"
+          "label": "Разрешённые отправители",
+          "placeholder": "Адреса через запятую"
         },
         "verifyDkim": {
-          "label": "Проверьте DKIM",
+          "label": "Проверять DKIM",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "verifySpf": {
-          "label": "Проверьте SPF",
+          "label": "Проверять SPF",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "imapMailbox": {
-          "label": "IMAP Mailbox"
+          "label": "Папка IMAP"
         },
         "imapUseSsl": {
-          "label": "IMAP SSL",
+          "label": "SSL для IMAP",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "smtpUseTls": {
-          "label": "SMTP TLS",
+          "label": "TLS для SMTP",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "smtpUseSsl": {
-          "label": "СМТП SSL",
+          "label": "SSL для SMTP",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "autoReplyEnabled": {
-          "label": "Автоматический ответ",
+          "label": "Автоответы",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "markSeen": {
-          "label": "Марк как читать",
+          "label": "Помечать как прочитанное",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "postAction": {
           "label": "После обработки",
           "choices": {
-            "delete": "Удаление",
-            "move": "Перемещение"
+            "delete": "Удалить",
+            "move": "Переместить"
           }
         },
         "postActionMoveMailbox": {
-          "label": "Целевой почтовый ящик"
+          "label": "Папка назначения"
         },
         "postActionExpunge": {
-          "label": "Постоянное удаление",
+          "label": "Удалять безвозвратно",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "postActionIgnoreSkipped": {
-          "label": "Заброшенная почта",
+          "label": "Сохранять пропущенные письма",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "maxBodyChars": {
-          "label": "Ограничение длины тела (литературы)"
+          "label": "Лимит текста письма (символы)"
         },
         "subjectPrefix": {
-          "label": "Предмет префикса"
+          "label": "Префикс темы"
         },
         "allowedAttachmentTypes": {
-          "label": "Типы присоединения"
+          "label": "Типы вложений"
         },
         "maxAttachmentSize": {
-          "label": "Ограничение присоединения (bytes)"
+          "label": "Лимит размера вложения (байты)"
         },
         "maxAttachmentsPerEmail": {
-          "label": "Ограничение присоединения"
+          "label": "Лимит вложений на письмо"
         },
         "trustedAuthservIds": {
-          "label": "Доверенные сервисы аутентификации",
-          "placeholder": "mx.google.com, комма отделен"
+          "label": "Доверенные службы аутентификации",
+          "placeholder": "Например, mx.google.com"
         }
       }
     }
@@ -250,8 +250,8 @@
           }
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+          "label": "Разрешённые пользователи",
+          "placeholder": "Идентификаторы пользователей через запятую"
         },
         "topicIsolation": {
           "label": "Тематические сеансы",
@@ -286,7 +286,7 @@
           }
         },
         "streaming": {
-          "label": "Streaming",
+          "label": "Потоковая выдача",
           "choices": {
             "true": "На",
             "false": "Отключить"
@@ -310,47 +310,47 @@
   },
   "d": {
     "setup": {
-      "docsLabel": "Открытый линейный настройки",
-      "officialLabel": "Создание линейного приложения OAuth",
+      "docsLabel": "Настройка Linear",
+      "officialLabel": "Создать приложение OAuth в Linear",
       "fields": {
         "clientId": {
           "label": "ID клиента OAuth",
-          "placeholder": "Линейный клиент OAuth ID"
+          "placeholder": "ID клиента OAuth в Linear"
         },
         "clientSecret": {
-          "label": "ОАУТ КЛИЕНТ ТАКЖ",
+          "label": "Секрет клиента OAuth",
           "placeholder": "••••••"
         },
         "webhookSigningSecret": {
-          "label": "Webhook подписывает секрет",
+          "label": "Секрет подписи вебхука",
           "placeholder": "••••••"
         },
         "publicBaseUrl": {
-          "label": "Общественный HTTPS URL",
+          "label": "Публичный URL (HTTPS)",
           "placeholder": "https://nanobot.example.com"
         },
         "host": {
-          "label": "Слушайте гостя",
+          "label": "Адрес прослушивания",
           "placeholder": "0.0.0.0"
         },
         "port": {
-          "label": "Слушать порт",
+          "label": "Порт прослушивания",
           "placeholder": "3979"
         },
         "webhookPath": {
-          "label": "Webhook Пут",
+          "label": "Путь вебхука",
           "placeholder": "Линейка / Webhook"
         },
         "oauthCallbackPath": {
-          "label": "ОАУТ Callback Path",
+          "label": "Путь обратного вызова OAuth",
           "placeholder": "/Linear/Aoauth / Callback / Официальный сайт"
         },
         "allowFrom": {
-          "label": "Линейный пользователь разрешен",
-          "placeholder": "Линейные пользовательские идентификаторы, комма отделены"
+          "label": "Разрешённые пользователи Linear",
+          "placeholder": "ID пользователей Linear через запятую"
         },
         "showReasoning": {
-          "label": "Показать аргументацию"
+          "label": "Показывать рассуждения"
         }
       }
     },
@@ -439,8 +439,8 @@
           "placeholder": "••••••"
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+          "label": "Разрешённые пользователи",
+          "placeholder": "Идентификаторы пользователей через запятую"
         },
         "allowRemoteMediaRedirects": {
           "label": "СМИ перенаправляют",
@@ -507,7 +507,7 @@
           "label": "Политическая политика (JSON)"
         },
         "allowFrom": {
-          "label": "Допустимые пользователи"
+          "label": "Разрешённые пользователи"
         },
         "e2eeEnabled": {
           "label": "Крайне-до-этапное шифрование",
@@ -550,7 +550,7 @@
           }
         },
         "streaming": {
-          "label": "Streaming",
+          "label": "Потоковая выдача",
           "choices": {
             "true": "На",
             "false": "Отключить"
@@ -564,112 +564,112 @@
   },
   "g": {
     "setup": {
-      "docsLabel": "Открытие Mattermost",
-      "officialLabel": "Открытый Mattermost Bot Guide",
+      "docsLabel": "Открыть инструкцию по настройке Mattermost",
+      "officialLabel": "Открыть руководство Mattermost по созданию бота",
       "fields": {
         "serverUrl": {
-          "label": "Серверы URL",
+          "label": "URL сервера",
           "placeholder": "https://mattermost.example.com"
         },
         "token": {
-          "label": "Бот Токен",
-          "placeholder": "Маттермост бот токен"
+          "label": "Токен бота",
+          "placeholder": "Токен бота Mattermost"
         },
         "teamId": {
-          "label": "Идентификация Team ID",
-          "placeholder": "Опциональный ID команды"
+          "label": "ID команды",
+          "placeholder": "Необязательный ID команды"
         },
         "groupPolicy": {
-          "label": "Правила канала",
+          "label": "Приём сообщений в канале",
           "choices": {
-            "mention": "Мнения только",
+            "mention": "Только при упоминании бота",
             "open": "Все сообщения",
-            "allowlist": "Допустим"
+            "allowlist": "Только из разрешённых каналов"
           }
         },
         "groupPolicyInThread": {
-          "label": "Третье правила",
+          "label": "Приём сообщений в ветках",
           "choices": {
-            "mention": "Мнения только",
-            "open": "Все сообщения (не требуется упоминание)",
-            "allowlist": "Допустим"
+            "mention": "Только при упоминании бота",
+            "open": "Все сообщения",
+            "allowlist": "Только из разрешённых каналов"
           }
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+          "label": "Разрешённые пользователи",
+          "placeholder": "Идентификаторы пользователей через запятую"
         },
         "allowFromMatchMode": {
-          "label": "Пользователь matching",
+          "label": "Как определять пользователя",
           "choices": {
-            "email": "Электронный",
-            "id": "Идентификация пользователя",
+            "email": "Электронная почта",
+            "id": "ID пользователя",
             "username": "Имя пользователя"
           }
         },
         "groupAllowFrom": {
-          "label": "Допустимые каналы"
+          "label": "Разрешённые каналы"
         },
         "replyInThread": {
-          "label": "Thread отвечает",
+          "label": "Отвечать в ветке",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Включено",
+            "false": "Выключено"
           }
         },
         "includeThreadContext": {
-          "label": "Третий контекст",
+          "label": "Учитывать сообщения из ветки",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Включено",
+            "false": "Выключено"
           }
         },
         "threadContextLimit": {
-          "label": "Контекстные границы"
+          "label": "Лимит сообщений из ветки"
         },
         "streaming": {
-          "label": "Streaming",
+          "label": "Потоковая выдача",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Включено",
+            "false": "Выключено"
           }
         },
         "reactEmoji": {
-          "label": "Читать Emoji"
+          "label": "Эмодзи при получении сообщения"
         },
         "doneEmoji": {
-          "label": "Используйте Emoji"
+          "label": "Эмодзи по завершении ответа"
         },
         "sendProgress": {
-          "label": "Посылаем прогресс",
+          "label": "Показывать ход работы",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Включено",
+            "false": "Выключено"
           }
         },
         "sendToolHints": {
-          "label": "Инструмент индикатор",
+          "label": "Показывать вызовы инструментов",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Включено",
+            "false": "Выключено"
           }
         },
         "dm_enabled": {
-          "label": "Умение прямых сообщений",
+          "label": "Разрешить личные сообщения",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Включено",
+            "false": "Выключено"
           }
         },
         "dm_policy": {
-          "label": "Прямой доступ к сообщению",
+          "label": "Доступ к личным сообщениям",
           "choices": {
-            "allowlist": "Допустим",
-            "open": "Открыто"
+            "allowlist": "Только разрешённые пользователи",
+            "open": "Все пользователи"
           }
         },
         "dm_allowFrom": {
-          "label": "Допустимые пользователи DM"
+          "label": "Кто может писать боту лично"
         }
       }
     }
@@ -684,7 +684,7 @@
           "placeholder": "Моцхат Клау Токен"
         },
         "baseUrl": {
-          "label": "Серверы URL",
+          "label": "URL сервера",
           "placeholder": "https://mochat.io"
         },
         "agentUserId": {
@@ -700,8 +700,8 @@
           "placeholder": "Идентификаторы панели, комма отдельно"
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+          "label": "Разрешённые пользователи",
+          "placeholder": "Идентификаторы пользователей через запятую"
         },
         "socketUrl": {
           "label": "Суккеты URL"
@@ -761,115 +761,115 @@
   },
   "i": {
     "setup": {
-      "docsLabel": "Открытые команды",
-      "officialLabel": "Открытый портал разработчиков",
+      "docsLabel": "Настройка Microsoft Teams",
+      "officialLabel": "Портал разработчика Teams",
       "fields": {
         "appId": {
-          "label": "App ID",
-          "placeholder": "Microsoft App ID"
+          "label": "ID приложения",
+          "placeholder": "ID приложения Microsoft"
         },
         "appPassword": {
-          "label": "Клиент тайны",
+          "label": "Секрет клиента",
           "placeholder": "••••••"
         },
         "tenantId": {
-          "label": "Идентификатор",
-          "placeholder": "Идентификация арендодателя"
+          "label": "ID клиента Microsoft Entra",
+          "placeholder": "Необязательный ID клиента"
         },
         "path": {
-          "label": "Callback Пут",
+          "label": "Путь обратного вызова",
           "placeholder": "/ API / Послания"
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "Идентификаторы пользователей команд, отдельная комма"
+          "label": "Разрешённые пользователи Teams",
+          "placeholder": "ID пользователей Teams через запятую"
         },
         "host": {
-          "label": "Слушайте гостя"
+          "label": "Адрес прослушивания"
         },
         "port": {
-          "label": "Слушать порт"
+          "label": "Порт прослушивания"
         },
         "replyInThread": {
-          "label": "Thread отвечает",
+          "label": "Отвечать в ветке",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "mentionOnlyResponse": {
-          "label": "Ответить только упоминание"
+          "label": "Отвечать только при упоминании"
         },
         "validateInboundAuth": {
-          "label": "Проверьте запросы",
+          "label": "Проверять подлинность запросов",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "refTtlDays": {
-          "label": "Референтная продолжительность жизни (день)"
+          "label": "Срок хранения ссылок (дни)"
         },
         "pruneWebChatRefs": {
-          "label": "Чистые веб-чат ссылки",
+          "label": "Удалять ссылки на Web Chat",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "pruneNonPersonalRefs": {
-          "label": "Ясные групповые ссылки",
+          "label": "Удалять ссылки на групповые чаты",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "refTouchIntervalS": {
-          "label": "Расшифровка интервала (секунд)"
+          "label": "Интервал обновления (с)"
         },
         "trustedServiceUrlHosts": {
-          "label": "Доверенные хозяева"
+          "label": "Доверенные хосты сервиса"
         }
       }
     }
   },
   "j": {
     "setup": {
-      "docsLabel": "Открытие NapCat",
-      "officialLabel": "Открытые ноутбуки",
+      "docsLabel": "Настройка NapCat",
+      "officialLabel": "Документация NapCat",
       "fields": {
         "wsUrl": {
-          "label": "WebSocket URL",
+          "label": "URL WebSocket",
           "placeholder": "Ус://127.0.0.1:3001"
         },
         "accessToken": {
-          "label": "Доступный токен",
-          "placeholder": "Опциональный токен"
+          "label": "Токен доступа",
+          "placeholder": "Необязательный токен"
         },
         "groupPolicy": {
-          "label": "Правила группы",
+          "label": "Приём сообщений в группах",
           "choices": {
-            "mention": "Мнения только",
+            "mention": "Только при упоминании бота",
             "open": "Все сообщения",
-            "allowlist": "Допустим"
+            "allowlist": "По списку"
           }
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "QQ IDs, отдельная комма"
+          "label": "Разрешённые пользователи QQ",
+          "placeholder": "ID пользователей QQ через запятую"
         },
         "groupPolicyOverrides": {
-          "label": "Ограничения группы (JSON)"
+          "label": "Исключения для групп (JSON)"
         },
         "welcomeNewMembers": {
-          "label": "Добро пожаловать в новых членов",
+          "label": "Приветствовать новых участников",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "maxImageBytes": {
-          "label": "Ограничение размеров изображения (bytes)"
+          "label": "Лимит размера изображения (байты)"
         }
       }
     }
@@ -892,7 +892,7 @@
           "placeholder": "••••••"
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
+          "label": "Разрешённые пользователи",
           "placeholder": "Открытые ИД, отдельная COMMA"
         },
         "msgFormat": {
@@ -945,68 +945,68 @@
   },
   "l": {
     "setup": {
-      "docsLabel": "Открытый сигнал",
-      "officialLabel": "Открытый сигнал-кли",
+      "docsLabel": "Настройка Signal",
+      "officialLabel": "Руководство по signal-cli",
       "fields": {
         "phoneNumber": {
-          "label": "Телефонный номер",
+          "label": "Номер телефона",
           "placeholder": "+1234567890"
         },
         "daemonHost": {
-          "label": "Дамон Гость",
+          "label": "Адрес сервиса signal-cli",
           "placeholder": "Местный хост"
         },
         "daemonPort": {
-          "label": "Порт Daemon",
+          "label": "Порт сервиса signal-cli",
           "placeholder": "8080"
         },
         "dm_allowFrom": {
-          "label": "Допустимые пользователи DM",
-          "placeholder": "Телефонные номера или UUID"
+          "label": "Кто может писать боту лично",
+          "placeholder": "Номера телефонов или UUID"
         },
         "group_allowFrom": {
-          "label": "Допустимые группы",
-          "placeholder": "Групповые ID"
+          "label": "Разрешённые группы",
+          "placeholder": "ID групп"
         },
         "groupMessageBufferSize": {
-          "label": "Контекстные сообщения"
+          "label": "Сообщений в контексте группы"
         },
         "attachmentsDir": {
-          "label": "Директор присоединения"
+          "label": "Папка вложений"
         },
         "dm_enabled": {
-          "label": "Умение прямых сообщений",
+          "label": "Разрешить личные сообщения",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "dm_policy": {
-          "label": "Прямой доступ к сообщению",
+          "label": "Доступ к личным сообщениям",
           "choices": {
-            "allowlist": "Допустим",
-            "open": "Открыто"
+            "allowlist": "По списку",
+            "open": "Для всех"
           }
         },
         "group_enabled": {
-          "label": "Умение групп",
+          "label": "Разрешить группы",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "group_policy": {
-          "label": "Групповый доступ",
+          "label": "Доступ в группах",
           "choices": {
-            "allowlist": "Допустим",
-            "open": "Открыто"
+            "allowlist": "По списку",
+            "open": "Для всех"
           }
         },
         "group_requireMention": {
-          "label": "Требуется групповое упоминание",
+          "label": "Требовать упоминание бота",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         }
       }
@@ -1014,192 +1014,192 @@
   },
   "m": {
     "setup": {
-      "docsLabel": "Открытие Slack Setup",
-      "officialLabel": "Открытые Slack Apps",
+      "docsLabel": "Настройка Slack",
+      "officialLabel": "Управление приложениями Slack",
       "actions": {
         "slack-manifest": "Копирование App Manifesto"
       },
       "fields": {
         "appToken": {
-          "label": "Апп Токен",
-          "placeholder": "xapp- ..."
+          "label": "Токен приложения",
+          "placeholder": "xapp-..."
         },
         "botToken": {
-          "label": "Бот Токен",
-          "placeholder": "xoxb..."
+          "label": "Токен бота",
+          "placeholder": "xoxb-..."
         },
         "groupPolicy": {
-          "label": "Правила группы",
+          "label": "Приём сообщений в каналах",
           "choices": {
-            "mention": "Мнения только",
+            "mention": "Только при упоминании бота",
             "open": "Все сообщения",
-            "allowlist": "Допустим"
+            "allowlist": "По списку"
           }
         },
         "mode": {
-          "label": "Модуль подключения",
+          "label": "Способ подключения",
           "choices": {
-            "socket": "Сокетный режим"
+            "socket": "Socket Mode"
           }
         },
         "webhookPath": {
-          "label": "Webhook Пут"
+          "label": "Путь вебхука"
         },
         "replyInThread": {
-          "label": "Thread отвечает",
+          "label": "Отвечать в ветке",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "reactEmoji": {
-          "label": "Читать Emoji"
+          "label": "Эмодзи при получении сообщения"
         },
         "doneEmoji": {
-          "label": "Используйте Emoji"
+          "label": "Эмодзи по завершении ответа"
         },
         "includeThreadContext": {
-          "label": "Третий контекст",
+          "label": "Учитывать сообщения из ветки",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "threadContextLimit": {
-          "label": "Контекстные границы"
+          "label": "Лимит сообщений из ветки"
         },
         "allowFrom": {
-          "label": "Допустимые пользователи"
+          "label": "Разрешённые пользователи"
         },
         "groupAllowFrom": {
-          "label": "Допустимые каналы"
+          "label": "Разрешённые каналы"
         },
         "groupRequireMention": {
-          "label": "Требуется упоминание канала",
+          "label": "Требовать упоминание бота в каналах",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "dm_enabled": {
-          "label": "Умение прямых сообщений",
+          "label": "Разрешить личные сообщения",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "dm_policy": {
-          "label": "Прямой доступ к сообщению",
+          "label": "Доступ к личным сообщениям",
           "choices": {
-            "allowlist": "Допустим",
-            "open": "Открыто"
+            "allowlist": "По списку",
+            "open": "Для всех"
           }
         },
         "dm_allowFrom": {
-          "label": "Допустимые пользователи DM"
+          "label": "Кто может писать боту лично"
         },
         "useProxy": {
-          "label": "Используйте прокси"
+          "label": "Использовать прокси"
         }
       }
     }
   },
   "n": {
     "setup": {
-      "docsLabel": "Открытый Telegram",
-      "officialLabel": "Открытый бот",
+      "docsLabel": "Настройка Telegram",
+      "officialLabel": "Открыть BotFather",
       "fields": {
         "token": {
-          "label": "Бот Токен",
-          "placeholder": "123456: АБК..."
+          "label": "Токен бота",
+          "placeholder": "123456:ABC..."
         },
         "useProxy": {
-          "label": "Используйте прокси"
+          "label": "Использовать прокси"
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "* или Telegram пользовательские идентификаторы"
+          "label": "Разрешённые пользователи",
+          "placeholder": "* или ID пользователей Telegram"
         },
         "groupPolicy": {
-          "label": "Правила группы",
+          "label": "Приём сообщений в группах",
           "choices": {
-            "mention": "Мнения только",
+            "mention": "Только при упоминании бота",
             "open": "Все сообщения",
-            "allowlist": "Допустим"
+            "allowlist": "По списку"
           }
         },
         "mode": {
-          "label": "Модуль подключения",
+          "label": "Способ подключения",
           "choices": {
-            "polling": "Долгое просьба",
-            "webhook": "Webhook"
+            "polling": "Длительный опрос",
+            "webhook": "Вебхук"
           }
         },
         "replyToMessage": {
-          "label": "Ответ на сообщение",
+          "label": "Отвечать на исходное сообщение",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "reactEmoji": {
-          "label": "Читать Emoji"
+          "label": "Эмодзи при получении сообщения"
         },
         "connectionPoolSize": {
-          "label": "Размер бассейна"
+          "label": "Размер пула соединений"
         },
         "poolTimeout": {
-          "label": "Подключение бассейна Timeout"
+          "label": "Тайм-аут ожидания соединения"
         },
         "streaming": {
-          "label": "Streaming",
+          "label": "Потоковая выдача",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "inlineKeyboards": {
-          "label": "Послание кнопки",
+          "label": "Кнопки в сообщениях",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "richMessages": {
-          "label": "Богатые сообщения",
+          "label": "Форматированные сообщения",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "streamEditInterval": {
-          "label": "Обновление интервала (секунд)"
+          "label": "Интервал обновления ответа (с)"
         },
         "webhookUrl": {
-          "label": "Webhook URL"
+          "label": "URL вебхука"
         },
         "webhookListenHost": {
-          "label": "Webhook слушать хост"
+          "label": "Адрес прослушивания вебхука"
         },
         "webhookListenPort": {
-          "label": "Webhook Listen порт"
+          "label": "Порт вебхука"
         },
         "webhookPath": {
-          "label": "Webhook Пут"
+          "label": "Путь вебхука"
         },
         "webhookSecretToken": {
-          "label": "Webhook Secret Токен"
+          "label": "Секретный токен вебхука"
         },
         "webhookMaxConnections": {
-          "label": "Webhook ограничение связи"
+          "label": "Лимит подключений вебхука"
         }
       }
     }
   },
   "o": {
     "setup": {
-      "docsLabel": "Открытие WebSocket",
-      "officialLabel": "Открытый местный WebUI"
+      "docsLabel": "Настройка WebSocket",
+      "officialLabel": "Открыть локальный WebUI"
     }
   },
   "p": {
@@ -1216,8 +1216,8 @@
           "placeholder": "••••••"
         },
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+          "label": "Разрешённые пользователи",
+          "placeholder": "Идентификаторы пользователей через запятую"
         },
         "welcomeMessage": {
           "label": "Добро пожаловать сообщение"
@@ -1232,18 +1232,18 @@
       "officialLabel": "Открыть WeChat",
       "fields": {
         "allowFrom": {
-          "label": "Допустимые пользователи",
-          "placeholder": "Идентификаторы пользователя, COMMA разделены"
+          "label": "Разрешённые пользователи",
+          "placeholder": "Идентификаторы пользователей через запятую"
         },
         "token": {
           "label": "Токен",
           "placeholder": "Сбережение по QR Login"
         },
         "sendProgress": {
-          "label": "Посылаем прогресс"
+          "label": "Показывать ход работы"
         },
         "sendToolHints": {
-          "label": "Инструмент индикатор"
+          "label": "Показывать вызовы инструментов"
         },
         "streaming": {
           "label": "Используйте Streaming API"
@@ -1336,77 +1336,77 @@
   },
   "s": {
     "setup": {
-      "docsLabel": "Руководство по открытому агентству",
-      "officialLabel": "Помощь агента WhatsApp",
-      "privacyNotice": "Агентские чаты не зашифровываются в конце концов. сообщения обрабатываются наноботом и вашим конфигурированным поставщиком модели.",
+      "docsLabel": "Настройка агента WhatsApp",
+      "officialLabel": "Справка по агентам WhatsApp",
+      "privacyNotice": "В чатах агента нет сквозного шифрования. Сообщения обрабатывают NanoBot и выбранный провайдер модели.",
       "fields": {
         "token": {
-          "label": "API Токен",
-          "placeholder": "В WhatsApp, открыть Настройки → Агенты, создать агента, а затем копировать ключ из чата агента → Чат info → API Ключ →"
+          "label": "API-ключ",
+          "placeholder": "В WhatsApp откройте «Настройки → Агенты» и создайте агента. Скопируйте ключ из раздела «О чате → API-ключ»."
         },
         "allowFrom": {
-          "label": "Допустимые посылки",
+          "label": "Разрешённые отправители",
           "placeholder": "пользователь: 1234567890"
         },
         "stateDir": {
-          "label": "Государственная дирекция",
+          "label": "Папка состояния",
           "placeholder": "• Нанобот / WhatsApp агент"
         },
         "pollTimeout": {
-          "label": "Полное время (Seconds)",
+          "label": "Ожидание при опросе (с)",
           "placeholder": "25"
         },
         "maxMediaMb": {
-          "label": "Максимальный размер медиа (MB)",
+          "label": "Лимит размера медиафайла (МБ)",
           "placeholder": "16"
         },
         "markRead": {
-          "label": "Посылайте читаемые рецепты",
+          "label": "Отправлять отметки о прочтении",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "typingIndicator": {
-          "label": "Показать типовый индикатор",
+          "label": "Показывать, что бот печатает",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "downloadMedia": {
-          "label": "Скачать входящие СМИ",
+          "label": "Скачивать входящие медиафайлы",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "deleteMediaAfterDownload": {
-          "label": "Изъятие СМИ после загрузки",
+          "label": "Удалять медиафайлы после скачивания",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "retryAmbiguousSends": {
-          "label": "Отправка неизвестный отправляет результаты",
+          "label": "Повторять отправку при неизвестном результате",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "sendProgress": {
-          "label": "Посылайте прогресс сообщения",
+          "label": "Показывать ход работы",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         },
         "sendToolHints": {
-          "label": "Посылайте инструмент",
+          "label": "Показывать вызовы инструментов",
           "choices": {
-            "true": "На",
-            "false": "Отключить"
+            "true": "Вкл.",
+            "false": "Выкл."
           }
         }
       }
@@ -1636,48 +1636,48 @@
         "chooseFile": "Выберите файл: {{field}}",
         "pickingFile": "Выберите файл в диалоге системы..."
       },
-      "searchHosts": "Поиск хозяев...",
-      "noMatchingHosts": "Не сочетаются хозяева",
+      "searchHosts": "Поиск серверов…",
+      "noMatchingHosts": "Подходящих серверов нет",
       "commandHint": "Введите user@server или выберите спасенный SSH Мы подпишемся на использование вашего существующего SSH Посмотрите, а затем ищите наноботы.",
       "commandImported": "SSH Вы можете пересмотреть их в опциях подключения.",
       "hostPlaceholder": "Host alias или user@server",
       "addressHint": "Ваш существующий SSH Имя пользователя, ключ и порт используются автоматически.",
       "manualAddress": "Никакого совпадающего alias. Вы можете подключиться к адресу выше.",
-      "connectionOptions": "Опции соединения",
+      "connectionOptions": "Параметры подключения",
       "editDescription": "Сохраните настройки соединения; соединитесь, когда вы готовы.",
       "save": "Сохраните изменения",
       "saving": "Сэкономить...",
-      "connect": "Свяжитесь",
+      "connect": "Подключиться",
       "localShort": "Локально",
       "disconnectTitle": "Отключение от {{name}}?",
       "disconnectDescription": "Отключите совместное соединение; нанобот продолжает работать.\n\nЭто закроет просмотр сервера и делится SSH Неспаренная работа может быть потеряна, и другие клавиши, использующие эту связь, будут отключены. нанобот продолжает работать на сервере.",
       "hostBar": "Текущая связь",
-      "switchHost": "Switch хостинг",
-      "manageConnections": "Управление связями",
+      "switchHost": "Переключить шлюз",
+      "manageConnections": "Управление подключениями",
       "ready": "Готовы",
       "preparing": "Связаться с {{name}}…",
-      "cancelSwitch": "Отменить Switch",
+      "cancelSwitch": "Отменить переключение",
       "sshHosts": "От Твоей SSH Конфиг",
-      "refreshHosts": "освещены SSH Гости",
+      "refreshHosts": "Обновить список SSH-серверов",
       "useHost": "Использование {{host}}",
       "partialHosts": "Некоторые входы не могли быть перечислены. Вы все еще можете ввести alias или адрес вручную.",
       "discoveryError": "Не мог бы читать SSH Отправьте или введите адрес вручную.",
       "portPlaceholder": "От SSH Конфиг",
       "loading": "Загрузка соединений...",
-      "retry": "ретри",
+      "retry": "Повторить",
       "unavailable": "Откройте эту страницу с локального нанобота для подключения к серверам SSH.",
       "back": "Вернуться",
-      "disconnect": "Отключение",
+      "disconnect": "Отключиться",
       "verifyTitle": "Проверьте сервер",
       "verifyDescription": "Посмотрите на SSH Отпечатки пальцев перед первым соединением.\n\nПрежде чем впервые подключиться, сравнить это SSH Отпечатки пальцев с вашей консолью сервера или администратором.",
       "verifyHint": "Продолжайте только в том случае, если оно совпадает. только публичный ключ этого сервера сохраняется; ваша система SSH Конфиг не изменился.",
       "verifyConnect": "Подключение к проверенному хосту",
-      "title": "Дальние связи",
+      "title": "Удалённые подключения",
       "description": "Подключитесь к удаленному наноботу; чаты и настройки остаются на сервере.",
-      "local": "Местные наноботы",
+      "local": "Локальный NanoBot",
       "current": "В настоящее время используется",
       "remote": "Далеко",
-      "returnLocal": "Возвращение к местному",
+      "returnLocal": "Вернуться к локальному шлюзу",
       "add": "Подключение к удаленному наноботу",
       "addTitle": "Добавить связь",
       "addDescription": "Подключитесь к существующему наноботу; чаты и настройки остаются на сервере.",
@@ -2329,8 +2329,8 @@
         "previewPlaceholder": "С чего начнём?",
         "process": "Отображение работы агента",
         "processHelp": "Выберите, сколько подробностей показывать, пока NanoBot работает.",
-        "autoHelp": "Показывать ход работы, а после завершения сворачивать подробности.",
-        "expandedHelp": "Показывать подробности работы в развёрнутом виде.",
+        "autoHelp": "По умолчанию подробности свёрнуты. Пока агент работает, показывается последнее действие.",
+        "expandedHelp": "Подробности работы агента открыты по умолчанию.",
         "summaryHelp": "Показывать изменённые файлы и количество строк.",
         "diffHelp": "Показывать изменения кода прямо в диалоге.",
         "collapsedHelp": "Сворачивать изменения кода, пока вы их не откроете."
@@ -2479,48 +2479,48 @@
         "moreOptionsSubtitle": "Подключите собственный сервер MCP или импортируйте его настройки.",
         "customTitle": "Кстати MCP",
         "customSubtitle": "Поддерживает Stdio, HTTP и SSE.",
-        "customAction": "Кстати",
-        "importAction": "Импорт",
-        "serverName": "Серверное имя",
+        "customAction": "Свой сервер",
+        "importAction": "Импортировать",
+        "serverName": "Имя сервера",
         "serverUrl": "URL",
         "transport": "Транспорт",
-        "authentication": "аутентификация",
-        "authNone": "Никакого",
-        "authHeaders": "Главы",
-        "command": "Команды",
-        "args": "Объяснения (JSON)",
-        "headers": "Исполнитель (JSON)",
+        "authentication": "Аутентификация",
+        "authNone": "Без аутентификации",
+        "authHeaders": "Заголовки",
+        "command": "Команда",
+        "args": "Аргументы (JSON)",
+        "headers": "Заголовки (JSON)",
         "oauthAfterSave": "Сохраните сервер, а затем выберите Подключаться, чтобы зарегистрироваться.",
         "headersHelp": "Введите заголовки, требуемые службой.",
-        "env": "Происхождение экологических изменений (JSON)",
-        "timeout": "Call timeout (вторая секунда)",
-        "advancedOptions": "передовые варианты",
-        "hideAdvanced": "Скрыть передовые варианты",
-        "saveCustom": "Спасти MCP Серверы",
-        "configImport": "Использование mcp.json",
-        "importConfig": "Импорт",
+        "env": "Переменные окружения (JSON)",
+        "timeout": "Тайм-аут вызова (с)",
+        "advancedOptions": "Дополнительные параметры",
+        "hideAdvanced": "Скрыть дополнительные параметры",
+        "saveCustom": "Сохранить сервер MCP",
+        "configImport": "Импортировать mcp.json",
+        "importConfig": "Импортировать",
         "restartRequired": "Нанобот перезапускается для подключения обновлен MCP инструменты .",
         "toolsFound": "{{count}} Инструменты",
         "loading": "Загрузка MCP Презентация...",
         "empty": "Нет MCP Пресеты соответствуют этому фильтру.",
-        "openDocs": "Открытые доки",
-        "test": "Тест",
-        "remove": "Удаление",
-        "enable": "Уметь",
+        "openDocs": "Открыть документацию",
+        "test": "Проверить",
+        "remove": "Удалить",
+        "enable": "Включить",
         "enabled": "Включено",
-        "setup": "Свяжитесь",
-        "configure": "Свяжитесь",
-        "reconnect": "воссоединиться",
-        "connectTitle": "Свяжитесь {{name}}",
+        "setup": "Подключить",
+        "configure": "Подключить",
+        "reconnect": "Переподключить",
+        "connectTitle": "Подключить «{{name}}»",
         "reconnectTitle": "воссоединиться {{name}}",
         "actionsTitle": "Действия для {{name}}",
         "connectHint": "Введите ключ сервиса, а затем сберечь для включения.",
         "saveAndEnable": "Умение обслуживания",
         "updateSetup": "Актуализация Setup",
-        "configured": "Конфигурировано",
-        "keepExisting": "Оставьте белый, чтобы сохранить текущую ценность",
-        "statusConfigured": "Конфигурировано",
-        "statusMissingCredentials": "Нужны ключи",
+        "configured": "Настроено",
+        "keepExisting": "Оставьте поле пустым, чтобы сохранить текущее значение",
+        "statusConfigured": "Настроено",
+        "statusMissingCredentials": "Требуется ключ",
         "connectingAccount": "соединение {{name}}",
         "connectingLabel": "соединяет...",
         "continueSignIn": "Продолжайте подписывать",
@@ -2531,9 +2531,9 @@
         "manualCallbackHelp": "После утверждения доступа, страница localhost не будет загружаться URL От адресной ленты и нажмите ее здесь.",
         "finishingConnection": "Завершив связь...",
         "activatingTools": "Активировать инструменты...",
-        "connected": "Взаимосвязанный",
-        "connectionFailed": "Подключение провалилось.",
-        "connectionCancelled": "Связь отменена .",
+        "connected": "Подключено.",
+        "connectionFailed": "Не удалось подключиться.",
+        "connectionCancelled": "Подключение отменено.",
         "reloadFailed": "Подписано, но нанобот не мог подключить инструменты.",
         "oauthFailed": "Не можете подключиться. попробуйте подписаться снова.",
         "statusMissingDependency": "Нужна зависимость",
@@ -2544,28 +2544,28 @@
         "manageTitle": "Управление {{name}}",
         "fixConnection": "Установить связь",
         "overviewTab": "Обзор",
-        "connectionTab": "соединение",
-        "manageTabs": "MCP Управление секциями",
-        "about": "О",
+        "connectionTab": "Подключение",
+        "manageTabs": "Разделы настроек MCP",
+        "about": "О сервере",
         "statusLabel": "Статус",
         "transportLabel": "Транспорт",
-        "endpointLabel": "конечная точка",
-        "toolPreview": "инструменты",
+        "endpointLabel": "Адрес сервера",
+        "toolPreview": "Инструменты",
         "noToolsAvailable": "Нет доступных инструментов",
-        "loadingTools": "Загрузочные инструменты...",
-        "searchTools": "Поисковые инструменты",
-        "searchToolsPlaceholder": "Поисковые инструменты",
+        "loadingTools": "Загрузка инструментов…",
+        "searchTools": "Поиск инструментов",
+        "searchToolsPlaceholder": "Поиск инструментов",
         "selectedCount": "Включено: {{count}}",
-        "noMatchingTools": "Никакие инструменты не совпадают с этим поиском.",
-        "applyChanges": "Сохраните изменения",
-        "connectionDetails": "Подробности соединения",
-        "credentials": "КРЕДЕНТИИ",
-        "none": "Никакого",
+        "noMatchingTools": "Подходящих инструментов нет.",
+        "applyChanges": "Сохранить изменения",
+        "connectionDetails": "Сведения о подключении",
+        "credentials": "Учётные данные",
+        "none": "Нет",
         "dangerZone": "Удаление связи",
-        "toolScope": "инструменты",
-        "allTools": "Возможность всех",
+        "toolScope": "Инструменты",
+        "allTools": "Включить все",
         "noTools": "Отключить все",
-        "reloadTools": "Ремонт инструментов",
+        "reloadTools": "Обновить список инструментов",
         "presetDescriptions": {
           "browserbase": "Автоматический браузер в облаке.",
           "playwright": "Проверка и автоматизация локальных браузеров.",
@@ -2587,7 +2587,11 @@
         "toolsFound_one": "{{count}} инструмент",
         "toolsFound_other": "{{count}} инструментов",
         "toolsFound_few": "{{count}} инструмента",
-        "toolsFound_many": "{{count}} инструментов"
+        "toolsFound_many": "{{count}} инструментов",
+        "enterUrl": "Введите URL сервера.",
+        "enterCommand": "Введите команду запуска сервера.",
+        "enterImportConfig": "Введите конфигурацию JSON хотя бы с одним сервером MCP.",
+        "requestTimeout": "Время ожидания запроса истекло"
       },
       "values": {
         "light": "Светлая",
@@ -2616,7 +2620,8 @@
         "restartingEngine": "Рестартирование",
         "checking": "Проверка",
         "running": "бегать",
-        "needsSetup": "Необходимость установки"
+        "needsSetup": "Необходимость установки",
+        "collapsed": "Свёрнуто"
       },
       "status": {
         "loading": "Загрузка настроек…",
@@ -2679,7 +2684,7 @@
           "provider": "Поисковый провайдер",
           "providerHelp": "Выберите сайт поисковой службы.",
           "selectProvider": "Выберите поставщика",
-          "credentials": "КРЕДЕНТИИ",
+          "credentials": "Учётные данные",
           "noCredentialRequired": "Никакого ключа не требуется",
           "noCredentialHelp": "DuckDuckGo работает без спасения API Ключ →",
           "apiKeyHelp": "Ключ скрывается после сохранения.",
@@ -2915,7 +2920,7 @@
         "searchPlaceholder": "Поиск каналов",
         "backToChannels": "Все каналы",
         "catalog": "Каналы",
-        "loading": "Загрузочные каналы...",
+        "loading": "Загрузка каналов…",
         "empty": "Нет каналов, подходящих под фильтр.",
         "restartRequired": "Перезапустите NanoBot, чтобы применить изменения каналов.",
         "restartBeforeInstall": "Наноботы перезапускают перед установкой другого канала.",
@@ -2925,57 +2930,57 @@
         "configKeys": "Конфигурировать ключи",
         "enable": "Включить канал",
         "disable": "Выключить канал",
-        "needsConfig": "Необходимость установки",
-        "connect": "Свяжитесь",
+        "needsConfig": "Требуется настройка",
+        "connect": "Подключить",
         "reconnect": "воссоединиться",
-        "advanced": "продвинутых",
-        "checkAndEnable": "Развитие канала",
-        "checkConnection": "Проверьте связь",
+        "advanced": "Дополнительно",
+        "checkAndEnable": "Включить канал",
+        "checkConnection": "Проверить подключение",
         "connectionChecks": "Проверки соединения",
         "open": "Открыто",
-        "checkedAndEnabled": "Проверка и разрешение.",
+        "checkedAndEnabled": "Подключение проверено, канал включён.",
         "checking": "Проверка...",
         "help": "Помощь",
-        "checkOnly": "Проверка",
-        "commandCopied": "Командная копия .",
-        "commandCopyFailed": "Не мог копировать команду.",
+        "checkOnly": "Проверить",
+        "commandCopied": "Команда скопирована.",
+        "commandCopyFailed": "Не удалось скопировать команду.",
         "configuredInstances": "{{count}} Конфигурированные случаи",
         "connectPreview": "Выполните команду ниже в вашем терминале для подключения.",
         "copyCommand": "Копировать команду",
         "filterAll": "Все",
-        "filterOff": "Не бегать",
-        "filterOn": "бегать",
+        "filterOff": "Остановлен",
+        "filterOn": "Работает",
         "helperCopied": "{{name}} Копировано .",
         "helperCopyFailed": "не может копировать {{name}}.",
         "hideSecret": "Скрыть секрет",
-        "instanceConfigured": "Конфигурировано",
-        "instanceNeedsSetup": "Необходимость установки",
-        "runtimeFailed": "Неудача",
-        "runtimeStarting": "Начало",
-        "runtimeStopped": "Не бегать",
+        "instanceConfigured": "Настроено",
+        "instanceNeedsSetup": "Требуется настройка",
+        "runtimeFailed": "Ошибка",
+        "runtimeStarting": "Запускается",
+        "runtimeStopped": "Остановлен",
         "managedByWebui": "Управляется WebUI",
-        "optional": "Опциональный",
+        "optional": "Необязательно",
         "providerPreset": "Провайдер",
-        "requiredSetup": "Необходимая установка",
-        "savedSecret": "Спасены",
-        "savedSecretPlaceholder": "Спасенная тайна",
-        "savedSettings": "Настройки спасены",
-        "saveSettings": "Спасти настройки",
-        "selectChannel": "Вид {{name}} Настройки",
+        "requiredSetup": "Обязательные настройки",
+        "savedSecret": "Сохранено",
+        "savedSecretPlaceholder": "Сохранённый секрет",
+        "savedSettings": "Настройки сохранены.",
+        "saveSettings": "Сохранить настройки",
+        "selectChannel": "Открыть настройки канала «{{name}}»",
         "showSecret": "Показать секрет",
         "toggleChannel": "{{name}} Канал",
         "toggleInstance": "{{name}} Инстанция",
         "validationFailed": "Проверьте необходимую настройку перед включением.",
         "completeSetupToEnable": "Заполните необходимую настройку ниже, тогда нанобот может включить этот канал.",
-        "chooseCredentialMethod": "Кредитный метод",
+        "chooseCredentialMethod": "Способ аутентификации",
         "or": "или",
         "fieldRequired": "Необходимо завершить установку.",
         "secretWillBeRemoved": "Будет удален",
-        "keepSavedSecret": "Сохраняйте доверие",
-        "removeSavedSecret": "Удаление критерия",
+        "keepSavedSecret": "Сохранить текущие учётные данные",
+        "removeSavedSecret": "Удалить учётные данные",
         "sections": {
           "account": "Счет",
-          "credentials": "КРЕДЕНТИИ",
+          "credentials": "Учётные данные",
           "connection": "соединение",
           "access": "Доступ",
           "behavior": "поведение",
@@ -3000,15 +3005,21 @@
           "required": "Требуется",
           "manual": "Тестирование подключения пока не поддерживается для этого канала."
         },
-        "search": "поисковые каналы",
+        "search": "Поиск каналов",
         "filterEnabled": "Включено",
         "noResults": "Нет соответствующих каналов",
-        "install": "Инсталляция",
-        "installChannel": "Инсталляция {{name}}",
+        "install": "Установить",
+        "installChannel": "Установить «{{name}}»",
         "noInstallNeeded": "Не требуется никакой установки",
         "installNeeded": "Требуется зависимость",
         "configuredInstances_few": "{{count}} настроенных экземпляра",
-        "configuredInstances_many": "{{count}} настроенных экземпляров"
+        "configuredInstances_many": "{{count}} настроенных экземпляров",
+        "enabledOnly": "Только включённые",
+        "installDependencies": "Установить зависимости",
+        "requiredPackages": "Необходимые пакеты",
+        "installDependenciesHint": "Установите зависимости, чтобы настроить и подключить канал «{{name}}».",
+        "restartAfterInstall": "Зависимости канала установлены. Перезапустите NanoBot, чтобы продолжить настройку.",
+        "restartShort": "Перезапустить"
       },
       "nanobotFeatures": {
         "enabled": "Включено",
@@ -3248,42 +3259,42 @@
       },
       "skills": {
         "description": "Выберите навыки, доступные в чате.",
-        "views": "Умение взглядов",
+        "views": "Разделы навыков",
         "installedTab": "Установленные",
         "discoverTab": "Каталог",
-        "customGroup": "Кстати",
-        "builtinGroup": "Строительство в",
+        "customGroup": "Пользовательские",
+        "builtinGroup": "Встроенные",
         "otherGroup": "Другие",
         "searchInstalled": "Поиск установленных навыков",
         "filterAll": "Все",
         "filterEnabled": "Включено",
         "filterDisabled": "Выключено",
         "noMatching": "Подходящих навыков нет.",
-        "loading": "Загрузочные навыки...",
-        "catalogLoadFailed": "Не может быть нагруженных навыков.",
-        "retry": "ретри",
+        "loading": "Загрузка навыков…",
+        "catalogLoadFailed": "Не удалось загрузить список навыков.",
+        "retry": "Повторить",
         "statusDisabled": "Выключено",
         "statusEnabled": "Включено",
-        "statusNeedsSetup": "Необходимость установки",
+        "statusNeedsSetup": "Требуется настройка",
         "showLess": "Показать меньше",
         "showMore": "Показать больше",
-        "enabledControl": "Используйте навыки",
-        "enabledDescription": "Допустим использование, когда требования удовлетворяются.",
-        "enableSkill": "Уметь {{name}}",
-        "disableSkill": "Неспособность {{name}}",
-        "updateFailed": "Не смог бы обновить эту способность.",
+        "enabledControl": "Использовать навык",
+        "enabledDescription": "Агент сможет использовать навык, если выполнены его требования.",
+        "enableSkill": "Включить навык «{{name}}»",
+        "disableSkill": "Отключить навык «{{name}}»",
+        "updateFailed": "Не удалось изменить настройки навыка.",
         "deleteTitle": "Удаление навыков",
         "deleteDescription": "Удаление навыка из текущего workspace.",
-        "deleteAction": "Удаление",
+        "deleteAction": "Удалить",
         "deleteFailed": "Нельзя лишить этого навыка.",
         "deleteConfirmTitle": "Удаление {{name}}?",
         "deleteConfirmDescription": "Файлы навыка будут удалены из workspace. Это действие нельзя отменить.",
         "deleteConfirmAction": "Удаление навыков",
-        "instructionsTitle": "Умение инструкции",
-        "setupRequired": "Настройка требуется",
+        "instructionsTitle": "Инструкции навыка",
+        "setupRequired": "Требуется настройка",
         "setupDescription": "Настроить зависимость на хостеле порта, а затем проверить снова.\n\nНастроить пропавшую зависимость на машине, работающей наноботом, а затем проверить снова.",
         "copySetupCommand": "Копировать команду",
-        "checkAgain": "Проверьте снова",
+        "checkAgain": "Проверить снова",
         "marketplaceSearchFailed": "Не смогли бы найти умение на рынках.",
         "marketplaceInstallFailed": "Не мог бы установить эту способность.",
         "marketplaceSearchPlaceholder": "Поисковые навыки",
@@ -3298,31 +3309,31 @@
         "marketplaceEmpty": "Никаких навыков не найдено»{{query}}”.",
         "marketplaceConfirmTitle": "Инсталляция {{name}}?",
         "marketplaceConfirmDescription": "Умения третьих лиц могут содержать инструкции или скрипты.\n\nЭти навыки третьей стороны поступают из {{provider}} ({{source}}) и могут включать инструкции или исполняемые скрипты.",
-        "marketplaceConfirmInstall": "Инсталляция навыков",
+        "marketplaceConfirmInstall": "Установить навык",
         "marketplaceOpen": "Открыто {{name}} На {{provider}}",
         "marketplaceOpenProvider": "Открыто {{provider}}",
         "marketplaceInstalls24h": "{{formattedCount}} Инсталляция / 24h",
         "marketplaceInstalls": "{{formattedCount}} инсталляции",
         "marketplaceNpxRequired": "Node.js с Npx требуется",
-        "marketplaceInstalling": "Инсталляция",
+        "marketplaceInstalling": "Установка…",
         "marketplaceInstalled": "установка",
         "marketplaceNameConflict": "Название уже в использовании",
         "marketplaceOriginUnknown": "Инсталлированный источник неизвестный",
         "marketplaceConflictHelp": "Пересмотреть навыки с тем же названием в Инсталлированные, прежде чем удалить их, чтобы использовать другой источник.",
         "marketplaceInstallConflict": "Продолжайте ждать, пока какая-либо установка будет завершена, а затем пересмотрите навыки того же названия в Инсталлированные.",
-        "marketplaceInstall": "Инсталляция",
+        "marketplaceInstall": "Установить",
         "marketplaceNoTrend": "Тенденции пока нет",
         "marketplaceTrendLabel": "8 недель установки тренда",
-        "featured": "навыки",
-        "empty": "Никаких навыков нет.",
-        "sourceWorkspace": "Кстати",
-        "sourceBuiltin": "Строительство в",
+        "featured": "Навыки",
+        "empty": "Нет доступных навыков",
+        "sourceWorkspace": "Пользовательский",
+        "sourceBuiltin": "Встроенный",
         "statusAvailable": "Доступно",
         "statusUnavailable": "Недоступные",
         "unavailableReason": "Отсутствие : {{reason}}",
-        "openDetails": "Открытые детали для {{name}}",
-        "loadingDetail": "Детали загрузки навыков...",
-        "loadFailed": "Не смог бы загрузить детали навыков.",
+        "openDetails": "Подробнее о навыке «{{name}}»",
+        "loadingDetail": "Загрузка сведений о навыке…",
+        "loadFailed": "Не удалось загрузить сведения о навыке.",
         "descriptionTitle": "Подробности",
         "source": "Источник",
         "status": "Статус",
@@ -3330,12 +3341,13 @@
         "noRequirements": "Никаких дополнительных требований не было объявлено.",
         "commands": "Команды",
         "environment": "Экологические переменные",
-        "missingCommands": "Отсутствие инструментов",
-        "missingEnvironment": "Недостаточные экологические переменные",
+        "missingCommands": "Не хватает инструментов",
+        "missingEnvironment": "Не заданы переменные окружения",
         "unavailableReasonLabel": "Что не хватает",
         "rawInstructions": "Искусство.md",
-        "rawInstructionsEmpty": "Никакого файлового контента не имеется.",
-        "detailDescription": "Подробности для {{name}}."
+        "rawInstructionsEmpty": "Файл инструкций навыка недоступен.",
+        "detailDescription": "Подробности для {{name}}.",
+        "deleteConfirmName": "Введите {{name}}, чтобы подтвердить удаление."
       },
       "voice": {
         "selectProvider": "Выбрать провайдера",
@@ -3384,6 +3396,18 @@
         "yesterday": "Вчера",
         "earlier": "Ранее",
         "archived": "В архиве"
+      },
+      "activePanel": {
+        "title": "Чаты",
+        "count": "Чаты: {{count}}",
+        "pin": "Закрепить панель",
+        "unpin": "Открепить панель",
+        "move": "Переместить панель",
+        "empty": "Нет чатов для отображения",
+        "running": "В работе",
+        "queued": "В очереди",
+        "recovery": "Требует внимания",
+        "updated": "Новый ответ"
       }
     },
     "archiveConfirm": {
@@ -3788,7 +3812,10 @@
           "fullShort": "Полный",
           "defaultDescription": "Прочитайте файлы, редактируйте файлы и выполняйте команды только внутри рабочего каталога.",
           "fullDescription": "Дозвольте доступу к файлам и команд за пределами рабочего каталога."
-        }
+        },
+        "setupBeforeSending": "Подключите модель, чтобы отправить сообщение.",
+        "expandDraft": "Развернуть редактор",
+        "collapseDraft": "Свернуть редактор"
       },
       "scrollToBottom": "Скачать вниз",
       "loadEarlier": "Загрузить предыдущие сообщения",
@@ -3799,12 +3826,12 @@
       },
       "forkedFromHistory": "Опустошенный от истории",
       "promptNavigator": {
-        "open": "Послание навигация",
-        "title": "Мои послания",
+        "open": "Навигация по сообщениям",
+        "title": "Мои сообщения",
         "search": "Поиск сообщений",
         "noResults": "Нет соответствующих сообщений.",
-        "jumpTo": "Пожалуйста, перейдите к сообщению: {{label}}",
-        "railAria": "Мое сообщение навигация"
+        "jumpTo": "Перейти к сообщению «{{label}}»",
+        "railAria": "Навигация по моим сообщениям"
       }
     },
     "message": {
@@ -4115,44 +4142,56 @@
       "copied": "Копировано"
     },
     "workbench": {
-      "aria": "Рабочий банк",
-      "panes": "Панель",
+      "aria": "Рабочая область",
+      "panes": "Панели",
       "tabAria": "Группа «{{title}}»",
       "panesInTab": "Панели в группе «{{title}}»",
-      "collapseTabGroup": "Раскол пана в {{title}}",
-      "expandTabGroup": "Расширяйте панели в {{title}}",
-      "dropPane": "Перемещение {{pane}} Внутри {{tab}}",
+      "collapseTabGroup": "Свернуть панели в группе «{{title}}»",
+      "expandTabGroup": "Развернуть панели в группе «{{title}}»",
+      "dropPane": "Переместить «{{pane}}» в «{{tab}}»",
       "createGroup": "Создать группу",
       "moveTo": "Переместить в",
-      "renameGroupTitle": "Рейны Группа",
+      "renameGroupTitle": "Переименовать группу",
       "renameGroupDescription": "Дайте этой группе имя.",
-      "renameGroupPlaceholder": "Групповое имя",
+      "renameGroupPlaceholder": "Название группы",
       "dissolveTab": "Разгруппировать",
-      "layout": "Лайоут",
-      "addPane": "Добавьте пане",
-      "paneLimit": "Максимальный {{count}} Панель",
+      "layout": "Расположение панелей",
+      "addPane": "Добавить панель",
+      "paneLimit": "Максимум панелей: {{count}}",
       "deleteConversations": "Удалить все чаты",
-      "movePane": "Перемещение {{title}} Пане",
-      "movePaneHint": "Нажмите, чтобы двигаться, или используйте ключи стрелки.",
-      "resizePaneBoundary": "Открытие пане границы {{index}}",
+      "movePane": "Переместить панель «{{title}}»",
+      "movePaneHint": "Перетащите панель или используйте клавиши со стрелками.",
+      "resizePaneBoundary": "Изменить размер панели на границе № {{index}}",
       "promotePane": "Сделать {{title}} Первичный пан",
       "paneActions": "Действия с панелью «{{title}}»",
       "detachPane": "Убрать панель",
-      "composerAria": "Послание {{title}}",
+      "composerAria": "Написать в чат «{{title}}»",
       "layouts": {
-        "columns": "Колонны",
-        "rows": "Розы",
-        "grid": "сеть",
-        "bsp": "БСП",
-        "main-stack": "Главная и Stack"
-      }
+        "columns": "Столбцы",
+        "rows": "Строки",
+        "grid": "Сетка",
+        "bsp": "Двоичное деление",
+        "main-stack": "Основная панель и боковые"
+      },
+      "paneCount_one": "Панелей: {{count}}",
+      "paneCount_other": "Панелей: {{count}}",
+      "splitNamed": "Разделить экран: «{{title}}»",
+      "detachPaneHint": "Убрать панель с разделённого экрана, сохранив чат",
+      "detachPaneNamed": "Убрать «{{title}}» с разделённого экрана",
+      "openInSplit": "Открыть в отдельной панели",
+      "newBlankPane": "Новая пустая панель",
+      "attachExisting": "Добавить существующий чат",
+      "switchSendTarget": "Сменить панель для отправки: «{{title}}»",
+      "switchPane": "Переключить панель ({{current}} из {{total}})"
     },
     "common": {
       "retry": "Повторить",
       "dismiss": "Закрыть",
       "close": "Закрыть",
       "current": "Текущий",
-      "cancel": "Отменить"
+      "cancel": "Отменить",
+      "more": "Ещё",
+      "moreActions": "Другие действия"
     },
     "errors": {
       "messageTooBig": {
@@ -4211,7 +4250,44 @@
         "retry": "Попробуйте снова",
         "cancel": "Отменить",
         "switchDirectory": "Диалог Switch"
+      },
+      "navigation": {
+        "home": "Главная",
+        "lightMode": "Включить светлую тему",
+        "darkMode": "Включить тёмную тему",
+        "breadcrumb": "Путь к текущему разделу",
+        "switchView": "Переключить вид",
+        "switchProject": "Сменить проект",
+        "switchSession": "Переключить сессию",
+        "archiveSession": "Архивировать сессию"
       }
+    },
+    "missionControl": {
+      "selectStale": "Выбрать сессии без активности 7 дней",
+      "stale": "Нет активности 7 дней",
+      "activeSessions": "Активные сессии",
+      "liveSessions": "Активные сессии",
+      "groups": "Группы",
+      "noActiveSessions": "Нет активных сессий",
+      "filterArchived": "Фильтр архива",
+      "restoreAll": "Восстановить все",
+      "noArchivedSessions": "Нет архивных сессий",
+      "restoreNamed": "Восстановить «{{title}}»",
+      "addToGroup": "Добавить в группу",
+      "selectNamed": "Выбрать «{{title}}»",
+      "archiveNamed": "Архивировать «{{title}}»",
+      "removeFromGroup": "Убрать из группы",
+      "removeFromGroupNamed": "Убрать «{{title}}» из группы",
+      "group": "Группа",
+      "groupNamed": "Группа «{{title}}»"
+    },
+    "toast": {
+      "undo": "Отменить",
+      "archivedSingle": "Чат перемещён в архив",
+      "archiveFailed": "Не удалось изменить состояние архива.",
+      "unarchivedSingle": "Чат возвращён из архива",
+      "archived": "Перемещено в архив: {{count}}",
+      "unarchived": "Возвращено из архива: {{count}}"
     }
   }
 }

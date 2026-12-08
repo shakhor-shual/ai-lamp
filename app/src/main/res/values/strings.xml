@@ -162,7 +162,7 @@
     <string name="archive_replace">4 of 4 · Replacing data and restarting gateway…</string>
     <string name="archive_import_confirm">The archive will replace the current history, settings, prompts and memory. Continue?</string>
     <string name="archive_replace_button">Replace data</string>
-    <string name="voice_open_chat">Open a new or existing Nanobot chat</string>
+    <string name="voice_open_chat">No chat selected. Start a new chat or open a previous one to use voice mode.</string>
     <string name="archive_reading">1 of 4 · Reading archive…</string>
     <string name="archive_unpack">2 of 4 · Extracting and checking ZIP…</string>
     <string name="archive_imported">Agent data imported</string>
@@ -457,7 +457,7 @@
     <string name="remote_mail_enter_manually">Enter the email address manually.</string>
     <string name="remote_mail_setup_guide">Open provider setup guide</string>
     <string name="remote_mail_browser_unavailable">No browser available.</string>
-    <string name="remote_mail_gmail_help">Use a separate app password, not your Google Account password. Create one in your Google Account settings in a browser. Two-Step Verification is required.</string>
+    <string name="remote_mail_gmail_help">Use a separate app password, not your Google Account password. Create one in your Google Account settings in a browser.</string>
     <string name="remote_mail_yandex_help">In Yandex Mail settings on the web, enable IMAP access for mail clients. Then create a mail app password in Yandex ID.</string>
     <string name="remote_mail_mailru_help">In Mail.ru web settings, check that access via IMAP and SMTP is enabled and create a password for an external app.</string>
     <string name="remote_mail_icloud_help">Create an app-specific password in your Apple Account settings in a browser.</string>
@@ -584,4 +584,5 @@
     <string name="intro_nanobot_help">What is NanoBot?</string>
     <string name="intro_nanobot_query">I am new to AI agents. First read the project pages for NanoBot (%1$s) and AI-Lamp for Android (%2$s). Then explain in plain language what NanoBot is, what it can do, and how to get started with it in AI-Lamp. Give a few practical examples.</string>
     <string name="archive_lan_screen_title">Agent migration</string>
+    <string name="model_setup_continue_without_model">Skip model setup</string>
 </resources>

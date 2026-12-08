@@ -61,7 +61,7 @@ W **Ustawieniach agenta → Połączenia zewnętrzne** można skonfigurować poc
 
 W **Ustawieniach agenta** możesz wyeksportować agenta i zaimportować go na innym urządzeniu. Pakiet zawiera historię rozmów, profil agenta, ustawienia, prompty i pamięć. Szyfrowanie hasłem działa przy przenoszeniu przez plik lokalny lub chmurę wybraną w Androidzie. Zaszyfrowany pakiet zawiera oddzielną bazę danych uwierzytelniających połączeń zewnętrznych, w tym dane SSH, tokeny HTTP API, hasła SMB i dane VPN. Do importu na drugim urządzeniu potrzebne jest hasło eksportu. Możesz też wyeksportować zwykły plik ZIP i pominąć bazę danych uwierzytelniających. Import zastępuje dane bieżącego agenta.
 
-Aby przenieść agenta bezpośrednio, otwórz **Ustawienia agenta → Transfer przez Wi-Fi**. Zezwól na transfer w bieżącej sieci na obu urządzeniach, potwierdź parowanie i wybierz kierunek transferu. Bezpośredni transfer zawiera zapisane dane uwierzytelniające połączeń i używa niezaszyfrowanego archiwum. Korzystaj z niego w zaufanej sieci.
+Aby przenieść agenta bezpośrednio, otwórz **Ustawienia agenta → Migracje i archiwum agenta → Migracja agenta między urządzeniami**. Zezwól na transfer w bieżącej sieci na obu urządzeniach, potwierdź parowanie i wybierz kierunek transferu. Bezpośredni transfer zawiera zapisane dane uwierzytelniające połączeń i używa niezaszyfrowanego archiwum. Korzystaj z niego w zaufanej sieci.
 
 ## Aktualizacje
 

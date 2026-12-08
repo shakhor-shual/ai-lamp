@@ -70,8 +70,8 @@ _gateway_lock = threading.Lock()
 _gateway_thread = None
 _gateway_stop = None
 _gateway_paths = None
-_WEB_PORT = 8766
-_HEALTH_PORT = 18791
+def webui_port():
+    return int(os.environ["ALAMP_WEBUI_PORT"])
 
 
 def start_gateway(data_dir: str) -> str:
@@ -192,20 +192,32 @@ def import_agent(data_dir: str, archive_path: str, progress=None, password=None,
             paths = _gateway_paths
             if paths is None or _gateway_thread is None or not _gateway_thread.is_alive():
                 raise RuntimeError("Шлюз ещё не готов")
+            local_services = json.loads(paths[3].read_text(encoding="utf-8"))
+            if "lan_transfer_port" in local_services:
+                services["lan_transfer_port"] = local_services["lan_transfer_port"]
+            else:
+                services.pop("lan_transfer_port", None)
+            incoming_profiles = services.get("profiles")
+            profiles = dict(incoming_profiles) if isinstance(incoming_profiles, dict) else {}
+            local_profiles = local_services.get("profiles")
+            local_profiles = local_profiles if isinstance(local_profiles, dict) else {}
+            profiles.update(local_profiles)
+            profiles["mobile"] = local_profiles.get("mobile", {})
+            services["profiles"] = profiles
             if preserve_lan_networks:
                 source_preferences = services.get("android_preferences")
                 if not isinstance(source_preferences, dict):
                     source_preferences = {}
-                local = json.loads(paths[3].read_text(encoding="utf-8")).get("android_preferences")
+                local_preferences = local_services.get("android_preferences")
                 names = []
-                for settings in (source_preferences, local):
+                for settings in (source_preferences, local_preferences):
                     if isinstance(settings, dict) and isinstance(settings.get("home_wifi_ssids"), list):
                         names.extend(name for name in settings["home_wifi_ssids"] if isinstance(name, str) and name)
                 if names:
                     source_preferences["home_wifi_ssids"] = list(dict.fromkeys(names))
                     services["android_preferences"] = source_preferences
-                    (stage / "alamp_config.json").write_text(json.dumps(services, ensure_ascii=False, indent=2),
-                                                             encoding="utf-8")
+            (stage / "alamp_config.json").write_text(json.dumps(services, ensure_ascii=False, indent=2),
+                                                     encoding="utf-8")
             _retarget_import_config(config, paths[0])
             Config.model_validate(_migrate_config(json.loads(json.dumps(config))))
             config_file.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -230,9 +242,9 @@ def import_agent(data_dir: str, archive_path: str, progress=None, password=None,
 
 def _retarget_import_config(config, workspace) -> None:
     config.setdefault("agents", {}).setdefault("defaults", {})["workspace"] = str(workspace)
-    config.setdefault("channels", {}).setdefault("websocket", {})["port"] = _WEB_PORT
+    config.setdefault("channels", {}).setdefault("websocket", {}).pop("port", None)
     gateway = config.setdefault("gateway", {})
-    gateway["port"] = _HEALTH_PORT
+    gateway.pop("port", None)
     gateway.pop("health", None)
 
 
@@ -401,6 +413,8 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
     """Создаёт конфиг и запускает шлюз."""
     global _gateway_thread, _gateway_stop, _gateway_paths
 
+    web_port = webui_port()
+    health_port = int(os.environ["ALAMP_HEALTH_PORT"])
     stop = threading.Event()
     _gateway_stop = stop
     _gateway_paths = None
@@ -444,7 +458,8 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
             config_obj = load_config(Path(config_path))
             websocket = getattr(config_obj.channels, "websocket", None)
             if isinstance(websocket, dict):
-                websocket["port"] = _WEB_PORT
+                websocket["port"] = web_port
+            config_obj.gateway.port = health_port
             # SessionManager использует тот же workspace и тот же алгоритм выбора каталога.
             location = SessionLocation(config_obj.workspace_path)
             memory_db_path = SqliteSessionStore(location.sessions_dir).path
@@ -493,7 +508,7 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
             gateway_runtime.GatewayRuntime = AndroidGatewayRuntime
             try:
                 gateway_runtime._run_gateway(
-                    config_obj, port=_HEALTH_PORT, gateway_instance=instance,
+                    config_obj, port=health_port, gateway_instance=instance,
                     unconfigured_provider_error=(
                         "Connect a model in AI-Lamp." if not config_obj.agents.defaults.model.strip()
                         and not config_obj.agents.defaults.model_preset else None
@@ -520,7 +535,7 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
     try:
         import urllib.request
         import json as _json
-        req = urllib.request.Request(f"http://localhost:{_WEB_PORT}/webui/bootstrap")
+        req = urllib.request.Request(f"http://localhost:{web_port}/webui/bootstrap")
         resp = urllib.request.urlopen(req, timeout=5)
         bootstrap = _json.loads(resp.read())
         log_path = os.path.join(nanobot_dir, "bootstrap_check.log")

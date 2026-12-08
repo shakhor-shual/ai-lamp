@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 
 class TtsClient(
     private val ttsBridge: TtsBridge,
-    private val baseUrl: String = "http://127.0.0.1:8766"
+    private val baseUrl: String
 ) {
     companion object {
         private const val TAG = "TtsClient"
@@ -61,8 +61,7 @@ class TtsClient(
                     return@launch
                 }
 
-                val wsUrl = "ws://127.0.0.1:8766/?token=$token"
-                Log.d(TAG, "Connecting to $wsUrl")
+                val wsUrl = "${baseUrl.replaceFirst("http://", "ws://")}/?token=$token"
 
                 val wsClient = OkHttpClient.Builder()
                     .connectTimeout(5, TimeUnit.SECONDS)

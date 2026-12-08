@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.inputmethod.InputMethodManager
 import android.webkit.WebView
+import org.json.JSONObject
 
 class ChatWebView(context: Context, attrs: AttributeSet) : WebView(context, attrs) {
     private val keyboardScript by lazy {
@@ -22,6 +23,7 @@ class ChatWebView(context: Context, attrs: AttributeSet) : WebView(context, attr
     }
 
     fun applyKeyboardSetting() {
-        evaluateJavascript("$keyboardScript($keyboardHidden);", null)
+        val origin = (context.applicationContext as AiLampApplication).gatewayPorts.webOrigin
+        evaluateJavascript("$keyboardScript($keyboardHidden, ${JSONObject.quote(origin)});", null)
     }
 }

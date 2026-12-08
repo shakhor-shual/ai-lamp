@@ -36,3 +36,6 @@ app/data/*
 
 # Большие wheel-файлы (x86_64, не для Android)
 app/nanobot_ai-*-manylinux*.whl
+
+# Local Codex instructions
+/AGENTS.override.md

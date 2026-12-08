@@ -26,6 +26,8 @@ class AiLampApplication : Application() {
     internal lateinit var lanAvailability: LanAvailability
         private set
 
+    internal val gatewayPorts by lazy { GatewayPorts.read(this) }
+
     override fun onCreate() {
         super.onCreate()
         lanAvailability = LanAvailability(this)

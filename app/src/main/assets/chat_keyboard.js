@@ -1,5 +1,5 @@
-(function (hidden) {
-    if (window.location.origin !== "http://localhost:8766") return;
+(function (hidden, origin) {
+    if (window.location.origin !== origin) return;
 
     const key = Symbol.for("ai-lamp.chat-keyboard");
     const active = window[key];

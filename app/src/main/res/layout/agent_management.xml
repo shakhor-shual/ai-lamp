@@ -292,6 +292,13 @@
                 android:visibility="gone">
 
                 <Button
+                    android:id="@+id/agent_management_lan"
+                    style="@style/ShellAction"
+                    android:drawableStart="@android:drawable/ic_menu_share"
+                    android:drawableTint="@color/diagnostic_failure"
+                    android:text="@string/archive_lan_title" />
+
+                <Button
                     android:id="@+id/agent_management_export"
                     style="@style/ShellAction"
                     android:drawableStart="@android:drawable/ic_menu_upload"
@@ -302,13 +309,6 @@
                     style="@style/ShellAction"
                     android:drawableStart="@android:drawable/ic_menu_save"
                     android:text="@string/agent_import" />
-
-                <Button
-                    android:id="@+id/agent_management_lan"
-                    style="@style/ShellAction"
-                    android:drawableStart="@android:drawable/ic_menu_share"
-                    android:drawableTint="@color/diagnostic_failure"
-                    android:text="@string/archive_lan_title" />
             </LinearLayout>
 
             <Button

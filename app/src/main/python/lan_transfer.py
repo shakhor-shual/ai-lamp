@@ -16,7 +16,6 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
-PORT = 8767
 PROTOCOL = "ailamp-transfer-v1"
 _server = None
 _lifecycle = threading.Lock()
@@ -164,14 +163,17 @@ class TransferHandler(BaseHTTPRequestHandler):
             return
         try:
             self.server.signer.setSending(True)
-            from start_gateway import export_agent
-
             with tempfile.TemporaryDirectory(prefix="lan-agent-", dir=self.server.cache_dir) as directory:
                 archive = Path(directory) / "agent.zip"
                 try:
-                    export_agent(
-                        self.server.data_dir, str(archive), include_ssh=True, codec=self.server.credential_codec,
-                    )
+                    if self.server.bundle_exporter is None:
+                        from start_gateway import export_agent
+
+                        export_agent(
+                            self.server.data_dir, str(archive), include_ssh=True, codec=self.server.credential_codec,
+                        )
+                    else:
+                        self.server.bundle_exporter(archive)
                 except Exception as error:
                     print(f"LAN export failed ({type(error).__name__})", flush=True)
                     self._json(503, {"status": "export_failed"})
@@ -204,12 +206,15 @@ class TransferServer(ThreadingHTTPServer):
         return not self.closed.is_set() and ipaddress.ip_address(client_address[0]) in self.subnet
 
 
-def start(data_dir, cache_dir, ip, prefix, name, identity, signer, credential_codec=None):
+def start(data_dir, cache_dir, ip, prefix, port, name, identity, signer, credential_codec=None,
+          *, bundle_exporter=None, trust_path=None):
+    if type(port) is not int or not 1024 <= port <= 65535:
+        raise ValueError("Invalid LAN transfer port")
     global _server
     with _lifecycle:
         if _server is not None:
             return False
-        server = TransferServer((ip, PORT), TransferHandler, bind_and_activate=False)
+        server = TransferServer((ip, port), TransferHandler, bind_and_activate=False)
         try:
             server.subnet = ipaddress.ip_network(f"{ip}/{prefix}", strict=False)
             server.state = threading.Lock()
@@ -217,7 +222,9 @@ def start(data_dir, cache_dir, ip, prefix, name, identity, signer, credential_co
             server.name = name
             server.data_dir = data_dir
             server.cache_dir = cache_dir
-            server.trust_path = Path(data_dir).parent / "no_backup" / "lan-transfer-peers.json"
+            server.trust_path = (Path(trust_path) if trust_path is not None else
+                                 Path(data_dir).parent / "no_backup" / "lan-transfer-peers.json")
+            server.bundle_exporter = bundle_exporter
             server.trust_path.parent.mkdir(exist_ok=True)
             if not re.fullmatch(r"[a-f0-9]{64}", identity):
                 raise ValueError("Invalid local identity")
@@ -316,10 +323,11 @@ def _remove_peer(server, identity):
             request["status"] = "rejected"
 
 
-def forget(data_dir, identity):
+def forget(data_dir, identity, *, trust_path=None):
     with _lifecycle:
         if _server is None:
-            path = Path(data_dir).parent / "no_backup" / "lan-transfer-peers.json"
+            path = (Path(trust_path) if trust_path is not None else
+                    Path(data_dir).parent / "no_backup" / "lan-transfer-peers.json")
             if not path.exists():
                 return True
             records = json.loads(path.read_text())

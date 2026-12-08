@@ -61,7 +61,7 @@ Open **Agent settings → External connections** to set up mail accounts, Window
 
 In **Agent settings**, you can export an agent and import it on another device. The bundle includes chat history, the agent profile, settings, prompts, and memory. Password-encrypted transfer works with both local files and cloud storage selected through Android. Encrypted exports include the separate credential database used for external connections, including saved SSH credentials, HTTP API tokens, SMB passwords, and VPN credentials. Use the export password when importing on the other device. Unencrypted ZIP export is also available and can omit the credential database. Import replaces the current agent data.
 
-For direct transfer, open **Agent settings → Transfer over Wi-Fi** on two devices. Allow the current Wi-Fi network on each device, pair them with confirmation, then send or receive the agent. Direct Wi-Fi transfer includes saved connection credentials and uses an unencrypted archive. Use it on a trusted network.
+For direct transfer, open **Agent settings → Agent migration and archive → Migrate agent between devices** on two devices. Allow the current Wi-Fi network on each device, pair them with confirmation, then send or receive the agent. Direct Wi-Fi transfer includes saved connection credentials and uses an unencrypted archive. Use it on a trusted network.
 
 ## Updates
 

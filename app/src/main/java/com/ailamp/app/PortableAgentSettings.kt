@@ -11,9 +11,11 @@ internal object PortableAgentSettings {
 
     private fun config(context: Context) = File(context.filesDir, "nanobot/alamp_config.json")
 
-    fun read(context: Context): JSONObject = runCatching {
-        JSONObject(config(context).readText()).optJSONObject(SECTION) ?: JSONObject()
+    fun readConfig(context: Context): JSONObject = runCatching {
+        JSONObject(config(context).readText())
     }.getOrDefault(JSONObject())
+
+    fun read(context: Context): JSONObject = readConfig(context).optJSONObject(SECTION) ?: JSONObject()
 
     @Synchronized
     fun update(context: Context, change: (JSONObject) -> Unit): Boolean = runCatching {

@@ -1,3 +1,14 @@
 {
-  "embedding_services": []
+  "embedding_services": [],
+  "lan_transfer_port": 54321,
+  "profiles": {
+    "mobile": {
+      "webui_port": 8766,
+      "health_port": 18791
+    },
+    "desktop": {
+      "webui_port": 18792,
+      "health_port": 18793
+    }
+  }
 }

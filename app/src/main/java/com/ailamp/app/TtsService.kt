@@ -99,7 +99,7 @@ class TtsService : Service(), TextToSpeech.OnInitListener {
 
     private fun connectWebSocket() {
         val request = Request.Builder()
-            .url("ws://127.0.0.1:8766/")
+            .url("ws://127.0.0.1:${(application as AiLampApplication).gatewayPorts.webUi}/")
             .build()
 
         webSocket = client.newWebSocket(request, object : WebSocketListener() {

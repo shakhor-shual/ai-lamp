@@ -54,7 +54,7 @@
     <string name="voice_send_failed">Could not send the phrase.</string>
     <string name="voice_gateway_disconnected">The gateway connection was lost. Check the chat before retrying.</string>
     <string name="voice_gateway_closed">The gateway closed the connection before the reply finished.</string>
-    <string name="agent_archive">Agent archive</string>
+    <string name="agent_archive">Agent migration and archive</string>
     <string name="agent_export">Export agent memory and settings</string>
     <string name="agent_import">Import agent memory and settings</string>
     <string name="agent_files">Edit agent settings</string>
@@ -496,7 +496,7 @@
     <string name="agent_approval_review">Review</string>
     <string name="agent_approval_count">Pending approvals: %1$d</string>
     <string name="agent_permission_summary">%1$s (%2$s)</string>
-    <string name="archive_lan_title">Transfer over Wi-Fi</string>
+    <string name="archive_lan_title">Migrate agent between devices</string>
     <string name="archive_lan_receive">Receive from another device</string>
     <string name="archive_lan_wifi">Connect both devices to the same Wi-Fi network.</string>
     <string name="archive_lan_failed">The Wi-Fi transfer failed. Check the source and try again.</string>
@@ -555,7 +555,7 @@
     <string name="archive_lan_revoke_network_question">Revoke permission to transfer agents on this Wi-Fi network?</string>
     <string name="archive_lan_network_allowed">%1$s. Transfers allowed.</string>
     <string name="archive_lan_network_denied">%1$s. Transfers disabled.</string>
-    <string name="archive_lan_devices">Devices on Wi-Fi</string>
+    <string name="archive_lan_devices">Devices available for migration</string>
     <string name="archive_lan_devices_empty">No devices found yet</string>
     <string name="archive_lan_paired">Paired</string>
     <string name="archive_lan_unpaired">Not paired</string>
@@ -583,4 +583,5 @@
     <string name="intro_api_key_query">How do I create an OpenRouter API key without a card and use free models? Write a short guide for a beginner using an Android app that asks for a key to set up a connection. The app already supports OpenRouter and will show the list of models after the key is entered. Include a link to the official OpenRouter key page. The app is AI-Lamp, a port of NanoBot for Android. Project page: %1$s.</string>
     <string name="intro_nanobot_help">What is NanoBot?</string>
     <string name="intro_nanobot_query">I am new to AI agents. First read the project pages for NanoBot (%1$s) and AI-Lamp for Android (%2$s). Then explain in plain language what NanoBot is, what it can do, and how to get started with it in AI-Lamp. Give a few practical examples.</string>
+    <string name="archive_lan_screen_title">Agent migration</string>
 </resources>

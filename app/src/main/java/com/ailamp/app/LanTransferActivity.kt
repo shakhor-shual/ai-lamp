@@ -76,7 +76,7 @@ class LanTransferActivity : AppCompatActivity() {
             setPadding(padding, padding, padding, padding)
         }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(TextView(this).apply { setText(R.string.archive_lan_title); textSize = 23f },
+        header.addView(TextView(this).apply { setText(R.string.archive_lan_screen_title); textSize = 23f },
             LinearLayout.LayoutParams(0, -2, 1f))
         val closeSize = (48 * resources.displayMetrics.density + 0.5f).toInt()
         header.addView(ImageButton(this, null, 0, R.style.EditorAction).apply {

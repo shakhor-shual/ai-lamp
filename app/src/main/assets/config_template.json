@@ -146,12 +146,10 @@
     "websocket": {
       "enabled": true,
       "host": "127.0.0.1",
-      "port": 8766,
       "websocket_requires_token": false
     }
   },
   "gateway": {
-    "port": 18791,
     "heartbeat": {
       "enabled": false
     }

@@ -33,12 +33,12 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 
 internal object LanAgentTransfer {
-    const val PORT = 8767
+    private const val DEFAULT_PORT = 54321
     private const val PROTOCOL = "ailamp-transfer-v1"
     private const val ALIAS = "alamp-lan-transfer-v1"
     private const val MAX_BYTES = 16L * 1024 * 1024 * 1024
 
-    data class Wifi(val network: Network, val address: String, val prefix: Int)
+    data class Wifi(val network: Network, val address: String, val prefix: Int, val port: Int)
     data class Peer(val address: String, val name: String, val id: String = "")
 
     fun wifi(context: Context): Wifi? {
@@ -50,7 +50,9 @@ internal object LanAgentTransfer {
             val link = manager.getLinkProperties(network)?.linkAddresses?.firstOrNull {
                 it.address is Inet4Address && !it.address.isLoopbackAddress && !it.address.isLinkLocalAddress
             } ?: return@firstNotNullOfOrNull null
-            Wifi(network, link.address.hostAddress ?: return@firstNotNullOfOrNull null, link.prefixLength)
+            val port = (PortableAgentSettings.readConfig(context).opt("lan_transfer_port") as? Int)
+                ?.takeIf { it in 1024..65535 } ?: DEFAULT_PORT
+            Wifi(network, link.address.hostAddress ?: return@firstNotNullOfOrNull null, link.prefixLength, port)
         }
     }
 
@@ -120,7 +122,7 @@ internal object LanAgentTransfer {
         readTimeout: Int = timeout,
         consume: (HttpURLConnection) -> T,
     ): T {
-        val url = URL("http://$address:$PORT$path")
+        val url = URL("http://$address:${wifi.port}$path")
         val connection = wifi.network.openConnection(url, Proxy.NO_PROXY) as HttpURLConnection
         try {
             connection.connectTimeout = timeout

@@ -53,7 +53,7 @@
     <string name="voice_send_failed">Δεν μπορώ να στείλω τη φράση.</string>
     <string name="voice_gateway_disconnected">Η σύνδεση με την πύλη διακόπηκε. Ελέγξτε τη συνομιλία πριν δοκιμάσετε ξανά.</string>
     <string name="voice_gateway_closed">Η πύλη έκλεισε τη σύνδεση πριν ολοκληρωθεί η απάντηση.</string>
-    <string name="agent_archive">Αρχείο πράκτορα</string>
+    <string name="agent_archive">Μεταφορά και αρχείο πράκτορα</string>
     <string name="agent_export">Εξαγωγή μνήμης και ρυθμίσεων πράκτορα</string>
     <string name="agent_import">Εισαγωγή μνήμης και ρυθμίσεων πράκτορα</string>
     <string name="agent_files">Επεξεργασία ρυθμίσεων πράκτορα</string>
@@ -356,4 +356,7 @@
     <string name="intro_api_key_query">Πώς δημιουργώ κλειδί API OpenRouter χωρίς κάρτα για δωρεάν μοντέλα; Δώσε σύντομες οδηγίες για αρχάριο που ρυθμίζει σύνδεση σε εφαρμογή Android. Η εφαρμογή υποστηρίζει OpenRouter και εμφανίζει τα μοντέλα μετά την εισαγωγή του κλειδιού. Πρόσθεσε τον επίσημο σύνδεσμο δημιουργίας κλειδιού. Η εφαρμογή λέγεται AI-Lamp και είναι μια μεταφορά του NanoBot στο Android. Σελίδα έργου: %1$s.</string>
     <string name="intro_nanobot_help">Τι είναι το NanoBot;</string>
     <string name="intro_nanobot_query">Είμαι αρχάριος στους πράκτορες AI. Διάβασε πρώτα τις σελίδες των έργων NanoBot (%1$s) και AI-Lamp για Android (%2$s). Εξήγησε απλά τι είναι το NanoBot, τι μπορώ να κάνω με αυτό και πώς να ξεκινήσω στο AI-Lamp. Δώσε πρακτικά παραδείγματα.</string>
+    <string name="archive_lan_title">Μεταφορά πράκτορα μεταξύ συσκευών</string>
+    <string name="archive_lan_screen_title">Μεταφορά πράκτορα</string>
+    <string name="archive_lan_devices">Συσκευές διαθέσιμες για μεταφορά</string>
 </resources>

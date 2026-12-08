@@ -89,7 +89,6 @@ class MainActivity : AppCompatActivity() {
         private const val SETTINGS_OPEN = "shell_settings_open"
         private const val PROFILE_SETUP_PENDING = "profile_setup_pending"
         private const val WEBUI_URL_STATE = "webui_url"
-        private const val WEBUI_URL = "http://localhost:8766/webui/"
         private const val SYNC_WEB_LANGUAGE = "sync_web_language"
         private const val SYSTEM_ENGLISH_FALLBACK = "system_english_fallback"
         private val appLanguages = listOf(
@@ -327,6 +326,9 @@ class MainActivity : AppCompatActivity() {
     private var ttsClient: TtsClient? = null
     private var ttsEnabled = true
     private var lastChatId: String? = null
+    private val gatewayPorts get() = (application as AiLampApplication).gatewayPorts
+    private val webUiUrl get() = "${gatewayPorts.webOrigin}/webui/"
+
     private var gatewayCheckJob: Job? = null
     private var exportProgressJob: Job? = null
     private val healthClient = OkHttpClient.Builder()
@@ -494,7 +496,7 @@ class MainActivity : AppCompatActivity() {
         if (File(filesDir, "nanobot/config.json").exists()) {
             startNanobotGateway()
             val previousPage = savedInstanceState?.getString(WEBUI_URL_STATE)?.takeIf(::isNanobotPage)
-            waitForGateway(previousPage ?: WEBUI_URL)
+            waitForGateway(previousPage ?: webUiUrl)
         } else if (pending) {
             openModelSetup(firstRun = true)
         } else {
@@ -1321,7 +1323,7 @@ class MainActivity : AppCompatActivity() {
             override fun onPermissionRequest(request: PermissionRequest?) {
                 request ?: return
                 val origin = request.origin
-                if (origin.scheme != "http" || origin.host != "localhost" || origin.port != 8766 ||
+                if (origin.scheme != "http" || origin.host != "localhost" || origin.port != gatewayPorts.webUi ||
                     PermissionRequest.RESOURCE_AUDIO_CAPTURE !in request.resources || webAudioRequest != null) {
                     request.deny()
                     return
@@ -1341,11 +1343,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         ttsBridge?.let { bridge ->
-            ttsClient = TtsClient(bridge)
+            ttsClient = TtsClient(bridge, gatewayPorts.webOrigin)
         }
     }
 
-    private fun waitForGateway(page: String = WEBUI_URL) {
+    private fun waitForGateway(page: String = webUiUrl) {
         gatewayCheckJob?.cancel()
         if (pageCommit != null || blankPage != null) webView.stopLoading()
         pageCommit = null
@@ -1409,7 +1411,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun gatewayIsReady(): Boolean = try {
-        val request = Request.Builder().url("http://127.0.0.1:18791/health").build()
+        val request = Request.Builder().url("http://127.0.0.1:${gatewayPorts.health}/health").build()
         healthClient.newCall(request).execute().use { response ->
             if (response.isSuccessful) {
                 val body = JSONObject(response.body?.string().orEmpty())
@@ -1459,7 +1461,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun isNanobotPage(url: String): Boolean {
         val uri = Uri.parse(url)
-        return uri.scheme == "http" && uri.host == "localhost" && uri.port == 8766 &&
+        return uri.scheme == "http" && uri.host == "localhost" && uri.port == gatewayPorts.webUi &&
             uri.path?.trimEnd('/') == "/webui"
     }
 
@@ -1523,7 +1525,7 @@ class MainActivity : AppCompatActivity() {
             "delete window.aiLampPendingWebUiLanguage;"
         }
         webView.evaluateJavascript("""
-            if (location.origin === "http://localhost:8766" &&
+            if (location.origin === ${JSONObject.quote(gatewayPorts.webOrigin)} &&
                 (location.pathname === "/webui/" || location.pathname === "/webui")) {
                 $command
             }
@@ -1535,7 +1537,9 @@ class MainActivity : AppCompatActivity() {
         CoroutineScope(Dispatchers.Main).launch {
             try {
                 withContext(Dispatchers.IO) {
-                    Python.getInstance().getModule("start_gateway").callAttr("start_gateway", dataDir)
+                    val python = Python.getInstance()
+                    gatewayPorts.applyToPython(python)
+                    python.getModule("start_gateway").callAttr("start_gateway", dataDir)
                 }
             } catch (e: Exception) {
                 Log.w("AI-Lamp", "Gateway startup failed (${e.javaClass.simpleName})")

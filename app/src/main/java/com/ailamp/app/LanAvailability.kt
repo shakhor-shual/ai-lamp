@@ -88,7 +88,7 @@ internal class LanAvailability(private val app: Application) : Application.Activ
                 checkNotNull(wifi)
                 VoiceSettings.seedPortable(app)
                 check(module().callAttr("start", app.filesDir.absolutePath, app.cacheDir.absolutePath,
-                    wifi.address, wifi.prefix, android.os.Build.MODEL, LanAgentTransfer.id(), listenerBridge,
+                    wifi.address, wifi.prefix, wifi.port, android.os.Build.MODEL, LanAgentTransfer.id(), listenerBridge,
                     RemoteCredentialCodec()).toBoolean())
                 activeWifi = wifi
             }
@@ -148,7 +148,7 @@ internal class LanAvailability(private val app: Application) : Application.Activ
         if (activity !is LanTransferActivity && offer != null && offer.optString("id") != lastOfferShown) {
             lastOfferShown = offer.optString("id")
             val dialog = AlertDialog.Builder(activity)
-                .setTitle(R.string.archive_lan_title)
+                .setTitle(R.string.archive_lan_screen_title)
                 .setMessage(activity.getString(R.string.archive_lan_offer_received, offer.optString("name")))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.archive_lan_continue) { _, _ ->

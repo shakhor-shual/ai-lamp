@@ -53,7 +53,7 @@
     <string name="voice_send_failed">Не удалось отправить фразу.</string>
     <string name="voice_gateway_disconnected">Связь со шлюзом прервалась. Проверь чат перед повтором.</string>
     <string name="voice_gateway_closed">Шлюз закрыл соединение до завершения ответа.</string>
-    <string name="agent_archive">Архив агента</string>
+    <string name="agent_archive">Миграции и архив агента</string>
     <string name="agent_export">Экспорт памяти и настроек агента</string>
     <string name="agent_import">Импорт памяти и настроек агента</string>
     <string name="agent_files">Редактирование настроек агента</string>
@@ -488,7 +488,7 @@
     <string name="agent_approval_review">Открыть</string>
     <string name="agent_approval_count">Ожидают подтверждения: %1$d</string>
     <string name="agent_permission_summary">%1$s (%2$s)</string>
-    <string name="archive_lan_title">Перенос по Wi-Fi</string>
+    <string name="archive_lan_title">Миграция агента между устройствами</string>
     <string name="archive_lan_receive">Загрузить с другого устройства</string>
     <string name="archive_lan_wifi">Подключите оба устройства к одной сети Wi-Fi.</string>
     <string name="archive_lan_failed">Не удалось перенести агента по Wi-Fi. Проверьте источник и повторите попытку.</string>
@@ -547,7 +547,7 @@
     <string name="archive_lan_revoke_network_question">Отозвать разрешение на перенос агента в этой сети Wi-Fi?</string>
     <string name="archive_lan_network_allowed">%1$s. Перенос разрешён.</string>
     <string name="archive_lan_network_denied">%1$s. Перенос запрещён.</string>
-    <string name="archive_lan_devices">Устройства в сети Wi-Fi</string>
+    <string name="archive_lan_devices">Устройства, доступные для миграции</string>
     <string name="archive_lan_devices_empty">Устройства пока не найдены</string>
     <string name="archive_lan_paired">Сопряжено</string>
     <string name="archive_lan_unpaired">Не сопряжено</string>
@@ -575,4 +575,5 @@
     <string name="intro_api_key_query">Как создать API-ключ OpenRouter без карты и использовать бесплатные модели? Дай краткую инструкцию для новичка, который настраивает подключение в Android-приложении. В приложении уже есть настройки OpenRouter: после ввода ключа оно покажет список моделей. Дай ссылку на официальную страницу создания ключа. Приложение называется AI-Lamp. Это порт NanoBot для Android. Страница проекта: %1$s.</string>
     <string name="intro_nanobot_help">Что такое NanoBot?</string>
     <string name="intro_nanobot_query">Я установил на свой телефон приложение AI-Lamp, это NanoBot, портированный под Android. Но я мало знаком с агентскими системами. Сначала изучи страницы проектов NanoBot (%1$s) и AI-Lamp для Android (%2$s). Затем простыми словами объясни, что такое NanoBot, что я могу с ним делать и как начать пользоваться им в AI-Lamp. Приведи несколько практических примеров.</string>
+    <string name="archive_lan_screen_title">Миграция агента</string>
 </resources>

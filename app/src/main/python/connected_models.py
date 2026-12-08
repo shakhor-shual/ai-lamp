@@ -53,9 +53,9 @@ def _set_gateway_chat_preset(identifier):
     import httpx
     from websockets.sync.client import connect
 
-    from start_gateway import _WEB_PORT
+    from start_gateway import webui_port
 
-    host = f"localhost:{_WEB_PORT}"
+    host = f"localhost:{webui_port()}"
     with httpx.Client(trust_env=False, timeout=5) as client:
         response = client.get(f"http://{host}/webui/bootstrap")
         response.raise_for_status()

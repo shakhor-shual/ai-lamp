@@ -53,7 +53,7 @@
     <string name="voice_send_failed">Nie udało się wysłać frazy.</string>
     <string name="voice_gateway_disconnected">Utracono połączenie z bramą. Sprawdź czat przed ponowną próbą.</string>
     <string name="voice_gateway_closed">Brama zamknęła połączenie przed zakończeniem odpowiedzi.</string>
-    <string name="agent_archive">Archiwum agenta</string>
+    <string name="agent_archive">Migracje i archiwum agenta</string>
     <string name="agent_export">Eksport pamięci i ustawień agenta</string>
     <string name="agent_import">Import pamięci i ustawień agenta</string>
     <string name="agent_files">Edycja ustawień agenta</string>
@@ -361,4 +361,7 @@
     <string name="intro_api_key_query">Jak utworzyć klucz API OpenRouter bez karty i korzystać z darmowych modeli? Podaj krótką instrukcję dla początkującego konfigurującego połączenie w aplikacji na Androida. Aplikacja obsługuje OpenRouter i pokazuje listę modeli po wprowadzeniu klucza. Podaj link do oficjalnej strony tworzenia klucza. Aplikacja nazywa się AI-Lamp i jest portem NanoBot na Androida. Strona projektu: %1$s.</string>
     <string name="intro_nanobot_help">Czym jest NanoBot?</string>
     <string name="intro_nanobot_query">Dopiero poznaję agentów AI. Najpierw przeczytaj strony projektów NanoBot (%1$s) i AI-Lamp na Androida (%2$s). Wyjaśnij prostym językiem, czym jest NanoBot, co mogę z nim zrobić i jak zacząć korzystać z niego w AI-Lamp. Podaj praktyczne przykłady.</string>
+    <string name="archive_lan_title">Migracja agenta między urządzeniami</string>
+    <string name="archive_lan_screen_title">Migracja agenta</string>
+    <string name="archive_lan_devices">Urządzenia dostępne do migracji</string>
 </resources>

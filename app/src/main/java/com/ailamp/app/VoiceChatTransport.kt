@@ -22,7 +22,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 internal class VoiceChatTransport(private val context: Context) {
-    private val origin = "http://localhost:8766"
+    private val origin = (context.applicationContext as AiLampApplication).gatewayPorts.webOrigin
     private val client = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)

@@ -4,7 +4,7 @@
 
 AI-Lamp uruchamia system agentowy NanoBot 0.5.0 na telefonach i tabletach z Androidem. W głównym oknie zobaczysz standardowy interfejs NanoBot. AI-Lamp ułatwia podłączenie modelu, umożliwia rozmowy głosowe, pozwala spersonalizować rozmowę i przenieść agenta na inne urządzenie.
 
-**[Pobierz podpisany plik APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk)** · [Wydania i sumy kontrolne](https://github.com/shakhor-shual/ai-lamp/releases)
+**[Pobierz podpisany plik APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk)** · **[Dodaj do Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fshakhor-shual%2Fai-lamp)** · [Wydania i sumy kontrolne](https://github.com/shakhor-shual/ai-lamp/releases)
 
 ## Zrzuty ekranu
 
@@ -77,3 +77,7 @@ CHAQUOPY_BUILD_PYTHON="$(command -v python3.12)" ./gradlew :app:assembleDebug
 ```
 
 Plik APK znajdziesz w `app/build/outputs/apk/debug/app-debug.apk`. Podpisane wersje APK powstają w [GitHub Actions](.github/workflows/android-release.yml). Schemat SQLite znajdziesz w [dokumentacji bazy danych](docs/db-schema.md).
+
+## Licencja
+
+Kod AI-Lamp jest udostępniany na licencji [GNU GPL v3.0](LICENSE). Dołączone komponenty zewnętrzne, w tym NanoBot i SoftEther, podlegają własnym licencjom.

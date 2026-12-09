@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [Polski](README.pl.md)
 
-AI-Lamp runs the NanoBot 0.5.0 agent system on Android phones and tablets. The main window shows the standard NanoBot interface. AI-Lamp adds guided model setup, voice conversations, conversation personalization, and agent transfer between devices.
+AI-Lamp runs the NanoBot 0.5.0 agent system on Android, Linux, and Windows. All three use the NanoBot chat interface. AI-Lamp adds its own setup wizard, settings, service diagnostics, and agent transfer. Android also includes voice conversations.
 
 **[Download the signed APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk)** · **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fshakhor-shual%2Fai-lamp)** · [Releases and checksums](https://github.com/shakhor-shual/ai-lamp/releases)
 
@@ -23,6 +23,22 @@ You need a phone or tablet running **Android 7.0 (API 24) or later** with **ARM6
 4. Optionally enter your name, the assistant's name, its preferred grammatical form, and a conversation language. AI-Lamp suggests your device language and uses the profile to personalize NanoBot's starting prompts. Language support depends on the model you choose.
 
 NanoBot runs on your Android device. When you use a cloud model, messages go to the selected provider. For a local model, your device needs to be able to reach a server with a compatible API.
+
+## AI-Lamp Desktop for Linux and Windows
+
+AI-Lamp Desktop is in development. It uses the same NanoBot WebUI as Android and adds a right-hand AI-Lamp menu. Use the AI-Lamp icon on the right to open agent settings, app preferences, and service diagnostics. NanoBot's own menu is in the upper-left corner.
+
+On first launch, the desktop wizard opens in the main window. It introduces NanoBot and the AI-Lamp menu, offers help getting an OpenRouter API key, and guides you through choosing a provider and model. You can paste a key or import it from a text file, search the provider's catalog or enter a model ID manually, check the connection, and personalize the assistant. To set up the model later, open **Agent settings → Connect a model**.
+
+To try the Linux version from a checkout, install Python 3.12 and `uv`, then run:
+
+```bash
+bash desktop/setup.sh
+cd desktop
+.venv/bin/python -m ailamp_desktop
+```
+
+Linux uses Qt WebEngine and Windows uses the system Microsoft Edge WebView2 Runtime. See the [Desktop README](desktop/README.md) for settings, troubleshooting, and build instructions.
 
 ## Two menus
 
@@ -62,6 +78,8 @@ Open **Agent settings → External connections** to set up mail accounts, Window
 In **Agent settings**, you can export an agent and import it on another device. The bundle includes chat history, the agent profile, settings, prompts, and memory. Password-encrypted transfer works with both local files and cloud storage selected through Android. Encrypted exports include the separate credential database used for external connections, including saved SSH credentials, HTTP API tokens, SMB passwords, and VPN credentials. Use the export password when importing on the other device. Unencrypted ZIP export is also available and can omit the credential database. Import replaces the current agent data.
 
 For direct transfer, open **Agent settings → Agent migration and archive → Migrate agent between devices** on two devices. Allow the current Wi-Fi network on each device, pair them with confirmation, then send or receive the agent. Direct Wi-Fi transfer includes saved connection credentials and uses an unencrypted archive. Use it on a trusted network.
+
+On Linux and Windows, **Agent settings** also offers archive import, export, and **Transfer over local network**. You can migrate an agent between a PC and Android in either direction. For direct discovery, connect the devices to the same IPv4 subnet. The PC can use Ethernet or Wi-Fi. Allow the current Wi-Fi network in AI-Lamp on each wireless device, then confirm pairing and receipt.
 
 ## Updates
 

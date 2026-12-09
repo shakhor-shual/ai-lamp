@@ -20,7 +20,7 @@ from model_setup import provider_options_for_config, run_setup_for_path
 
 ASSETS = Path(__file__).resolve().parents[2] / "app/src/main/assets"
 NANOBOT = "https://github.com/HKUDS/nanobot"
-AI_LAMP = "https://github.com/shakhor-shual/ai-lamp"
+AI_LAMP_README = "https://github.com/shakhor-shual/ai-lamp/blob/master/README.md#ai-lamp-desktop-for-linux-and-windows"
 ERROR_LABELS = {
     "address": "model_setup_bad_address", "key": "model_setup_bad_key",
     "catalog_key": "model_setup_bad_key", "model": "model_setup_missing_model",
@@ -98,7 +98,7 @@ class SetupScreen(QScrollArea):
         ))
         self.body.addWidget(logo)
         self.label("desktop_intro_body")
-        self.google_help("intro_nanobot_help", "desktop_intro_nanobot_query", NANOBOT, AI_LAMP)
+        self.google_help("intro_nanobot_help", "desktop_intro_nanobot_query", NANOBOT, AI_LAMP_README)
         self.button("intro_menu", self.menu_guide)
         self.body.addStretch()
 
@@ -134,7 +134,7 @@ class SetupScreen(QScrollArea):
         self.page("intro_api_key_title")
         self.label("intro_api_key_body")
         self.link("intro_api_key_openrouter", "https://openrouter.ai/settings/keys")
-        self.google_help("intro_api_key_help", "desktop_intro_api_key_query", AI_LAMP)
+        self.google_help("intro_api_key_help", "desktop_intro_api_key_query", AI_LAMP_README)
         self.button("intro_api_key_continue", self.model_form)
         self.button("intro_back", self.begin if self.first_run else lambda: self.finished("cancel"))
         self.button("model_setup_later", lambda: self.finished("later"))

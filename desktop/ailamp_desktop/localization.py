@@ -10,6 +10,33 @@ LANGUAGES = {
 
 # Desktop-only labels, in LANGUAGES order. Shared labels come from Android.
 DESKTOP = {
+    "desktop_intro_nanobot_query": (
+        "I am new to AI agents and use AI-Lamp Desktop on Linux or Windows. Read the NanoBot project page (%1$s) and the AI-Lamp project page (%2$s). Explain in plain language what NanoBot does, give practical examples, and show how to get started with the AI-Lamp Desktop setup wizard. Keep the guidance specific to the desktop version.",
+        "Я новичок в ИИ-агентах и пользуюсь AI-Lamp Desktop на Linux или Windows. Изучи страницы проектов NanoBot (%1$s) и AI-Lamp (%2$s). Простыми словами объясни, что умеет NanoBot, приведи примеры и расскажи, как начать работу через мастер настройки AI-Lamp Desktop. Дай инструкцию именно для компьютера.",
+        "Dopiero poznaję agentów AI i używam AI-Lamp Desktop na Linuksie lub Windows. Przeczytaj strony projektów NanoBot (%1$s) i AI-Lamp (%2$s). Wyjaśnij prostym językiem możliwości NanoBota, podaj przykłady i opisz pierwszą konfigurację w kreatorze wersji desktopowej.",
+        "Ich bin neu bei KI-Agenten und nutze AI-Lamp Desktop unter Linux oder Windows. Lies die Projektseiten von NanoBot (%1$s) und AI-Lamp (%2$s). Erkläre einfach, was NanoBot kann, nenne Beispiele und beschreibe den Einstieg mit dem Einrichtungsassistenten der Desktop-Version.",
+        "Je débute avec les agents IA et j’utilise AI-Lamp Desktop sous Linux ou Windows. Consulte les pages de NanoBot (%1$s) et d’AI-Lamp (%2$s). Explique simplement ce que sait faire NanoBot, donne des exemples et décris la prise en main avec l’assistant de configuration de la version de bureau.",
+        "Estoy empezando con los agentes de IA y uso AI-Lamp Desktop en Linux o Windows. Consulta las páginas de NanoBot (%1$s) y AI-Lamp (%2$s). Explica con palabras sencillas qué puede hacer NanoBot, da ejemplos y describe cómo empezar con el asistente de configuración de escritorio.",
+        "Είμαι αρχάριος στους πράκτορες AI και χρησιμοποιώ το AI-Lamp Desktop σε Linux ή Windows. Διάβασε τις σελίδες των έργων NanoBot (%1$s) και AI-Lamp (%2$s). Εξήγησε απλά τι κάνει το NanoBot, δώσε παραδείγματα και περιέγραψε τα πρώτα βήματα στον οδηγό ρύθμισης της έκδοσης για υπολογιστές.",
+    ),
+    "desktop_intro_api_key_query": (
+        "How do I create an OpenRouter API key without a card and try a free model in AI-Lamp Desktop on Linux or Windows? Include the official OpenRouter keys page. Explain how to choose OpenRouter in the desktop setup wizard, paste the key, fetch the model list, and select and test a free model. AI-Lamp project page: %1$s.",
+        "Как создать API-ключ OpenRouter без карты и попробовать бесплатную модель в AI-Lamp Desktop на Linux или Windows? Дай ссылку на официальную страницу ключей OpenRouter. Объясни, как в мастере настройки на компьютере выбрать OpenRouter, вставить ключ, загрузить список моделей, выбрать и проверить бесплатную модель. Страница проекта AI-Lamp: %1$s.",
+        "Jak utworzyć klucz API OpenRouter bez karty i wypróbować darmowy model w AI-Lamp Desktop na Linuksie lub Windows? Podaj oficjalną stronę kluczy. Wyjaśnij, jak w kreatorze wybrać OpenRouter, wkleić klucz, pobrać listę i przetestować darmowy model. Strona AI-Lamp: %1$s.",
+        "Wie erstelle ich ohne Kreditkarte einen OpenRouter-API-Schlüssel und teste ein kostenloses Modell in AI-Lamp Desktop unter Linux oder Windows? Verlinke die offizielle Schlüsselseite. Erkläre die Schritte im Assistenten: OpenRouter auswählen, Schlüssel einfügen, Modellliste laden und ein kostenloses Modell testen. AI-Lamp-Projekt: %1$s.",
+        "Comment créer une clé API OpenRouter sans carte et essayer un modèle gratuit dans AI-Lamp Desktop sous Linux ou Windows ? Indique la page officielle des clés. Explique comment choisir OpenRouter dans l’assistant, coller la clé, charger le catalogue et tester un modèle gratuit. Projet AI-Lamp : %1$s.",
+        "¿Cómo creo una clave API de OpenRouter sin tarjeta y pruebo un modelo gratuito en AI-Lamp Desktop en Linux o Windows? Incluye la página oficial de claves. Explica cómo elegir OpenRouter en el asistente, pegar la clave, cargar el catálogo y probar un modelo gratuito. Proyecto AI-Lamp: %1$s.",
+        "Πώς δημιουργώ κλειδί API OpenRouter χωρίς κάρτα και δοκιμάζω ένα δωρεάν μοντέλο στο AI-Lamp Desktop για Linux ή Windows; Δώσε την επίσημη σελίδα κλειδιών. Εξήγησε πώς να επιλέξω OpenRouter στον οδηγό, να επικολλήσω το κλειδί, να φορτώσω τον κατάλογο και να δοκιμάσω δωρεάν μοντέλο. Έργο AI-Lamp: %1$s.",
+    ),
+    "desktop_intro_body": (
+        "AI-Lamp runs NanoBot on this computer. Use the AI-Lamp icon on the right to open agent settings, app preferences and service diagnostics.",
+        "AI-Lamp запускает NanoBot на этом компьютере. Значок AI-Lamp справа открывает настройки агента, настройки приложения и диагностику сервисов.",
+        "AI-Lamp uruchamia NanoBot na tym komputerze. Ikona AI-Lamp po prawej otwiera ustawienia agenta, aplikacji i diagnostykę usług.",
+        "AI-Lamp führt NanoBot auf diesem Computer aus. Das AI-Lamp-Symbol rechts öffnet die Agenten- und App-Einstellungen sowie die Dienstdiagnose.",
+        "AI-Lamp exécute NanoBot sur cet ordinateur. L’icône AI-Lamp à droite ouvre les réglages de l’agent et de l’application, ainsi que le diagnostic des services.",
+        "AI-Lamp ejecuta NanoBot en este equipo. El icono de AI-Lamp a la derecha abre los ajustes del agente y de la aplicación, y el diagnóstico de servicios.",
+        "Το AI-Lamp εκτελεί το NanoBot σε αυτόν τον υπολογιστή. Το εικονίδιο AI-Lamp στα δεξιά ανοίγει τις ρυθμίσεις πράκτορα, εφαρμογής και τα διαγνωστικά υπηρεσιών.",
+    ),
     "browser_unavailable": ("Microsoft WebView2 is unavailable on this system.", "Microsoft WebView2 недоступен. Установите WebView2 Runtime.", "Microsoft WebView2 jest niedostępny w tym systemie.", "Microsoft WebView2 ist auf diesem System nicht verfügbar.", "Microsoft WebView2 est indisponible sur ce système.", "Microsoft WebView2 no está disponible en este sistema.", "Το Microsoft WebView2 δεν είναι διαθέσιμο σε αυτό το σύστημα."),
     "diag_result": ("Result", "Результат", "Wynik", "Ergebnis", "Résultat", "Resultado", "Αποτέλεσμα"),
     "diag_mcp_cwd": ("Working directory is missing", "Рабочий каталог не найден", "Brak katalogu roboczego", "Arbeitsverzeichnis fehlt", "Dossier de travail introuvable", "No se encuentra la carpeta de trabajo", "Ο φάκελος εργασίας λείπει"),

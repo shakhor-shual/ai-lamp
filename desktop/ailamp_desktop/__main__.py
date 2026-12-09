@@ -33,6 +33,8 @@ from .diagnostics import DiagnosticsDialog
 from .gateway import Gateway
 from .lan_dialog import TransferDialog
 from .localization import LANGUAGES, Localization
+from .onboarding import SetupScreen
+from model_setup import _validate
 from .paths import _write_config, app_paths, prepare_config, read_config, seed_sessions
 
 
@@ -64,6 +66,12 @@ class Window(QMainWindow):
         self.setCentralWidget(self.status)
 
         self.config = config
+        self.icon_path = Path(__file__).with_name("assets") / "ai-lamp.png"
+        self.setup_screen = None
+        self.setup_previous = None
+        needs_setup = not self.prefs.get("desktop_intro_completed") and not (
+            _validate(read_config(config)).resolve_preset().model.strip()
+        )
         self.web_profile = None
         if self.uses_webview2:
             self.web = WebView2Widget(self)
@@ -97,7 +105,10 @@ class Window(QMainWindow):
 
         self.transfer = TransferDialog(self)
         self.add_menu(language)
-        self.start_gateway()
+        if needs_setup or self.prefs.get("desktop_profile_pending"):
+            self.show_setup(first_run=True)
+        else:
+            self.start_gateway()
 
     def request_web_permission(self, permission) -> None:
         from PySide6.QtWebEngineCore import QWebEnginePermission
@@ -123,7 +134,11 @@ class Window(QMainWindow):
             else:
                 permission.deny()
 
-    def start_gateway(self) -> None:
+    def restart_gateway(self) -> None:
+        self.gateway.stop()
+        self.gateway.start()
+
+    def start_gateway(self, *, restart=False) -> None:
         if self.gateway_start is not None:
             return
         self.stop_probe()
@@ -133,7 +148,7 @@ class Window(QMainWindow):
             self.status.setToolTip("")
         self.log_startup("Starting Gateway")
         self.deadline.start()
-        self.gateway_start = self.gateway_worker.submit(self.gateway.start)
+        self.gateway_start = self.gateway_worker.submit(self.restart_gateway if restart else self.gateway.start)
         self.gateway_start_timer.start()
         self.gateway_start_changed.emit()
 
@@ -195,6 +210,7 @@ class Window(QMainWindow):
 
         pages.addWidget(root)
         agent_actions = subpage(agent)
+        add(agent_actions, "model_setup_title", self.show_setup)
         add(agent_actions, "agent_export", self.export_agent)
         add(agent_actions, "agent_import", self.import_agent)
         add(agent_actions, "lan_title", self.transfer.show)
@@ -219,10 +235,11 @@ class Window(QMainWindow):
         settings_actions.addStretch()
 
         panel.setWidget(pages)
+        self.menu_panel = panel
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, panel)
         panel.hide()
 
-        icon = QIcon(str(Path(__file__).with_name("assets") / "ai-lamp.png"))
+        icon = QIcon(str(self.icon_path))
         bar = QToolBar("AI-Lamp", self)
         bar.setMovable(False)
         bar.setFloatable(False)
@@ -396,6 +413,40 @@ class Window(QMainWindow):
             else:
                 self.statusBar().showMessage(message)
 
+    def show_setup(self, *, first_run=False) -> None:
+        if self.setup_screen is not None or self.gateway_start is not None:
+            return
+        self.stop_probe()
+        self.setup_screen = SetupScreen(self, first_run, self.finish_setup)
+        self.setup_previous = self.takeCentralWidget()
+        self.toggle.setChecked(False)
+        self.menu_panel.hide()
+        self.toggle.setEnabled(False)
+        self.setCentralWidget(self.setup_screen)
+        if first_run and self.prefs.get("desktop_profile_pending"):
+            self.setup_screen.profile_form()
+
+    def finish_setup(self, action) -> None:
+        screen = self.setup_screen
+        if screen.first_run:
+            try:
+                self.save_preferences(desktop_intro_completed=True, desktop_profile_pending=False)
+            except OSError as error:
+                self.statusBar().showMessage(str(error))
+        self.takeCentralWidget()
+        self.setup_screen = None
+        screen.shutdown()
+        screen.deleteLater()
+        self.setCentralWidget(self.setup_previous)
+        self.setup_previous = None
+        self.toggle.setEnabled(True)
+        if action == "import":
+            self.import_agent()
+        elif action == "receive":
+            self.transfer.show()
+        if screen.first_run or action == "saved" or self.centralWidget() is self.status:
+            self.start_gateway(restart=action == "saved")
+
     def startup_timed_out(self) -> None:
         self.log_startup("Startup timeout")
         self.show_gateway_failure()
@@ -419,6 +470,11 @@ class Window(QMainWindow):
         self.gateway.stop()
 
     def closeEvent(self, event) -> None:
+        if self.setup_screen is not None:
+            if self.setup_screen.task is not None:
+                event.ignore()
+                return
+            self.setup_screen.shutdown()
         self.transfer.shutdown()
         self.stop_probe()
         self.gateway_start_timer.stop()

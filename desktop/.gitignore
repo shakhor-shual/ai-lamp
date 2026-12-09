@@ -4,3 +4,4 @@ __pycache__/
 /packaging/windows/stage/
 /packaging/windows/output/
 /packaging/windows/ai-lamp.ico
+/packaging/linux/output/

@@ -1,0 +1,30 @@
+#!/bin/bash
+set -euo pipefail
+
+appdir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+build_id=$(<"$appdir/.build-id")
+runtime_dir="${XDG_DATA_HOME:-$HOME/.local/share}/ai-lamp/appimage-runtime"
+runtime="$runtime_dir/$build_id"
+
+# The Gateway runs after the window exits, when the AppImage mount disappears.
+if [[ "$appdir" != "$runtime" ]]; then
+    umask 077
+    mkdir -p -- "$runtime_dir"
+    if [[ ! -d "$runtime" ]]; then
+        (
+            flock -x 9
+            if [[ ! -d "$runtime" ]]; then
+                pending=$(mktemp -d "$runtime_dir/.extract.XXXXXXXX")
+                trap 'rm -rf -- "$pending"' EXIT
+                cp -a -- "$appdir/." "$pending/"
+                mv -T -- "$pending" "$runtime"
+            fi
+        ) 9>"$runtime_dir/.extract.lock"
+    fi
+    exec "$runtime/AppRun" "$@"
+fi
+
+export PYTHONPATH="$runtime/desktop"
+export PYTHONNOUSERSITE=1
+cd -- "$runtime/desktop"
+exec "$runtime/python/bin/python3.12" -m ailamp_desktop "$@"

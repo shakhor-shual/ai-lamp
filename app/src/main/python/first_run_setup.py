@@ -14,7 +14,7 @@ _ANONYMOUS_USER = {
 _PLACEHOLDER = re.compile(r"{{(\w+)}}")
 
 
-def personalize(workspace, database, config_path, fields):
+def personalize(workspace, database, config_path, fields, *, read_asset=read_asset_text):
     user = " ".join(fields["user_name"].split())
     assistant = " ".join(fields["agent_name"].split())
     language = fields["agent_language"]
@@ -26,7 +26,7 @@ def personalize(workspace, database, config_path, fields):
     config = json.loads(config_path.read_text(encoding="utf-8"))
     defaults = config.setdefault("agents", {}).setdefault("defaults", {})
     name = assistant or defaults.get("botName") or defaults.get("bot_name") or "NanoBot"
-    styles = json.loads(read_asset_text("prompt_templates/speech_styles.json"))
+    styles = json.loads(read_asset("prompt_templates/speech_styles.json"))
     values = {
         "assistant_name": name,
         "user_name": user or _ANONYMOUS_USER[template_locale],
@@ -36,7 +36,7 @@ def personalize(workspace, database, config_path, fields):
 
     updates = {}
     for filename in ("AGENTS.md", "USER.md", "SOUL.md"):
-        text = read_asset_text(f"prompt_templates/{template_locale}/{filename}")
+        text = read_asset(f"prompt_templates/{template_locale}/{filename}")
         if not values["speech_style"]:
             text = text.replace("{{speech_style}} ", "")
         updates[workspace / filename] = _PLACEHOLDER.sub(

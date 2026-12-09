@@ -103,7 +103,10 @@ def provider_connection(config, spec):
 
 
 def provider_options(template, data_dir=""):
-    config = saved_chat_config(data_dir)
+    return provider_options_for_config(template, saved_chat_config(data_dir))
+
+
+def provider_options_for_config(template, config):
     options = []
     aliases = {field.alias or name: name for name, field in ProvidersConfig.model_fields.items()}
     for name in json.loads(template)["providers"]:
@@ -241,11 +244,18 @@ async def _check(config, preset_name, **generation):
 
 
 def run_setup(data_dir, template, operation, provider, base, key, model):
+    return run_setup_for_path(
+        _config_path(data_dir), template, operation, provider, base, key, model,
+        prepare_tls=lambda: configure_android_tls(data_dir),
+    )
+
+
+def run_setup_for_path(path, template, operation, provider, base, key, model, *,
+                       prepare_tls=lambda: None, activate=None):
     """Return status codes without including credentials or upstream response bodies."""
     import httpx
     from nanobot.webui.settings_models import provider_models_payload
 
-    path = _config_path(data_dir)
     try:
         original = path.read_bytes() if path.exists() else None
         raw = json.loads(original) if original is not None else json.loads(template)
@@ -253,7 +263,7 @@ def run_setup(data_dir, template, operation, provider, base, key, model):
             raw["providers"] = {}
         selected_provider = _candidate(raw, provider, base.rstrip("/"), key)
         if operation == "catalog":
-            configure_android_tls(data_dir)
+            prepare_tls()
             result = provider_models_payload(
                 _validate(raw), {"provider": [selected_provider]}, http_get=httpx.get,
             )
@@ -276,7 +286,7 @@ def run_setup(data_dir, template, operation, provider, base, key, model):
 
         if not model:
             raise SetupError("model")
-        name = _add_preset(raw, selected_provider, model, activate=original is None)
+        name = _add_preset(raw, selected_provider, model, activate=original is None if activate is None else activate)
         # Verify the requested model even when the active config has fallbacks.
         probe = deepcopy(raw)
         defaults = probe["agents"]["defaults"]
@@ -284,7 +294,7 @@ def run_setup(data_dir, template, operation, provider, base, key, model):
         defaults["fallbackModels"] = []
         _validate(raw)
         if operation != "save_unverified":
-            configure_android_tls(data_dir)
+            prepare_tls()
             failure = asyncio.run(_check(_validate(probe), name))
             if failure is not None:
                 return json.dumps({**failure, "canSave": True})

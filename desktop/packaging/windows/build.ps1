@@ -42,7 +42,8 @@ foreach ($folder in Get-ChildItem '..\..\..\app\src\main\res' -Directory -Filter
     }
 }
 Copy-Item '..\..\..\app\src\main\res\raw\diagnostic_speech.wav' "$resources\raw"
-foreach ($filename in 'alamp_config_template.json', 'sessions_template.sqlite3') {
+Copy-Item '..\..\..\app\src\main\assets\prompt_templates' "$stage\app\src\main\assets" -Recurse
+foreach ($filename in 'config_template.json', 'alamp_config_template.json', 'sessions_template.sqlite3') {
     Copy-Item "..\..\..\app\src\main\assets\$filename" "$stage\app\src\main\assets"
 }
 

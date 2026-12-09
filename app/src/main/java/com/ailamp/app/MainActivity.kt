@@ -38,6 +38,7 @@ import android.widget.SeekBar
 import android.widget.EditText
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.lifecycle.lifecycleScope
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SwitchCompat
@@ -51,7 +52,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.navigation.NavigationView
 import com.chaquo.python.Python
-import com.chaquo.python.android.AndroidPlatform
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import okhttp3.OkHttpClient
@@ -85,6 +85,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val PERMISSIONS_OPEN = "agent_permissions_open"
+        private const val OPEN_APPROVALS = "show_agent_approvals"
+
+        internal fun permissionsIntent(context: android.content.Context, review: Boolean) =
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(PERMISSIONS_OPEN, true)
+                .putExtra(OPEN_APPROVALS, review)
+
         private const val MANAGEMENT_OPEN = "agent_management_open"
         private const val SETTINGS_OPEN = "shell_settings_open"
         private const val PROFILE_SETUP_PENDING = "profile_setup_pending"
@@ -99,6 +108,7 @@ class MainActivity : AppCompatActivity() {
         private val exportProgress = MutableStateFlow<ExportProgress?>(null)
     }
 
+    private var requestDefaultAgentNotifications = false
     private val firstRunPreferences by lazy { getSharedPreferences("first_run", MODE_PRIVATE) }
     private val shellPreferences by lazy { getSharedPreferences("shell_settings", MODE_PRIVATE) }
 
@@ -312,6 +322,11 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var navView: NavigationView
+    private val permissionsUi by lazy { ConnectionPermissionsUi(this, lifecycleScope) }
+    private lateinit var agentPermissions: View
+    private var serviceDiagnostics: ServiceDiagnosticsPanel? = null
+    private var diagnosticsAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    private var permissionsAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     private lateinit var shellSettings: View
     private lateinit var agentManagement: View
     private lateinit var voiceChat: VoiceChatPanel
@@ -357,12 +372,21 @@ class MainActivity : AppCompatActivity() {
         applySystemLanguageFallback()
         setContentView(R.layout.activity_main)
 
-        if (!Python.isStarted()) {
-            Python.start(AndroidPlatform(this))
-        }
+        @Suppress("DEPRECATION")
+        val installed = packageManager.getPackageInfo(packageName, 0)
+        val freshInstall = installed.firstInstallTime == installed.lastUpdateTime &&
+            !File(filesDir, "nanobot/config.json").exists()
+        AgentBackgroundService.initializeDefault(this, freshInstall)
+        requestDefaultAgentNotifications = freshInstall
+        AgentBackgroundService.initializePython(application as AiLampApplication)
 
         drawerLayout = findViewById(R.id.drawer_layout)
         navView = findViewById(R.id.nav_view)
+        agentPermissions = findViewById(R.id.agent_permissions_panel)
+        findViewById<View>(R.id.agent_permissions_back).setOnClickListener { closeAgentPermissions() }
+        findViewById<View>(R.id.agent_permissions_pending).setOnClickListener {
+            permissionsUi.showMailRequests(openSingle = true)
+        }
         shellSettings = findViewById(R.id.shell_settings)
         findViewById<View>(R.id.shell_settings_back).setOnClickListener { showShellSettings(false) }
         findViewById<Button>(R.id.shell_settings_language).apply {
@@ -377,6 +401,25 @@ class MainActivity : AppCompatActivity() {
             setOnCheckedChangeListener { _, checked ->
                 shellPreferences.edit().putBoolean(SYNC_WEB_LANGUAGE, checked).apply()
                 syncWebLanguage()
+            }
+        }
+        findViewById<SwitchCompat>(R.id.shell_settings_agent_background).apply {
+            isChecked = AgentBackgroundService.isEnabled(this@MainActivity)
+            setOnClickListener {
+                AgentBackgroundService.setEnabled(this@MainActivity, isChecked)
+                if (isChecked) {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) !=
+                        PackageManager.PERMISSION_GRANTED
+                    ) {
+                        agentNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    startNanobotGateway()
+                    waitForGateway()
+                } else {
+                    stopService(Intent(this@MainActivity, AgentBackgroundService::class.java))
+                    startNanobotGateway()
+                }
             }
         }
         findViewById<View>(R.id.shell_settings_text_size).setOnClickListener {
@@ -486,7 +529,9 @@ class MainActivity : AppCompatActivity() {
             }
         })
         navView.setNavigationItemSelectedListener { item ->
-            drawerLayout.closeDrawer(navView)
+            val animateDrawer = item.itemId != R.id.action_shell_settings &&
+                item.itemId != R.id.action_agent_permissions && item.itemId != R.id.action_service_diagnostics
+            drawerLayout.closeDrawer(navView, animateDrawer)
             handleMenuItem(item)
             true
         }
@@ -509,12 +554,16 @@ class MainActivity : AppCompatActivity() {
         if (File(filesDir, "nanobot/config.json").exists()) {
             startNanobotGateway()
             val previousPage = savedInstanceState?.getString(WEBUI_URL_STATE)?.takeIf(::isNanobotPage)
+                ?: shellPreferences.getString(WEBUI_URL_STATE, null)?.takeIf(::isNanobotPage)
             waitForGateway(previousPage ?: webUiUrl)
         } else if (pending) {
             openModelSetup(firstRun = true)
         } else {
             openFirstRunIntro()
         }
+        savedInstanceState?.getInt("diagnostic_tab", -1)?.takeIf { it >= 0 }?.let(::openServiceDiagnostics)
+        if (intent.getBooleanExtra(PERMISSIONS_OPEN, false)) showPermissionsFromIntent(intent)
+        else if (savedInstanceState?.getBoolean(PERMISSIONS_OPEN) == true) openAgentPermissions()
     }
 
     private val updatePreferences by lazy { getSharedPreferences("app_updates", MODE_PRIVATE) }
@@ -681,14 +730,10 @@ class MainActivity : AppCompatActivity() {
         when (item.itemId) {
             R.id.action_voice_chat -> openVoiceChat()
             R.id.action_agent_management -> showAgentManagement(true)
-            R.id.action_agent_permissions -> openRemoteConnections("permissions")
+            R.id.action_agent_permissions -> openAgentPermissions()
             R.id.action_shell_settings -> showShellSettings(true)
             R.id.action_about -> showAbout()
-            R.id.action_service_diagnostics -> {
-                startActivity(Intent(this, ServiceDiagnosticsActivity::class.java))
-                @Suppress("DEPRECATION")
-                overridePendingTransition(0, 0)
-            }
+            R.id.action_service_diagnostics -> openServiceDiagnostics()
         }
     }
 
@@ -716,7 +761,7 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.getInsetsController(window, webView).hide(WindowInsetsCompat.Type.ime())
         webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         setShellMenuEnabled(false)
-        if (VoiceSettings.preferences(this).getBoolean(VoiceSettings.LOCK_ORIENTATION, false)) {
+        if (VoiceSettings.lockOrientation(this)) {
             orientationBeforeVoice = requestedOrientation
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED
         }
@@ -751,8 +796,8 @@ class MainActivity : AppCompatActivity() {
         val slider = findViewById<SeekBar>(R.id.agent_context_window_slider)
         val label = findViewById<TextView>(R.id.agent_context_window_label)
         val input = findViewById<EditText>(R.id.agent_context_window_input)
-        val minimum = 32_000
-        val maximum = 256_000
+        val minimum = 64_000
+        val maximum = 512_000
         val step = 1_000
         slider.setOnSeekBarChangeListener(null)
         input.onFocusChangeListener = null
@@ -902,7 +947,7 @@ class MainActivity : AppCompatActivity() {
         }
         val lockOrientation = SwitchCompat(this).apply {
             setText(R.string.voice_controls_lock_orientation)
-            isChecked = preferences.getBoolean(VoiceSettings.LOCK_ORIENTATION, false)
+            isChecked = VoiceSettings.lockOrientation(this@MainActivity)
             minimumHeight = microphoneRight.minimumHeight
         }
         val transparency = SeekBar(this).apply {
@@ -1048,6 +1093,66 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun openServiceDiagnostics(selectedTab: Int = 0) {
+        if (serviceDiagnostics != null) return
+        val host = findViewById<android.widget.FrameLayout>(R.id.service_diagnostics_host)
+        val panel = ServiceDiagnosticsPanel(this)
+        diagnosticsAccessibility = webView.importantForAccessibility
+        webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        setShellMenuEnabled(false)
+        serviceDiagnostics = panel
+        host.addView(panel.view)
+        host.isVisible = true
+        panel.open(selectedTab, ::closeServiceDiagnostics)
+    }
+
+    private fun closeServiceDiagnostics() {
+        serviceDiagnostics?.close()
+        serviceDiagnostics = null
+        findViewById<android.widget.FrameLayout>(R.id.service_diagnostics_host).apply {
+            isVisible = false
+            removeAllViews()
+        }
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        webView.importantForAccessibility = diagnosticsAccessibility
+        setShellMenuEnabled(!agentManagement.isVisible && !shellSettings.isVisible && !voiceChat.isOpen)
+    }
+
+    internal fun openAgentPermissions(review: Boolean = false) {
+        drawerLayout.closeDrawer(navView, false)
+        if (!agentPermissions.isVisible) {
+            permissionsAccessibility = webView.importantForAccessibility
+            webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            WindowCompat.getInsetsController(window, webView).hide(WindowInsetsCompat.Type.ime())
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            agentPermissions.isVisible = true
+            setShellMenuEnabled(false)
+            permissionsUi.refresh(findViewById(R.id.agent_permissions_list))
+        }
+        if (review) permissionsUi.showMailRequests(openSingle = true)
+    }
+
+    private fun closeAgentPermissions() {
+        agentPermissions.isVisible = false
+        if (serviceDiagnostics == null) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        webView.importantForAccessibility = permissionsAccessibility
+        setShellMenuEnabled(serviceDiagnostics == null && !agentManagement.isVisible && !shellSettings.isVisible && !voiceChat.isOpen)
+    }
+
+    private fun showPermissionsFromIntent(intent: Intent) {
+        if (!intent.getBooleanExtra(PERMISSIONS_OPEN, false)) return
+        val review = intent.getBooleanExtra(OPEN_APPROVALS, false)
+        intent.removeExtra(PERMISSIONS_OPEN)
+        intent.removeExtra(OPEN_APPROVALS)
+        openAgentPermissions(review)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        showPermissionsFromIntent(intent)
+    }
+
     private fun openRemoteConnections(kind: String) {
         startActivity(Intent(this, RemoteConnectionsActivity::class.java)
             .putExtra(RemoteConnectionsActivity.EXTRA_KIND, kind))
@@ -1182,6 +1287,7 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(context, R.string.archive_decryption_failed, Toast.LENGTH_LONG).show()
                     return@launch
                 }
+                shellPreferences.edit().remove(WEBUI_URL_STATE).apply()
                 if (!isDestroyed) {
                     lastChatId = null
                     ttsClient?.stop()
@@ -1203,6 +1309,7 @@ class MainActivity : AppCompatActivity() {
     private var lanStatusJob: Job? = null
     private val lanTransferScreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == RESULT_OK) {
+            shellPreferences.edit().remove(WEBUI_URL_STATE).apply()
             lastChatId = null
             ttsClient?.stop()
             ttsBridge?.reloadSettings()
@@ -1317,6 +1424,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        findViewById<SwitchCompat>(R.id.shell_settings_agent_background).isChecked =
+            AgentBackgroundService.isEnabled(this)
         refreshVpnHeader()
         applySystemLanguageFallback()
         val preferences = VoiceSettings.preferences(this)
@@ -1413,6 +1522,7 @@ class MainActivity : AppCompatActivity() {
 
             override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
                 super.doUpdateVisitedHistory(view, url, isReload)
+                rememberWebUiPage(url)
                 if (ttsEnabled && url != null && !voiceChat.isOpen) {
                     val chatId = extractChatId(url)
                     if (chatId != null && chatId != lastChatId) {
@@ -1571,6 +1681,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun rememberWebUiPage(url: String?) {
+        if (url == null || !isNanobotPage(url)) return
+        val route = Uri.parse(url).fragment.orEmpty()
+        if (route.isBlank() || route.contains("/temporary/")) return
+        if (shellPreferences.getString(WEBUI_URL_STATE, null) != url) {
+            shellPreferences.edit().putString(WEBUI_URL_STATE, url).apply()
+        }
+    }
+
     private fun isNanobotPage(url: String): Boolean {
         val uri = Uri.parse(url)
         return uri.scheme == "http" && uri.host == "localhost" && uri.port == gatewayPorts.webUi &&
@@ -1644,17 +1763,31 @@ class MainActivity : AppCompatActivity() {
         """.trimIndent(), null)
     }
 
+    private val agentNotificationPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) Toast.makeText(this, R.string.agent_background_notification_denied, Toast.LENGTH_LONG).show()
+    }
+
     private fun startNanobotGateway() {
-        val dataDir = filesDir.absolutePath
+        if (AgentBackgroundService.isEnabled(this)) {
+            ContextCompat.startForegroundService(this, Intent(this, AgentBackgroundService::class.java))
+            if (requestDefaultAgentNotifications) {
+                requestDefaultAgentNotifications = false
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) agentNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            return
+        }
         CoroutineScope(Dispatchers.Main).launch {
             try {
-                withContext(Dispatchers.IO) {
-                    val python = Python.getInstance()
-                    gatewayPorts.applyToPython(python)
-                    python.getModule("start_gateway").callAttr("start_gateway", dataDir)
-                }
-            } catch (e: Exception) {
-                Log.w("AI-Lamp", "Gateway startup failed (${e.javaClass.simpleName})")
+                AgentBackgroundService.startGateway(application as AiLampApplication)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w("AI-Lamp", "Gateway startup failed", error)
             }
         }
     }
@@ -1662,6 +1795,10 @@ class MainActivity : AppCompatActivity() {
     override fun onBackPressed() {
         if (drawerLayout.isDrawerVisible(navView)) {
             drawerLayout.closeDrawer(navView)
+        } else if (agentPermissions.isVisible) {
+            closeAgentPermissions()
+        } else if (serviceDiagnostics != null) {
+            closeServiceDiagnostics()
         } else if (voiceChat.isOpen) {
             closeVoiceChat()
         } else if (agentManagement.visibility == View.VISIBLE) {
@@ -1681,18 +1818,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        rememberWebUiPage(webView.url)
         voiceChat.pauseRecording()
         super.onPause()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        serviceDiagnostics?.let { outState.putInt("diagnostic_tab", it.selectedTab) }
+        outState.putBoolean(PERMISSIONS_OPEN, agentPermissions.isVisible)
         outState.putBoolean(MANAGEMENT_OPEN, agentManagement.visibility == View.VISIBLE)
         outState.putBoolean(SETTINGS_OPEN, shellSettings.visibility == View.VISIBLE)
         webView.url?.takeIf(::isNanobotPage)?.let { outState.putString(WEBUI_URL_STATE, it) }
     }
 
     override fun onDestroy() {
+        serviceDiagnostics?.close()
         lanStatusJob?.cancel()
         updateCheckJob?.cancel()
         updateDownloadJob?.cancel()

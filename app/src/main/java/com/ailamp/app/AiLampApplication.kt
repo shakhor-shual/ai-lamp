@@ -2,7 +2,6 @@ package com.ailamp.app
 
 import android.app.Activity
 import android.app.Application
-import android.content.Intent
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
@@ -52,9 +51,8 @@ private class ApprovalIndicator : Application.ActivityLifecycleCallbacks {
         fun dp(value: Int) = (value * activity.resources.displayMetrics.density).toInt()
         fun openRequests() {
             if (activity.isFinishing || activity.isDestroyed) return
-            activity.startActivity(Intent(activity, RemoteConnectionsActivity::class.java)
-                .putExtra(RemoteConnectionsActivity.EXTRA_KIND, "permissions")
-                .putExtra(RemoteConnectionsActivity.EXTRA_OPEN_APPROVALS, true))
+            if (activity is MainActivity) activity.openAgentPermissions(review = true)
+            else activity.startActivity(MainActivity.permissionsIntent(activity, review = true))
         }
         val badge = Button(activity).apply {
             isAllCaps = false
@@ -79,7 +77,7 @@ private class ApprovalIndicator : Application.ActivityLifecycleCallbacks {
         val voice = activity.findViewById<View>(R.id.voice_chat)
         val dock = activity.findViewById<View>(R.id.voice_chat_dock)
         val web = activity.findViewById<View>(R.id.webview)
-        val settings = listOf(R.id.agent_management, R.id.shell_settings, R.id.gateway_startup)
+        val settings = listOf(R.id.agent_management, R.id.shell_settings, R.id.gateway_startup, R.id.agent_permissions_panel, R.id.service_diagnostics_host)
             .mapNotNull { activity.findViewById<View>(it) }
         val visible = Rect()
         val dockLocation = IntArray(2)
@@ -126,7 +124,8 @@ private class ApprovalIndicator : Application.ActivityLifecycleCallbacks {
                         val ids = List(values.length()) { values.optString(it) }
                         val count = ids.size
                         val newRequest = ids.any { it !in announced }
-                        badge.visibility = if (count > 0) View.VISIBLE else View.GONE
+                        val showingPermissions = activity.findViewById<View>(R.id.agent_permissions_panel)?.isShown == true
+                        badge.visibility = if (count > 0 && !showingPermissions) View.VISIBLE else View.GONE
                         if (count > 0) {
                             badge.text = if (count == 1) "!" else count.toString()
                             badge.contentDescription = activity.getString(R.string.agent_approval_count, count)
@@ -135,7 +134,7 @@ private class ApprovalIndicator : Application.ActivityLifecycleCallbacks {
                             banner?.dismiss()
                             banner = null
                         }
-                        if (newRequest && activity.hasWindowFocus()) {
+                        if (newRequest && !showingPermissions && activity.hasWindowFocus()) {
                             announced.addAll(ids)
                             while (announced.size > 64) announced.remove(announced.first())
                             if (voice?.isShown != true) {

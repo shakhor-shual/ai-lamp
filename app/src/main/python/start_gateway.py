@@ -39,6 +39,7 @@ try:
     from remote_upload_tool import RemoteUploadTool
     from document_file import DocumentFileTool
     from mail_inbox_tool import MailTool
+    from http_service_tool import HttpServiceTool
 
     _orig_tool_registry_init = ToolRegistry.__init__
 
@@ -47,7 +48,7 @@ try:
         for tool_cls in (
             MemoryRecallTool, MemoryRecallContextTool, MemorySqlTool,
             SshListTool, SshExecTool, SshTerminalTool, SshListDirTool, SshReadFileTool, SshEditFileTool,
-            SmbBrowseTool, RemoteDownloadTool, RemoteUploadTool, DocumentFileTool, MailTool,
+            SmbBrowseTool, RemoteDownloadTool, RemoteUploadTool, DocumentFileTool, MailTool, HttpServiceTool,
         ):
             try:
                 tool = tool_cls.create(self)
@@ -91,6 +92,17 @@ def start_gateway(data_dir: str) -> str:
         with open(log_path, "w") as f:
             f.write(f"Error: {e}\n{tb}")
         return f"ERROR: {e}"
+
+
+def stop_gateway() -> None:
+    with _gateway_lock:
+        if _gateway_thread is not None and _gateway_thread.is_alive():
+            _gateway_stop.set()
+            _gateway_thread.join()
+
+
+def wait_until_ready(timeout: float) -> bool:
+    return _gateway_ready.wait(timeout=timeout)
 
 
 def export_agent(data_dir: str, archive_path: str, progress=None, password=None, include_ssh=False, codec=None) -> None:

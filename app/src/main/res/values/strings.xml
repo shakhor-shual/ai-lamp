@@ -288,11 +288,11 @@
     <string name="agent_context_window_range">Enter a value from %1$,d to %2$,d tokens.</string>
     <string name="agent_context_window_read_failed">Could not read the context window.</string>
     <string name="agent_context_window_save_failed">Could not save the context window.</string>
-    <string name="context_mark_32" translatable="false">32K</string>
     <string name="context_mark_64" translatable="false">64K</string>
     <string name="context_mark_128" translatable="false">128K</string>
-    <string name="context_mark_196" translatable="false">196K</string>
     <string name="context_mark_256" translatable="false">256K</string>
+    <string name="context_mark_384" translatable="false">384K</string>
+    <string name="context_mark_512" translatable="false">512K</string>
     <string name="diag_services_tab">Services</string>
     <string name="diag_presets_tab">Presets</string>
     <string name="diag_presets_failed">Could not check the model configuration.</string>
@@ -368,7 +368,7 @@
     <string name="remote_new_group">New group…</string>
     <string name="remote_group_name">Group name</string>
     <string name="remote_exec_unpinned">Test and verify the SSH server before granting access.</string>
-    <string name="remote_ssh_access">Agent SSH access</string>
+    <string name="remote_ssh_access">Files and commands</string>
     <string name="remote_access_none">Disabled</string>
     <string name="remote_access_read_only">Browse via SFTP only</string>
     <string name="remote_access_full">Files and shell</string>
@@ -427,7 +427,7 @@
     <string name="remote_smb_list_failed">Could not read the share list. Check the credentials or enter the folder name manually.</string>
     <string name="remote_smb_list_empty">The server returned no public shared folders. You can enter a folder name manually.</string>
     <string name="remote_smb_list_again">The settings changed. Request the folder list again.</string>
-    <string name="remote_smb_allow_agent_read">Allow the agent to browse and download files</string>
+    <string name="remote_smb_allow_agent_read">Read files</string>
     <string name="app_update_automatic">Check for updates at startup</string>
     <string name="app_update_installed">AI-Lamp version %1$s</string>
     <string name="app_update_check">Check for updates</string>
@@ -441,7 +441,7 @@
     <string name="app_update_incompatible">This APK cannot update the installed app. Check the version and signing key.</string>
     <string name="app_update_open_release">Open release on GitHub</string>
     <string name="app_update_disable">Turn off startup update notifications</string>
-    <string name="remote_smb_allow_agent_write">Allow the agent to upload new files</string>
+    <string name="remote_smb_allow_agent_write">Add files</string>
     <string name="remote_mail">Mail accounts</string>
     <string name="remote_mail_provider">Provider</string>
     <string name="remote_mail_custom">Other server</string>
@@ -452,7 +452,6 @@
     <string name="remote_mail_smtp_host">SMTP server</string>
     <string name="remote_mail_smtp_port">SMTP port</string>
     <string name="remote_mail_smtp_security">SMTP encryption</string>
-    <string name="remote_mail_read">Allow the agent to read inbox headers</string>
     <string name="remote_mail_password">App password</string>
     <string name="remote_mail_imap_ok">IMAP connected.</string>
     <string name="remote_mail_both_ok">IMAP and SMTP connected. No message was sent.</string>
@@ -571,8 +570,8 @@
     <string name="archive_lan_pair_wait_device">Confirm pairing on the other device.</string>
     <string name="archive_lan_sending">Sending agent…</string>
     <string name="archive_lan_receiving">Receiving agent…</string>
-    <string name="archive_lan_unpair_confirm">Remove pairing with %1$s on both devices?</string>
-    <string name="archive_lan_unpair_unavailable">The other device must be available to remove pairing on both devices.</string>
+    <string name="archive_lan_unpair_confirm">Remove pairing with %1$s? The other device will be notified if it is reachable.</string>
+    <string name="archive_lan_unpair_unavailable">Pairing removed here. The other device could not be notified.</string>
     <string name="archive_lan_unpair_working">Removing pairing…</string>
     <string name="agent_section_expanded">Expanded</string>
     <string name="agent_section_collapsed">Collapsed</string>
@@ -591,4 +590,18 @@
     <string name="intro_nanobot_query">I am new to AI agents. First read the project pages for NanoBot (%1$s) and AI-Lamp for Android (%2$s). Then explain in plain language what NanoBot is, what it can do, and how to get started with it in AI-Lamp. Give a few practical examples.</string>
     <string name="archive_lan_screen_title">Agent migration</string>
     <string name="model_setup_continue_without_model">Skip model setup</string>
+    <string name="agent_background">Run agent in background</string>
+    <string name="agent_background_starting">Starting AI agent…</string>
+    <string name="agent_background_running">AI agent is running</string>
+    <string name="agent_background_stop">Stop agent</string>
+    <string name="agent_background_notification_denied">Enable notifications in Android settings to stop the agent from the notification shade.</string>
+    <string name="agent_background_no_approvals">No pending approvals</string>
+    <string name="permission_deny">Deny</string>
+    <string name="permission_confirm">Ask for confirmation</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permission_read_only">Read only</string>
+    <string name="permission_http_access">Service access</string>
+    <string name="remote_mail_yahoo_help">Generate a Yahoo app password for this mail client.</string>
+    <string name="remote_mail_wp_help">Use a mail client password if two-step verification is enabled.</string>
+    <string name="remote_mail_onet_help">Enable IMAP in Onet Mail settings and enter your full email address.</string>
 </resources>

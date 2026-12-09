@@ -73,7 +73,7 @@ def prepare_catalog(database, *, assign_identity=True, revoke_remote_permissions
             db.execute(statement)
         if revoke_remote_permissions:
             grants = ("ssh_exec", "ssh_read", "ssh_edit", "ssh_sftp_readonly",
-                      "smb_read", "smb_write", "mail_read", *MAIL_ACTION_GRANTS)
+                      "smb_read", "smb_write", "http_request", "mail_read", *MAIL_ACTION_GRANTS)
             placeholders = ",".join("?" for _ in grants)
             db.execute(f"DELETE FROM remote_profile_permissions WHERE operation IN ({placeholders})", grants)
         return agent_id

@@ -7,14 +7,14 @@
         android:title="@string/voice_chat_title" />
 
     <item
-        android:id="@+id/action_agent_management"
-        android:icon="@drawable/ic_agent_settings"
-        android:title="@string/agent_management_title" />
-
-    <item
         android:id="@+id/action_agent_permissions"
         android:icon="@android:drawable/ic_lock_lock"
         android:title="@string/agent_permissions" />
+
+    <item
+        android:id="@+id/action_agent_management"
+        android:icon="@drawable/ic_agent_settings"
+        android:title="@string/agent_management_title" />
 
     <item
         android:id="@+id/action_shell_settings"

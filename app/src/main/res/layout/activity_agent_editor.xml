@@ -50,7 +50,7 @@
             android:id="@+id/editor_close"
             style="@style/EditorAction"
             android:contentDescription="@string/editor_close"
-            android:src="@drawable/ic_shell_close" />
+            android:src="@drawable/ic_shell_back" />
 
     </LinearLayout>
 

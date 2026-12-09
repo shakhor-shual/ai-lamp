@@ -330,7 +330,7 @@
     <string name="remote_smb_searching">Buscando dispositivos Windows y NAS…</string>
     <string name="remote_smb_nothing_found">Ningún dispositivo ha respondido. Introduce la dirección del servidor manualmente.</string>
     <string name="remote_smb_advanced">Ajustes avanzados</string>
-    <string name="remote_smb_allow_agent_read">Permitir al agente explorar y descargar archivos</string>
+    <string name="remote_smb_allow_agent_read">Leer archivos</string>
     <string name="app_update_automatic">Buscar actualizaciones al iniciar</string>
     <string name="app_update_installed">Versión de AI-Lamp %1$s</string>
     <string name="app_update_check">Buscar actualizaciones</string>
@@ -344,7 +344,7 @@
     <string name="app_update_incompatible">Este APK no puede actualizar la aplicación. Comprueba la versión y la clave de firma.</string>
     <string name="app_update_open_release">Abrir la versión en GitHub</string>
     <string name="app_update_disable">Desactivar los avisos de actualización al iniciar</string>
-    <string name="remote_smb_allow_agent_write">Permitir que el agente suba archivos nuevos</string>
+    <string name="remote_smb_allow_agent_write">Añadir archivos</string>
     <string name="agent_section_expanded">Expandida</string>
     <string name="agent_section_collapsed">Contraída</string>
     <string name="remote_ssh">Conexiones SSH</string>
@@ -366,4 +366,19 @@
     <string name="archive_lan_screen_title">Migración del agente</string>
     <string name="archive_lan_devices">Dispositivos disponibles para la migración</string>
     <string name="model_setup_continue_without_model">Omitir la configuración del modelo</string>
+    <string name="agent_background">Ejecutar el agente en segundo plano</string>
+    <string name="agent_background_starting">Iniciando el agente de IA…</string>
+    <string name="agent_background_running">El agente de IA está activo</string>
+    <string name="agent_background_stop">Detener agente</string>
+    <string name="agent_background_notification_denied">Permite las notificaciones en los ajustes de Android para detener el agente desde el panel de notificaciones.</string>
+    <string name="agent_background_no_approvals">No hay confirmaciones pendientes</string>
+    <string name="permission_deny">Denegar</string>
+    <string name="permission_confirm">Pedir confirmación</string>
+    <string name="permission_allow">Permitir</string>
+    <string name="remote_ssh_access">Archivos y comandos</string>
+    <string name="permission_read_only">Solo lectura</string>
+    <string name="permission_http_access">Acceso al servicio</string>
+    <string name="remote_mail_yahoo_help">Crea una contraseña de aplicación para AI-Lamp en Yahoo.</string>
+    <string name="remote_mail_wp_help">Si usas la verificación en dos pasos, crea una contraseña para el cliente de correo.</string>
+    <string name="remote_mail_onet_help">Activa IMAP en Onet Poczta e introduce tu dirección de correo completa.</string>
 </resources>

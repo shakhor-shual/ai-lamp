@@ -69,7 +69,8 @@ def _list(db):
         }
         result.append(dict(id=profile_id, name=name, kind=kind, description=description,
                            group=group, settings=json.loads(settings), slots=slots,
-                           mail_read="mail_read" in permissions,
+                           mail_read=kind == "mail",
+                           http_request="http_request" in permissions,
                            smb_read="smb_read" in permissions,
                            smb_write="smb_write" in permissions,
                            access_mode="full" if "ssh_exec" in permissions else (
@@ -255,13 +256,18 @@ def _ssh_test(settings, secrets):
     return {"status": "ok"}
 
 
-def _http_test(settings, secrets):
+def _http_headers(settings, secrets):
     key = secrets.get("api_token", "")
     headers = {}
     if settings["auth"] == "bearer":
         headers["Authorization"] = f"Bearer {key}"
     elif settings["auth"] == "header":
         headers[settings["header"]] = key
+    return headers
+
+
+def _http_test(settings, secrets):
+    headers = _http_headers(settings, secrets)
     with httpx.Client(timeout=6, follow_redirects=False, trust_env=False) as client:
         with client.stream("GET", settings["url"].rstrip("/") + settings["test_path"], headers=headers) as response:
             return {"status": "ok" if response.is_success else "http", "http": response.status_code}
@@ -312,7 +318,7 @@ def _mail_signal():
 
 
 def _mail_grants(settings, submitted):
-    enabled = ["mail_read"] if submitted.get("mail_read") is True else []
+    enabled = []
     for action in MAIL_ACTIONS:
         mode = submitted.get(action, "none")
         if mode not in ("none", *MAIL_MODES):
@@ -333,6 +339,9 @@ def _set_agent_permissions(db, submitted):
     if kind == "mail":
         operations = ("mail_read", *MAIL_ACTION_GRANTS)
         enabled = _mail_grants(profile["settings"], submitted)
+    elif kind == "http":
+        operations = ("http_request",)
+        enabled = ["http_request"] if submitted.get("http_request") is True else []
     elif kind == "smb":
         operations = ("smb_read", "smb_write")
         enabled = [key for key in operations if submitted.get(key) is True]
@@ -495,6 +504,9 @@ def manage(data_dir, operation, payload, codec):
                 for permission in ("smb_read", "smb_write"):
                     if submitted.get(permission) is True:
                         db.execute("INSERT INTO remote_profile_permissions VALUES (?, ?)", (profile_id, permission))
+            if kind == "http" and not same:
+                db.execute("DELETE FROM remote_profile_permissions WHERE profile_id=? AND operation='http_request'",
+                           (profile_id,))
             if kind == "mail":
                 placeholders = ",".join("?" for _ in MAIL_ACTION_GRANTS)
                 db.execute(f"DELETE FROM remote_profile_permissions WHERE profile_id=? "

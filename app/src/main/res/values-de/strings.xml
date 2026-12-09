@@ -330,7 +330,7 @@
     <string name="remote_smb_searching">Windows- und NAS-Geräte werden gesucht…</string>
     <string name="remote_smb_nothing_found">Kein Gerät hat geantwortet. Gib die Serveradresse manuell ein.</string>
     <string name="remote_smb_advanced">Erweiterte Einstellungen</string>
-    <string name="remote_smb_allow_agent_read">Agent darf Dateien durchsuchen und herunterladen</string>
+    <string name="remote_smb_allow_agent_read">Dateien lesen</string>
     <string name="app_update_automatic">Beim Start nach Updates suchen</string>
     <string name="app_update_installed">AI-Lamp-Version %1$s</string>
     <string name="app_update_check">Nach Updates suchen</string>
@@ -344,7 +344,7 @@
     <string name="app_update_incompatible">Diese APK kann die App nicht aktualisieren. Prüfe Version und Signaturschlüssel.</string>
     <string name="app_update_open_release">Release auf GitHub öffnen</string>
     <string name="app_update_disable">Update-Hinweise beim Start deaktivieren</string>
-    <string name="remote_smb_allow_agent_write">Dem Agenten das Hochladen neuer Dateien erlauben</string>
+    <string name="remote_smb_allow_agent_write">Dateien hinzufügen</string>
     <string name="agent_section_expanded">Ausgeklappt</string>
     <string name="agent_section_collapsed">Eingeklappt</string>
     <string name="remote_ssh">SSH-Verbindungen</string>
@@ -366,4 +366,19 @@
     <string name="archive_lan_screen_title">Agentenmigration</string>
     <string name="archive_lan_devices">Für die Migration verfügbare Geräte</string>
     <string name="model_setup_continue_without_model">Modelleinrichtung überspringen</string>
+    <string name="agent_background">Agent im Hintergrund ausführen</string>
+    <string name="agent_background_starting">KI-Agent wird gestartet…</string>
+    <string name="agent_background_running">KI-Agent läuft</string>
+    <string name="agent_background_stop">Agent stoppen</string>
+    <string name="agent_background_notification_denied">Erlaube Benachrichtigungen in den Android-Einstellungen, um den Agenten dort zu stoppen.</string>
+    <string name="agent_background_no_approvals">Keine offenen Bestätigungen</string>
+    <string name="permission_deny">Verweigern</string>
+    <string name="permission_confirm">Bestätigen lassen</string>
+    <string name="permission_allow">Erlauben</string>
+    <string name="remote_ssh_access">Dateien und Befehle</string>
+    <string name="permission_read_only">Nur lesen</string>
+    <string name="permission_http_access">Dienstzugriff</string>
+    <string name="remote_mail_yahoo_help">Erstelle in Yahoo ein App-Passwort für AI-Lamp.</string>
+    <string name="remote_mail_wp_help">Erstelle bei aktivierter Zwei-Faktor-Anmeldung ein Passwort für das E-Mail-Programm.</string>
+    <string name="remote_mail_onet_help">Aktiviere IMAP in Onet Poczta und gib die vollständige E-Mail-Adresse ein.</string>
 </resources>

@@ -311,6 +311,24 @@ def remember(identity, name, address):
             return True
 
 
+def update_peer_address(identity, address):
+    """Update a discovery hint without granting or restoring trust."""
+    with _lifecycle:
+        if _server is None:
+            return False
+        with _server.state:
+            entry = _server.trusted.get(identity)
+            if entry is None:
+                return False
+            if isinstance(entry, dict) and entry.get("address") == address:
+                return True
+            record = entry if isinstance(entry, dict) else {"name": entry}
+            updated = {**_server.trusted, identity: {**record, "address": address}}
+            _save_json(_server.trust_path, updated)
+            _server.trusted = updated
+            return True
+
+
 def _remove_peer(server, identity):
     if identity in server.trusted:
         remaining = dict(server.trusted)

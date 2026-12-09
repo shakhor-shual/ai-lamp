@@ -25,7 +25,7 @@
             android:id="@+id/diagnostics_back"
             style="@style/EditorAction"
             android:contentDescription="@string/back_to_chat"
-            android:src="@drawable/ic_shell_close" />
+            android:src="@drawable/ic_shell_back" />
 
     </LinearLayout>
 

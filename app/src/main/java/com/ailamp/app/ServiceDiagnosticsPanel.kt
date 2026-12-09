@@ -1,8 +1,6 @@
 package com.ailamp.app
 
-import android.os.Bundle
 import android.view.View
-import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -46,7 +44,7 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 import kotlin.coroutines.resume
 
-class ServiceDiagnosticsActivity : AppCompatActivity() {
+internal class ServiceDiagnosticsPanel(private val activity: AppCompatActivity) {
     private enum class Probe { HEAD, MODELS, OPENROUTER_KEY, TRANSCRIPTION, EMBEDDING }
     private enum class State(val color: Int) {
         OK(R.color.diagnostic_success),
@@ -76,18 +74,18 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private lateinit var results: LinearLayout
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        setContentView(R.layout.activity_service_diagnostics)
-        findViewById<View>(R.id.diagnostics_back).setOnClickListener { finish() }
-        testButton = findViewById(R.id.diagnostics_test)
-        status = findViewById(R.id.diagnostics_status)
-        results = findViewById(R.id.diagnostics_results)
+    val view: View = activity.layoutInflater.inflate(R.layout.activity_service_diagnostics, null)
+    private val tabs: TabLayout = view.findViewById(R.id.diagnostics_tabs)
+    val selectedTab: Int get() = tabs.selectedTabPosition
+
+    fun open(selectedTab: Int, onClose: () -> Unit) {
+        view.findViewById<View>(R.id.diagnostics_back).setOnClickListener { onClose() }
+        testButton = view.findViewById(R.id.diagnostics_test)
+        status = view.findViewById(R.id.diagnostics_status)
+        results = view.findViewById(R.id.diagnostics_results)
         TooltipCompat.setTooltipText(testButton, testButton.contentDescription)
         testButton.setOnClickListener { testServices() }
         testServices()
-        val tabs = findViewById<TabLayout>(R.id.diagnostics_tabs)
         tabs.addTab(tabs.newTab().setText(R.string.diag_services_tab))
         tabs.addTab(tabs.newTab().setText(R.string.diag_presets_tab))
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -95,23 +93,20 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
             override fun onTabUnselected(tab: TabLayout.Tab) = Unit
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
-        tabs.getTabAt(savedInstanceState?.getInt("diagnostic_tab") ?: 0)?.select()
+        tabs.getTabAt(selectedTab)?.select()
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putInt("diagnostic_tab", findViewById<TabLayout>(R.id.diagnostics_tabs).selectedTabPosition)
-    }
+    private fun getString(id: Int, vararg args: Any) = activity.getString(id, *args)
 
     private fun showPresets(show: Boolean) {
-        findViewById<View>(R.id.diagnostics_service_controls).isVisible = !show
-        findViewById<View>(R.id.diagnostics_service_scroll).isVisible = !show
-        findViewById<View>(R.id.diagnostics_preset_scroll).isVisible = show
-        val list = findViewById<LinearLayout>(R.id.diagnostics_preset_results)
+        view.findViewById<View>(R.id.diagnostics_service_controls).isVisible = !show
+        view.findViewById<View>(R.id.diagnostics_service_scroll).isVisible = !show
+        view.findViewById<View>(R.id.diagnostics_preset_scroll).isVisible = show
+        val list = view.findViewById<LinearLayout>(R.id.diagnostics_preset_results)
         if (!show || list.childCount != 0) return
 
-        val message = TextView(this).apply {
-            val padding = (16 * resources.displayMetrics.density).toInt()
+        val message = TextView(activity).apply {
+            val padding = (16 * activity.resources.displayMetrics.density).toInt()
             setPadding(padding, padding, padding, padding)
             setText(R.string.connected_models_loading)
         }
@@ -130,7 +125,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
                 val id = preset.getString("id")
                 val model = preset.getString("model")
                 val title = if (id == "default") model else id
-                val row = layoutInflater.inflate(R.layout.diagnostic_service, list, false) as LinearLayout
+                val row = activity.layoutInflater.inflate(R.layout.diagnostic_service, list, false) as LinearLayout
                 row.findViewById<TextView>(R.id.diagnostic_service_name).text = title
                 val provider = preset.getString("provider")
                 row.findViewById<TextView>(R.id.diagnostic_service_url).text =
@@ -176,7 +171,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
                             error == "empty_reply" -> State.PARTIAL
                             else -> State.FAILED
                         }
-                        result.setTextColor(ContextCompat.getColor(this@ServiceDiagnosticsActivity, state.color))
+                        result.setTextColor(ContextCompat.getColor(activity, state.color))
                         if (verdict != null) showPresetWindow(verdict, context)
                         button.isEnabled = true
                     }
@@ -187,7 +182,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
 
     private fun presetCall(method: String, vararg arguments: String): String =
         Python.getInstance().getModule("preset_diagnostics")
-            .callAttr(method, filesDir.absolutePath, *arguments).toString()
+            .callAttr(method, activity.filesDir.absolutePath, *arguments).toString()
 
     private fun showPresetWindow(verdict: JSONObject, label: TextView) {
         val runtime = verdict.optLong("runtime")
@@ -204,7 +199,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
             runtime > 0 -> State.OK
             else -> State.PARTIAL
         }
-        label.setTextColor(ContextCompat.getColor(this, state.color))
+        label.setTextColor(ContextCompat.getColor(activity, state.color))
         label.isVisible = true
     }
 
@@ -225,7 +220,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
             val permits = Semaphore(4)
             coroutineScope {
                 for (service in services) {
-                    val row = layoutInflater.inflate(R.layout.diagnostic_service, results, false)
+                    val row = activity.layoutInflater.inflate(R.layout.diagnostic_service, results, false)
                     row.findViewById<TextView>(R.id.diagnostic_service_name).text = service.name
                     val url = service.url
                     row.findViewById<TextView>(R.id.diagnostic_service_url).text =
@@ -236,7 +231,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
                         val verdict = if (url == null) Verdict(State.FAILED, getString(R.string.diag_check_url))
                             else permits.withPermit { probe(service, url) }
                         result.text = verdict.text
-                        result.setTextColor(ContextCompat.getColor(this@ServiceDiagnosticsActivity, verdict.state.color))
+                        result.setTextColor(ContextCompat.getColor(activity, verdict.state.color))
                     }
                 }
             }
@@ -249,7 +244,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
     }
 
     private fun readServices(): Configuration {
-        val configDir = File(filesDir, "nanobot")
+        val configDir = File(activity.filesDir, "nanobot")
         val errors = mutableListOf<String>()
         fun read(name: String): JSONObject? = try {
             JSONObject(File(configDir, name).readText())
@@ -393,7 +388,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
     }
 
     private val speechSample by lazy {
-        resources.openRawResource(R.raw.diagnostic_speech).use { it.readBytes() }
+        activity.resources.openRawResource(R.raw.diagnostic_speech).use { it.readBytes() }
             .toRequestBody("audio/wav".toMediaType())
     }
 
@@ -476,14 +471,7 @@ class ServiceDiagnosticsActivity : AppCompatActivity() {
         return Verdict(detail.first, getString(R.string.diag_http_result, detail.second, code))
     }
 
-    override fun finish() {
-        super.finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(0, 0)
-    }
-
-    override fun onDestroy() {
+    fun close() {
         scope.cancel()
-        super.onDestroy()
     }
 }

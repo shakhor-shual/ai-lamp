@@ -30,7 +30,7 @@
             android:id="@+id/voice_chat_close"
             style="@style/EditorAction"
             android:contentDescription="@string/voice_close"
-            android:src="@drawable/ic_shell_close" />
+            android:src="@drawable/ic_shell_back" />
 
     </LinearLayout>
 

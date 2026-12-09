@@ -40,6 +40,8 @@ internal data class VoiceSettings(
         const val DOCK_MAX_TRANSPARENCY = 60
         const val RECOGNITION_LANGUAGE = "stt_language"
 
+        fun lockOrientation(context: Context) = preferences(context).getBoolean(LOCK_ORIENTATION, true)
+
         fun preferences(context: Context) = context.getSharedPreferences("ai-lamp", Context.MODE_PRIVATE)
 
         fun recognitionLanguage(context: Context): String =

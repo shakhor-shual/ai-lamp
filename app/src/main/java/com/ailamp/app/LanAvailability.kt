@@ -5,6 +5,7 @@ import android.app.Application
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.view.WindowManager
 import androidx.appcompat.app.AlertDialog
 import com.chaquo.python.Python
@@ -25,13 +26,21 @@ internal class LanAvailability(private val app: Application) : Application.Activ
     val paired = MutableStateFlow(emptyList<LanAgentTransfer.Peer>())
     val requests = MutableStateFlow(emptyList<JSONObject>())
     val offers = MutableStateFlow(emptyList<JSONObject>())
-    private var foreground: Activity? = null
+    @Volatile private var foreground: Activity? = null
+    @Volatile private var agentStopped = false
     private var sending = false
     private var keptAwake: Activity? = null
     private val main = Handler(Looper.getMainLooper())
+    private val transferWakeLock by lazy {
+        app.getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AI-Lamp:lan-transfer")
+            .apply { setReferenceCounted(false) }
+    }
     private val listenerBridge = LanSigningIdentity { active ->
         main.post {
             sending = active
+            if (active) transferWakeLock.acquire(60 * 60 * 1000L)
+            else if (transferWakeLock.isHeld) transferWakeLock.release()
             updateScreenWake()
         }
     }
@@ -39,6 +48,8 @@ internal class LanAvailability(private val app: Application) : Application.Activ
     private var lastOfferShown = ""
     private val scope = CoroutineScope(Dispatchers.Main)
     private var activeWifi: LanAgentTransfer.Wifi? = null
+    private var knownNetwork: android.net.Network? = null
+    private var knownSsid: String? = null
     private var retryAt = 0L
 
     init {
@@ -64,11 +75,22 @@ internal class LanAvailability(private val app: Application) : Application.Activ
         }
     }
 
+    fun setAgentStopped(stopped: Boolean) {
+        agentStopped = stopped
+    }
+
     private fun refresh(): JSONObject? {
         try {
             val names = LanAgentTransfer.homeNetworks(app)
             val wifi = LanAgentTransfer.wifi(app)
-            val allowed = wifi != null && names.isNotEmpty() && LanAgentTransfer.ssid(app, wifi) in names
+            if (wifi?.network != knownNetwork) {
+                knownNetwork = wifi?.network
+                knownSsid = null
+            }
+            val ssid = wifi?.let { LanAgentTransfer.ssid(app, it) }
+            if (ssid != null || foreground != null) knownSsid = ssid
+            // Wi-Fi identity can be redacted in the background. Reuse it only on the same live network.
+            val allowed = !agentStopped && wifi != null && knownSsid in names
             if (activeWifi != null && (!allowed || activeWifi != wifi)) {
                 module().callAttr("stop")
                 activeWifi = null
@@ -123,6 +145,18 @@ internal class LanAvailability(private val app: Application) : Application.Activ
 
     suspend fun remember(peer: LanAgentTransfer.Peer): Boolean = withContext(Dispatchers.IO) {
         module().callAttr("remember", peer.id, peer.name, peer.address).toBoolean()
+    }
+
+    suspend fun updatePeerAddress(peer: LanAgentTransfer.Peer): Unit = withContext(Dispatchers.IO) {
+        try {
+            if (module().callAttr("update_peer_address", peer.id, peer.address).toBoolean()) {
+                paired.value = readPaired()
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            android.util.Log.w("AI-Lamp", "Could not save LAN peer address", error)
+        }
     }
 
     suspend fun forget(id: String): Boolean = withContext(Dispatchers.IO) {

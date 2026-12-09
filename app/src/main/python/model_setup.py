@@ -73,7 +73,7 @@ def context_window(data_dir):
 
 
 def save_context_window(data_dir, tokens):
-    if not 32_000 <= tokens <= 256_000:
+    if not 64_000 <= tokens <= 512_000:
         raise ValueError("Context window is outside the slider range")
     path = _config_path(data_dir)
     raw = json.loads(path.read_text(encoding="utf-8"))

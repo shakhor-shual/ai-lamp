@@ -27,7 +27,7 @@
             android:id="@+id/shell_settings_back"
             style="@style/EditorAction"
             android:contentDescription="@string/back_to_chat"
-            android:src="@drawable/ic_shell_close" />
+            android:src="@drawable/ic_shell_back" />
 
     </LinearLayout>
 
@@ -55,6 +55,14 @@
                 android:minHeight="48dp"
                 android:paddingHorizontal="16dp"
                 android:text="@string/sync_web_language" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/shell_settings_agent_background"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/agent_background" />
 
             <Button
                 android:id="@+id/shell_settings_text_size"

@@ -330,7 +330,7 @@
     <string name="remote_smb_searching">Αναζήτηση συσκευών Windows και NAS…</string>
     <string name="remote_smb_nothing_found">Δεν απάντησε καμία συσκευή. Εισαγάγετε τη διεύθυνση του διακομιστή χειροκίνητα.</string>
     <string name="remote_smb_advanced">Προηγμένες ρυθμίσεις</string>
-    <string name="remote_smb_allow_agent_read">Να επιτρέπεται η περιήγηση και λήψη αρχείων από τον πράκτορα</string>
+    <string name="remote_smb_allow_agent_read">Ανάγνωση αρχείων</string>
     <string name="app_update_automatic">Έλεγχος ενημερώσεων κατά την εκκίνηση</string>
     <string name="app_update_installed">Έκδοση AI-Lamp %1$s</string>
     <string name="app_update_check">Έλεγχος ενημερώσεων</string>
@@ -344,7 +344,7 @@
     <string name="app_update_incompatible">Αυτό το APK δεν μπορεί να ενημερώσει την εφαρμογή. Ελέγξτε την έκδοση και το κλειδί υπογραφής.</string>
     <string name="app_update_open_release">Άνοιγμα έκδοσης στο GitHub</string>
     <string name="app_update_disable">Απενεργοποίηση ειδοποιήσεων ενημέρωσης κατά την εκκίνηση</string>
-    <string name="remote_smb_allow_agent_write">Να επιτρέπεται στον πράκτορα να ανεβάζει νέα αρχεία</string>
+    <string name="remote_smb_allow_agent_write">Προσθήκη αρχείων</string>
     <string name="agent_section_expanded">Ανεπτυγμένη</string>
     <string name="agent_section_collapsed">Συμπτυγμένη</string>
     <string name="remote_ssh">Συνδέσεις SSH</string>
@@ -366,4 +366,19 @@
     <string name="archive_lan_screen_title">Μεταφορά πράκτορα</string>
     <string name="archive_lan_devices">Συσκευές διαθέσιμες για μεταφορά</string>
     <string name="model_setup_continue_without_model">Παράλειψη ρύθμισης μοντέλου</string>
+    <string name="agent_background">Εκτέλεση πράκτορα στο παρασκήνιο</string>
+    <string name="agent_background_starting">Εκκίνηση πράκτορα AI…</string>
+    <string name="agent_background_running">Ο πράκτορας AI εκτελείται</string>
+    <string name="agent_background_stop">Διακοπή πράκτορα</string>
+    <string name="agent_background_notification_denied">Επιτρέψτε τις ειδοποιήσεις στις ρυθμίσεις Android για να σταματάτε τον πράκτορα από τον πίνακα ειδοποιήσεων.</string>
+    <string name="agent_background_no_approvals">Δεν εκκρεμούν επιβεβαιώσεις</string>
+    <string name="permission_deny">Απαγόρευση</string>
+    <string name="permission_confirm">Με επιβεβαίωση</string>
+    <string name="permission_allow">Να επιτρέπεται</string>
+    <string name="remote_ssh_access">Αρχεία και εντολές</string>
+    <string name="permission_read_only">Μόνο ανάγνωση</string>
+    <string name="permission_http_access">Πρόσβαση στην υπηρεσία</string>
+    <string name="remote_mail_yahoo_help">Δημιουργήστε κωδικό εφαρμογής για το AI-Lamp στο Yahoo.</string>
+    <string name="remote_mail_wp_help">Αν είναι ενεργή η επαλήθευση δύο βημάτων, δημιουργήστε κωδικό για το πρόγραμμα αλληλογραφίας.</string>
+    <string name="remote_mail_onet_help">Ενεργοποιήστε το IMAP στο Onet Poczta και εισαγάγετε την πλήρη διεύθυνση email.</string>
 </resources>

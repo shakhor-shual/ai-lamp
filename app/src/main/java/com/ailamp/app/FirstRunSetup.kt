@@ -176,28 +176,27 @@ internal fun MainActivity.showFirstRunIntro(
             }
             column.addView(indicator, LinearLayout.LayoutParams(-2, dp(36)).apply { topMargin = dp(12) })
             if (position == pages.lastIndex) {
-                column.addView(Button(this@showFirstRunIntro).apply {
-                    setText(R.string.intro_start)
-                    isAllCaps = false
-                    textSize = 16f
-                    backgroundTintList = ColorStateList.valueOf(accent)
-                    setTextColor(Color.WHITE)
-                    setOnClickListener {
-                        dialog.dismiss()
-                        onStart()
-                    }
-                }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(16) })
-                for ((label, action) in listOf(
+                val actions = listOf(
+                    R.string.intro_start to onStart,
                     R.string.intro_import_agent to onImport,
                     R.string.intro_receive_agent to onReceive,
-                )) {
+                )
+                for ((label, action) in actions) {
+                    val primary = label == R.string.intro_start
                     column.addView(Button(this@showFirstRunIntro).apply {
                         setText(label)
                         isAllCaps = false
+                        textSize = 16f
+                        if (primary) {
+                            backgroundTintList = ColorStateList.valueOf(accent)
+                            setTextColor(Color.WHITE)
+                        }
                         setOnClickListener {
                             dialog.dismiss()
                             action()
                         }
+                    }, LinearLayout.LayoutParams(MATCH_PARENT, -2).apply {
+                        if (primary) topMargin = dp(16)
                     })
                 }
             }

@@ -22,9 +22,7 @@ def _profile_access(database, owner, vault, codec, account, action, expected=Non
                         and row["name"].casefold() == account.casefold()), None)
         if profile is None:
             raise mail.MailError("Choose an address returned by the accounts action.")
-        mode = profile.get(f"mail_{action}", "none")
-        if action == "read":
-            mode = "allow" if profile["mail_read"] else "none"
+        mode = "allow" if action == "read" else profile.get(f"mail_{action}", "none")
         if mode == "none":
             raise mail.MailError("This action is disabled for this account in AI-Lamp.")
         references = _secret_map(db, profile["id"])
@@ -91,7 +89,6 @@ def _run(action, options):
                 {"address": row["name"], "description": row["description"],
                  "read": row["mail_read"], "delete": row["mail_delete"], "send": row["mail_send"]}
                 for row in _list(db) if row["kind"] == "mail"
-                and (row["mail_read"] or row["mail_delete"] != "none" or row["mail_send"] != "none")
             ]}
     if action == "status":
         return mail.state(owner, options.get("request", ""))

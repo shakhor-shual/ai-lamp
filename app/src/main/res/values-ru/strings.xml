@@ -361,7 +361,7 @@
     <string name="remote_new_group">Новая группа…</string>
     <string name="remote_group_name">Название группы</string>
     <string name="remote_exec_unpinned">Проверьте подключение и подтвердите ключ SSH-сервера, прежде чем разрешать доступ.</string>
-    <string name="remote_ssh_access">Доступ агента по SSH</string>
+    <string name="remote_ssh_access">Файлы и команды</string>
     <string name="remote_access_none">Доступ выключен</string>
     <string name="remote_access_read_only">Только просмотр по SFTP</string>
     <string name="remote_access_full">Файлы и команды</string>
@@ -419,7 +419,7 @@
     <string name="remote_smb_list_failed">Не удалось получить список папок. Проверьте логин и пароль или укажите имя папки вручную.</string>
     <string name="remote_smb_list_empty">Сервер не вернул общих папок. Можно ввести имя папки вручную.</string>
     <string name="remote_smb_list_again">Настройки изменились. Запросите список папок ещё раз.</string>
-    <string name="remote_smb_allow_agent_read">Разрешить агенту просматривать и скачивать файлы</string>
+    <string name="remote_smb_allow_agent_read">Чтение файлов</string>
     <string name="app_update_automatic">Проверять обновления при запуске</string>
     <string name="app_update_installed">Версия AI-Lamp %1$s</string>
     <string name="app_update_check">Проверить обновления</string>
@@ -433,7 +433,7 @@
     <string name="app_update_incompatible">Этот APK не подходит для обновления. Проверьте версию и ключ подписи.</string>
     <string name="app_update_open_release">Открыть релиз на GitHub</string>
     <string name="app_update_disable">Отключить уведомления об обновлениях при запуске</string>
-    <string name="remote_smb_allow_agent_write">Разрешить агенту загружать новые файлы</string>
+    <string name="remote_smb_allow_agent_write">Добавление файлов</string>
     <string name="remote_mail">Почтовые аккаунты</string>
     <string name="remote_mail_provider">Почтовый сервис</string>
     <string name="remote_mail_custom">Другой сервер</string>
@@ -444,7 +444,6 @@
     <string name="remote_mail_smtp_host">Сервер SMTP</string>
     <string name="remote_mail_smtp_port">Порт SMTP</string>
     <string name="remote_mail_smtp_security">Шифрование SMTP</string>
-    <string name="remote_mail_read">Разрешить агенту читать заголовки входящих писем</string>
     <string name="remote_mail_password">Пароль приложения</string>
     <string name="remote_mail_imap_ok">IMAP подключён.</string>
     <string name="remote_mail_both_ok">IMAP и SMTP подключены. Письмо не отправлялось.</string>
@@ -492,7 +491,7 @@
     <string name="agent_approval_later">Позже</string>
     <string name="agent_approval_alert">Действие агента ждёт подтверждения</string>
     <string name="agent_approval_review">Открыть</string>
-    <string name="agent_approval_count">Ожидают подтверждения: %1$d</string>
+    <string name="agent_approval_count">Запросов на подтверждение действий агента: %1$d</string>
     <string name="agent_permission_summary">%1$s (%2$s)</string>
     <string name="archive_lan_title">Миграция агента между устройствами</string>
     <string name="archive_lan_receive">Загрузить с другого устройства</string>
@@ -563,8 +562,8 @@
     <string name="archive_lan_pair_wait_device">Подтвердите сопряжение на другом устройстве.</string>
     <string name="archive_lan_sending">Отправляем агента…</string>
     <string name="archive_lan_receiving">Получаем агента…</string>
-    <string name="archive_lan_unpair_confirm">Удалить сопряжение с устройством «%1$s» на обоих устройствах?</string>
-    <string name="archive_lan_unpair_unavailable">Для удаления сопряжения оба устройства должны быть доступны.</string>
+    <string name="archive_lan_unpair_confirm">Удалить сопряжение с устройством «%1$s»? Если оно доступно, приложение уведомит его об удалении.</string>
+    <string name="archive_lan_unpair_unavailable">Сопряжение удалено на этом устройстве. Уведомить второе устройство не удалось.</string>
     <string name="archive_lan_unpair_working">Удаляем сопряжение…</string>
     <string name="agent_section_expanded">Развёрнут</string>
     <string name="agent_section_collapsed">Свёрнут</string>
@@ -583,4 +582,18 @@
     <string name="intro_nanobot_query">Я установил на свой телефон приложение AI-Lamp, это NanoBot, портированный под Android. Но я мало знаком с агентскими системами. Сначала изучи страницы проектов NanoBot (%1$s) и AI-Lamp для Android (%2$s). Затем простыми словами объясни, что такое NanoBot, что я могу с ним делать и как начать пользоваться им в AI-Lamp. Приведи несколько практических примеров.</string>
     <string name="archive_lan_screen_title">Миграция агента</string>
     <string name="model_setup_continue_without_model">Пропустить настройку модели</string>
+    <string name="agent_background">Работа агента в фоне</string>
+    <string name="agent_background_starting">Запуск AI-агента…</string>
+    <string name="agent_background_running">AI-агент работает</string>
+    <string name="agent_background_stop">Остановить агента</string>
+    <string name="agent_background_notification_denied">Разрешите уведомления в настройках Android, чтобы останавливать агента из шторки.</string>
+    <string name="agent_background_no_approvals">Нет запросов на подтверждение действий агента</string>
+    <string name="permission_deny">Запретить</string>
+    <string name="permission_confirm">Подтверждать</string>
+    <string name="permission_allow">Разрешить</string>
+    <string name="permission_read_only">Только чтение</string>
+    <string name="permission_http_access">Доступ к сервису</string>
+    <string name="remote_mail_yahoo_help">Создайте пароль приложения для AI-Lamp в настройках Yahoo.</string>
+    <string name="remote_mail_wp_help">Если включена двухэтапная проверка, создайте пароль для почтовой программы.</string>
+    <string name="remote_mail_onet_help">Включите IMAP в настройках Onet и введите полный адрес почты.</string>
 </resources>

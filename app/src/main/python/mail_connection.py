@@ -15,6 +15,9 @@ PRESETS = {
     "gmail": ("imap.gmail.com", "smtp.gmail.com", "465", "tls"),
     "yandex": ("imap.ya.ru", "smtp.yandex.ru", "465", "tls"),
     "mailru": ("imap.mail.ru", "smtp.mail.ru", "465", "tls"),
+    "yahoo": ("imap.mail.yahoo.com", "smtp.mail.yahoo.com", "465", "tls"),
+    "wp": ("imap.wp.pl", "smtp.wp.pl", "465", "tls"),
+    "onet": ("imap.poczta.onet.pl", "smtp.poczta.onet.pl", "465", "tls"),
     "icloud": ("imap.mail.me.com", "smtp.mail.me.com", "587", "starttls"),
 }
 

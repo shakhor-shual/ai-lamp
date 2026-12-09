@@ -20,6 +20,13 @@
         <include layout="@layout/agent_management" />
         <include layout="@layout/shell_settings" />
         <include layout="@layout/voice_chat" />
+        <FrameLayout
+            android:id="@+id/service_diagnostics_host"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <include layout="@layout/agent_permissions" />
 
     </FrameLayout>
 

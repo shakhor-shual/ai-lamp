@@ -27,7 +27,7 @@
             android:id="@+id/agent_management_back"
             style="@style/EditorAction"
             android:contentDescription="@string/back_to_chat"
-            android:src="@drawable/ic_shell_close" />
+            android:src="@drawable/ic_shell_back" />
 
     </LinearLayout>
 
@@ -89,41 +89,32 @@
                     android:paddingHorizontal="16dp">
 
                     <androidx.constraintlayout.widget.Guideline
-                        android:id="@+id/context_mark_64"
+                        android:id="@+id/context_mark_128"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         app:layout_constraintGuide_percent="0.142857" />
 
                     <androidx.constraintlayout.widget.Guideline
-                        android:id="@+id/context_mark_128"
+                        android:id="@+id/context_mark_256"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         app:layout_constraintGuide_percent="0.428571" />
 
                     <androidx.constraintlayout.widget.Guideline
-                        android:id="@+id/context_mark_196"
+                        android:id="@+id/context_mark_384"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        app:layout_constraintGuide_percent="0.732143" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/context_mark_32"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintGuide_percent="0.714286" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/context_mark_64"
                         android:textAppearance="?android:attr/textAppearanceSmall"
-                        app:layout_constraintEnd_toStartOf="@id/context_mark_64"
-                        app:layout_constraintStart_toEndOf="@id/context_mark_64"
+                        app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
@@ -138,16 +129,25 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/context_mark_196"
+                        android:text="@string/context_mark_256"
                         android:textAppearance="?android:attr/textAppearanceSmall"
-                        app:layout_constraintEnd_toStartOf="@id/context_mark_196"
-                        app:layout_constraintStart_toEndOf="@id/context_mark_196"
+                        app:layout_constraintEnd_toStartOf="@id/context_mark_256"
+                        app:layout_constraintStart_toEndOf="@id/context_mark_256"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/context_mark_256"
+                        android:text="@string/context_mark_384"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        app:layout_constraintEnd_toStartOf="@id/context_mark_384"
+                        app:layout_constraintStart_toEndOf="@id/context_mark_384"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/context_mark_512"
                         android:textAppearance="?android:attr/textAppearanceSmall"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />

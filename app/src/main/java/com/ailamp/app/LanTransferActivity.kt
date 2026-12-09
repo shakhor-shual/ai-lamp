@@ -47,6 +47,9 @@ class LanTransferActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private lateinit var progress: ProgressBar
     private lateinit var confirmation: TextView
+    private lateinit var transferActions: LinearLayout
+    private lateinit var transferActionsFallback: LinearLayout
+    private val transferActionsByPeer = mutableMapOf<String, LinearLayout>()
     private lateinit var receive: Button
     private lateinit var send: Button
     private lateinit var cancel: Button
@@ -80,7 +83,7 @@ class LanTransferActivity : AppCompatActivity() {
             LinearLayout.LayoutParams(0, -2, 1f))
         val closeSize = (48 * resources.displayMetrics.density + 0.5f).toInt()
         header.addView(ImageButton(this, null, 0, R.style.EditorAction).apply {
-            setImageResource(R.drawable.ic_shell_close)
+            setImageResource(R.drawable.ic_shell_back)
             contentDescription = getString(R.string.back_to_chat)
             setOnClickListener { if (!importing) finish() }
         }, LinearLayout.LayoutParams(closeSize, closeSize))
@@ -114,6 +117,17 @@ class LanTransferActivity : AppCompatActivity() {
             max = 100
             visibility = View.GONE
         }.also(screen::addView)
+        transferActionsFallback = column().also(screen::addView)
+        transferActions = column().apply {
+            val inset = (12 * resources.displayMetrics.density).toInt()
+            setPadding(inset, 0, inset, inset / 2)
+        }.also(transferActionsFallback::addView)
+        for (control in listOf(confirmation, receive, send, cancel, progress)) {
+            screen.removeView(control)
+            transferActions.addView(control)
+        }
+        styleTransferAction(receive)
+        styleTransferAction(send)
         deviceHint = label(R.string.archive_lan_choose_device)
         status = TextView(this).also(screen::addView)
         setContentView(ScrollView(this).apply { addView(screen) })
@@ -175,7 +189,7 @@ class LanTransferActivity : AppCompatActivity() {
                             android.util.Log.w("AI-Lamp", "LAN discovery failed", error)
                             emptyList()
                         }
-                        if (visible && LanAgentTransfer.wifi(this) == wifi && LanAgentTransfer.isAllowed(this, wifi)) {
+                        if (visible && transfer == null && LanAgentTransfer.wifi(this) == wifi && LanAgentTransfer.isAllowed(this, wifi)) {
                             recordDiscoveries(found)
                         }
                     }
@@ -185,12 +199,17 @@ class LanTransferActivity : AppCompatActivity() {
         }
     }
 
-    private fun recordDiscoveries(peers: List<LanAgentTransfer.Peer>) {
+    private suspend fun recordDiscoveries(peers: List<LanAgentTransfer.Peer>) {
         for (peer in peers) {
             lastAddresses[peer.id] = peer.address
             missedProbes.remove(peer.id)
         }
         setReachable(reachable + peers.associateBy { it.id })
+        val saved = availability.paired.value.associateBy { it.id }
+        for (peer in peers) {
+            val previous = saved[peer.id] ?: continue
+            if (previous.address != peer.address) availability.updatePeerAddress(peer)
+        }
     }
 
     private fun setReachable(peers: Map<String, LanAgentTransfer.Peer>) {
@@ -237,6 +256,16 @@ class LanTransferActivity : AppCompatActivity() {
         setText(resource)
         setOnClickListener { click() }
     }.also(screen::addView)
+
+    private fun styleTransferAction(button: Button) {
+        button.backgroundTintList = android.content.res.ColorStateList(
+            arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
+            intArrayOf(ContextCompat.getColor(this, R.color.shell_header),
+                ContextCompat.getColor(this, R.color.shell_accent)),
+        )
+        button.setTextColor(android.graphics.Color.WHITE)
+        button.isAllCaps = false
+    }
 
     private fun changeNetworkPermission() {
         val wifi = LanAgentTransfer.wifi(this) ?: return
@@ -314,10 +343,17 @@ class LanTransferActivity : AppCompatActivity() {
             else -> R.string.archive_lan_pull
         })
         send.setText(if (activeTransferButton === send) R.string.archive_lan_sending else R.string.archive_lan_push)
+        val activePeer = replacementSource ?: selected
+        val target = transferActionsByPeer[activePeer?.id] ?: transferActionsFallback
+        if (transferActions.parent !== target) {
+            (transferActions.parent as? LinearLayout)?.removeView(transferActions)
+            target.addView(transferActions)
+        }
     }
 
     private fun renderPaired() {
         paired.removeAllViews()
+        transferActionsByPeer.clear()
         val saved = availability.paired.value
         val pairedIds = saved.map { it.id }.toSet()
         val entries = saved + reachable.values.filter { it.id !in pairedIds }.sortedBy { it.name }
@@ -361,12 +397,7 @@ class LanTransferActivity : AppCompatActivity() {
                             val wifi = LanAgentTransfer.wifi(this@LanTransferActivity)
                                 ?.takeIf { LanAgentTransfer.isAllowed(this@LanTransferActivity, it) }
                             val target = reachable[peer.id]
-                            if (wifi == null || target == null) {
-                                status.setText(R.string.archive_lan_unpair_unavailable)
-                                return@setPositiveButton
-                            }
                             runPeerTask(R.string.archive_lan_unpair_working) {
-                                LanAgentTransfer.unpair(wifi, target)
                                 check(availability.forget(peer.id))
                                 withContext(Dispatchers.Main) {
                                     if (selected?.id == peer.id) {
@@ -374,12 +405,29 @@ class LanTransferActivity : AppCompatActivity() {
                                         clearConfirmation()
                                     }
                                 }
-                                R.string.archive_lan_unpaired
+                                if (wifi == null || target == null) {
+                                    R.string.archive_lan_unpair_unavailable
+                                } else {
+                                    try {
+                                        LanAgentTransfer.unpair(wifi, target)
+                                        R.string.archive_lan_unpaired
+                                    } catch (error: java.io.IOException) {
+                                        R.string.archive_lan_unpair_unavailable
+                                    } catch (error: org.json.JSONException) {
+                                        R.string.archive_lan_unpair_unavailable
+                                    } catch (error: java.security.GeneralSecurityException) {
+                                        R.string.archive_lan_unpair_unavailable
+                                    } catch (error: IllegalArgumentException) {
+                                        R.string.archive_lan_unpair_unavailable
+                                    }
+                                }
                             }
                         }.show()
                 }
             })
-            paired.addView(row)
+            val card = column().also(paired::addView)
+            card.addView(row)
+            transferActionsByPeer[peer.id] = card
         }
         renderNetwork()
     }
@@ -400,6 +448,7 @@ class LanTransferActivity : AppCompatActivity() {
             val row = LinearLayout(this)
             row.addView(Button(this).apply {
                 setText(R.string.archive_lan_pull)
+                styleTransferAction(this)
                 setOnClickListener { if (transfer == null) confirmReplacement(peer, id) }
             }, LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(Button(this).apply {

@@ -7,8 +7,18 @@ AI-Lamp to aplikacja uruchamiająca system agentowy [NanoBot](https://github.com
 | Wersja | Platforma | Format |
 | --- | --- | --- |
 | **AI-Lamp dla Androida** | Android 7.0 lub nowszy, ARM64 | [Podpisany APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) |
-| **AI-Lamp Desktop** | Linux x86_64 | Python lub AppImage |
-| **AI-Lamp Desktop** | Windows x64 | Instalator Inno Setup |
+| **AI-Lamp Desktop** | Linux x86_64 | AppImage |
+| **AI-Lamp Desktop** | Windows x64 | Instalator EXE |
+
+## Szybki start
+
+1. **Android.** Otwórz na urządzeniu [podpisany APK AI-Lamp](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) i zainstaluj aplikację.
+2. **Linux.** Nadaj plikowi `AI-Lamp-x86_64.AppImage` uprawnienia do uruchamiania i otwórz go. W terminalu wykonaj `chmod +x AI-Lamp-x86_64.AppImage`, a potem `./AI-Lamp-x86_64.AppImage`. Na systemie bez FUSE użyj `./AI-Lamp-x86_64.AppImage --appimage-extract-and-run`.
+3. **Windows.** Uruchom instalator AI-Lamp x64, a następnie otwórz **AI-Lamp** z menu Start. Aplikacja używa systemowego Microsoft Edge WebView2 Runtime.
+
+Pakiety AI-Lamp zawierają NanoBot. Otwórz aplikację i użyj kreatora, aby podłączyć model lub przywrócić agenta. Gotowe pakiety nie wymagają osobnej instalacji NanoBot ani Pythona.
+
+APK dla Androida znajdziesz na stronie [GitHub Releases](https://github.com/shakhor-shual/ai-lamp/releases). AppImage dla Linuksa i instalator dla Windows są obecnie kompilacjami testowymi. Instrukcje ich budowania znajdziesz w [dokumentacji Desktop](desktop/README.md).
 
 ## Funkcje
 

@@ -13,11 +13,18 @@ def snapshot_agent(
     snapshot: Path, workspace: Path, database: Path, config: Path, embedding_config: Path
 ) -> None:
     snapshot_database(database, snapshot / "sessions.sqlite3")
+    for name, source in portable_files(workspace, config, embedding_config):
+        destination = snapshot / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
 
-    shutil.copyfile(config, snapshot / "config.json")
-    shutil.copyfile(embedding_config, snapshot / "alamp_config.json")
 
-    paths = list(workspace.glob("*.md"))
+def portable_files(workspace: Path, config: Path, embedding_config: Path):
+    """Enumerate the non-database contents of an agent bundle."""
+    yield "config.json", config
+    yield "alamp_config.json", embedding_config
+
+    paths = [*workspace.glob("*.md"), workspace / "MyStyle.json"]
     for folder in ("prompts", "skills"):
         root = workspace / folder
         if root.is_dir() and not root.is_symlink():
@@ -32,9 +39,7 @@ def snapshot_agent(
         relative = source.relative_to(workspace)
         if ".git" in relative.parts or not source.is_file() or source.is_symlink() or workspace not in source.resolve().parents:
             continue
-        destination = snapshot / "workspace" / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, destination)
+        yield (Path("workspace") / relative).as_posix(), source
 
 
 def snapshot_database(database: Path, destination: Path) -> None:

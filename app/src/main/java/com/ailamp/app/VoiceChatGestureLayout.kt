@@ -26,6 +26,7 @@ class VoiceChatGestureLayout(context: Context, attrs: AttributeSet) : LinearLayo
     private var dock: View? = null
     private var autoSend: View? = null
     private var canSwipe: (VoiceChatSwipe) -> Boolean = { false }
+    internal var onTouchActive: (Boolean) -> Unit = {}
     private var onSwipe: (VoiceChatSwipe) -> Unit = {}
 
     override fun onFinishInflate() {
@@ -43,13 +44,19 @@ class VoiceChatGestureLayout(context: Context, attrs: AttributeSet) : LinearLayo
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                onTouchActive(true)
                 startX = event.rawX
                 startY = event.rawY
                 trackingSwipe = recording?.isShown == true &&
                     !contains(dock, startX, startY) && !contains(autoSend, startX, startY)
             }
-            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> trackingSwipe = false
+            MotionEvent.ACTION_POINTER_DOWN -> trackingSwipe = false
+            MotionEvent.ACTION_CANCEL -> {
+                trackingSwipe = false
+                onTouchActive(false)
+            }
             MotionEvent.ACTION_UP -> {
+                onTouchActive(false)
                 val swipe = if (trackingSwipe && recording?.isShown == true) {
                     voiceChatSwipe(event.rawX - startX, event.rawY - startY, threshold)
                 } else null
@@ -65,7 +72,8 @@ class VoiceChatGestureLayout(context: Context, attrs: AttributeSet) : LinearLayo
                 }
             }
         }
-        return super.dispatchTouchEvent(event) || trackingSwipe
+        return super.dispatchTouchEvent(event) || trackingSwipe ||
+            (event.actionMasked == MotionEvent.ACTION_DOWN && recording?.isShown == true)
     }
 
     private fun contains(view: View?, x: Float, y: Float): Boolean {

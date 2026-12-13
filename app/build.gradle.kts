@@ -16,6 +16,7 @@ android {
         targetSdk = 34
         versionCode = 12
         versionName = "1.7.0"
+        testInstrumentationRunner = "com.ailamp.app.VoicePredictorSmoke"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -32,6 +33,8 @@ android {
             isMinifyEnabled = false
         }
     }
+
+    packaging.jniLibs.useLegacyPackaging = true
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -55,7 +58,15 @@ val packageWebUiLocales = tasks.register<Exec>("packageWebUiLocales") {
     commandLine(buildPythonExecutable, script, nanobotWheel.asFile, localizedNanobotWheel.get().asFile)
 }
 
+val generatedVoicePython = layout.buildDirectory.dir("generated/voice-reaction-python")
+val packageVoiceReaction = tasks.register<Sync>("packageVoiceReaction") {
+    from(rootProject.file("scripts/voice-intro/reaction_prototype.py"))
+    into(generatedVoicePython)
+}
+
 chaquopy {
+    sourceSets.getByName("main").srcDir(generatedVoicePython.get().asFile)
+
     defaultConfig {
         version = "3.12"
         buildPython(buildPythonExecutable)
@@ -93,7 +104,7 @@ chaquopy {
             install(localizedNanobotWheel.get().asFile.absolutePath)
             install("./alamp_memory-0.1.0-py3-none-any.whl")
         }
-        extractPackages("nanobot.web", "nanobot.channels", "alamp_memory")
+        extractPackages("nanobot.web", "nanobot.channels", "alamp_memory", "voice_reaction_assets")
     }
 }
 
@@ -103,6 +114,9 @@ afterEvaluate {
     for (variant in listOf("Debug", "Release")) {
         val variantDirectory = variant.lowercase()
         val requirementsDir = layout.buildDirectory.dir("python/pip/$variantDirectory")
+        tasks.named("merge${variant}PythonSources") {
+            dependsOn(packageVoiceReaction)
+        }
         tasks.named("install${variant}PythonRequirements") {
             dependsOn(packageWebUiLocales)
             inputs.file(localizedNanobotWheel)

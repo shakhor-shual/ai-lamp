@@ -25,7 +25,7 @@ def _allowed(name: str) -> bool:
     if len(path.parts) < 2 or path.parts[0] != "workspace":
         return False
     if len(path.parts) == 2:
-        return path.suffix == ".md"
+        return path.suffix == ".md" or path.name == "MyStyle.json"
     return path.parts[1] in WORKSPACE_DIRS and ".git" not in path.parts
 
 
@@ -62,7 +62,9 @@ def unpack_archive(archive: Path, stage: Path) -> None:
                 raise ValueError("Контрольная сумма файла не совпадает с манифестом")
 
 
-def validate_database(path: Path, max_version: int, vec_extension: str | None) -> None:
+def validate_database(
+    path: Path, max_version: int, vec_extension: str | None, *, normalize_journal: bool = True,
+) -> None:
     with closing(sqlite3.connect(path, isolation_level=None)) as db:
         version, = db.execute("PRAGMA user_version").fetchone()
         if not 1 <= version <= max_version:
@@ -91,7 +93,8 @@ def validate_database(path: Path, max_version: int, vec_extension: str | None) -
                 (key, '{"role":"user","content":"AI-Lamp import check","timestamp":"2026-01-01T00:00:00Z"}'))
         finally:
             db.rollback()
-        db.execute("PRAGMA journal_mode=DELETE")
+        if normalize_journal:
+            db.execute("PRAGMA journal_mode=DELETE")
 
 
 def retarget_session_workspaces(database: Path, workspace: Path, source_paths) -> int:
@@ -127,16 +130,23 @@ def replace_agent(stage: Path, workspace: Path, database: Path, config: Path, em
     markdown = {file.name for file in workspace.glob("*.md") if file.is_file() or file.is_symlink()}
     markdown.update(file.name for file in incoming.glob("*.md"))
     moves = [(incoming / name, workspace / name) for name in (*sorted(markdown), *WORKSPACE_DIRS)]
+    moves.append((incoming / "MyStyle.json", workspace / "MyStyle.json"))
     moves.extend([(stage / "config.json", config), (stage / "alamp_config.json", embeddings)])
     moves.extend((None, target.with_name(target.name + ".bak")) for target in (config, embeddings))
     moves.extend((None, Path(str(database) + suffix)) for suffix in ("-wal", "-shm", "-journal"))
     moves.append((stage / "sessions.sqlite3", database))
     if credentials_store is not None:
         moves.append((stage / REMOTE_CREDENTIALS, credentials_store))
+    install_files(stage, moves)
+
+
+def install_files(stage: Path, moves, after_install=None) -> None:
+    """Apply file replacements with rollback if the operation fails."""
     rollback = stage / "previous"
     rollback.mkdir()
     saved = []
     installed = []
+    created = []
     try:
         for index, (source, target) in enumerate(moves):
             if target.exists() or target.is_symlink():
@@ -144,11 +154,23 @@ def replace_agent(stage: Path, workspace: Path, database: Path, config: Path, em
                 os.replace(target, previous)
                 saved.append((previous, target))
             if source is not None and source.exists():
+                missing = []
+                parent = target.parent
+                while not parent.exists():
+                    missing.append(parent)
+                    parent = parent.parent
+                for folder in reversed(missing):
+                    folder.mkdir()
+                    created.append(folder)
                 os.replace(source, target)
                 installed.append((target, source))
-    except OSError:
+        if after_install is not None:
+            after_install()
+    except Exception:
         for target, source in reversed(installed):
             os.replace(target, source)
+        for folder in reversed(created):
+            folder.rmdir()
         for previous, target in reversed(saved):
             os.replace(previous, target)
         raise

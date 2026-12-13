@@ -34,6 +34,7 @@
     <string name="voice_stop">Arrêter l’enregistrement</string>
     <string name="voice_mic_permission">Autorisez l’accès au micro pour dicter.</string>
     <string name="voice_stopped">Enregistrement arrêté</string>
+    <string name="voice_manual_send_open_app">L’envoi automatique est désactivé. Pour envoyer votre message, ouvrez AI-Lamp.</string>
     <string name="voice_send_queued">La phrase sera envoyée lorsque la demande antérieure est terminée.</string>
     <string name="voice_creating_chat">Création du chat…</string>
     <string name="voice_waiting">En attente de NanoBot…</string>
@@ -369,6 +370,8 @@
     <string name="agent_background">Exécuter l’agent en arrière-plan</string>
     <string name="agent_background_starting">Démarrage de l’agent IA…</string>
     <string name="agent_background_running">L’agent IA est actif</string>
+    <string name="agent_headset_enable">Activer le casque</string>
+    <string name="agent_headset_disable">Désactiver le casque</string>
     <string name="agent_background_stop">Arrêter l’agent</string>
     <string name="agent_background_notification_denied">Autorisez les notifications dans les paramètres Android pour arrêter l’agent depuis le volet de notifications.</string>
     <string name="agent_background_no_approvals">Aucune confirmation en attente</string>
@@ -381,4 +384,10 @@
     <string name="remote_mail_yahoo_help">Créez un mot de passe d’application pour AI-Lamp dans Yahoo.</string>
     <string name="remote_mail_wp_help">Si la validation en deux étapes est activée, créez un mot de passe pour le client de messagerie.</string>
     <string name="remote_mail_onet_help">Activez IMAP dans Onet Poczta et saisissez votre adresse e-mail complète.</string>
+    <string name="stt_dictation_pause">Terminer la dictée après une pause</string>
+    <string name="stt_single_phrase">Une phrase à la fois</string>
+    <string name="stt_pause_seconds">%1$d s</string>
+    <string name="stt_headset_background">Commande vocale avec le casque</string>
+    <string name="stt_headset_background_hint">Quand l’agent fonctionne en arrière-plan, le casque fonctionne aussi dans les autres applications et écran éteint.</string>
+    <string name="stt_keep_screen_on">Garder l’écran allumé avec le panneau vocal</string>
 </resources>

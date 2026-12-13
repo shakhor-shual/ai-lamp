@@ -38,6 +38,10 @@ internal data class VoiceSettings(
         const val DOCK_MIC_RIGHT = "voice_dock_mic_right"
         const val DOCK_TRANSPARENCY = "voice_dock_transparency"
         const val DOCK_MAX_TRANSPARENCY = 60
+        const val KEEP_VOICE_SCREEN_ON = "voice_keep_screen_on"
+        const val HEADSET_BACKGROUND = "voice_headset_background"
+        const val DICTATION_PAUSE = "voice_dictation_pause_seconds"
+        const val DEFAULT_DICTATION_PAUSE = 3
         const val RECOGNITION_LANGUAGE = "stt_language"
 
         fun lockOrientation(context: Context) = preferences(context).getBoolean(LOCK_ORIENTATION, true)

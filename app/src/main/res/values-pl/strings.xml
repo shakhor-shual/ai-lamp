@@ -34,6 +34,7 @@
     <string name="voice_stop">Zatrzymaj nagrywanie</string>
     <string name="voice_mic_permission">Zezwól na dostęp do mikrofonu, aby dyktować.</string>
     <string name="voice_stopped">Nagrywanie zatrzymane</string>
+    <string name="voice_manual_send_open_app">Automatyczne wysyłanie jest wyłączone. Aby wysłać wiadomość, otwórz AI-Lamp.</string>
     <string name="voice_send_queued">Fraza zostanie wysłana po zakończeniu poprzedniego żądania.</string>
     <string name="voice_creating_chat">Tworzenie czatu…</string>
     <string name="voice_waiting">Oczekiwanie na odpowiedź Nanobota…</string>
@@ -374,6 +375,8 @@
     <string name="agent_background">Praca agenta w tle</string>
     <string name="agent_background_starting">Uruchamianie agenta AI…</string>
     <string name="agent_background_running">Agent AI działa</string>
+    <string name="agent_headset_enable">Włącz zestaw słuchawkowy</string>
+    <string name="agent_headset_disable">Wyłącz zestaw słuchawkowy</string>
     <string name="agent_background_stop">Zatrzymaj agenta</string>
     <string name="agent_background_notification_denied">Zezwól na powiadomienia w ustawieniach Androida, by zatrzymywać agenta z panelu powiadomień.</string>
     <string name="agent_background_no_approvals">Brak próśb o potwierdzenie</string>
@@ -386,4 +389,20 @@
     <string name="remote_mail_yahoo_help">Utwórz hasło aplikacji dla AI-Lamp w ustawieniach Yahoo.</string>
     <string name="remote_mail_wp_help">Przy weryfikacji dwuetapowej utwórz hasło do programu pocztowego.</string>
     <string name="remote_mail_onet_help">Włącz IMAP w ustawieniach Onet Poczty i wpisz pełny adres e-mail.</string>
+    <string name="archive_lan_role_unknown">Urządzenie aktywne nie zostało wybrane</string>
+    <string name="archive_lan_role_here">Aktywne urządzenie: to urządzenie</string>
+    <string name="archive_lan_role_peer">Aktywne urządzenie: %1$s</string>
+    <string name="archive_lan_owner_unavailable">Aktywne urządzenie jest niedostępne. Szkic został zachowany.</string>
+    <string name="agent_handoff_in_progress">Przenosimy aktywną rolę agenta na to urządzenie</string>
+    <string name="agent_handoff_outgoing">Przekazujemy aktywną rolę na inne urządzenie</string>
+    <string name="archive_lan_role_local">Aktywne lokalnie</string>
+    <string name="archive_lan_network_ready">Migracja przez sieć jest dostępna</string>
+    <string name="archive_lan_paired_only">Migracja dostępna dla sparowanych urządzeń</string>
+    <string name="archive_lan_pairing_requires_network">Zezwól na tę sieć Wi-Fi, aby sparować nowe urządzenie.</string>
+    <string name="stt_dictation_pause">Zakończ dyktowanie po przerwie</string>
+    <string name="stt_single_phrase">Jedna fraza naraz</string>
+    <string name="stt_pause_seconds">%1$d s</string>
+    <string name="stt_headset_background">Sterowanie głosowe zestawem słuchawkowym</string>
+    <string name="stt_headset_background_hint">Gdy agent działa w tle, zestaw słuchawkowy działa również w innych aplikacjach i przy wyłączonym ekranie.</string>
+    <string name="stt_keep_screen_on">Nie wygaszaj ekranu panelu głosowego</string>
 </resources>

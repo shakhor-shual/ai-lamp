@@ -41,20 +41,55 @@
             android:paddingHorizontal="12dp"
             android:paddingBottom="12dp">
 
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/voice_hide_keyboard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="52dp"
-                android:paddingHorizontal="12dp"
-                android:text="@string/hide_web_keyboard"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
             <Button
                 android:id="@+id/voice_recognition_language"
                 style="@style/ShellAction"
                 android:drawableStart="@android:drawable/ic_menu_myplaces"
                 android:text="@string/stt_language" />
+
+            <TextView
+                android:id="@+id/voice_dictation_pause_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="12dp"
+                android:paddingTop="12dp"
+                android:labelFor="@+id/voice_dictation_pause"
+                android:text="@string/stt_dictation_pause"
+                android:textAppearance="?android:attr/textAppearanceMedium" />
+
+            <SeekBar
+                android:id="@+id/voice_dictation_pause"
+                style="@style/Widget.AppCompat.SeekBar.Discrete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:max="8" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/voice_headset_background"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:paddingHorizontal="12dp"
+                android:text="@string/stt_headset_background"
+                android:textAppearance="?android:attr/textAppearanceMedium" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="12dp"
+                android:paddingBottom="8dp"
+                android:text="@string/stt_headset_background_hint" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/voice_keep_screen_on"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:paddingHorizontal="12dp"
+                android:text="@string/stt_keep_screen_on"
+                android:textAppearance="?android:attr/textAppearanceMedium" />
 
             <Button
                 android:id="@+id/open_voice_chat"

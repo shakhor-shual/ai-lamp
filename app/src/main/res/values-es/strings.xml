@@ -34,6 +34,7 @@
     <string name="voice_stop">Detener grabación</string>
     <string name="voice_mic_permission">Permite el acceso al micrófono para dictar.</string>
     <string name="voice_stopped">La grabación se detiene</string>
+    <string name="voice_manual_send_open_app">El envío automático está desactivado. Para enviar el mensaje, abre AI-Lamp.</string>
     <string name="voice_send_queued">La frase se enviará cuando se termine la solicitud anterior.</string>
     <string name="voice_creating_chat">Creando chat…</string>
     <string name="voice_waiting">Esperando a NanoBot…</string>
@@ -369,6 +370,8 @@
     <string name="agent_background">Ejecutar el agente en segundo plano</string>
     <string name="agent_background_starting">Iniciando el agente de IA…</string>
     <string name="agent_background_running">El agente de IA está activo</string>
+    <string name="agent_headset_enable">Activar auriculares</string>
+    <string name="agent_headset_disable">Desactivar auriculares</string>
     <string name="agent_background_stop">Detener agente</string>
     <string name="agent_background_notification_denied">Permite las notificaciones en los ajustes de Android para detener el agente desde el panel de notificaciones.</string>
     <string name="agent_background_no_approvals">No hay confirmaciones pendientes</string>
@@ -381,4 +384,10 @@
     <string name="remote_mail_yahoo_help">Crea una contraseña de aplicación para AI-Lamp en Yahoo.</string>
     <string name="remote_mail_wp_help">Si usas la verificación en dos pasos, crea una contraseña para el cliente de correo.</string>
     <string name="remote_mail_onet_help">Activa IMAP en Onet Poczta e introduce tu dirección de correo completa.</string>
+    <string name="stt_dictation_pause">Terminar el dictado tras una pausa</string>
+    <string name="stt_single_phrase">Una frase a la vez</string>
+    <string name="stt_pause_seconds">%1$d s</string>
+    <string name="stt_headset_background">Control por voz con auriculares</string>
+    <string name="stt_headset_background_hint">Si el agente funciona en segundo plano, los auriculares también funcionan en otras aplicaciones y con la pantalla apagada.</string>
+    <string name="stt_keep_screen_on">Mantener la pantalla encendida con el panel de voz</string>
 </resources>

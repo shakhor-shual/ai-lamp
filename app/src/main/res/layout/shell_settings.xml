@@ -70,6 +70,14 @@
                 android:drawableStart="@android:drawable/ic_menu_zoom"
                 android:text="@string/shell_text_size" />
 
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/shell_settings_hide_web_keyboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/hide_web_keyboard" />
+
             <Button
                 android:id="@+id/shell_settings_stt"
                 style="@style/ShellAction"

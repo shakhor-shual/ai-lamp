@@ -30,6 +30,7 @@ internal class VoiceChatTransport(private val context: Context) {
     private val socketClient = client.newBuilder().readTimeout(0, TimeUnit.SECONDS).build()
 
     suspend fun send(chatId: String?, transcript: String, onChatCreated: (String) -> Unit): String {
+        (context.applicationContext as AiLampApplication).lanAvailability.prepareChat(writing = true)
         val bootstrap = withContext(Dispatchers.IO) {
             val request = Request.Builder().url("$origin/webui/bootstrap").build()
             client.newCall(request).execute().use { response ->

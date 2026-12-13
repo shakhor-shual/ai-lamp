@@ -176,14 +176,15 @@ class TtsService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun speak(text: String) {
-        if (text.isBlank()) return
+        val clean = SpeechText.clean(text)
+        if (clean.isBlank()) return
 
         val utteranceId = UUID.randomUUID().toString()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            tts.speak(text, TextToSpeech.QUEUE_ADD, null, utteranceId)
+            tts.speak(clean, TextToSpeech.QUEUE_ADD, null, utteranceId)
         } else {
             @Suppress("DEPRECATION")
-            tts.speak(text, TextToSpeech.QUEUE_ADD, null)
+            tts.speak(clean, TextToSpeech.QUEUE_ADD, null)
         }
         updateNotification(getString(R.string.tts_notification_speaking))
     }

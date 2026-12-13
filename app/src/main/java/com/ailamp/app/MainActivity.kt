@@ -13,6 +13,7 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.core.widget.TextViewCompat
 import vn.unlimit.softether.model.ConnectionConfig
 import android.os.Build
+import android.view.KeyEvent
 import android.os.Bundle
 import android.util.Log
 import android.text.InputType
@@ -20,7 +21,10 @@ import android.text.method.PasswordTransformationMethod
 import android.widget.CheckBox
 import android.view.WindowManager
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.view.MenuItem
+import android.view.MotionEvent
+import android.view.ViewGroup
 import android.view.View
 import android.webkit.WebView
 import android.webkit.WebResourceError
@@ -54,6 +58,7 @@ import com.google.android.material.navigation.NavigationView
 import com.chaquo.python.Python
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -339,6 +344,8 @@ class MainActivity : AppCompatActivity() {
     private var blankPage: CompletableDeferred<Unit>? = null
     private var ttsBridge: TtsBridge? = null
     private var ttsClient: TtsClient? = null
+    private var voiceTurnActive = false
+    private var voiceWaitingChatId: String? = null
     private var ttsEnabled = true
     private var lastChatId: String? = null
     private val gatewayPorts get() = (application as AiLampApplication).gatewayPorts
@@ -346,6 +353,92 @@ class MainActivity : AppCompatActivity() {
     private val webUiBuild by lazy {
         @Suppress("DEPRECATION")
         packageManager.getPackageInfo(packageName, 0).lastUpdateTime.toString()
+    }
+
+    private lateinit var chatHandoffOverlay: View
+    private var foregroundHandoff: Job? = null
+    private var roleHeaderWatch: Job? = null
+    private var roleNetworkWatch: Job? = null
+    private var nextForegroundHandoff = 0L
+
+    private fun requestForegroundHandoff() {
+        if (!::startup.isInitialized || startup.isVisible || !hasWindowFocus() ||
+            !isNanobotPage(webView.url.orEmpty()) || foregroundHandoff?.isActive == true ||
+            (application as AiLampApplication).lanAvailability.outgoingHandoff.value) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now < nextForegroundHandoff) return
+        nextForegroundHandoff = now + 3000L
+        foregroundHandoff = lifecycleScope.launch {
+            try {
+                if ((application as AiLampApplication).lanAvailability.prepareChat()) {
+                    refreshAgentRoleHeader()
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                Log.w("AI-Lamp", "Foreground activity did not take the active role", error)
+            }
+        }
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) requestForegroundHandoff()
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) requestForegroundHandoff()
+        if (::webView.isInitialized && ::voiceChat.isInitialized && !voiceChat.isOpen) {
+            if (hasFocus) webView.resumeVoiceFollow() else webView.pauseVoiceFollow()
+        }
+    }
+
+    private fun refreshAgentRoleHeader() {
+        val header = navView.getHeaderView(0)
+        val title = header.findViewById<TextView>(R.id.header_agent_role)
+        val migration = header.findViewById<ImageView>(R.id.header_agent_migration)
+        roleHeaderWatch?.cancel()
+        roleHeaderWatch = lifecycleScope.launch {
+            do {
+                val role = withContext(Dispatchers.IO) {
+                    runCatching {
+                        if (!Python.isStarted()) return@runCatching null
+                        Python.getInstance().getModule("agent_sync_android")
+                            .callAttr("runtime_role", filesDir.absolutePath, LanAgentTransfer.id())?.toString()
+                    }.getOrNull()
+                }
+                val local = role == "local"
+                val active = role == "master" || local
+                val color = if (active) android.graphics.Color.rgb(255, 207, 87)
+                    else android.graphics.Color.WHITE
+                title.setTextColor(color)
+                migration.imageTintList = ColorStateList.valueOf(color)
+                title.contentDescription = when {
+                    local -> getString(R.string.archive_lan_role_local)
+                    active -> getString(R.string.archive_lan_role_here)
+                    else -> null
+                }
+                if (!drawerLayout.isDrawerVisible(navView)) break
+                delay(750)
+            } while (drawerLayout.isDrawerVisible(navView))
+        }
+    }
+
+    private fun watchHeaderMigrationAvailability() {
+        val icon = navView.getHeaderView(0).findViewById<ImageView>(R.id.header_agent_migration)
+        roleNetworkWatch?.cancel()
+        icon.isVisible = false
+        roleNetworkWatch = lifecycleScope.launch {
+            val lan = (application as AiLampApplication).lanAvailability
+            var nextDiscovery = 0L
+            while (drawerLayout.isDrawerOpen(navView)) {
+                val now = android.os.SystemClock.elapsedRealtime()
+                val discover = now >= nextDiscovery
+                icon.isVisible = lan.hasReachablePairedDevice(discover)
+                if (discover) nextDiscovery = now + 15_000
+                delay(2000)
+            }
+        }
     }
 
     private fun freshWebUiPage(page: String): String {
@@ -371,6 +464,35 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         applySystemLanguageFallback()
         setContentView(R.layout.activity_main)
+        chatHandoffOverlay = layoutInflater.inflate(R.layout.chat_handoff, null).apply {
+            isVisible = false
+        }
+        addContentView(chatHandoffOverlay, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
+        ))
+        lifecycleScope.launch {
+            val lan = (application as AiLampApplication).lanAvailability
+            combine(lan.chatHandoffRunning, lan.outgoingHandoff) { incoming, outgoing ->
+                incoming to outgoing
+            }.collect { (incoming, outgoing) ->
+                val running = incoming || outgoing
+                val label = if (outgoing) R.string.agent_handoff_outgoing else R.string.agent_handoff_in_progress
+                chatHandoffOverlay.findViewById<TextView>(R.id.chat_handoff_label).setText(label)
+                ViewCompat.setAccessibilityPaneTitle(chatHandoffOverlay, getString(label))
+                chatHandoffOverlay.isVisible = running
+                if (running && ::webView.isInitialized) {
+                    WindowCompat.getInsetsController(window, webView).hide(WindowInsetsCompat.Type.ime())
+                } else if (::navView.isInitialized) {
+                    refreshAgentRoleHeader()
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            (application as AiLampApplication).lanAvailability.activeLocally.collect {
+                if (::navView.isInitialized) refreshAgentRoleHeader()
+            }
+        }
 
         @Suppress("DEPRECATION")
         val installed = packageManager.getPackageInfo(packageName, 0)
@@ -426,6 +548,14 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, TextSizeSettingsActivity::class.java))
             @Suppress("DEPRECATION")
             overridePendingTransition(0, 0)
+        }
+        findViewById<SwitchCompat>(R.id.shell_settings_hide_web_keyboard).apply {
+            val preferences = VoiceSettings.preferences(this@MainActivity)
+            isChecked = preferences.getBoolean(VoiceSettings.HIDE_WEB_KEYBOARD, false)
+            setOnCheckedChangeListener { _, checked ->
+                preferences.edit().putBoolean(VoiceSettings.HIDE_WEB_KEYBOARD, checked).apply()
+                webView.setKeyboardHidden(checked)
+            }
         }
         findViewById<View>(R.id.shell_settings_stt).setOnClickListener {
             speechSettings.launch(Intent(this, SttSettingsActivity::class.java))
@@ -487,8 +617,8 @@ class MainActivity : AppCompatActivity() {
         lanStatusJob = CoroutineScope(Dispatchers.Main).launch {
             (application as AiLampApplication).lanAvailability.state.collect { state ->
                 val label = when (state) {
-                    LanAvailability.State.NO_NETWORKS -> R.string.archive_lan_state_no_networks
-                    LanAvailability.State.OUTSIDE_HOME -> R.string.archive_lan_state_outside
+                    LanAvailability.State.NO_WIFI -> R.string.archive_lan_no_wifi
+                    LanAvailability.State.IDLE -> R.string.archive_lan_state_outside
                     LanAvailability.State.STARTING -> R.string.archive_lan_state_starting
                     LanAvailability.State.AVAILABLE -> R.string.archive_lan_state_available
                     LanAvailability.State.FAILED -> R.string.archive_lan_state_failed
@@ -526,6 +656,12 @@ class MainActivity : AppCompatActivity() {
         drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
             override fun onDrawerOpened(drawerView: View) {
                 refreshVpnHeader()
+                refreshAgentRoleHeader()
+                watchHeaderMigrationAvailability()
+            }
+
+            override fun onDrawerClosed(drawerView: View) {
+                roleNetworkWatch?.cancel()
             }
         })
         navView.setNavigationItemSelectedListener { item ->
@@ -542,12 +678,7 @@ class MainActivity : AppCompatActivity() {
         ttsEnabled = VoiceSettings.read(this).enabled
         setupWebView()
         voiceChat = VoiceChatPanel(
-            this, findViewById(R.id.voice_chat), ::closeVoiceChat, ::startVoiceInput,
-            stopSpeaking = { ttsBridge?.stop() },
-            speak = { text, onFinished ->
-                val bridge = ttsBridge
-                if (bridge == null) onFinished(false) else bridge.speakVoiceReply(text, onFinished)
-            },
+            this, findViewById(R.id.voice_chat), ::closeVoiceChat, ::startVoiceInput, ::onVoiceState,
         )
         val pending = firstRunPreferences.getBoolean(PROFILE_SETUP_PENDING, false)
         if (pending) setShellMenuEnabled(false)
@@ -739,14 +870,31 @@ class MainActivity : AppCompatActivity() {
 
     private var orientationBeforeVoice: Int? = null
 
-    private fun openVoiceChat() {
+    private fun onVoiceState(state: AgentVoiceController.State, canShowPanel: Boolean) {
+        voiceWaitingChatId = state.waitingChatId
+        webView.followVoiceReply(voiceWaitingChatId.takeUnless { voiceChat.isOpen })
+        val active = state.dictating || state.waiting || state.playing
+        if (voiceTurnActive != active) {
+            voiceTurnActive = active
+            if (active) {
+                ttsClient?.stop()
+                ttsBridge?.stop()
+                lastChatId = null
+            } else if (ttsEnabled && canShowPanel) {
+                checkUrlAndAttach()
+            }
+        }
+        if (canShowPanel && state.showDraftPanel && !voiceChat.isOpen) openVoiceChat(resumeDraft = true)
+    }
+
+    private fun openVoiceChat(resumeDraft: Boolean = false) {
         if (voiceChat.isOpen) return
         val url = webView.url.orEmpty()
         val uri = Uri.parse(url)
         val route = uri.encodedFragment.orEmpty()
         val isNewChat = route in setOf("", "/", "/new")
         val chatId = if (route.startsWith("/chat/")) extractChatId(url) else null
-        if (!isNanobotPage(url) || (chatId == null && !isNewChat)) {
+        if (!resumeDraft && (!isNanobotPage(url) || (chatId == null && !isNewChat))) {
             AlertDialog.Builder(this)
                 .setTitle(R.string.voice_chat_title)
                 .setMessage(R.string.voice_open_chat)
@@ -757,7 +905,7 @@ class MainActivity : AppCompatActivity() {
         if (shellSettings.visibility == View.VISIBLE) showShellSettings(false)
         ttsClient?.stop()
         lastChatId = null
-        ttsBridge?.setVoiceChat(true)
+        ttsBridge?.stop()
         WindowCompat.getInsetsController(window, webView).hide(WindowInsetsCompat.Type.ime())
         webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         setShellMenuEnabled(false)
@@ -765,14 +913,31 @@ class MainActivity : AppCompatActivity() {
             orientationBeforeVoice = requestedOrientation
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED
         }
-        voiceChat.open(chatId)
+        voiceChat.open(chatId, resumeDraft)
+        webView.followVoiceReply(null)
+        lifecycleScope.launch {
+            try {
+                if ((application as AiLampApplication).lanAvailability.prepareChat()) {
+                    refreshAgentRoleHeader()
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                Log.w("AI-Lamp", "Could not take the active role for voice chat", error)
+                if (voiceChat.isOpen) {
+                    Toast.makeText(this@MainActivity,
+                        error.message ?: getString(R.string.archive_lan_owner_unavailable),
+                        Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     private fun closeVoiceChat() {
         val newChat = voiceChat.close()
+        webView.followVoiceReply(voiceWaitingChatId)
+        webView.resumeVoiceFollow()
         orientationBeforeVoice?.let { requestedOrientation = it }
         orientationBeforeVoice = null
-        ttsBridge?.setVoiceChat(false)
         webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         setShellMenuEnabled(true)
         if (newChat != null) {
@@ -1424,6 +1589,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::voiceChat.isInitialized) voiceChat.resumeHeadsetControls()
+        requestForegroundHandoff()
         findViewById<SwitchCompat>(R.id.shell_settings_agent_background).isChecked =
             AgentBackgroundService.isEnabled(this)
         refreshVpnHeader()
@@ -1445,12 +1612,59 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun installChatHandoffHook(view: WebView) {
+        view.evaluateJavascript("""
+            (() => {
+                if (window.aiLampChatHandoffResult) return;
+                let pending = false;
+                let replay = false;
+                let resume;
+                const composer = ".thread-composer-input textarea";
+                window.aiLampChatHandoffResult = (allowed) => {
+                    if (!pending) return;
+                    pending = false;
+                    const action = resume;
+                    resume = undefined;
+                    if (!allowed) return;
+                    replay = true;
+                    try { action(); } finally { replay = false; }
+                };
+                const gate = (event, action) => {
+                    if (replay) return;
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    if (pending) return;
+                    pending = true;
+                    resume = action;
+                    AiLampChatHandoff.prepare(true);
+                };
+                document.addEventListener("submit", (event) => {
+                    const form = event.target;
+                    if (!form.querySelector?.(composer)) return;
+                    gate(event, () => {
+                        if (form.isConnected) {
+                            if (typeof form.requestSubmit === "function") form.requestSubmit();
+                            else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+                        }
+                    });
+                }, true);
+                document.addEventListener("keydown", (event) => {
+                    const field = event.target;
+                    if (!field.matches?.(composer) || event.key !== "Enter" ||
+                        event.shiftKey || event.isComposing || matchMedia("(pointer: coarse)").matches) return;
+                    gate(event, () => {
+                        if (field.isConnected) field.dispatchEvent(new KeyboardEvent("keydown", {
+                            key: event.key, code: event.code, bubbles: true, cancelable: true,
+                            ctrlKey: event.ctrlKey, altKey: event.altKey, metaKey: event.metaKey
+                        }));
+                    });
+                }, true);
+            })();
+        """.trimIndent(), null)
+    }
+
     private fun setupWebView() {
-        ttsBridge = TtsBridge(this) { isSpeaking ->
-            runOnUiThread {
-                if (::voiceChat.isInitialized) voiceChat.onPlaybackChanged(isSpeaking)
-            }
-        }
+        ttsBridge = TtsBridge(this) {}
 
         webView.settings.apply {
             javaScriptEnabled = true
@@ -1467,6 +1681,29 @@ class MainActivity : AppCompatActivity() {
         ttsBridge?.let { bridge ->
             webView.addJavascriptInterface(bridge, "TtsBridge")
         }
+
+        webView.addJavascriptInterface(object {
+            @android.webkit.JavascriptInterface
+            fun prepare(forSend: Boolean) {
+                lifecycleScope.launch {
+                    if (!isNanobotPage(webView.url.orEmpty())) return@launch
+                    val allowed = try {
+                        val changed = (application as AiLampApplication).lanAvailability.prepareChat(writing = forSend)
+                        if (changed) refreshAgentRoleHeader()
+                        true
+                    } catch (error: Exception) {
+                        if (error is CancellationException) throw error
+                        if (forSend) Toast.makeText(this@MainActivity,
+                            error.message ?: getString(R.string.archive_lan_owner_unavailable),
+                            Toast.LENGTH_LONG).show()
+                        false
+                    }
+                    if (forSend && isNanobotPage(webView.url.orEmpty())) {
+                        webView.evaluateJavascript("window.aiLampChatHandoffResult?.($allowed);", null)
+                    }
+                }
+            }
+        }, "AiLampChatHandoff")
 
         webView.webViewClient = object : WebViewClient() {
             override fun onPageCommitVisible(view: WebView, url: String) {
@@ -1493,8 +1730,12 @@ class MainActivity : AppCompatActivity() {
                     blankPage?.complete(Unit)
                     return
                 }
-                if (url?.let(::isNanobotPage) == true) syncWebLanguage()
+                if (url?.let(::isNanobotPage) == true) {
+                    syncWebLanguage()
+                    view?.let(::installChatHandoffHook)
+                }
                 webView.applyKeyboardSetting()
+                webView.applyVoiceFollow()
                 if (ttsEnabled) {
                     checkUrlAndAttach()
                 }
@@ -1523,12 +1764,11 @@ class MainActivity : AppCompatActivity() {
             override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
                 super.doUpdateVisitedHistory(view, url, isReload)
                 rememberWebUiPage(url)
-                if (ttsEnabled && url != null && !voiceChat.isOpen) {
-                    val chatId = extractChatId(url)
-                    if (chatId != null && chatId != lastChatId) {
-                        lastChatId = chatId
-                        ttsClient?.attachToChat(chatId)
-                    }
+                if (::voiceChat.isInitialized && url != null && isNanobotPage(url)) {
+                    val route = Uri.parse(url).encodedFragment.orEmpty()
+                    val chat = extractChatId(url)
+                    if (chat != null || route in setOf("", "/", "/new")) voiceChat.selectHeadsetChat(chat)
+                    if (ttsEnabled) checkUrlAndAttach()
                 }
             }
         }
@@ -1621,6 +1861,7 @@ class MainActivity : AppCompatActivity() {
                 }
             } else if (loaded) {
                 startup.isVisible = false
+                requestForegroundHandoff()
                 checkAppUpdate(manual = false)
             } else {
                 webView.stopLoading()
@@ -1670,7 +1911,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkUrlAndAttach() {
-        if (voiceChat.isOpen) return
+        if (voiceChat.isOpen || voiceTurnActive) return
         val url = webView.url
         if (url != null) {
             val chatId = extractChatId(url)
@@ -1817,9 +2058,15 @@ class MainActivity : AppCompatActivity() {
         voiceChat.updateAvatarSize()
     }
 
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (::voiceChat.isInitialized && voiceChat.handleHeadsetKey(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onPause() {
         rememberWebUiPage(webView.url)
-        voiceChat.pauseRecording()
+        webView.pauseVoiceFollow()
+        voiceChat.onPanelPaused()
         super.onPause()
     }
 

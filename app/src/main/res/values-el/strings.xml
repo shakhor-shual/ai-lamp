@@ -34,6 +34,7 @@
     <string name="voice_stop">Διακοπή εγγραφής</string>
     <string name="voice_mic_permission">Επιτρέψτε την πρόσβαση στο μικρόφωνο για υπαγόρευση.</string>
     <string name="voice_stopped">Η καταγραφή σταματά</string>
+    <string name="voice_manual_send_open_app">Η αυτόματη αποστολή είναι απενεργοποιημένη. Για να στείλετε το μήνυμα, ανοίξτε το AI-Lamp.</string>
     <string name="voice_send_queued">Η φράση θα αποσταλεί όταν ολοκληρωθεί η προηγούμενη αίτηση.</string>
     <string name="voice_creating_chat">Δημιουργία συνομιλίας…</string>
     <string name="voice_waiting">Αναμονή για το NanoBot…</string>
@@ -369,6 +370,8 @@
     <string name="agent_background">Εκτέλεση πράκτορα στο παρασκήνιο</string>
     <string name="agent_background_starting">Εκκίνηση πράκτορα AI…</string>
     <string name="agent_background_running">Ο πράκτορας AI εκτελείται</string>
+    <string name="agent_headset_enable">Ενεργοποίηση ακουστικών</string>
+    <string name="agent_headset_disable">Απενεργοποίηση ακουστικών</string>
     <string name="agent_background_stop">Διακοπή πράκτορα</string>
     <string name="agent_background_notification_denied">Επιτρέψτε τις ειδοποιήσεις στις ρυθμίσεις Android για να σταματάτε τον πράκτορα από τον πίνακα ειδοποιήσεων.</string>
     <string name="agent_background_no_approvals">Δεν εκκρεμούν επιβεβαιώσεις</string>
@@ -381,4 +384,10 @@
     <string name="remote_mail_yahoo_help">Δημιουργήστε κωδικό εφαρμογής για το AI-Lamp στο Yahoo.</string>
     <string name="remote_mail_wp_help">Αν είναι ενεργή η επαλήθευση δύο βημάτων, δημιουργήστε κωδικό για το πρόγραμμα αλληλογραφίας.</string>
     <string name="remote_mail_onet_help">Ενεργοποιήστε το IMAP στο Onet Poczta και εισαγάγετε την πλήρη διεύθυνση email.</string>
+    <string name="stt_dictation_pause">Λήξη υπαγόρευσης μετά από παύση</string>
+    <string name="stt_single_phrase">Μία φράση τη φορά</string>
+    <string name="stt_pause_seconds">%1$d δευτ.</string>
+    <string name="stt_headset_background">Φωνητικός χειρισμός με ακουστικά</string>
+    <string name="stt_headset_background_hint">Όταν ο πράκτορας λειτουργεί στο παρασκήνιο, τα ακουστικά λειτουργούν και σε άλλες εφαρμογές ή με σβηστή οθόνη.</string>
+    <string name="stt_keep_screen_on">Διατήρηση της οθόνης ενεργής στον φωνητικό πίνακα</string>
 </resources>

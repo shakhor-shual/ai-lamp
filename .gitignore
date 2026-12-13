@@ -39,3 +39,7 @@ app/nanobot_ai-*-manylinux*.whl
 
 # Local Codex instructions
 /AGENTS.override.md
+
+# Private voice predictor development and corpus. Gradle packages this engine.
+/scripts/voice-intro/*
+!/scripts/voice-intro/reaction_prototype.py

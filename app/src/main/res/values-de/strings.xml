@@ -34,6 +34,7 @@
     <string name="voice_stop">Aufnahme stoppen</string>
     <string name="voice_mic_permission">Erlauben Sie den Mikrofonzugriff zum Diktieren.</string>
     <string name="voice_stopped">Aufzeichnung gestoppt</string>
+    <string name="voice_manual_send_open_app">Automatisches Senden ist aus. Öffne AI-Lamp, um die Nachricht zu senden.</string>
     <string name="voice_send_queued">Der Satz wird gesendet, wenn die vorherige Anfrage abgeschlossen ist.</string>
     <string name="voice_creating_chat">Chat wird erstellt…</string>
     <string name="voice_waiting">Warten auf NanoBot…</string>
@@ -369,6 +370,8 @@
     <string name="agent_background">Agent im Hintergrund ausführen</string>
     <string name="agent_background_starting">KI-Agent wird gestartet…</string>
     <string name="agent_background_running">KI-Agent läuft</string>
+    <string name="agent_headset_enable">Headset aktivieren</string>
+    <string name="agent_headset_disable">Headset deaktivieren</string>
     <string name="agent_background_stop">Agent stoppen</string>
     <string name="agent_background_notification_denied">Erlaube Benachrichtigungen in den Android-Einstellungen, um den Agenten dort zu stoppen.</string>
     <string name="agent_background_no_approvals">Keine offenen Bestätigungen</string>
@@ -381,4 +384,10 @@
     <string name="remote_mail_yahoo_help">Erstelle in Yahoo ein App-Passwort für AI-Lamp.</string>
     <string name="remote_mail_wp_help">Erstelle bei aktivierter Zwei-Faktor-Anmeldung ein Passwort für das E-Mail-Programm.</string>
     <string name="remote_mail_onet_help">Aktiviere IMAP in Onet Poczta und gib die vollständige E-Mail-Adresse ein.</string>
+    <string name="stt_dictation_pause">Diktat nach einer Pause beenden</string>
+    <string name="stt_single_phrase">Ein Satz pro Aufnahme</string>
+    <string name="stt_pause_seconds">%1$d s</string>
+    <string name="stt_headset_background">Sprachsteuerung mit Headset</string>
+    <string name="stt_headset_background_hint">Läuft der Agent im Hintergrund, funktioniert das Headset auch in anderen Apps und bei ausgeschaltetem Bildschirm.</string>
+    <string name="stt_keep_screen_on">Bildschirm bei geöffneter Sprachsteuerung anlassen</string>
 </resources>

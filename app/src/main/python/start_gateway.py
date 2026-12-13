@@ -6,6 +6,7 @@ import os
 import json
 import threading
 import traceback
+from contextlib import contextmanager, nullcontext
 
 # Android's app sandbox can terminate the process on pidfd_open instead of
 # returning an error. Select the waitpid-based watcher before asyncio tries
@@ -71,18 +72,24 @@ _gateway_lock = threading.Lock()
 _gateway_ready = threading.Event()
 _gateway_thread = None
 _gateway_stop = None
+_gateway_drain = None
 _gateway_paths = None
+_device_identity = None
+
+
 def webui_port():
     return int(os.environ["ALAMP_WEBUI_PORT"])
 
 
-def start_gateway(data_dir: str) -> str:
+def start_gateway(data_dir: str, device_identity: str | None = None) -> str:
     """
     Запускает шлюз nanobot в фоновом потоке.
     """
+    global _device_identity
     try:
         with _gateway_lock:
             if _gateway_thread is None or not _gateway_thread.is_alive():
+                _device_identity = device_identity
                 _run_gateway(data_dir)
         return "ok"
     except Exception as e:
@@ -101,11 +108,61 @@ def stop_gateway() -> None:
             _gateway_thread.join()
 
 
+def change_runtime_role(data_dir, transition, expected_thread=None):
+    from agent_sync_android import _journal, current_agent
+
+    with _gateway_lock:
+        thread = _gateway_thread
+        if thread is None or not thread.is_alive() or (expected_thread is not None and thread is not expected_thread):
+            return False
+        agent = current_agent()
+        if agent is None:
+            return False
+        _, changed = _journal(data_dir).runtime_role(agent, _device_identity, transition)
+        if changed:
+            _gateway_stop.set()
+            thread.join()
+            _run_gateway(data_dir, check_bootstrap=False)
+        return changed
+
+
 def wait_until_ready(timeout: float) -> bool:
     return _gateway_ready.wait(timeout=timeout)
 
 
-def export_agent(data_dir: str, archive_path: str, progress=None, password=None, include_ssh=False, codec=None) -> None:
+def _drain_gateway(*, fast_websocket=False) -> None:
+    """Ask the gateway loop to stop after it has finished accepted work."""
+    from concurrent.futures import Future
+
+    completion = Future()
+    _gateway_drain.put((completion, fast_websocket))
+    try:
+        completion.result(timeout=18)
+    except TimeoutError:
+        # If the loop already committed to closing admission, wait for that
+        # decision instead of reporting failure while shutdown is in progress.
+        if not completion.cancel():
+            completion.result()
+        else:
+            raise
+
+
+@contextmanager
+def database_transfer(data_dir, *, include_files=False):
+    """Hold the local gateway stopped while a paired SQLite transfer runs."""
+    with _gateway_lock:
+        paths = _gateway_paths
+        if paths is None or _gateway_thread is None or not _gateway_thread.is_alive():
+            raise RuntimeError("Gateway is not ready")
+        _drain_gateway(fast_websocket=True)
+        _gateway_thread.join()
+        try:
+            yield paths if include_files else paths[:2]
+        finally:
+            _run_gateway(data_dir, check_bootstrap=False)
+
+
+def export_agent(data_dir: str, archive_path: str, progress=None, password=None, include_ssh=False, codec=None, *, drain=False) -> None:
     """Останавливает шлюз на время подготовки снимка агента."""
     from tempfile import TemporaryDirectory
     from pathlib import Path
@@ -124,7 +181,10 @@ def export_agent(data_dir: str, archive_path: str, progress=None, password=None,
 
             if progress is not None:
                 progress.accept(1)
-            _gateway_stop.set()
+            if drain:
+                _drain_gateway()
+            else:
+                _gateway_stop.set()
             _gateway_thread.join()
             try:
                 if progress is not None:
@@ -149,7 +209,8 @@ def export_agent(data_dir: str, archive_path: str, progress=None, password=None,
                 write_archive(snapshot, output)
 
 
-def import_agent(data_dir: str, archive_path: str, progress=None, password=None, codec=None, preserve_lan_networks=False) -> bool:
+def import_agent(data_dir: str, archive_path: str, progress=None, password=None, codec=None,
+                 preserve_lan_networks=False, source_agent=None, source_device=None, source_epoch=None) -> bool:
     from pathlib import Path
     from tempfile import TemporaryDirectory
 
@@ -195,6 +256,13 @@ def import_agent(data_dir: str, archive_path: str, progress=None, password=None,
             raise RuntimeError("Шлюз ещё не готов")
         validate_database(stage / "sessions.sqlite3", len(_SCHEMA_MIGRATIONS), os.getenv("SQLITE_VEC_SO_PATH"))
         agent_id = prepare_catalog(stage / "sessions.sqlite3", revoke_remote_permissions=True)
+        if source_agent is not None:
+            import re
+
+            if (source_agent != agent_id or not isinstance(source_device, str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", source_device)
+                    or type(source_epoch) is not int or not 1 <= source_epoch < 2**63 - 1):
+                raise ValueError("Bundle does not match the confirmed source role")
         if has_credentials_store:
             staged_credentials = stage / FILENAME
             owner = validate_store(staged_credentials, allow_legacy=True, encoding=2)
@@ -208,35 +276,7 @@ def import_agent(data_dir: str, archive_path: str, progress=None, password=None,
             paths = _gateway_paths
             if paths is None or _gateway_thread is None or not _gateway_thread.is_alive():
                 raise RuntimeError("Шлюз ещё не готов")
-            local_services = json.loads(paths[3].read_text(encoding="utf-8"))
-            if "lan_transfer_port" in local_services:
-                services["lan_transfer_port"] = local_services["lan_transfer_port"]
-            else:
-                services.pop("lan_transfer_port", None)
-            incoming_profiles = services.get("profiles")
-            profiles = dict(incoming_profiles) if isinstance(incoming_profiles, dict) else {}
-            local_profiles = local_services.get("profiles")
-            local_profiles = local_profiles if isinstance(local_profiles, dict) else {}
-            profiles.update(local_profiles)
-            profiles["mobile"] = local_profiles.get("mobile", {})
-            services["profiles"] = profiles
-            if preserve_lan_networks:
-                source_preferences = services.get("android_preferences")
-                if not isinstance(source_preferences, dict):
-                    source_preferences = {}
-                local_preferences = local_services.get("android_preferences")
-                names = []
-                for settings in (source_preferences, local_preferences):
-                    if isinstance(settings, dict) and isinstance(settings.get("home_wifi_ssids"), list):
-                        names.extend(name for name in settings["home_wifi_ssids"] if isinstance(name, str) and name)
-                if names:
-                    source_preferences["home_wifi_ssids"] = list(dict.fromkeys(names))
-                    services["android_preferences"] = source_preferences
-            (stage / "alamp_config.json").write_text(json.dumps(services, ensure_ascii=False, indent=2),
-                                                     encoding="utf-8")
-            _retarget_import_config(config, paths[0])
-            Config.model_validate(_migrate_config(json.loads(json.dumps(config))))
-            config_file.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
+            prepare_transfer_configs(stage, paths, preserve_lan_networks)
             retarget_session_workspaces(
                 stage / "sessions.sqlite3", paths[0],
                 [source_workspace, *_legacy_workspaces(data_dir)],
@@ -249,11 +289,61 @@ def import_agent(data_dir: str, archive_path: str, progress=None, password=None,
                 credentials_target = store_path(data_dir, agent_id) if has_credentials_store else None
                 if credentials_target is not None:
                     credentials_target.parent.mkdir(parents=True, exist_ok=True)
+                if source_agent is not None:
+                    from agent_sync_android import _journal
+
+                    owner = _journal(data_dir).bootstrap(agent_id, source_device, source_epoch)
+                    if owner != (source_device, source_epoch):
+                        raise ValueError("Agent already has a different confirmed owner")
                 replace_agent(stage, *paths, credentials_store=credentials_target)
             finally:
                 _run_gateway(data_dir, check_bootstrap=False)
 
     return True
+
+
+def prepare_transfer_configs(stage, paths, preserve_lan_networks=True):
+    from nanobot.config.loader import _migrate_config
+    from nanobot.config.schema import Config
+
+    config_file = stage / "config.json"
+    services_file = stage / "alamp_config.json"
+    local_services = json.loads(paths[3].read_text(encoding="utf-8"))
+    services = json.loads(services_file.read_text(encoding="utf-8")) if services_file.is_file() else None
+    if config_file.is_file():
+        config = json.loads(config_file.read_text(encoding="utf-8"))
+        _retarget_import_config(config, paths[0])
+        Config.model_validate(_migrate_config(json.loads(json.dumps(config))))
+        config_file.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
+    if services is None:
+        return
+    if not isinstance(services, dict):
+        raise ValueError("Invalid portable settings")
+    if "lan_transfer_port" in local_services:
+        services["lan_transfer_port"] = local_services["lan_transfer_port"]
+    else:
+        services.pop("lan_transfer_port", None)
+    incoming_profiles = services.get("profiles")
+    profiles = dict(incoming_profiles) if isinstance(incoming_profiles, dict) else {}
+    local_profiles = local_services.get("profiles")
+    local_profiles = local_profiles if isinstance(local_profiles, dict) else {}
+    profiles.update(local_profiles)
+    profiles["mobile"] = local_profiles.get("mobile", {})
+    services["profiles"] = profiles
+    if preserve_lan_networks:
+        source_preferences = services.get("android_preferences")
+        if not isinstance(source_preferences, dict):
+            source_preferences = {}
+        local_preferences = local_services.get("android_preferences")
+        names = []
+        for settings in (source_preferences, local_preferences):
+            if isinstance(settings, dict) and isinstance(settings.get("home_wifi_ssids"), list):
+                names.extend(name for name in settings["home_wifi_ssids"] if isinstance(name, str) and name)
+        if names:
+            source_preferences["home_wifi_ssids"] = list(dict.fromkeys(names))
+            services["android_preferences"] = source_preferences
+    (stage / "alamp_config.json").write_text(json.dumps(services, ensure_ascii=False, indent=2),
+                                             encoding="utf-8")
 
 
 def _retarget_import_config(config, workspace) -> None:
@@ -427,13 +517,17 @@ def _seed_database(database, template):
 
 def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
     """Создаёт конфиг и запускает шлюз."""
-    global _gateway_thread, _gateway_stop, _gateway_paths
+    global _gateway_thread, _gateway_stop, _gateway_paths, _gateway_drain
 
     os.environ["ALAMP_MANAGED_UPDATES"] = "1"
     web_port = webui_port()
     health_port = int(os.environ["ALAMP_HEALTH_PORT"])
+    from queue import SimpleQueue
+
     stop = threading.Event()
+    drain_requests = SimpleQueue()
     _gateway_stop = stop
+    _gateway_drain = drain_requests
     _gateway_paths = None
     _gateway_ready.clear()
 
@@ -461,6 +555,7 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
         try:
             from pathlib import Path
             from agent_import import retarget_session_workspaces
+            from agent_sync_android import background_role_allowed, idle_compaction_policy
             from remote_catalog import prepare_catalog
             from remote_credentials import TEMPLATE, bind_store, store_path
             from nanobot.config.loader import load_config, set_config_path
@@ -483,6 +578,8 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
             memory_db_path = SqliteSessionStore(location.sessions_dir).path
             _seed_database(memory_db_path, "sessions_template.sqlite3")
             agent_id = prepare_catalog(memory_db_path)
+            can_compact = idle_compaction_policy(data_dir, agent_id, _device_identity)
+            is_background_owner = background_role_allowed(data_dir, agent_id, _device_identity)
             credentials = store_path(data_dir, agent_id)
             credentials.parent.mkdir(parents=True, exist_ok=True)
             _seed_database(credentials, TEMPLATE)
@@ -512,28 +609,128 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
                     import traceback as _tb2
                     _f.write(_tb2.format_exc())
 
+            from contextlib import ExitStack
+            from threading import Thread, current_thread
+            from queue import Empty
+            from nanobot.runtime_admission import RuntimeBusyError, RuntimeMaintenanceError
+            from nanobot.channels.websocket.runtime import WebSocketChannel
+
             runtime_class = gateway_runtime.GatewayRuntime
+            agent_class = gateway_runtime.AgentLoop
+            shutdown_gate = ExitStack()
+            agent = None
+            shorten_websocket_close = False
+            close_websocket_server = WebSocketChannel._close_server
+
+            async def close_android_websocket_server(channel, server, socket_path, bridge):
+                if shorten_websocket_close:
+                    for connection in server.connections:
+                        timeout = connection.close_timeout
+                        connection.close_timeout = 1.0 if timeout is None else min(1.0, timeout)
+                await close_websocket_server(channel, server, socket_path, bridge)
+
+            class AndroidAgentLoop(agent_class):
+                @classmethod
+                def from_config(cls, *args, **kwargs):
+                    nonlocal agent
+                    agent = super().from_config(*args, **kwargs)
+                    return agent
+
+                def _idle_compact_check_due(self, now):
+                    return is_background_owner and can_compact() and super()._idle_compact_check_due(now)
 
             class AndroidGatewayRuntime(runtime_class):
                 async def wait_for_shutdown_request(self, shutdown_event):
                     global _gateway_paths
+                    nonlocal shorten_websocket_close
                     _gateway_paths = (location.workspace, memory_db_path, Path(config_path), Path(services_path))
                     _gateway_ready.set()
+                    loop = asyncio.get_running_loop()
+                    request = None
+                    deadline = 0.0
                     while not stop.is_set():
+                        if request is None:
+                            try:
+                                request, fast_websocket = drain_requests.get_nowait()
+                                deadline = loop.time() + 15
+                            except Empty:
+                                pass
+                        if request is not None:
+                            if request.cancelled():
+                                request = None
+                            else:
+                                try:
+                                    with ExitStack() as gate:
+                                        gate.enter_context(agent.maintenance())
+                                        if request.set_running_or_notify_cancel():
+                                            shutdown_gate.enter_context(gate.pop_all())
+                                            shorten_websocket_close = fast_websocket
+                                            shutdown_event.set()
+                                            request.set_result(None)
+                                            return
+                                        request = None
+                                except (RuntimeBusyError, RuntimeMaintenanceError):
+                                    if loop.time() >= deadline:
+                                        if request.set_running_or_notify_cancel():
+                                            request.set_exception(RuntimeError(
+                                                "Gateway is busy with an active task"
+                                            ))
+                                        request = None
                         await asyncio.sleep(0.2)
                     shutdown_event.set()
 
             # Шлюз запущен в потоке Android. Запрашиваем остановку внутри его event loop.
             gateway_runtime.GatewayRuntime = AndroidGatewayRuntime
+            gateway_runtime.AgentLoop = AndroidAgentLoop
+            WebSocketChannel._close_server = close_android_websocket_server
             try:
-                gateway_runtime._run_gateway(
-                    config_obj, port=health_port, webui_port=web_port, gateway_instance=instance,
-                    unconfigured_provider_error=(
-                        "Connect a model in AI-Lamp." if not config_obj.agents.defaults.model.strip()
-                        and not config_obj.agents.defaults.model_preset else None
-                    ),
-                )
+                role_context = nullcontext()
+                if not is_background_owner:
+                    from agent_background_role import passive_runtime
+                    from nanobot.channels.manager import ChannelManager
+                    from nanobot.cron.service import CronService
+
+                    role_context = passive_runtime(ChannelManager, CronService, gateway_runtime)
+                    print("LAN role: external channels and cron paused on this device", flush=True)
+                with ExitStack() as patches:
+                    patches.enter_context(role_context)
+                    if is_background_owner:
+                        try:
+                            from nanobot.channels.telegram.runtime import TelegramChannel
+                            from telegram.error import Conflict
+                        except ImportError:
+                            pass
+                        else:
+                            original_poll_error = TelegramChannel._on_polling_error
+                            gateway_thread = current_thread()
+                            conflict_reported = False
+
+                            def on_poll_error(channel, error):
+                                nonlocal conflict_reported
+                                original_poll_error(channel, error)
+                                if (not conflict_reported and isinstance(error, Conflict)
+                                        and "terminated by other getupdates request" in str(error).lower()):
+                                    from agent_sync_android import _journal
+
+                                    if _journal(data_dir).runtime_role(agent_id, _device_identity)[0] == "master":
+                                        conflict_reported = True
+                                        Thread(target=change_runtime_role,
+                                               args=(data_dir, "conflict", gateway_thread), daemon=True).start()
+
+                            patches.callback(setattr, TelegramChannel, "_on_polling_error", original_poll_error)
+                            TelegramChannel._on_polling_error = on_poll_error
+
+                    gateway_runtime._run_gateway(
+                        config_obj, port=health_port, webui_port=web_port, gateway_instance=instance,
+                        unconfigured_provider_error=(
+                            "Connect a model in AI-Lamp." if not config_obj.agents.defaults.model.strip()
+                            and not config_obj.agents.defaults.model_preset else None
+                        ),
+                    )
             finally:
+                shutdown_gate.close()
+                WebSocketChannel._close_server = close_websocket_server
+                gateway_runtime.AgentLoop = agent_class
                 gateway_runtime.GatewayRuntime = runtime_class
                 _gateway_paths = None
                 _gateway_ready.clear()
@@ -565,3 +762,30 @@ def _run_gateway(data_dir: str, *, check_bootstrap: bool = True):
         log_path = os.path.join(nanobot_dir, "bootstrap_check.log")
         with open(log_path, "w") as f:
             f.write(f"Bootstrap check failed: {e}")
+
+
+def warm_voice_turn(chat_id: str | None, language: str) -> bool | None:
+    from voice_intro import warm
+
+    with _gateway_lock:
+        paths = _gateway_paths
+    return warm(paths[0], paths[1], chat_id, language) if paths else None
+
+
+def prepare_voice_turn(message: str, language: str, chat_id: str | None = None) -> str:
+    from voice_intro import prepare_turn
+
+    with _gateway_lock:
+        paths = _gateway_paths
+    result = prepare_turn(paths[0], paths[1], chat_id, message, language) if paths else None
+    return json.dumps(result, ensure_ascii=False)
+
+
+def complete_voice_turn(chat_id: str, new_chat: bool, message: str, reply: str,
+                        spoken: str, language: str) -> None:
+    from voice_intro import complete_turn
+
+    with _gateway_lock:
+        paths = _gateway_paths
+    if paths is not None:
+        complete_turn(paths[0], paths[1], chat_id, new_chat, message, reply, spoken, language)

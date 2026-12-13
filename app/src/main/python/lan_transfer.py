@@ -12,6 +12,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import agent_sync_wire as wire
+
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
@@ -60,7 +62,8 @@ class TransferHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         server = self.server
         if self.path == "/info":
-            self._json(200, {"protocol": PROTOCOL, "name": server.name, "id": server.identity})
+            self._json(200, {"protocol": PROTOCOL, "name": server.name if server.allow_pairing else "AI-Lamp",
+                             "id": server.identity})
         elif self.path == "/challenge":
             with server.state:
                 now = time.monotonic()
@@ -77,7 +80,7 @@ class TransferHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         server = self.server
         try:
-            if self.path not in ("/pair", "/unpair", "/bundle", "/offer", "/offer-status", "/offer-cancel"):
+            if self.path not in ("/pair", "/unpair", wire.ARCHIVE_PATH, "/sqlite-sync", "/agent-match", "/offer", "/offer-status", "/offer-cancel"):
                 self._json(404, {"status": "unknown"})
                 return
             data = self._input()
@@ -110,6 +113,8 @@ class TransferHandler(BaseHTTPRequestHandler):
         with server.state:
             trusted = identity in server.trusted
             rejected = identity in server.blocked or server.rejected.get(identity, 0) > time.monotonic()
+            if self.path == "/pair" and not trusted and not server.allow_pairing:
+                rejected = True
             if self.path == "/pair" and not trusted and not rejected:
                 now = time.monotonic()
                 server.pending = {k: v for k, v in server.pending.items() if v["expires"] > now}
@@ -136,8 +141,51 @@ class TransferHandler(BaseHTTPRequestHandler):
             self._json(403, {"status": "unpaired"})
         elif self.path in ("/offer", "/offer-status", "/offer-cancel"):
             self._offer(identity, request_id)
+        elif self.path == "/agent-match":
+            from agent_sync_android import current_agent, current_owner, runtime_role
+            from remote_catalog import checked_agent_id
+
+            try:
+                requested_agent = checked_agent_id(request_id) if request_id else None
+                local_agent = current_agent() if server.sqlite_rsync is not None else None
+            except (ValueError, OSError):
+                self._json(400, {"status": "invalid"})
+                return
+            mode = "sync" if local_agent is not None and local_agent == requested_agent else "archive"
+            proof = hashlib.sha256(f"agent-match:{nonce}:{mode}".encode()).hexdigest()[:48]
+            result = {
+                "mode": mode, "key": str(server.signer.publicKey()),
+                "proof": str(server.signer.signPairResponse(proof)),
+            }
+            if mode == "sync":
+                role = runtime_role(server.data_dir, server.identity)
+                if role is not None:
+                    token = hashlib.sha256(f"agent-role:{nonce}:{requested_agent}:{role}".encode()).hexdigest()[:48]
+                    result.update(role=role, role_proof=str(server.signer.signPairResponse(token)))
+            if mode == "archive" and local_agent is not None:
+                owner, epoch = current_owner(server.data_dir, local_agent) or (server.identity, 1)
+                if owner == server.identity:
+                    token = hashlib.sha256(f"agent-bootstrap:{nonce}:{local_agent}:{epoch}".encode()).hexdigest()[:48]
+                    result.update(agent=local_agent, epoch=epoch, bootstrap_proof=str(server.signer.signPairResponse(token)))
+            self._json(200, result)
+        elif self.path == "/sqlite-sync":
+            from agent_sync_android import serve
+
+            if not _export_lock.acquire(blocking=False):
+                self._json(409, {"status": "busy"})
+                return
+            try:
+                self.server.signer.setSending(True)
+                serve(self, identity, nonce, key)
+            except Exception as error:
+                print(f"LAN database handoff failed ({type(error).__name__})", flush=True)
+            finally:
+                try:
+                    self.server.signer.setSending(False)
+                finally:
+                    _export_lock.release()
         else:
-            self._stream_bundle()
+            self._stream_bundle(nonce, key)
 
     def _offer(self, identity, request_id):
         server = self.server
@@ -157,41 +205,31 @@ class TransferHandler(BaseHTTPRequestHandler):
             result = entry["status"] if entry and entry["peer"] == identity else "unknown"
         self._json(200, {"status": result})
 
-    def _stream_bundle(self):
+    def _stream_bundle(self, nonce, peer_key):
         if not _export_lock.acquire(blocking=False):
             self._json(409, {"status": "busy"})
             return
         try:
-            self.server.signer.setSending(True)
-            with tempfile.TemporaryDirectory(prefix="lan-agent-", dir=self.server.cache_dir) as directory:
-                archive = Path(directory) / "agent.zip"
-                try:
-                    if self.server.bundle_exporter is None:
+            server = self.server
+            with wire.upgraded_server(self, nonce) as (secure, stream):
+                wire.authenticate_client(secure, stream, peer_key)
+                secure.settimeout(35)
+                server.signer.setSending(True)
+                with tempfile.TemporaryDirectory(prefix="lan-agent-", dir=server.cache_dir) as directory:
+                    archive = Path(directory) / "agent.zip"
+                    if server.bundle_exporter is None:
                         from start_gateway import export_agent
 
-                        export_agent(
-                            self.server.data_dir, str(archive), include_ssh=True, codec=self.server.credential_codec,
-                        )
+                        export_agent(server.data_dir, str(archive), include_ssh=True,
+                                     codec=server.credential_codec, drain=True)
                     else:
-                        self.server.bundle_exporter(archive)
-                except Exception as error:
-                    print(f"LAN export failed ({type(error).__name__})", flush=True)
-                    self._json(503, {"status": "export_failed"})
-                    return
-                if self.server.closed.is_set():
-                    return
-                self.send_response(200)
-                self.send_header("Content-Type", "application/zip")
-                self.send_header("Content-Length", str(archive.stat().st_size))
-                self.end_headers()
-                with archive.open("rb") as source:
-                    while not self.server.closed.is_set():
-                        block = source.read(256 * 1024)
-                        if not block:
-                            break
-                        self.wfile.write(block)
-        except OSError:
-            pass
+                        server.bundle_exporter(archive)
+                    if server.closed.is_set():
+                        return
+                    wire.send_json(secure, {"archive_bytes": archive.stat().st_size})
+                    wire.send_file(secure, archive)
+        except Exception as error:
+            print(f"Encrypted LAN archive failed ({type(error).__name__})", flush=True)
         finally:
             try:
                 self.server.signer.setSending(False)
@@ -207,7 +245,7 @@ class TransferServer(ThreadingHTTPServer):
 
 
 def start(data_dir, cache_dir, ip, prefix, port, name, identity, signer, credential_codec=None,
-          *, bundle_exporter=None, trust_path=None):
+          sqlite_rsync=None, allow_pairing=True, *, bundle_exporter=None, trust_path=None):
     if type(port) is not int or not 1024 <= port <= 65535:
         raise ValueError("Invalid LAN transfer port")
     global _server
@@ -225,6 +263,8 @@ def start(data_dir, cache_dir, ip, prefix, port, name, identity, signer, credent
             server.trust_path = (Path(trust_path) if trust_path is not None else
                                  Path(data_dir).parent / "no_backup" / "lan-transfer-peers.json")
             server.bundle_exporter = bundle_exporter
+            server.allow_pairing = allow_pairing
+            server.sqlite_rsync = Path(str(sqlite_rsync)) if sqlite_rsync else None
             server.trust_path.parent.mkdir(exist_ok=True)
             if not re.fullmatch(r"[a-f0-9]{64}", identity):
                 raise ValueError("Invalid local identity")
@@ -257,6 +297,14 @@ def pending():
             return json.dumps([v for v in server.pending.values() if v["expires"] > time.monotonic()])
 
 
+def set_pairing_allowed(allowed):
+    if (server := _server) is not None:
+        with server.state:
+            server.allow_pairing = bool(allowed)
+            if not allowed:
+                server.pending.clear()
+
+
 def status():
     with _lifecycle:
         server = _server
@@ -281,7 +329,7 @@ def decide(identity, allowed, block=False):
             return False
         with server.state:
             entry = server.pending.pop(identity, None)
-            if not entry or entry["expires"] <= time.monotonic():
+            if not server.allow_pairing or not entry or entry["expires"] <= time.monotonic():
                 return False
             if block:
                 blocked = server.blocked | {identity}

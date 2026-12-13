@@ -1,11 +1,12 @@
 package com.ailamp.app
 
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
+import android.os.IBinder
 import android.graphics.Bitmap
-import android.os.Bundle
-import android.speech.RecognitionListener
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
+import android.view.KeyEvent
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -19,30 +20,23 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import com.chaquo.python.Python
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
-import java.io.IOException
-import java.text.BreakIterator
 
 internal class VoiceChatPanel(
     private val activity: AppCompatActivity,
     val view: VoiceChatGestureLayout,
     private val onClose: () -> Unit,
     private val onMicrophone: () -> Unit,
-    private val stopSpeaking: () -> Unit,
-    private val speak: (String, (Boolean) -> Unit) -> Unit,
+    private val onVoiceState: (AgentVoiceController.State, Boolean) -> Unit,
 ) {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private val preferences = VoiceSettings.preferences(activity)
-    private val transport = VoiceChatTransport(activity)
     private val heading = view.findViewById<TextView>(R.id.voice_chat_heading)
     private val status = view.findViewById<TextView>(R.id.voice_chat_status)
     private val recording = view.findViewById<View>(R.id.voice_chat_recording)
@@ -63,20 +57,33 @@ internal class VoiceChatPanel(
     private var profileLoad: Job? = null
     private var agentName: String? = null
     private var userName: String? = null
-    private var chatId: String? = null
-    private var createdChatId: String? = null
-    private var speech: SpeechRecognizer? = null
-    private var turn: Job? = null
-    private val phrases = mutableListOf<String>()
     private var undoNotice: Snackbar? = null
-    private var partial = ""
-    private var finishing = false
-    private var sendAfterRecognition = false
-    private var waiting = false
-    private var sendWhenReady = false
-    private var reply = ""
-    private var showText = false
-    private var playing = false
+    private var binding = false
+    private var requestedChat: String? = null
+    private var panelResumed = false
+    private var service: AgentBackgroundService.VoiceBinder? = null
+    private val controller get() = service?.controller
+    private var stateCollection: Job? = null
+    private var state = AgentVoiceController.State()
+    private val serviceConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName, binder: IBinder) {
+            val connection = binder as AgentBackgroundService.VoiceBinder
+            service = connection
+            val voice = connection.controller
+            voice.selectHeadsetChat(requestedChat)
+            if (isOpen) voice.open(requestedChat)
+            if (panelResumed) resumeHeadsetControls()
+            stateCollection?.cancel()
+            stateCollection = scope.launch { voice.state.collect(::receiveState) }
+        }
+
+        override fun onServiceDisconnected(name: ComponentName) {
+            stateCollection?.cancel()
+            service = null
+            render(AgentVoiceController.State(status = activity.getString(R.string.voice_gateway_unavailable)))
+        }
+    }
+
     val isOpen get() = view.isVisible
 
     init {
@@ -87,35 +94,63 @@ internal class VoiceChatPanel(
             preferences.edit().putBoolean("voice_chat_auto_send", enabled).apply()
         }
         microphone.setOnClickListener {
-            if (response.isVisible) showRecording()
-            if (speech == null) onMicrophone() else finishRecording()
+            if (state.dictating) controller?.finishRecording()
+            else requestMicrophone()
         }
-        sendButton.setOnClickListener { requestSend() }
+        sendButton.setOnClickListener { controller?.requestSend() }
+        view.onTouchActive = { active -> controller?.setTouchActive(active) }
         view.setSwipeActions(
             canSwipe = { swipe ->
                 when (swipe) {
                     VoiceChatSwipe.UP -> sendButton.isEnabled
-                    VoiceChatSwipe.LEFT, VoiceChatSwipe.DOWN -> recording.isVisible && phrases.isNotEmpty() && !sendAfterRecognition
+                    VoiceChatSwipe.LEFT, VoiceChatSwipe.DOWN -> recording.isVisible && state.canEdit
                 }
             },
             onSwipe = { swipe ->
                 when (swipe) {
-                    VoiceChatSwipe.UP -> requestSend()
+                    VoiceChatSwipe.UP -> controller?.requestSend()
                     VoiceChatSwipe.LEFT -> removeFromDraft(wordOnly = true)
                     VoiceChatSwipe.DOWN -> removeFromDraft(wordOnly = false)
                 }
             },
         )
-        replyMode.setOnClickListener { setReplyMode(text = !showText, remember = true) }
+        replyMode.setOnClickListener { controller?.toggleReplyMode() }
     }
 
-    fun open(chat: String?) {
-        chatId = chat
+    fun selectHeadsetChat(chat: String?) {
+        requestedChat = chat
+        controller?.selectHeadsetChat(chat)
+    }
+
+    private fun connectService() {
+        if (binding) return
+        binding = activity.bindService(
+            Intent(activity, AgentBackgroundService::class.java), serviceConnection, Context.BIND_AUTO_CREATE,
+        )
+        if (!binding && isOpen) {
+            render(AgentVoiceController.State(status = activity.getString(R.string.voice_gateway_unavailable)))
+        }
+    }
+
+    private fun receiveState(next: AgentVoiceController.State) {
+        if (isOpen) render(next)
+        onVoiceState(next, panelResumed)
+    }
+
+    fun open(chat: String?, resumeDraft: Boolean = false) {
+        if (!resumeDraft) selectHeadsetChat(chat)
         agentName = null
         userName = null
         view.findViewById<VoiceControlDock>(R.id.voice_chat_dock).applyAppearance()
+        view.keepScreenOn = preferences.getBoolean(VoiceSettings.KEEP_VOICE_SCREEN_ON, true)
         view.isVisible = true
-        showRecording()
+        controller?.let { voice ->
+            if (!resumeDraft) voice.open(chat)
+            voice.setPanelVisible(panelResumed)
+            voice.acknowledgeDraftPanel()
+        }
+        render(controller?.state?.value ?: AgentVoiceController.State())
+        resumeHeadsetControls()
         avatar.setImageResource(R.drawable.voice_agent_avatar)
         profileLoad?.cancel()
         profileLoad = scope.launch {
@@ -141,174 +176,85 @@ internal class VoiceChatPanel(
     fun close(): String? {
         profileLoad?.cancel()
         profileLoad = null
-        val newChat = createdChatId
-        createdChatId = null
-        chatId = null
         undoNotice?.dismiss()
-        turn?.cancel()
-        turn = null
-        waiting = false
-        sendWhenReady = false
-        releaseRecognizer()
+        val newChat = controller?.takeCreatedChat()
+        controller?.setTouchActive(false)
+        controller?.setPanelVisible(false)
         outputWave.animatePlayback(false)
+        view.keepScreenOn = false
         view.isVisible = false
+        if (panelResumed) service?.resumeHeadsetControls(panelVisible = false)
         return newChat
     }
 
+    fun resumeHeadsetControls() {
+        panelResumed = true
+        connectService()
+        view.keepScreenOn = isOpen && preferences.getBoolean(VoiceSettings.KEEP_VOICE_SCREEN_ON, true)
+        service?.resumeHeadsetControls(panelVisible = isOpen)
+        controller?.state?.value?.let(::receiveState)
+    }
+
+    fun handleHeadsetKey(event: KeyEvent): Boolean =
+        controller?.handleHeadsetKey(event, onPermissionNeeded = onMicrophone.takeIf { isOpen }) == true
+
+    private fun requestMicrophone() {
+        if (controller?.prepareMicrophone() == true) onMicrophone()
+    }
+
     fun startListening() {
-        if (!isOpen || !recording.isVisible || speech != null) return
-        if (!SpeechRecognizer.isRecognitionAvailable(activity)) {
-            showStatus(activity.getString(R.string.voice_unavailable))
-            return
-        }
-        stopSpeaking()
-        showStatus("")
-        try {
-            val recognizer = SpeechRecognizer.createSpeechRecognizer(activity)
-            speech = recognizer
-            renderDraft()
-            recognizer.setRecognitionListener(listenerFor(recognizer))
-            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, VoiceSettings.recognitionLanguage(activity))
-                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            recognizer.startListening(intent)
-        } catch (_: RuntimeException) {
-            releaseRecognizer()
-            renderDraft()
-            showStatus(activity.getString(R.string.voice_start_failed))
-        }
+        resumeHeadsetControls()
+        controller?.startListening()
     }
-
-    private fun listenerFor(recognizer: SpeechRecognizer) = object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) = Unit
-        override fun onBeginningOfSpeech() = Unit
-        override fun onRmsChanged(rmsdB: Float) {
-            if (speech == recognizer && !finishing) inputWave.showLevel((rmsdB + 2f) / 12f)
-        }
-        override fun onBufferReceived(buffer: ByteArray?) = Unit
-        override fun onEndOfSpeech() {
-            if (speech != recognizer) return
-            finishing = true
-            inputWave.showLevel(0f)
-            renderDraft()
-        }
-        override fun onPartialResults(partialResults: Bundle?) {
-            if (speech != recognizer) return
-            partial = transcription(partialResults)
-            renderDraft()
-        }
-        override fun onResults(results: Bundle?) {
-            if (speech != recognizer) return
-            val text = transcription(results)
-            val send = sendAfterRecognition || sendWhenReady || (text.isNotEmpty() && autoSend.isChecked)
-            if (text.isNotBlank()) phrases.add(text)
-            releaseRecognizer()
-            renderDraft()
-            if (send && phrases.isNotEmpty()) sendDraft()
-            else if (text.isEmpty()) showStatus(activity.getString(R.string.voice_no_match))
-        }
-        override fun onError(error: Int) {
-            if (speech != recognizer) return
-            val send = (sendAfterRecognition || sendWhenReady) && phrases.isNotEmpty()
-            releaseRecognizer()
-            renderDraft()
-            if (send) {
-                sendDraft()
-                return
-            }
-            showStatus(when (error) {
-                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
-                    activity.getString(R.string.voice_no_match)
-                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> activity.getString(R.string.voice_mic_denied)
-                else -> activity.getString(R.string.voice_recognition_failed)
-            })
-        }
-        override fun onEvent(eventType: Int, params: Bundle?) = Unit
-    }
-
-    private fun transcription(results: Bundle?): String =
-        results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-            ?.firstOrNull()?.trim().orEmpty()
-
-    private fun requestSend() {
-        if (speech == null) {
-            sendDraft()
-        } else {
-            sendAfterRecognition = true
-            finishRecording()
-            renderDraft()
-        }
+    fun showPermissionError() { controller?.showPermissionError() }
+    fun onPanelPaused() {
+        panelResumed = false
+        service?.onPanelPaused()
     }
 
     private fun removeFromDraft(wordOnly: Boolean) {
-        if (phrases.isEmpty()) return
+        val voice = controller ?: return
+        if (!voice.removeFromDraft(wordOnly)) return
         undoNotice?.dismiss()
-        val index = phrases.lastIndex
-        val original = phrases[index]
-        val remaining = if (wordOnly) withoutLastWord(original) else ""
-        if (remaining.isEmpty()) phrases.removeAt(index) else phrases[index] = remaining
-        if (sendWhenReady && phrases.isEmpty()) {
-            sendWhenReady = false
-            showStatus("")
-        }
-        renderDraft()
         val message = if (wordOnly) R.string.voice_word_removed else R.string.voice_phrase_removed
         undoNotice = Snackbar.make(view, activity.getString(message), Snackbar.LENGTH_LONG)
-            .setAction(activity.getString(R.string.undo)) {
-                if (isOpen && recording.isVisible) {
-                    if (remaining.isEmpty()) {
-                        phrases.add(index.coerceAtMost(phrases.size), original)
-                    } else if (phrases.getOrNull(index) == remaining) {
-                        phrases[index] = original
-                    }
-                    renderDraft()
-                }
-            }
+            .setAction(activity.getString(R.string.undo)) { voice.undoDraftEdit() }
         undoNotice?.show()
     }
 
-    private fun withoutLastWord(phrase: String): String {
-        val words = BreakIterator.getWordInstance(activity.resources.configuration.locales[0])
-        words.setText(phrase)
-        var end = words.last()
-        var start = words.previous()
-        while (start != BreakIterator.DONE) {
-            if (phrase.substring(start, end).codePoints().anyMatch(Character::isLetterOrDigit)) {
-                return phrase.substring(0, start).trimEnd()
-            }
-            end = start
-            start = words.previous()
+    private fun render(next: AgentVoiceController.State) {
+        if (next.inputLevel != state.inputLevel && next.copy(inputLevel = state.inputLevel) == state) {
+            state = next
+            inputWave.showLevel(next.inputLevel)
+            return
         }
-        // Keep punctuation-only or emoji-only fragments editable as well.
-        val text = phrase.trimEnd()
-        return text.dropLastWhile { !it.isWhitespace() }.trimEnd()
-    }
-
-    private fun finishRecording() {
-        if (finishing) return
-        val recognizer = speech ?: return
-        finishing = true
-        inputWave.showLevel(0f)
-        renderDraft()
-        recognizer.stopListening()
-    }
-
-    private fun renderDraft() {
-        val visibleText = if (partial.isBlank()) phrases.joinToString(" ")
-            else (phrases + partial).joinToString(" ")
-        if (prompt.text.toString() != visibleText) {
-            prompt.text = visibleText
+        if (next.showingReply != state.showingReply) {
+            undoNotice?.dismiss()
+            if (next.showingReply) replyScroll.scrollTo(0, 0)
+        }
+        state = next
+        recording.isVisible = !next.showingReply
+        response.isVisible = next.showingReply
+        sendButton.isVisible = !next.showingReply
+        replyMode.isVisible = next.showingReply
+        val surface = if (next.showingReply) R.color.voice_answer_surface else R.color.voice_input_surface
+        view.setBackgroundColor(ContextCompat.getColor(activity, surface))
+        updateHeading()
+        status.text = next.status
+        status.isVisible = next.status.isNotEmpty()
+        if (prompt.text.toString() != next.draft) {
+            prompt.text = next.draft
             transcriptScroll.post {
                 val bottom = transcriptScroll.height - transcriptScroll.paddingBottom
                 transcriptScroll.scrollTo(0, (prompt.bottom - bottom).coerceAtLeast(0))
             }
         }
-        val listening = speech != null
-        microphone.isEnabled = !finishing
-        microphone.setImageResource(if (listening) android.R.drawable.ic_media_pause else android.R.drawable.ic_btn_speak_now)
-        microphone.contentDescription = if (listening) activity.getString(R.string.voice_stop) else activity.getString(R.string.voice_start)
-        sendButton.isEnabled = visibleText.isNotBlank() && !sendAfterRecognition
+        inputWave.showLevel(next.inputLevel)
+        microphone.isEnabled = controller != null && next.canStop
+        microphone.setImageResource(if (next.dictating) android.R.drawable.ic_media_pause else android.R.drawable.ic_btn_speak_now)
+        microphone.contentDescription = activity.getString(if (next.dictating) R.string.voice_stop else R.string.voice_start)
+        sendButton.isEnabled = next.canSend
+        renderReply()
     }
 
     private fun updateHeading() {
@@ -325,124 +271,8 @@ internal class VoiceChatPanel(
         }
     }
 
-    private fun showRecording() {
-        stopSpeaking()
-        undoNotice?.dismiss()
-        phrases.clear()
-        partial = ""
-        recording.isVisible = true
-        response.isVisible = false
-        sendButton.isVisible = true
-        replyMode.isVisible = false
-        view.setBackgroundColor(ContextCompat.getColor(activity, R.color.voice_input_surface))
-        updateHeading()
-        showStatus("")
-        renderDraft()
-    }
-
-    fun showPermissionError() = showStatus(activity.getString(R.string.voice_mic_permission))
-
-    fun pauseRecording() {
-        if (speech == null) return
-        releaseRecognizer()
-        renderDraft()
-        sendWhenReady = false
-        showStatus(activity.getString(R.string.voice_stopped))
-    }
-
-    private fun sendDraft() {
-        if (!isOpen) return
-        val target = chatId
-        if (phrases.isEmpty() || !recording.isVisible) return
-        if (waiting) {
-            sendWhenReady = true
-            showStatus(activity.getString(R.string.voice_send_queued))
-            return
-        }
-        sendWhenReady = false
-        undoNotice?.dismiss()
-        val text = phrases.joinToString(" ")
-        recording.isVisible = false
-        response.isVisible = true
-        sendButton.isVisible = false
-        replyMode.isVisible = true
-        view.setBackgroundColor(ContextCompat.getColor(activity, R.color.voice_answer_surface))
-        updateHeading()
-        waiting = true
-        reply = ""
-        replyScroll.scrollTo(0, 0)
-        showText = preferences.getBoolean("voice_chat_text_replies", false)
-        showStatus(if (target == null) activity.getString(R.string.voice_creating_chat) else activity.getString(R.string.voice_waiting))
-        renderReply()
-        turn = scope.launch {
-            val currentTurn = coroutineContext[Job]
-            try {
-                reply = withTimeout(120_000) {
-                    transport.send(target, text) { id ->
-                        if (turn == currentTurn && isOpen) {
-                            chatId = id
-                            createdChatId = id
-                            if (response.isVisible) showStatus(activity.getString(R.string.voice_waiting))
-                        }
-                    }
-                }
-                if (!response.isVisible) return@launch
-                if (reply.isBlank()) showStatus(activity.getString(R.string.voice_empty_reply))
-                else {
-                    showStatus("")
-                    if (!showText) speakReply()
-                }
-            } catch (_: TimeoutCancellationException) {
-                if (response.isVisible) showStatus(activity.getString(R.string.voice_timeout))
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: IOException) {
-                if (response.isVisible) showStatus(error.message ?: activity.getString(R.string.voice_reply_failed))
-            } catch (_: Exception) {
-                if (response.isVisible) showStatus(activity.getString(R.string.voice_connection_failed))
-            } finally {
-                if (turn == coroutineContext[Job]) {
-                    turn = null
-                    waiting = false
-                    if (response.isVisible && target == null && chatId == null) {
-                        val failure = status.text.toString()
-                        val draft = phrases.toList()
-                        showRecording()
-                        phrases.addAll(draft)
-                        renderDraft()
-                        showStatus(failure)
-                    } else if (response.isVisible) {
-                        renderReply()
-                    } else if (sendWhenReady && speech == null) {
-                        sendDraft()
-                    }
-                }
-            }
-        }
-    }
-
-    private fun setReplyMode(text: Boolean, remember: Boolean) {
-        if (!response.isVisible || showText == text) return
-        showText = text
-        if (remember) preferences.edit().putBoolean("voice_chat_text_replies", text).apply()
-        if (text) stopSpeaking()
-        else if (reply.isNotBlank()) speakReply()
-        renderReply()
-    }
-
-    private fun speakReply() {
-        speak(reply) onFinished@{ success ->
-            if (!isOpen || !response.isVisible || showText) return@onFinished
-            if (success) showRecording()
-            else {
-                setReplyMode(text = true, remember = false)
-                showStatus(activity.getString(R.string.voice_playback_failed))
-            }
-        }
-    }
-
-    private fun renderReply() {
-        val visual = !showText && (waiting || reply.isNotBlank())
+    private fun renderReply() = with(state) {
+        val visual = showingReply && !showText && (waiting || reply.isNotBlank())
         avatar.isVisible = visual
         outputWave.isVisible = visual
         outputWave.animatePlayback(visual && playing)
@@ -469,28 +299,13 @@ internal class VoiceChatPanel(
         }
     }
 
-    fun onPlaybackChanged(active: Boolean) {
-        playing = active
-        if (isOpen && response.isVisible) renderReply()
-    }
-
-    private fun showStatus(message: String) {
-        status.text = message
-        status.isVisible = message.isNotEmpty()
-    }
-
-    private fun releaseRecognizer() {
-        val current = speech
-        speech = null
-        finishing = false
-        sendAfterRecognition = false
-        partial = ""
-        inputWave.showLevel(0f)
-        current?.destroy()
-    }
-
     fun destroy() {
-        close()
+        profileLoad?.cancel()
+        undoNotice?.dismiss()
+        stateCollection?.cancel()
+        if (binding) activity.unbindService(serviceConnection)
+        binding = false
+        service = null
         scope.cancel()
     }
 }

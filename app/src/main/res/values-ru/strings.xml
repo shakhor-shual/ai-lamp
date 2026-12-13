@@ -34,6 +34,7 @@
     <string name="voice_stop">Остановить запись</string>
     <string name="voice_mic_permission">Разреши доступ к микрофону для диктовки.</string>
     <string name="voice_stopped">Запись остановлена</string>
+    <string name="voice_manual_send_open_app">Автоотправка выключена. Чтобы отправить сообщение, откройте AI-Lamp.</string>
     <string name="voice_send_queued">Отправлю фразу после завершения предыдущего запроса.</string>
     <string name="voice_creating_chat">Создаю диалог…</string>
     <string name="voice_waiting">Жду ответ Nanobot…</string>
@@ -585,6 +586,8 @@
     <string name="agent_background">Работа агента в фоне</string>
     <string name="agent_background_starting">Запуск AI-агента…</string>
     <string name="agent_background_running">AI-агент работает</string>
+    <string name="agent_headset_enable">Включить гарнитуру</string>
+    <string name="agent_headset_disable">Выключить гарнитуру</string>
     <string name="agent_background_stop">Остановить агента</string>
     <string name="agent_background_notification_denied">Разрешите уведомления в настройках Android, чтобы останавливать агента из шторки.</string>
     <string name="agent_background_no_approvals">Нет запросов на подтверждение действий агента</string>
@@ -596,4 +599,20 @@
     <string name="remote_mail_yahoo_help">Создайте пароль приложения для AI-Lamp в настройках Yahoo.</string>
     <string name="remote_mail_wp_help">Если включена двухэтапная проверка, создайте пароль для почтовой программы.</string>
     <string name="remote_mail_onet_help">Включите IMAP в настройках Onet и введите полный адрес почты.</string>
+    <string name="archive_lan_role_unknown">Активное устройство не выбрано</string>
+    <string name="archive_lan_role_here">Активное устройство: это устройство</string>
+    <string name="archive_lan_role_peer">Активное устройство: %1$s</string>
+    <string name="archive_lan_owner_unavailable">Активное устройство недоступно. Черновик сохранён.</string>
+    <string name="agent_handoff_in_progress">Переносим активность агента на это устройство</string>
+    <string name="agent_handoff_outgoing">Передаём активность агента другому устройству</string>
+    <string name="archive_lan_role_local">Активно локально</string>
+    <string name="archive_lan_network_ready">Доступна миграция по сети</string>
+    <string name="archive_lan_paired_only">Миграция доступна для сопряжённых устройств</string>
+    <string name="archive_lan_pairing_requires_network">Разрешите эту Wi-Fi сеть, чтобы сопрячь новое устройство.</string>
+    <string name="stt_dictation_pause">Завершать диктовку после паузы</string>
+    <string name="stt_single_phrase">По одной фразе</string>
+    <string name="stt_pause_seconds">%1$d с</string>
+    <string name="stt_headset_background">Управление голосом с гарнитуры</string>
+    <string name="stt_headset_background_hint">Если агент работает в фоне, гарнитуру можно использовать в других приложениях и с погашенным экраном.</string>
+    <string name="stt_keep_screen_on">Не гасить экран голосового пульта</string>
 </resources>

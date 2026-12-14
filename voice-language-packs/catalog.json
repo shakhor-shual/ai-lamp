@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "language": "ru",
+      "version": 1,
+      "format": "lamp-reaction-training-pack-v1",
+      "runtimeProfile": "ru-reactive-v1",
+      "path": "ru/russian-v1.zip",
+      "sizeBytes": 25697,
+      "sha256": "461ca809fef910d3a9777355c11846828fc3c8116e362f6f55aeb5ade6a95172"
+    }
+  ]
+}

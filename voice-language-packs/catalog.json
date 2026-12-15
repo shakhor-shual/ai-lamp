@@ -3,12 +3,12 @@
   "packages": [
     {
       "language": "ru",
-      "version": 1,
-      "format": "lamp-reaction-training-pack-v1",
+      "version": 2,
+      "format": "lamp-reaction-ready-pack-v1",
       "runtimeProfile": "ru-reactive-v1",
-      "path": "ru/russian-v1.zip",
-      "sizeBytes": 25697,
-      "sha256": "461ca809fef910d3a9777355c11846828fc3c8116e362f6f55aeb5ade6a95172"
+      "path": "ru/current.zip",
+      "sizeBytes": 1361572,
+      "sha256": "ae07e3db4567cca2cdfb0de09a86695a20307bc891975c323d5fa6418911860e"
     }
   ]
 }

@@ -6,13 +6,13 @@ AI-Lamp is an application for running the [NanoBot](https://github.com/HKUDS/nan
 
 | Edition | Platform | Distribution |
 | --- | --- | --- |
-| **AI-Lamp for Android** | Android 7.0 or later, ARM64 or ARMv7 | [ARM64](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) · [ARMv7](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-armv7.apk) |
+| **AI-Lamp for Android** | Android 7.0 or later, ARM64 or ARMv7 | [Signed APKs](https://github.com/shakhor-shual/ai-lamp/releases) |
 | **AI-Lamp Desktop** | Linux x86_64 | AppImage |
 | **AI-Lamp Desktop** | Windows x64 | Setup EXE |
 
 ## Quick start
 
-1. **Android.** Open the [signed AI-Lamp APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) on your device and install it.
+1. **Android.** Choose the signed APK for your Android system and install it. See [APK selection](#android).
 2. **Linux.** Make `AI-Lamp-x86_64.AppImage` executable and open it. From a terminal, run `chmod +x AI-Lamp-x86_64.AppImage` and then `./AI-Lamp-x86_64.AppImage`. On systems without FUSE, use `./AI-Lamp-x86_64.AppImage --appimage-extract-and-run`.
 3. **Windows.** Run the AI-Lamp x64 setup EXE, then open **AI-Lamp** from the Start menu. The app uses the system Microsoft Edge WebView2 Runtime.
 
@@ -28,6 +28,11 @@ The Android APK is available on [GitHub Releases](https://github.com/shakhor-shu
 - Voice conversations and external connections on Android.
 
 ## Android
+
+Starting with AI-Lamp 2.0, Android 7.0 or later is supported on ARM64 and ARMv7. Choose the APK for the Android system installed on your device. A device with a 64-bit processor and a 32-bit Android system needs the ARMv7 APK.
+
+- `AI-Lamp-arm64.apk` for 64-bit ARM Android.
+- `AI-Lamp-armv7.apk` for 32-bit ARM Android, including compatible older phones and TV boxes.
 
 Install the signed APK and follow the first-run wizard to connect a model or restore an existing agent. Releases, checksums, and update information are available on [GitHub Releases](https://github.com/shakhor-shual/ai-lamp/releases). You can also [add AI-Lamp to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fshakhor-shual%2Fai-lamp).
 

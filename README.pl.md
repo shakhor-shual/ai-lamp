@@ -6,13 +6,13 @@ AI-Lamp to aplikacja uruchamiająca system agentowy [NanoBot](https://github.com
 
 | Wersja | Platforma | Format |
 | --- | --- | --- |
-| **AI-Lamp dla Androida** | Android 7.0 lub nowszy, ARM64 lub ARMv7 | [ARM64](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) · [ARMv7](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-armv7.apk) |
+| **AI-Lamp dla Androida** | Android 7.0 lub nowszy, ARM64 lub ARMv7 | [Podpisane APK](https://github.com/shakhor-shual/ai-lamp/releases) |
 | **AI-Lamp Desktop** | Linux x86_64 | AppImage |
 | **AI-Lamp Desktop** | Windows x64 | Instalator EXE |
 
 ## Szybki start
 
-1. **Android.** Otwórz na urządzeniu [podpisany APK AI-Lamp](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) i zainstaluj aplikację.
+1. **Android.** Wybierz podpisany APK dla swojego systemu Android i go zainstaluj. Zobacz [wybór APK](#android).
 2. **Linux.** Nadaj plikowi `AI-Lamp-x86_64.AppImage` uprawnienia do uruchamiania i otwórz go. W terminalu wykonaj `chmod +x AI-Lamp-x86_64.AppImage`, a potem `./AI-Lamp-x86_64.AppImage`. Na systemie bez FUSE użyj `./AI-Lamp-x86_64.AppImage --appimage-extract-and-run`.
 3. **Windows.** Uruchom instalator AI-Lamp x64, a następnie otwórz **AI-Lamp** z menu Start. Aplikacja używa systemowego Microsoft Edge WebView2 Runtime.
 
@@ -28,6 +28,11 @@ APK dla Androida znajdziesz na stronie [GitHub Releases](https://github.com/shak
 - Rozmowy głosowe i połączenia zewnętrzne na Androidzie.
 
 ## Android
+
+Od wersji AI-Lamp 2.0 obsługiwany jest Android 7.0 lub nowszy na ARM64 i ARMv7. Wybierz APK zgodnie z architekturą zainstalowanego systemu Android. Urządzenie z procesorem 64-bitowym i 32-bitowym Androidem wymaga APK dla ARMv7.
+
+- `AI-Lamp-arm64.apk` dla 64-bitowego Androida na ARM.
+- `AI-Lamp-armv7.apk` dla 32-bitowego Androida na ARM, w tym na zgodnych starszych smartfonach i przystawkach TV.
 
 Zainstaluj podpisany APK i uruchom kreator, aby podłączyć model lub przywrócić istniejącego agenta. Wydania, sumy kontrolne i informacje o aktualizacjach znajdziesz na stronie [GitHub Releases](https://github.com/shakhor-shual/ai-lamp/releases). Możesz także [dodać AI-Lamp do Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fshakhor-shual%2Fai-lamp).
 

@@ -5,24 +5,25 @@ import imaplib
 import json
 import re
 import smtplib
-from contextlib import closing
 
 from nanobot.agent.tools.base import Tool
 
 import mail_actions as mail
-from remote_connections import ProfileError, _active, _connect, _list, _secret_map, read_profile_secrets
-from remote_credentials import validate_store
+from remote_connections import ProfileError, _active, _list, _secret_map, catalog_connection, read_profile_secrets
 
 
-def _profile_access(database, owner, vault, codec, account, action, expected=None):
-    with closing(_connect(database)) as db:
+def _profile_access(data_dir, codec, account, action, expected=None):
+    with catalog_connection(data_dir, codec) as (db, vault_owner):
         db.execute("PRAGMA query_only=ON")
         db.execute("BEGIN")
         profile = next((row for row in _list(db) if row["kind"] == "mail"
                         and row["name"].casefold() == account.casefold()), None)
         if profile is None:
             raise mail.MailError("Choose an address returned by the accounts action.")
-        mode = "allow" if action == "read" else profile.get(f"mail_{action}", "none")
+        if action == "read":
+            mode = "allow" if profile["mail_read"] else "none"
+        else:
+            mode = profile.get(f"mail_{action}", "none")
         if mode == "none":
             raise mail.MailError("This action is disabled for this account in AI-Lamp.")
         references = _secret_map(db, profile["id"])
@@ -30,11 +31,8 @@ def _profile_access(database, owner, vault, codec, account, action, expected=Non
                        references.get("password"))
         if expected is not None and (expected != fingerprint or mode != "confirm"):
             raise mail.MailError("The mail profile or its permission changed. Request the action again.")
-        if validate_store(vault) != owner:
-            raise mail.MailError("Mail credentials are unavailable on this device.")
-        db.execute("ATTACH DATABASE ? AS vault", (vault.as_uri() + "?mode=ro",))
         secrets = {"password": ""}
-        read_profile_secrets(db, owner, codec, references, secrets)
+        read_profile_secrets(db, vault_owner, codec, references, secrets)
         if not secrets["password"]:
             raise mail.MailError("Check the saved app password in External connections.")
         return profile, secrets["password"], mode, fingerprint
@@ -49,13 +47,13 @@ def _perform(action, settings, password, payload):
 def manage_mail(data_dir, operation, data, codec):
     """Android-only entry point for the confirmation screen."""
     try:
-        database, owner, vault = _active(data_dir)
+        _, owner, _ = _active(data_dir)
         if operation == "mail_pending":
             return {"status": "ok", "requests": mail.pending(owner)}
 
         def perform(entry):
             profile, password, _, _ = _profile_access(
-                database, owner, vault, codec, entry["summary"]["account"],
+                data_dir, codec, entry["summary"]["account"],
                 entry["action"], expected=entry["fingerprint"],
             )
             payload = entry["payload"]
@@ -81,14 +79,15 @@ def _run(action, options):
     from com.chaquo.python import Python
 
     data_dir = str(Python.getPlatform().getApplication().getFilesDir().getAbsolutePath())
-    database, owner, vault = _active(data_dir)
+    _, owner, _ = _active(data_dir)
     if action == "accounts":
-        with closing(_connect(database)) as db:
+        with catalog_connection(data_dir) as (db, _):
             db.execute("PRAGMA query_only=ON")
             return {"accounts": [
                 {"address": row["name"], "description": row["description"],
                  "read": row["mail_read"], "delete": row["mail_delete"], "send": row["mail_send"]}
-                for row in _list(db) if row["kind"] == "mail"
+                for row in _list(db) if row["kind"] == "mail" and (
+                    row["mail_read"] or row["mail_send"] != "none" or row["mail_delete"] != "none")
             ]}
     if action == "status":
         return mail.state(owner, options.get("request", ""))
@@ -97,7 +96,7 @@ def _run(action, options):
         raise mail.MailError("Specify the exact email address from the accounts action.")
     permission = {"trash": "delete", "send": "send"}.get(action, "read")
     profile, password, mode, fingerprint = _profile_access(
-        database, owner, vault, RemoteCredentialCodec(), account, permission
+        data_dir, RemoteCredentialCodec(), account, permission
     )
     address, settings = profile["name"], profile["settings"]
     folder = options.get("folder") or "INBOX"

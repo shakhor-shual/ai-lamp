@@ -1,3 +1,5 @@
+import os
+import shutil
 import sys
 from datetime import datetime
 from http.client import HTTPConnection, HTTPException
@@ -12,6 +14,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDockWidget,
     QFileDialog,
+    QHBoxLayout,
     QInputDialog,
     QLabel,
     QLineEdit,
@@ -19,8 +22,10 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QStackedWidget,
+    QStyle,
     QToolBar,
     QToolButton,
+    QVBoxLayout,
     QVBoxLayout,
     QWidget,
 )
@@ -29,9 +34,9 @@ from shiboken6 import delete
 
 from .browser import WebView2Widget, initialize_webview2, webview2_available
 from .bundle import export_agent, is_encrypted, prepare_import
-from .diagnostics import DiagnosticsDialog
+from .diagnostics import DiagnosticsPage
 from .gateway import Gateway
-from .lan_dialog import TransferDialog
+from .lan_dialog import TransferPage
 from .localization import LANGUAGES, Localization
 from .onboarding import SetupScreen
 from model_setup import _validate
@@ -39,6 +44,21 @@ from .paths import _write_config, app_paths, prepare_config, read_config, seed_s
 
 
 WINDOW_LOCK = "desktop-instance.lock"
+SHELL_HEADER_COLOR = "#37536F"  # Android's shell_header color.
+
+
+def softether_server_present() -> bool:
+    if shutil.which("vpnserver"):
+        return True
+    if sys.platform != "linux":
+        return False
+    if Path("/usr/local/softether/vpnserver").is_file():
+        return True
+    return any(
+        (Path(directory) / unit).is_file()
+        for directory in ("/etc/systemd/system", "/usr/local/lib/systemd/system", "/usr/lib/systemd/system")
+        for unit in ("softether-vpnserver.service", "vpnserver.service")
+    )
 
 
 class Window(QMainWindow):
@@ -63,12 +83,17 @@ class Window(QMainWindow):
         self.resize(1200, 800)
         self.url = QUrl(f"http://127.0.0.1:{web_port}/")
         self.status = QLabel(self.text(self.status_key), alignment=Qt.AlignmentFlag.AlignCenter)
-        self.setCentralWidget(self.status)
+        self.screens = QStackedWidget(self)
+        self.screens.addWidget(self.status)
+        self.setCentralWidget(self.screens)
+        self.chat_screen = self.status
+        self.navigation_pending = False
+        self.service_page = None
+        self.drawer_was_open = False
 
         self.config = config
         self.icon_path = Path(__file__).with_name("assets") / "ai-lamp.png"
         self.setup_screen = None
-        self.setup_previous = None
         needs_setup = not self.prefs.get("desktop_intro_completed") and not (
             _validate(read_config(config)).resolve_preset().model.strip()
         )
@@ -87,7 +112,7 @@ class Window(QMainWindow):
             )
             self.web = QWebEngineView(self.web_profile, self)
             self.web.page().permissionRequested.connect(self.request_web_permission)
-        self.web.hide()
+        self.screens.addWidget(self.web)
         self.web.loadFinished.connect(self.page_loaded)
         self.gateway = Gateway(config, web_port, health_port)
         self.gateway_worker = ThreadPoolExecutor(max_workers=1)
@@ -103,7 +128,7 @@ class Window(QMainWindow):
         self.probe = None
         self.importing = False
 
-        self.transfer = TransferDialog(self)
+        self.transfer = TransferPage(self)
         self.add_menu(language)
         if needs_setup or self.prefs.get("desktop_profile_pending"):
             self.show_setup(first_run=True)
@@ -143,7 +168,7 @@ class Window(QMainWindow):
             return
         self.stop_probe()
         self.status_key = "loading"
-        if self.centralWidget() is self.status:
+        if self.screens.currentWidget() is self.status:
             self.status.setText(self.text(self.status_key))
             self.status.setToolTip("")
         self.log_startup("Starting Gateway")
@@ -163,7 +188,7 @@ class Window(QMainWindow):
             self.deadline.stop()
             self.log_startup(f"Gateway error: {type(error).__name__}")
             self.show_gateway_failure()
-            if self.centralWidget() is self.status:
+            if self.screens.currentWidget() is self.status:
                 self.status.setToolTip(str(error))
             self.statusBar().showMessage(str(error))
             self.gateway_start_changed.emit()
@@ -174,7 +199,32 @@ class Window(QMainWindow):
 
     def add_menu(self, language: str) -> None:
         panel = QDockWidget("AI-Lamp", self)
-        panel.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable)
+        panel.setFeatures(QDockWidget.DockWidgetFeature.NoDockWidgetFeatures)
+        header = QWidget(panel)
+        header.setObjectName("aiLampMenuHeader")
+        header.setStyleSheet(f"""
+            QWidget#aiLampMenuHeader {{ background: {SHELL_HEADER_COLOR}; }}
+            QLabel {{ color: white; }}
+            QLabel#softEtherIndicator {{
+                border: 1px solid #879AAC;
+                border-radius: 8px;
+                padding: 5px 10px;
+            }}
+        """)
+        header_layout = QHBoxLayout(header)
+        header_layout.setContentsMargins(16, 12, 16, 12)
+        title = QLabel(self.text("app_name"), header)
+        font = title.font()
+        font.setPointSize(20)
+        font.setBold(True)
+        title.setFont(font)
+        header_layout.addWidget(title, 1)
+        self.vpn_indicator = QLabel("●  " + self.text("remote_vpn_short"), header)
+        self.vpn_indicator.setObjectName("softEtherIndicator")
+        self.vpn_indicator.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        header_layout.addWidget(self.vpn_indicator)
+        panel.setTitleBarWidget(header)
+        self.update_vpn_indicator()
         pages = QStackedWidget(panel)
         root, agent, settings = (QWidget(pages) for _ in range(3))
 
@@ -213,7 +263,7 @@ class Window(QMainWindow):
         add(agent_actions, "model_setup_title", self.show_setup)
         add(agent_actions, "agent_export", self.export_agent)
         add(agent_actions, "agent_import", self.import_agent)
-        add(agent_actions, "lan_title", self.transfer.show)
+        add(agent_actions, "lan_title", self.show_transfer)
         agent_actions.addStretch()
 
         settings_actions = subpage(settings)
@@ -248,6 +298,7 @@ class Window(QMainWindow):
         toggle.setCheckable(True)
         toggle.clicked.connect(lambda: panel.setVisible(toggle.isChecked()))
         panel.visibilityChanged.connect(toggle.setChecked)
+        panel.visibilityChanged.connect(lambda visible: self.update_vpn_indicator() if visible else None)
         toggle.setIcon(icon)
         toggle.setIconSize(QSize(32, 32))
         toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
@@ -260,6 +311,12 @@ class Window(QMainWindow):
     def update_menu_tooltip(self) -> None:
         self.toggle.setAccessibleName(self.text("menu"))
         self.toggle.setToolTip(self.text("menu"))
+
+    def update_vpn_indicator(self) -> None:
+        description = self.text("softether_present")
+        self.vpn_indicator.setAccessibleName(description)
+        self.vpn_indicator.setToolTip(description)
+        self.vpn_indicator.setVisible(softether_server_present())
 
     def save_preferences(self, **changes) -> None:
         updated = self.prefs | changes
@@ -281,19 +338,83 @@ class Window(QMainWindow):
         self.language_picker.setItemText(0, self.text("app_language_system"))
         for widget, key in self.labels:
             widget.setText(self.text(key))
-        if self.centralWidget() is self.status:
+        if self.screens.currentWidget() is self.status:
             self.status.setText(self.text(self.status_key))
         self.statusBar().clearMessage()
         self.update_menu_tooltip()
+        self.update_vpn_indicator()
         self.transfer.refresh_text()
 
+    def show_service_page(self, page) -> None:
+        if self.service_page is page:
+            return
+        if self.service_page is not None:
+            self.close_service_page(restore=False)
+        else:
+            self.drawer_was_open = self.menu_panel.isVisible()
+        self.menu_panel.hide()
+        self.toggle.setEnabled(False)
+        self.service_page = page
+        if self.screens.indexOf(page) == -1:
+            self.screens.addWidget(page)
+        self.screens.setCurrentWidget(page)
+
+    def close_service_page(self, *, restore=True) -> None:
+        page, self.service_page = self.service_page, None
+        if page is None:
+            return
+        if page is self.transfer:
+            self.transfer.dismiss_confirmation()
+            if restore and self.setup_screen is not None:
+                self.transfer.cancel()
+        else:
+            if isinstance(page, DiagnosticsPage):
+                page.shutdown()
+            self.screens.removeWidget(page)
+            page.deleteLater()
+        if restore:
+            if self.setup_screen is not None:
+                self.screens.setCurrentWidget(self.setup_screen)
+            else:
+                self.toggle.setEnabled(True)
+                self.show_chat()
+                self.menu_panel.setVisible(self.drawer_was_open)
+
+    def show_transfer(self) -> None:
+        self.show_service_page(self.transfer)
+
+    def panel_header(self, title, close):
+        header = QWidget()
+        row = QHBoxLayout(header)
+        row.setContentsMargins(0, 0, 0, 0)
+        heading = QLabel(title)
+        font = heading.font()
+        font.setPointSize(font.pointSize() + 6)
+        font.setBold(True)
+        heading.setFont(font)
+        row.addWidget(heading, 1)
+        button = QToolButton(header)
+        button.setObjectName("closeServicePanel")
+        button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarCloseButton))
+        button.setAccessibleName(self.text("close_panel"))
+        button.setToolTip(self.text("close_panel"))
+        button.clicked.connect(close)
+        row.addWidget(button)
+        return header, heading
+
     def show_diagnostics(self) -> None:
-        DiagnosticsDialog(self).exec()
+        self.show_service_page(DiagnosticsPage(self))
 
     def show_about(self) -> None:
         from importlib.metadata import version
 
-        QMessageBox.about(self, self.text("about_title"), f"AI-Lamp Desktop\nNanoBot {version('nanobot-ai')}")
+        page = QWidget(self)
+        layout = QVBoxLayout(page)
+        header, _ = self.panel_header(self.text("about_title"), self.close_service_page)
+        layout.addWidget(header)
+        layout.addWidget(QLabel(f"AI-Lamp Desktop\nNanoBot {version('nanobot-ai')}"))
+        layout.addStretch()
+        self.show_service_page(page)
 
     def export_agent(self) -> None:
         title = self.text("agent_export")
@@ -314,10 +435,10 @@ class Window(QMainWindow):
         except Exception as error:
             QMessageBox.warning(self, title, f"{self.text('archive_export_failed')}\n{error}")
 
-    def import_agent(self) -> None:
+    def import_agent(self) -> bool:
         filename, _ = QFileDialog.getOpenFileName(self, self.text("agent_import"))
         if not filename:
-            return
+            return False
         archive = Path(filename)
         password = None
         try:
@@ -326,10 +447,11 @@ class Window(QMainWindow):
                     self, self.text("agent_import"), self.text("archive_password"), QLineEdit.EchoMode.Password
                 )
                 if not accepted:
-                    return
-            self.install_archive(archive, password)
+                    return False
+            return self.install_archive(archive, password)
         except OSError as error:
             QMessageBox.warning(self, self.text("agent_import"), str(error))
+            return False
 
     def install_archive(self, archive: Path, password: str | None, *, confirmed=False) -> bool:
         if self.importing or self.gateway_start is not None:
@@ -358,7 +480,7 @@ class Window(QMainWindow):
             return False
         finally:
             self.importing = False
-            if stopped:
+            if stopped and self.setup_screen is None:
                 self.start_gateway()
 
     def log_startup(self, stage: str) -> None:
@@ -391,61 +513,74 @@ class Window(QMainWindow):
         if not probe.result():
             return
         self.poll.stop()
+        self.deadline.stop()
         self.log_startup("WebUI bootstrap HTTP 200")
         self.statusBar().clearMessage()
-        if self.uses_webview2 and self.centralWidget() is self.status:
-            self.setCentralWidget(self.web)
-            self.web.show()
-        self.log_startup("Browser navigation requested")
-        self.web.load(self.url)
+        self.navigation_pending = True
+        if self.service_page is None and self.setup_screen is None:
+            self.show_chat()
+
+    def show_chat(self) -> None:
+        if self.navigation_pending:
+            self.chat_screen = self.web
+        self.screens.setCurrentWidget(self.chat_screen)
+        if self.navigation_pending:
+            self.navigation_pending = False
+            self.deadline.start()
+            self.log_startup("Browser navigation requested")
+            self.web.load(self.url)
 
     def page_loaded(self, ok: bool) -> None:
         self.deadline.stop()
         self.log_startup(f"Page loaded: {ok}")
-        if ok and self.centralWidget() is self.status:
-            self.setCentralWidget(self.web)
-            self.web.show()
-        elif not ok:
+        if ok:
+            self.chat_screen = self.web
+            if self.setup_screen is None and self.service_page is None:
+                self.screens.setCurrentWidget(self.web)
+        else:
             self.status_key = "page_failed"
-            message = self.text(self.status_key)
-            if self.centralWidget() is self.status:
-                self.status.setText(message)
-            else:
-                self.statusBar().showMessage(message)
+            self.status.setText(self.text(self.status_key))
+            self.statusBar().showMessage(self.text(self.status_key))
 
     def show_setup(self, *, first_run=False) -> None:
         if self.setup_screen is not None or self.gateway_start is not None:
             return
         self.stop_probe()
         self.setup_screen = SetupScreen(self, first_run, self.finish_setup)
-        self.setup_previous = self.takeCentralWidget()
         self.toggle.setChecked(False)
         self.menu_panel.hide()
         self.toggle.setEnabled(False)
-        self.setCentralWidget(self.setup_screen)
+        self.screens.addWidget(self.setup_screen)
+        self.screens.setCurrentWidget(self.setup_screen)
         if first_run and self.prefs.get("desktop_profile_pending"):
             self.setup_screen.profile_form()
 
     def finish_setup(self, action) -> None:
         screen = self.setup_screen
+        if action == "receive":
+            self.show_transfer()
+            return
+        if action == "import" and not self.import_agent():
+            return
         if screen.first_run:
             try:
                 self.save_preferences(desktop_intro_completed=True, desktop_profile_pending=False)
             except OSError as error:
                 self.statusBar().showMessage(str(error))
-        self.takeCentralWidget()
+        if self.service_page is not None:
+            self.close_service_page(restore=False)
         self.setup_screen = None
+        self.screens.removeWidget(screen)
         screen.shutdown()
         screen.deleteLater()
-        self.setCentralWidget(self.setup_previous)
-        self.setup_previous = None
         self.toggle.setEnabled(True)
-        if action == "import":
-            self.import_agent()
-        elif action == "receive":
-            self.transfer.show()
-        if screen.first_run or action == "saved" or self.centralWidget() is self.status:
+        self.show_chat()
+        if screen.first_run or action == "saved" or self.chat_screen is self.status:
             self.start_gateway(restart=action == "saved")
+
+    def complete_network_import(self) -> None:
+        if self.setup_screen is not None and self.service_page is self.transfer:
+            self.finish_setup("received")
 
     def startup_timed_out(self) -> None:
         self.log_startup("Startup timeout")
@@ -454,7 +589,7 @@ class Window(QMainWindow):
     def show_gateway_failure(self) -> None:
         self.status_key = "gateway_failed"
         message = self.text(self.status_key)
-        if self.centralWidget() is self.status:
+        if self.screens.currentWidget() is self.status:
             self.status.setText(message)
         else:
             self.statusBar().showMessage(message)
@@ -462,6 +597,7 @@ class Window(QMainWindow):
     def stop_probe(self) -> None:
         self.poll.stop()
         self.deadline.stop()
+        self.navigation_pending = False
         if self.probe is not None:
             probe, self.probe = self.probe, None
             probe.cancel()
@@ -475,6 +611,7 @@ class Window(QMainWindow):
                 event.ignore()
                 return
             self.setup_screen.shutdown()
+        self.close_service_page(restore=False)
         self.transfer.shutdown()
         self.stop_probe()
         self.gateway_start_timer.stop()
@@ -485,6 +622,9 @@ class Window(QMainWindow):
 def main() -> int:
     if sys.argv[1:2] == ["gateway"]:
         return gateway_command(sys.argv[2:])
+    if sys.platform == "linux":
+        # Qt WebEngine can lose its GPU surface when the dock and window resize together.
+        os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu")
     config_dir, data_dir = app_paths()
     preferences = config_dir / "desktop.json"
     try:

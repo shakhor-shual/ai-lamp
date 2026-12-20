@@ -71,9 +71,16 @@ def prepare_catalog(database, *, assign_identity=True, revoke_remote_permissions
             db.execute("ALTER TABLE remote_profiles_upgrade RENAME TO remote_profiles")
         for statement in CATALOG_SCHEMA:
             db.execute(statement)
+        if db.execute("INSERT OR IGNORE INTO alamp_meta VALUES ('explicit_mail_read_grant', '1')").rowcount:
+            # Existing mail profiles formerly granted reading as soon as they were saved.
+            db.execute("""INSERT OR IGNORE INTO remote_profile_permissions
+                          SELECT id, 'mail_read' FROM remote_profiles WHERE kind='mail'""")
         if revoke_remote_permissions:
             grants = ("ssh_exec", "ssh_read", "ssh_edit", "ssh_sftp_readonly",
                       "smb_read", "smb_write", "http_request", "mail_read", *MAIL_ACTION_GRANTS)
             placeholders = ",".join("?" for _ in grants)
             db.execute(f"DELETE FROM remote_profile_permissions WHERE operation IN ({placeholders})", grants)
+            if db.execute("SELECT 1 FROM sqlite_schema WHERE name='remote_connection_grants'").fetchone():
+                db.execute("DELETE FROM remote_connection_grants")
+            db.execute("DELETE FROM alamp_meta WHERE key='shared_remote_catalog_id'")
         return agent_id

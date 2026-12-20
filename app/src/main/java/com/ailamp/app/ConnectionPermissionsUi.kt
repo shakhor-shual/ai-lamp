@@ -106,6 +106,7 @@ internal class ConnectionPermissionsUi(
         fun state(key: String) = if (row.optBoolean(key)) R.string.permission_allow else R.string.permission_deny
         val permissions = when (row.optString("kind")) {
             "mail" -> listOf(
+                R.string.remote_mail_read to state("mail_read"),
                 R.string.remote_mail_delete to (mailModes[row.optString("mail_delete")] ?: R.string.permission_deny),
                 R.string.remote_mail_send to (mailModes[row.optString("mail_send")] ?: R.string.permission_deny),
             )
@@ -150,6 +151,7 @@ internal class ConnectionPermissionsUi(
         }
         when (profile.optString("kind")) {
             "mail" -> {
+                binary(R.string.remote_mail_read, "mail_read")
                 mode(R.string.remote_mail_delete, "mail_delete", mailModes)
                 val smtp = profile.optJSONObject("settings")?.optString("smtp_host").orEmpty().isNotBlank()
                 mode(R.string.remote_mail_send, "mail_send", mailModes, enabled = smtp)

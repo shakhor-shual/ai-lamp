@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 from PySide6.QtCore import QLocale, QTimer, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
@@ -20,7 +20,7 @@ from model_setup import provider_options_for_config, run_setup_for_path
 
 ASSETS = Path(__file__).resolve().parents[2] / "app/src/main/assets"
 NANOBOT = "https://github.com/HKUDS/nanobot"
-AI_LAMP_README = "https://github.com/shakhor-shual/ai-lamp/blob/master/README.md#ai-lamp-desktop-for-linux-and-windows"
+AI_LAMP = "https://github.com/shakhor-shual/ai-lamp"
 ERROR_LABELS = {
     "address": "model_setup_bad_address", "key": "model_setup_bad_key",
     "catalog_key": "model_setup_bad_key", "model": "model_setup_missing_model",
@@ -30,7 +30,7 @@ ERROR_LABELS = {
 }
 
 
-class SetupScreen(QScrollArea):
+class SetupScreen(QWidget):
     def __init__(self, window, first_run, finished):
         super().__init__(window)
         self.window = window
@@ -42,13 +42,42 @@ class SetupScreen(QScrollArea):
         self.task = None
         self.timer = QTimer(self, interval=100)
         self.timer.timeout.connect(self.complete)
-        self.setWidgetResizable(True)
+        self.model_draft = None
+        self.profile_draft = None
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        header, _ = window.panel_header(
+            self.text("wizard_title" if first_run else "model_setup_title"),
+            lambda: self.finished("saved" if window.prefs.get("desktop_profile_pending") else "later"),
+        )
+        header.layout().setContentsMargins(24, 12, 24, 0)
+        layout.addWidget(header)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        layout.addWidget(self.scroll, 1)
+        footer = QWidget()
+        footer.setMaximumWidth(740)
+        footer_layout = QVBoxLayout(footer)
+        footer_layout.setContentsMargins(36, 8, 36, 20)
+        line = QFrame()
+        line.setFrameShape(QFrame.Shape.HLine)
+        footer_layout.addWidget(line)
+        self.navigation = QHBoxLayout()
+        footer_layout.addLayout(self.navigation)
+        self.progress = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
+        footer_layout.addWidget(self.progress)
+        footer_row = QHBoxLayout()
+        footer_row.addStretch()
+        footer_row.addWidget(footer, 12)
+        footer_row.addStretch()
+        layout.addLayout(footer_row)
         if first_run:
             self.welcome()
         else:
             self.connection_help()
 
-    def page(self, title):
+    def page(self, title, step, *, back=None, advance=None, advance_label="wizard_next", later=None):
         content = QWidget()
         outer = QHBoxLayout(content)
         column = QWidget()
@@ -59,12 +88,31 @@ class SetupScreen(QScrollArea):
         self.body = QVBoxLayout(column)
         self.body.setContentsMargins(36, 24, 36, 24)
         heading = QLabel(self.text(title))
+        heading.setWordWrap(True)
         font = heading.font()
         font.setPointSize(font.pointSize() + 8)
         font.setBold(True)
         heading.setFont(font)
         self.body.addWidget(heading)
-        self.setWidget(content)
+        self.scroll.setWidget(content)
+        while self.navigation.count():
+            item = self.navigation.takeAt(0)
+            if button := item.widget():
+                button.deleteLater()
+        if back is not None:
+            self.nav_button("intro_back", back)
+        self.navigation.addStretch()
+        if later is not None:
+            self.nav_button("model_setup_later", lambda: self.finished(later))
+        if advance is not None:
+            self.nav_button(advance_label, advance)
+        number, total = (step, 6) if self.first_run else (step - 3, 2)
+        self.progress.setText(self.text("intro_page").replace("%1$d", str(number)).replace("%2$d", str(total)))
+
+    def nav_button(self, key, callback):
+        button = QPushButton(self.text(key))
+        button.clicked.connect(callback)
+        self.navigation.addWidget(button)
 
     def label(self, key):
         label = QLabel(self.text(key))
@@ -91,19 +139,18 @@ class SetupScreen(QScrollArea):
         self.link(label, "https://www.google.com/search?" + urlencode({"q": query}))
 
     def welcome(self):
-        self.page("intro_welcome")
+        self.page("intro_welcome", 1, advance=self.menu_guide)
         logo = QLabel()
         logo.setPixmap(QPixmap(str(self.window.icon_path)).scaled(
             72, 72, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation
         ))
         self.body.addWidget(logo)
         self.label("desktop_intro_body")
-        self.google_help("intro_nanobot_help", "desktop_intro_nanobot_query", NANOBOT, AI_LAMP_README)
-        self.button("intro_menu", self.menu_guide)
+        self.google_help("intro_nanobot_help", "desktop_intro_nanobot_query", NANOBOT, AI_LAMP)
         self.body.addStretch()
 
     def menu_guide(self):
-        self.page("intro_menu")
+        self.page("intro_menu", 2, back=self.welcome, advance=self.begin)
         self.label("desktop_intro_body")
         for title, description in (
             ("agent_management_title", "intro_menu_agent"),
@@ -111,37 +158,35 @@ class SetupScreen(QScrollArea):
             ("about_title", "intro_menu_about"),
         ):
             heading = QLabel(self.text(title))
+            heading.setWordWrap(True)
             font = heading.font()
             font.setBold(True)
             heading.setFont(font)
             self.body.addWidget(heading)
             self.label(description)
-        self.button("intro_begin", self.begin)
-        self.button("intro_back", self.welcome)
         self.body.addStretch()
 
     def begin(self):
-        self.page("intro_begin")
+        self.page("intro_begin", 3, back=self.menu_guide, advance=self.connection_help, later="later")
         self.label("intro_begin_body")
-        self.button("intro_start", self.connection_help)
         self.button("intro_import_agent", lambda: self.finished("import"))
         self.button("intro_receive_agent", lambda: self.finished("receive"))
-        self.button("intro_back", self.menu_guide)
-        self.button("model_setup_later", lambda: self.finished("later"))
         self.body.addStretch()
 
     def connection_help(self):
-        self.page("intro_api_key_title")
+        self.page("intro_api_key_title", 4,
+                  back=self.begin if self.first_run else lambda: self.finished("cancel"),
+                  advance=self.model_form, later="later")
         self.label("intro_api_key_body")
         self.link("intro_api_key_openrouter", "https://openrouter.ai/settings/keys")
-        self.google_help("intro_api_key_help", "desktop_intro_api_key_query", AI_LAMP_README)
-        self.button("intro_api_key_continue", self.model_form)
-        self.button("intro_back", self.begin if self.first_run else lambda: self.finished("cancel"))
-        self.button("model_setup_later", lambda: self.finished("later"))
+        self.google_help("intro_api_key_help", "desktop_intro_api_key_query", AI_LAMP)
         self.body.addStretch()
 
     def model_form(self):
-        self.page("chat_model_setup_title")
+        self.page("chat_model_setup_title", 5, back=self.model_back,
+                  advance=lambda: self.submit("save"), advance_label="model_setup_save",
+                  later="saved" if self.window.prefs.get("desktop_profile_pending") else "later")
+        self.label("wizard_model_hint")
         self.options = json.loads(provider_options_for_config(self.template, read_config(self.window.config)))
         form = QFormLayout()
         self.body.addLayout(form)
@@ -176,20 +221,38 @@ class SetupScreen(QScrollArea):
         self.status = QLabel()
         self.status.setWordWrap(True)
         self.body.addWidget(self.status)
-        self.button("model_setup_save", lambda: self.submit("save"))
         self.unverified = self.button("model_setup_save_unverified", lambda: self.submit("save_unverified"))
         self.unverified.hide()
-        self.button("intro_back", self.connection_help)
-        self.button("model_setup_later", lambda: self.finished("later"))
         self.provider.currentIndexChanged.connect(self.provider_changed)
         self.address.textChanged.connect(self.update_key)
         self.reuse.toggled.connect(self.update_key)
         for field in (self.address, self.key, self.model):
             field.textChanged.connect(self.unverified.hide)
         self.provider_changed()
+        if self.model_draft is not None:
+            index, address, key, model, reuse = self.model_draft
+            self.provider.setCurrentIndex(index)
+            self.address.setText(address)
+            self.key.setText(key)
+            self.model.setText(model)
+            self.reuse.setChecked(reuse)
+
+    def save_model_draft(self):
+        self.model_draft = (
+            self.provider.currentIndex(), self.address.text(), self.key.text(),
+            self.model.text(), self.reuse.isChecked(),
+        )
+
+    def model_back(self):
+        self.save_model_draft()
+        self.connection_help()
 
     def provider_changed(self):
-        self.address.setText(self.provider.currentData()["base"])
+        option = self.provider.currentData()
+        self.address.setText(option["base"])
+        self.model.setPlaceholderText(self.text(
+            "wizard_model_default" if option["id"] == "custom" else "model_setup_model"
+        ))
         self.key.clear()
         self.model.clear()
         self.reuse.setChecked(True)
@@ -226,9 +289,12 @@ class SetupScreen(QScrollArea):
             return
         self.unverified.hide()
         self.status.setText(self.text("model_setup_wait"))
+        provider = self.provider.currentData()["id"]
+        model = self.model.text().strip()
+        if provider == "custom" and not model and operation != "catalog":
+            model = "default"
         self.run(self.model_result, run_setup_for_path, self.window.config, self.template,
-                 operation, self.provider.currentData()["id"], self.address.text().strip(),
-                 secret, self.model.text().strip(), activate=True)
+                 operation, provider, self.address.text().strip(), secret, model, activate=True)
 
     def filter_catalog(self, search):
         for index in range(self.catalog.count()):
@@ -255,6 +321,7 @@ class SetupScreen(QScrollArea):
             self.catalog.show()
             self.search.setFocus()
         elif self.first_run:
+            self.save_model_draft()
             try:
                 self.window.save_preferences(desktop_profile_pending=True)
             except OSError as error:
@@ -264,7 +331,8 @@ class SetupScreen(QScrollArea):
             self.finished("saved")
 
     def profile_form(self):
-        self.page("intro_personalize")
+        self.page("intro_personalize", 6, back=self.profile_back,
+                  advance=self.save_profile, advance_label="intro_save_start", later="saved")
         form = QFormLayout()
         self.body.addLayout(form)
         self.user_name, self.agent_name = QLineEdit(), QLineEdit()
@@ -289,9 +357,20 @@ class SetupScreen(QScrollArea):
         self.label("profile_language_warning")
         self.status = QLabel()
         self.body.addWidget(self.status)
-        self.button("intro_save_start", self.save_profile)
-        self.button("model_setup_later", lambda: self.finished("saved"))
         self.body.addStretch()
+        if self.profile_draft is not None:
+            user, agent, gender, language = self.profile_draft
+            self.user_name.setText(user)
+            self.agent_name.setText(agent)
+            self.gender.setCurrentIndex(gender)
+            self.reply_language.setCurrentIndex(language)
+
+    def profile_back(self):
+        self.profile_draft = (
+            self.user_name.text(), self.agent_name.text(), self.gender.currentIndex(),
+            self.reply_language.currentIndex(),
+        )
+        self.model_form()
 
     def save_profile(self):
         language = self.reply_language.currentData()
@@ -319,7 +398,7 @@ class SetupScreen(QScrollArea):
             self.status.setText(self.text("intro_profile_failed"))
 
     def run(self, callback, operation, *args, **kwargs):
-        self.widget().setEnabled(False)
+        self.setEnabled(False)
         self.callback = callback
         self.task = self.pool.submit(operation, *args, **kwargs)
         self.timer.start()
@@ -333,7 +412,7 @@ class SetupScreen(QScrollArea):
         except Exception:
             value = None
         self.task = None
-        self.widget().setEnabled(True)
+        self.setEnabled(True)
         self.callback(value)
 
     def shutdown(self):

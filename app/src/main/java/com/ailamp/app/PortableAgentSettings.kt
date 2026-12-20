@@ -9,17 +9,22 @@ import java.io.IOException
 internal object PortableAgentSettings {
     private const val SECTION = "android_preferences"
 
-    private fun config(context: Context) = File(context.filesDir, "nanobot/alamp_config.json")
-
-    fun readConfig(context: Context): JSONObject = runCatching {
-        JSONObject(config(context).readText())
+    fun readConfig(context: Context, directory: File = AgentProfileFiles.configDirectory(context)): JSONObject = runCatching {
+        JSONObject(File(directory, "alamp_config.json").readText())
     }.getOrDefault(JSONObject())
 
-    fun read(context: Context): JSONObject = readConfig(context).optJSONObject(SECTION) ?: JSONObject()
+    fun readDeviceConfig(context: Context): JSONObject = runCatching {
+        JSONObject(File(context.filesDir, "nanobot/alamp_config.json").readText())
+    }.getOrDefault(JSONObject())
+
+    fun read(context: Context, directory: File = AgentProfileFiles.configDirectory(context)): JSONObject =
+        readConfig(context, directory).optJSONObject(SECTION) ?: JSONObject()
 
     @Synchronized
-    fun update(context: Context, change: (JSONObject) -> Unit): Boolean = runCatching {
-        val file = config(context)
+    fun update(
+        context: Context, directory: File = AgentProfileFiles.configDirectory(context), change: (JSONObject) -> Unit,
+    ): Boolean = runCatching {
+        val file = File(directory, "alamp_config.json")
         val original = file.readText()
         val document = JSONObject(original)
         val settings = document.optJSONObject(SECTION) ?: JSONObject()

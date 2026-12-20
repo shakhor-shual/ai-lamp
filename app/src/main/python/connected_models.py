@@ -16,7 +16,7 @@ def _load(path, fallback):
 
 
 def _embedding_path(data_dir):
-    return Path(data_dir) / "nanobot" / "alamp_config.json"
+    return _config_path(data_dir).with_name("alamp_config.json")
 
 
 def _embedding_id(index, service):

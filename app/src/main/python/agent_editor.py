@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 
 CONFIG_FILES = ("config.json", "alamp_config.json")
-MAIN_PROMPTS = ("AGENTS.md", "USER.md", "SOUL.md")
+MAIN_PROMPTS = ("AGENTS.md", "USER.md", "SOUL.md", "MyStyle.json")
 
 
 def list_files(config_dir: Path, workspace: Path | None, section: str) -> list[str]:
@@ -160,6 +160,8 @@ def write_file(
         _validate_config(name, restored.decode("utf-8"))
         _atomic_write(path, restored)
     else:
+        if name == "MyStyle.json":
+            text = _format_json(_object(text))
         updated = (_validate_config(name, text) if section == "configs" else text).encode("utf-8")
         if updated != previous:
             if section == "configs":

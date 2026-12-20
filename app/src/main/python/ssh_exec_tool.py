@@ -11,8 +11,8 @@ from threading import Event, Timer
 from nanobot.agent.tools.base import Tool
 
 from remote_connections import (
-    HostKeyRequired, ProfileError, _active, _connect, _list, _secret_map,
-    read_profile_secrets, ssh_connection, validate_store,
+    HostKeyRequired, ProfileError, catalog_connection, _list, _secret_map,
+    read_profile_secrets, ssh_connection,
 )
 
 _TIMEOUT = 30
@@ -33,8 +33,7 @@ _ERRORS = {
 
 
 def _lookup(data_dir, profile, group, codec, *, sftp_only=False, expected_id=None):
-    database, owner, vault = _active(data_dir)
-    with closing(_connect(database)) as db:
+    with catalog_connection(data_dir, codec) as (db, vault_owner):
         db.execute("PRAGMA query_only=ON")
         db.execute("BEGIN")
         matches = [
@@ -57,13 +56,10 @@ def _lookup(data_dir, profile, group, codec, *, sftp_only=False, expected_id=Non
             raise ProfileError("unpinned")
         if db.execute("SELECT vpn_profile_id FROM remote_profiles WHERE id=?", (row["id"],)).fetchone()[0]:
             raise ProfileError("vpn")
-        if validate_store(vault) != owner:
-            raise ProfileError("credentials")
-        db.execute("ATTACH DATABASE ? AS vault", (vault.as_uri() + "?mode=ro",))
         auth = settings["auth"]
         required = {"none": None, "password": "password", "key": "private_key"}[auth]
         secrets = {slot: "" for slot in ("password", "private_key", "key_passphrase")}
-        read_profile_secrets(db, owner, codec, _secret_map(db, row["id"]), secrets)
+        read_profile_secrets(db, vault_owner, codec, _secret_map(db, row["id"]), secrets)
         if required and not secrets.get(required):
             raise ProfileError("credentials")
         return settings, {slot: value for slot, value in secrets.items() if value}
@@ -164,8 +160,8 @@ def _read_command(channel, transport, command, timeout_seconds, max_output_bytes
         timer.cancel()
 
 
-def _list_ssh_profiles(database):
-    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as db:
+def _list_ssh_profiles(data_dir):
+    with catalog_connection(data_dir) as (db, _):
         return [
             {
                 "profile": row["name"],
@@ -175,7 +171,7 @@ def _list_ssh_profiles(database):
                 "exec_allowed": row["access_mode"] == "full",
                 "host_verified": bool(row["settings"].get("fingerprint")),
             }
-            for row in _list(db) if row["kind"] == "ssh"
+            for row in _list(db) if row["kind"] == "ssh" and row["access_mode"] != "none"
         ]
 
 
@@ -192,12 +188,12 @@ class SshListTool(Tool):
         return cls()
 
     async def execute(self) -> str:
-        from start_gateway import _gateway_paths
+        from start_gateway import _gateway_device_data
 
-        if _gateway_paths is None:
+        if _gateway_device_data is None:
             return self.error(_ERRORS["unavailable"])
         try:
-            profiles = await asyncio.to_thread(_list_ssh_profiles, _gateway_paths[1])
+            profiles = await asyncio.to_thread(_list_ssh_profiles, _gateway_device_data)
         except (sqlite3.Error, OSError, ValueError):
             return self.error(_ERRORS["unavailable"])
         return json.dumps({

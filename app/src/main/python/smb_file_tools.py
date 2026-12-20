@@ -2,11 +2,10 @@
 
 import asyncio
 import json
-from contextlib import closing
 
 from nanobot.agent.tools.base import Tool
 from remote_connections import (
-    ProfileError, _active, _connect, _list, _secret_map, read_profile_secrets, validate_store,
+    ProfileError, catalog_connection, _list, _secret_map, read_profile_secrets,
 )
 
 _ERRORS = {
@@ -26,8 +25,7 @@ _PROFILE = {
 
 
 def _lookup(data_dir, codec, profile, group, *, for_upload=False, expected_id=None):
-    database, owner, vault = _active(data_dir)
-    with closing(_connect(database)) as db:
+    with catalog_connection(data_dir, codec) as (db, vault_owner):
         db.execute("PRAGMA query_only=ON")
         db.execute("BEGIN")
         profiles = [row for row in _list(db) if row["kind"] == "smb"]
@@ -51,11 +49,8 @@ def _lookup(data_dir, codec, profile, group, *, for_upload=False, expected_id=No
         settings = row["settings"]
         password = ""
         if settings["auth"] == "password":
-            if validate_store(vault) != owner:
-                raise ProfileError("credentials")
-            db.execute("ATTACH DATABASE ? AS vault", (vault.as_uri() + "?mode=ro",))
             secrets = {"password": ""}
-            read_profile_secrets(db, owner, codec, _secret_map(db, row["id"]), secrets)
+            read_profile_secrets(db, vault_owner, codec, _secret_map(db, row["id"]), secrets)
             password = secrets["password"]
             if not password:
                 raise ProfileError("credentials")

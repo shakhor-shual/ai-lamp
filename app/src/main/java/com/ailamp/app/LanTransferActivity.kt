@@ -1,7 +1,5 @@
 package com.ailamp.app
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -13,7 +11,7 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.chaquo.python.Python
@@ -40,7 +38,7 @@ class LanTransferActivity : AppCompatActivity() {
     private val lastAddresses = mutableMapOf<String, String>()
     private val missedProbes = mutableMapOf<String, Int>()
     private lateinit var screen: LinearLayout
-    private lateinit var network: Button
+    private lateinit var network: TextView
     private lateinit var paired: LinearLayout
     private lateinit var offers: LinearLayout
     private lateinit var deviceHint: TextView
@@ -51,7 +49,8 @@ class LanTransferActivity : AppCompatActivity() {
     private lateinit var transferActionsFallback: LinearLayout
     private val transferActionsByPeer = mutableMapOf<String, LinearLayout>()
     private lateinit var receive: Button
-    private lateinit var send: Button
+    private lateinit var restoreDatabase: Button
+    private lateinit var roleStatus: TextView
     private lateinit var cancel: Button
     private var selected: LanAgentTransfer.Peer? = null
     private var transfer: Job? = null
@@ -61,10 +60,7 @@ class LanTransferActivity : AppCompatActivity() {
     private var replacementSource: LanAgentTransfer.Peer? = null
     private var incomingOffers = emptyList<org.json.JSONObject>()
     private var pendingOffer: String? = null
-    private val location = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        renderNetwork()
-    }
-
+    private var ownsRole = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -88,9 +84,8 @@ class LanTransferActivity : AppCompatActivity() {
             setOnClickListener { if (!importing) finish() }
         }, LinearLayout.LayoutParams(closeSize, closeSize))
         screen.addView(header)
-        network = button(R.string.archive_lan_state_starting, ::changeNetworkPermission).apply {
-            isAllCaps = false
-        }
+        network = label(R.string.archive_lan_state_starting)
+        roleStatus = label(R.string.archive_lan_role_unknown)
         label(R.string.archive_lan_devices, heading = true)
         paired = column().also(screen::addView)
         offers = column().also(screen::addView)
@@ -100,8 +95,15 @@ class LanTransferActivity : AppCompatActivity() {
             if (source != null) startTransfer(source, pendingOffer)
             else selected?.let { confirmReplacement(it) }
         }.apply { visibility = View.GONE }
-        send = button(R.string.archive_lan_push) {
-            selected?.let(::offerTransfer)
+        restoreDatabase = button(R.string.archive_lan_restore_database) {
+            val source = replacementSource ?: selected ?: return@button
+            AlertDialog.Builder(this)
+                .setTitle(R.string.archive_lan_restore_database)
+                .setMessage(getString(R.string.archive_lan_restore_confirm, source.name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.archive_replace_button) { _, _ ->
+                    startTransfer(source, pendingOffer, databaseOnly = true)
+                }.show()
         }.apply { visibility = View.GONE }
         cancel = button(android.R.string.cancel) {
             transfer?.let { it.cancel(); return@button }
@@ -122,12 +124,12 @@ class LanTransferActivity : AppCompatActivity() {
             val inset = (12 * resources.displayMetrics.density).toInt()
             setPadding(inset, 0, inset, inset / 2)
         }.also(transferActionsFallback::addView)
-        for (control in listOf(confirmation, receive, send, cancel, progress)) {
+        for (control in listOf(confirmation, receive, restoreDatabase, cancel, progress)) {
             screen.removeView(control)
             transferActions.addView(control)
         }
         styleTransferAction(receive)
-        styleTransferAction(send)
+        styleTransferAction(restoreDatabase)
         deviceHint = label(R.string.archive_lan_choose_device)
         status = TextView(this).also(screen::addView)
         setContentView(ScrollView(this).apply { addView(screen) })
@@ -136,13 +138,37 @@ class LanTransferActivity : AppCompatActivity() {
         scope.launch { availability.paired.collect { renderPaired() } }
         scope.launch { availability.offers.collect(::renderOffers) }
         scope.launch { monitorAvailability() }
+        scope.launch {
+            while (true) {
+                val owner = withContext(Dispatchers.IO) {
+                    runCatching {
+                        if (!Python.isStarted()) null
+                        else Python.getInstance().getModule("agent_sync_android")
+                            .callAttr("status", filesDir.absolutePath)?.toString()
+                    }.getOrNull()
+                }
+                roleStatus.text = when {
+                    availability.activeLocally.value -> getString(R.string.archive_lan_role_local)
+                    owner.isNullOrEmpty() -> getString(R.string.archive_lan_role_unknown)
+                    owner == LanAgentTransfer.id() -> getString(R.string.archive_lan_role_here)
+                    else -> getString(R.string.archive_lan_role_peer,
+                        availability.paired.value.firstOrNull { it.id == owner }?.name ?: owner.take(8))
+                }
+                val localOwner = !owner.isNullOrEmpty() && owner == LanAgentTransfer.id()
+                if (ownsRole != localOwner) {
+                    ownsRole = localOwner
+                    renderNetwork()
+                }
+                delay(1500)
+            }
+        }
     }
 
     private suspend fun monitorAvailability() {
         var network: LanAgentTransfer.Wifi? = null
         var nextDiscovery = 0L
         while (kotlin.coroutines.coroutineContext.isActive) {
-            val wifi = LanAgentTransfer.wifi(this)?.takeIf { LanAgentTransfer.isAllowed(this, it) }
+            val wifi = LanAgentTransfer.wifi(this)
             if (wifi != network) {
                 network = wifi
                 nextDiscovery = 0L
@@ -162,7 +188,7 @@ class LanTransferActivity : AppCompatActivity() {
                         }.awaitAll()
                     }
                 }
-                if (visible && LanAgentTransfer.wifi(this) == wifi && LanAgentTransfer.isAllowed(this, wifi)) {
+                if (visible && LanAgentTransfer.wifi(this) == wifi) {
                     val updated = reachable.filterKeys { it in ids }.toMutableMap()
                     lastAddresses.keys.retainAll(ids)
                     missedProbes.keys.retainAll(ids)
@@ -189,7 +215,7 @@ class LanTransferActivity : AppCompatActivity() {
                             android.util.Log.w("AI-Lamp", "LAN discovery failed", error)
                             emptyList()
                         }
-                        if (visible && transfer == null && LanAgentTransfer.wifi(this) == wifi && LanAgentTransfer.isAllowed(this, wifi)) {
+                        if (visible && transfer == null && LanAgentTransfer.wifi(this) == wifi) {
                             recordDiscoveries(found)
                         }
                     }
@@ -267,54 +293,18 @@ class LanTransferActivity : AppCompatActivity() {
         button.isAllCaps = false
     }
 
-    private fun changeNetworkPermission() {
-        val wifi = LanAgentTransfer.wifi(this) ?: return
-        val name = LanAgentTransfer.ssid(this, wifi)
-        if (name == null) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) {
-                location.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-            } else {
-                androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setMessage(R.string.archive_lan_home_ssid_unavailable)
-                    .setPositiveButton(android.R.string.ok, null).show()
-            }
-            return
-        }
-        val allowed = LanAgentTransfer.isAllowed(this, wifi)
-        val message = if (allowed) R.string.archive_lan_revoke_network_question
-            else R.string.archive_lan_allow_network_question
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle(name)
-            .setMessage(message)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(if (allowed) R.string.archive_lan_revoke_network else R.string.archive_lan_allow_network) { _, _ ->
-                val current = LanAgentTransfer.wifi(this)
-                if (transfer == null && current == wifi && LanAgentTransfer.ssid(this, wifi) == name) {
-                    val saved = LanAgentTransfer.homeNetworks(this)
-                    val updated = if (allowed) saved - name else saved + name
-                    if (!LanAgentTransfer.saveHomeNetworks(this, updated)) {
-                        status.setText(R.string.archive_portable_settings_failed)
-                    }
-                }
-                renderNetwork()
-            }.show()
-    }
-
     private fun renderNetwork() {
         val wifi = LanAgentTransfer.wifi(this)
-        val current = wifi?.let { LanAgentTransfer.ssid(this, it) }
-        val allowed = current != null && current in LanAgentTransfer.homeNetworks(this)
-        network.text = current ?: getString(
-            if (wifi == null) R.string.archive_lan_no_wifi else R.string.archive_lan_home_permission
-        )
-        network.contentDescription = if (current == null) network.text
-            else getString(if (allowed) R.string.archive_lan_network_allowed else R.string.archive_lan_network_denied, current)
-        network.setTextColor(ContextCompat.getColor(this, when {
-            allowed -> R.color.diagnostic_success
-            current != null -> R.color.diagnostic_failure
-            else -> R.color.diagnostic_partial
-        }))
-        network.isEnabled = wifi != null && transfer == null
+        val allowed = wifi != null && availability.state.value == LanAvailability.State.AVAILABLE
+        val label = when {
+            wifi == null -> R.string.archive_lan_no_wifi
+            allowed -> R.string.archive_lan_network_ready
+            availability.state.value == LanAvailability.State.FAILED -> R.string.archive_lan_state_failed
+            else -> R.string.archive_lan_state_starting
+        }
+        network.setText(label)
+        network.setTextColor(ContextCompat.getColor(this,
+            if (allowed) R.color.diagnostic_success else R.color.diagnostic_partial))
         if (pendingOffer == null && transfer == null &&
             selected?.let { peer -> availability.paired.value.none { it.id == peer.id } } == true) {
             selected = null
@@ -334,15 +324,15 @@ class LanTransferActivity : AppCompatActivity() {
         confirmation.visibility = if (confirming) View.VISIBLE else View.GONE
         cancel.visibility = if (confirming || !idle) View.VISIBLE else View.GONE
         receive.visibility = if (activeTransferButton === receive || confirming || choosing) View.VISIBLE else View.GONE
-        send.visibility = if (activeTransferButton === send || choosing) View.VISIBLE else View.GONE
+        val canRestore = ownsRole && (choosing || (confirming && canReplace))
+        restoreDatabase.visibility = if (activeTransferButton === restoreDatabase || canRestore) View.VISIBLE else View.GONE
+        restoreDatabase.isEnabled = allowed && canRestore
         receive.isEnabled = allowed && (choosing || (confirming && canReplace))
-        send.isEnabled = allowed && choosing
         receive.setText(when {
             activeTransferButton === receive -> R.string.archive_lan_receiving
             confirming -> R.string.archive_replace_button
             else -> R.string.archive_lan_pull
         })
-        send.setText(if (activeTransferButton === send) R.string.archive_lan_sending else R.string.archive_lan_push)
         val activePeer = replacementSource ?: selected
         val target = transferActionsByPeer[activePeer?.id] ?: transferActionsFallback
         if (transferActions.parent !== target) {
@@ -373,9 +363,7 @@ class LanTransferActivity : AppCompatActivity() {
                     if (isPaired && available != null) R.color.diagnostic_success else R.color.diagnostic_failure))
                 setOnClickListener {
                     if (transfer != null || replacementSource != null || incomingOffers.isNotEmpty()) return@setOnClickListener
-                    val wifi = LanAgentTransfer.wifi(this@LanTransferActivity)
-                        ?.takeIf { LanAgentTransfer.isAllowed(this@LanTransferActivity, it) }
-                        ?: return@setOnClickListener
+                    val wifi = LanAgentTransfer.wifi(this@LanTransferActivity) ?: return@setOnClickListener
                     if (!isPaired) {
                         available?.let { pairOnly(wifi, it) }
                         return@setOnClickListener
@@ -395,7 +383,6 @@ class LanTransferActivity : AppCompatActivity() {
                         .setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(R.string.remote_delete) { _, _ ->
                             val wifi = LanAgentTransfer.wifi(this@LanTransferActivity)
-                                ?.takeIf { LanAgentTransfer.isAllowed(this@LanTransferActivity, it) }
                             val target = reachable[peer.id]
                             runPeerTask(R.string.archive_lan_unpair_working) {
                                 check(availability.forget(peer.id))
@@ -463,7 +450,7 @@ class LanTransferActivity : AppCompatActivity() {
     private fun pairOnly(wifi: LanAgentTransfer.Wifi, peer: LanAgentTransfer.Peer) {
         runPeerTask(R.string.archive_lan_pair_wait_device) {
             LanAgentTransfer.pair(wifi, peer) {
-                LanAgentTransfer.wifi(applicationContext) == wifi && LanAgentTransfer.isAllowed(applicationContext, wifi)
+                LanAgentTransfer.wifi(applicationContext) == wifi
             }
             check(availability.remember(peer))
             withContext(Dispatchers.Main) {
@@ -473,34 +460,12 @@ class LanTransferActivity : AppCompatActivity() {
         }
     }
 
-    private fun offerTransfer(peer: LanAgentTransfer.Peer) {
-        val wifi = LanAgentTransfer.wifi(this)?.takeIf { LanAgentTransfer.isAllowed(this, it) } ?: return
-        runPeerTask(R.string.archive_lan_pair_wait, send) {
-            val stillOnWifi = {
-                LanAgentTransfer.wifi(applicationContext) == wifi && LanAgentTransfer.isAllowed(applicationContext, wifi)
-            }
-            LanAgentTransfer.pair(wifi, peer, stillOnWifi)
-            check(availability.remember(peer))
-            withContext(Dispatchers.Main) { status.setText(R.string.archive_lan_offer_wait) }
-            val result = LanAgentTransfer.offer(wifi, peer, stillOnWifi) { runOnUiThread {
-                status.setText(R.string.archive_lan_offer_accepted)
-                cancel.isEnabled = false
-            } }
-            when (result) {
-                "done" -> R.string.archive_lan_offer_done
-                "rejected" -> R.string.archive_lan_canceled
-                else -> throw java.io.IOException("Transfer offer ended: $result")
-            }
-        }
-    }
-
-    private fun runPeerTask(working: Int, action: Button? = null, operation: suspend () -> Int) {
+    private fun runPeerTask(working: Int, operation: suspend () -> Int) {
         if (transfer != null) return
         cancel.visibility = View.VISIBLE
         progress.visibility = View.VISIBLE
         progress.isIndeterminate = true
         status.setText(working)
-        activeTransferButton = action
         transfer = scope.launch {
             try {
                 status.setText(withContext(Dispatchers.IO) { operation() })
@@ -522,8 +487,8 @@ class LanTransferActivity : AppCompatActivity() {
         renderNetwork()
     }
 
-    private fun startTransfer(source: LanAgentTransfer.Peer, offerId: String? = null) {
-        val wifi = LanAgentTransfer.wifi(this)?.takeIf { LanAgentTransfer.isAllowed(this, it) } ?: return
+    private fun startTransfer(source: LanAgentTransfer.Peer, offerId: String? = null, databaseOnly: Boolean = false) {
+        val wifi = LanAgentTransfer.wifi(this) ?: return
         if (transfer != null) return
         clearConfirmation()
         confirmation.visibility = View.GONE
@@ -532,7 +497,7 @@ class LanTransferActivity : AppCompatActivity() {
         progress.visibility = View.VISIBLE
         progress.isIndeterminate = true
         status.setText(R.string.archive_lan_pair_wait)
-        activeTransferButton = receive
+        activeTransferButton = if (databaseOnly) restoreDatabase else receive
         transfer = scope.launch {
             var step = R.string.archive_lan_stage_pair
             try {
@@ -542,8 +507,7 @@ class LanTransferActivity : AppCompatActivity() {
                     val stillOnWifi = {
                         val now = android.os.SystemClock.elapsedRealtime()
                         if (now >= wifiCheck) {
-                            available = LanAgentTransfer.wifi(applicationContext) == wifi &&
-                                LanAgentTransfer.isAllowed(applicationContext, wifi)
+                            available = LanAgentTransfer.wifi(applicationContext) == wifi
                             wifiCheck = now + 300
                         }
                         isActive && available
@@ -555,6 +519,23 @@ class LanTransferActivity : AppCompatActivity() {
                     withContext(Dispatchers.Main) {
                         renderPaired()
                         status.setText(R.string.archive_lan_preparing_source)
+                    }
+                    val agentId = Python.getInstance().getModule("agent_sync_android")
+                        .callAttr("current_agent")?.toString()
+                    val mode = LanAgentTransfer.transferMode(wifi, source, agentId)
+                    if (databaseOnly && (!mode.synchronize || agentId.isNullOrEmpty())) {
+                        throw java.io.IOException(getString(R.string.archive_lan_restore_mismatch))
+                    }
+                    if (!databaseOnly && mode.synchronize && !agentId.isNullOrEmpty()) {
+                        if (mode.runtimeRole in setOf("local", "passive")) {
+                            throw java.io.IOException(getString(R.string.archive_lan_source_not_owner))
+                        }
+                        withContext(Dispatchers.Main) {
+                            importing = true
+                            cancel.isEnabled = false
+                        }
+                        availability.receiveAgent(wifi, source, agentId)
+                        return@withContext
                     }
                     val archive = File.createTempFile("alamp-lan-", ".zip", cacheDir)
                     try {
@@ -575,21 +556,37 @@ class LanTransferActivity : AppCompatActivity() {
                             progress.isIndeterminate = true
                             status.setText(R.string.archive_unpack)
                         }
-                        check(Python.getInstance().getModule("start_gateway").callAttr("import_agent",
-                            filesDir.absolutePath, archive.absolutePath, null, null, RemoteCredentialCodec(), true).toBoolean())
+                        if (databaseOnly) {
+                            check(Python.getInstance().getModule("agent_sync_android").callAttr("restore_paired_database",
+                                filesDir.absolutePath, archive.absolutePath, LanAgentTransfer.id(), agentId).toBoolean())
+                            return@withContext
+                        }
+                        val gateway = Python.getInstance().getModule("start_gateway")
+                        val sourceRole = mode.sourceRole
+                        check(gateway.callAttr("import_agent", filesDir.absolutePath, archive.absolutePath,
+                            null, null, RemoteCredentialCodec(), true, sourceRole?.agentId,
+                            source.id, sourceRole?.epoch).toBoolean())
+                        if (sourceRole != null) {
+                            check(gateway.callAttr("wait_until_ready", 30.0).toBoolean())
+                            withContext(Dispatchers.Main) { status.setText(R.string.agent_handoff_in_progress) }
+                            availability.receiveAgent(wifi, source, sourceRole.agentId)
+                        }
                     } finally {
                         archive.delete()
                     }
                 }
                 if (offerId != null) availability.offerState(offerId, "done")
                 setResult(RESULT_OK)
-                status.setText(R.string.archive_imported)
+                status.setText(if (databaseOnly) R.string.archive_lan_database_restored else R.string.archive_imported)
             } catch (error: CancellationException) {
                 status.setText(R.string.archive_lan_canceled)
                 throw error
             } catch (error: Exception) {
                 android.util.Log.w("AI-Lamp", "LAN transfer failed during ${getString(step)}", error)
-                status.text = getString(R.string.archive_lan_stage_failed, getString(step))
+                status.text = when (error.message) {
+                    getString(R.string.archive_lan_restore_mismatch), getString(R.string.archive_lan_source_not_owner) -> error.message
+                    else -> getString(R.string.archive_lan_stage_failed, getString(step))
+                }
             } finally {
                 if (offerId != null) withContext(kotlinx.coroutines.NonCancellable) {
                     runCatching { availability.offerState(offerId, "failed") }

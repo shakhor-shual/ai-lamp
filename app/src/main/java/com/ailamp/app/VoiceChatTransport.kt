@@ -29,23 +29,43 @@ internal class VoiceChatTransport(private val context: Context) {
         .build()
     private val socketClient = client.newBuilder().readTimeout(0, TimeUnit.SECONDS).build()
 
-    suspend fun send(chatId: String?, transcript: String, onChatCreated: (String) -> Unit): String {
+    data class RemoteTarget(val origin: String, val token: String, val name: String)
+
+    suspend fun prepare() {
+        (context.applicationContext as AiLampApplication).lanAvailability.prepareChat(writing = true)
+    }
+
+    suspend fun send(
+        chatId: String?,
+        transcript: String,
+        remote: RemoteTarget?,
+        onMessageAccepted: () -> Unit,
+        onChatCreated: (String) -> Unit,
+    ): String {
+        val chatOrigin = remote?.origin ?: origin
         val bootstrap = withContext(Dispatchers.IO) {
-            val request = Request.Builder().url("$origin/webui/bootstrap").build()
+            val request = Request.Builder().url("$chatOrigin/webui/bootstrap").apply {
+                remote?.let { header("Cookie", "${RemoteAgentClient.WEB_COOKIE}=${it.token}") }
+            }.build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException(context.getString(R.string.voice_gateway_unavailable))
                 JSONObject(response.body?.string() ?: throw IOException(context.getString(R.string.voice_gateway_empty)))
             }
         }
-        val endpoint = origin.toHttpUrl().newBuilder()
+        val endpoint = chatOrigin.toHttpUrl().newBuilder()
             .encodedPath(bootstrap.optString("ws_path", "/"))
             .addQueryParameter("token", bootstrap.getString("token"))
             .build()
-        val request = Request.Builder().url(endpoint).build()
+        val request = Request.Builder().url(endpoint).apply {
+            remote?.let {
+                header("Origin", it.origin)
+                header("Cookie", "${RemoteAgentClient.WEB_COOKIE}=${it.token}")
+            }
+        }.build()
         val turnId = UUID.randomUUID().toString()
 
         return coroutineScope {
-            awaitReply(request, chatId, turnId, transcript, onChatCreated)
+            awaitReply(request, chatId, turnId, transcript, onMessageAccepted, onChatCreated)
         }
     }
 
@@ -54,12 +74,14 @@ internal class VoiceChatTransport(private val context: Context) {
         chatId: String?,
         turnId: String,
         transcript: String,
+        onMessageAccepted: () -> Unit,
         onChatCreated: (String) -> Unit,
     ): String = suspendCancellableCoroutine { result ->
         val finished = AtomicBoolean(false)
         val socket = socketClient.newWebSocket(request, object : WebSocketListener() {
             private var activeChatId = chatId
             private var submitted = false
+            private var accepted = false
             private val streams = linkedMapOf<String, StringBuilder>()
             private var finalText = ""
 
@@ -102,6 +124,10 @@ internal class VoiceChatTransport(private val context: Context) {
                         } else {
                             submit(webSocket, eventChat)
                         }
+                    }
+                    "message_accepted" -> if (submitted && eventTurn == turnId && !accepted) {
+                        accepted = true
+                        launch(Dispatchers.Main.immediate) { onMessageAccepted() }
                     }
                     "error" -> if (eventTurn == turnId || !submitted) {
                         finish(webSocket, error = context.getString(R.string.voice_message_rejected))

@@ -47,7 +47,6 @@ import org.json.JSONObject
 
 class RemoteConnectionsActivity : AppCompatActivity() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    private val permissionsUi by lazy { ConnectionPermissionsUi(this, scope) }
     private lateinit var list: LinearLayout
     private var addButton: ImageButton? = null
     private var groups = emptyList<String>()
@@ -255,6 +254,13 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         }.orEmpty()
         addButton?.isEnabled = true
         list.removeAllViews()
+        if (kind == "vpn") list.addView(Button(this@RemoteConnectionsActivity).apply {
+            text = "WireGuard"
+            isAllCaps = false
+            setOnClickListener {
+                startActivity(Intent(this@RemoteConnectionsActivity, WireGuardActivity::class.java))
+            }
+        })
         val matching = profiles?.let { items ->
             (0 until items.length()).map(items::getJSONObject).filter { it.optString("kind") == kind }
         }.orEmpty()
@@ -304,7 +310,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             list.addView(Button(this@RemoteConnectionsActivity).apply {
                 isAllCaps = false
                 gravity = Gravity.CENTER
-                text = permissionsUi.profileCardText(title, item)
+                text = title
                 setOnClickListener { edit(item) }
             })
         }
@@ -421,8 +427,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         val smtpSecurity = Spinner(this)
         val mailPasswordHelp = TextView(this)
         val mailSetupGuide = Button(this).apply { setText(R.string.remote_mail_setup_guide) }
-        var mailDelete: (() -> String)? = null
-        var mailSend: (() -> String)? = null
         if (kind == "mail") {
             mailPreset.contentDescription = getString(R.string.remote_mail_provider)
             mailPreset.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
@@ -459,8 +463,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             form.addView(mailPasswordHelp)
             form.addView(mailSetupGuide)
             secret("password", R.string.remote_mail_password, showLabel = R.string.remote_show_password)
-            mailDelete = permissionsUi.permissionControl(form, R.string.remote_mail_delete, permissionsUi.mailModes, item.optString("mail_delete"))
-            mailSend = permissionsUi.permissionControl(form, R.string.remote_mail_send, permissionsUi.mailModes, item.optString("mail_send"))
             fun updateMailFields() {
                 val provider = availableMailPresets[mailPreset.selectedItemPosition.coerceAtLeast(0)]
                 val custom = provider.id == "custom"
@@ -572,15 +574,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 updateAuthFields()
         }
         updateAuthFields()
-
-        val sshAccess = if (kind == "ssh") permissionsUi.permissionControl(
-            form, R.string.remote_ssh_access, permissionsUi.sshModes, item.optString("access_mode"),
-        ) else null
-        fun smbAccess(label: Int, key: String) = if (kind == "smb") {
-            permissionsUi.permissionControl(form, label, permissionsUi.binaryModes, if (item.optBoolean(key)) "allow" else "none")
-        } else null
-        val smbRead = smbAccess(R.string.remote_smb_allow_agent_read, "smb_read")
-        val smbWrite = smbAccess(R.string.remote_smb_allow_agent_write, "smb_write")
 
         val autoReconnect = Switch(this).apply {
             setText(R.string.remote_vpn_auto_reconnect)
@@ -704,11 +697,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 .put("name", name.text.toString()).put("group", group)
                 .put("description", description.text.toString()).put("kind", kind)
                 .put("settings", publicSettings).put("secrets", privateSettings)
-                .put("mail_delete", mailDelete?.invoke() ?: "none")
-                .put("mail_send", mailSend?.invoke() ?: "none")
-                .put("smb_read", smbRead?.invoke() == "allow")
-                .put("smb_write", smbWrite?.invoke() == "allow")
-                .put("access_mode", sshAccess?.invoke() ?: "none")
         }
 
         val statusDefaultColor = status.textColors

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingBottom="8dp">
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/shell_settings_lock_orientation"
+        style="@style/SettingsDialogSwitch"
+        android:text="@string/voice_controls_lock_orientation" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/voice_keep_screen_on"
+        style="@style/SettingsDialogSwitch"
+        android:text="@string/stt_keep_screen_on" />
+
+    <TextView
+        style="@style/SettingsDialogLabel"
+        android:accessibilityHeading="true"
+        android:paddingTop="12dp"
+        android:textStyle="bold"
+        android:text="@string/shell_microphone_button_heading" />
+
+    <TextView
+        android:id="@+id/shell_settings_dock_transparency_label"
+        style="@style/SettingsDialogLabel"
+        android:labelFor="@+id/shell_settings_dock_transparency"
+        android:paddingTop="8dp"
+        android:text="@string/voice_controls_transparency" />
+
+    <SeekBar
+        android:id="@id/shell_settings_dock_transparency"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:paddingHorizontal="16dp" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/shell_settings_mic_right"
+        style="@style/SettingsDialogSwitch"
+        android:text="@string/voice_controls_mic_right" />
+
+    <include
+        android:id="@+id/text_size_dictation"
+        layout="@layout/text_size_control" />
+
+    <include
+        android:id="@+id/text_size_reply"
+        layout="@layout/text_size_control" />
+
+</LinearLayout>

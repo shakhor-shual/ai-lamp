@@ -20,7 +20,9 @@ _PROVIDERS = (
 
 
 def _saved_key(data_dir, provider, endpoint):
-    config_path = Path(data_dir) / "nanobot" / "alamp_config.json"
+    from agent_profiles import active_config_dir
+
+    config_path = active_config_dir(data_dir) / "alamp_config.json"
     if config_path.is_file():
         services = json.loads(config_path.read_text(encoding="utf-8")).get("embedding_services", [])
         for service in services:
@@ -77,7 +79,9 @@ def run_setup(data_dir, _template, operation, provider, address, key, model):
         if not model:
             return '{"error":"model"}'
 
-        config_path = Path(data_dir) / "nanobot" / "alamp_config.json"
+        from agent_profiles import active_config_dir
+
+        config_path = active_config_dir(data_dir) / "alamp_config.json"
         original = config_path.read_text(encoding="utf-8")
         config = json.loads(original)
         services = config.setdefault("embedding_services", [])

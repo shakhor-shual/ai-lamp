@@ -15,7 +15,7 @@ from uuid import uuid4
 import httpx
 
 from remote_catalog import MAIL_ACTION_GRANTS, MAIL_ACTIONS, MAIL_MODES, prepare_catalog
-from remote_credentials import store_path, validate_store
+from remote_credentials import store_path
 
 _FIELDS = {
     "mail": ("preset", "username", "imap_host", "imap_port", "smtp_host", "smtp_port", "smtp_security"),
@@ -50,6 +50,13 @@ def _connect(path):
     return sqlite3.connect(path.as_uri() + "?mode=rw", uri=True)
 
 
+def catalog_connection(data_dir, codec=None):
+    from shared_connections import connection
+
+    database, owner, _ = _active(data_dir)
+    return connection(data_dir, database, owner, codec)
+
+
 def _list(db):
     result = []
     for profile_id, name, kind, description, group, settings in db.execute("""
@@ -69,7 +76,7 @@ def _list(db):
         }
         result.append(dict(id=profile_id, name=name, kind=kind, description=description,
                            group=group, settings=json.loads(settings), slots=slots,
-                           mail_read=kind == "mail",
+                           mail_read="mail_read" in permissions,
                            http_request="http_request" in permissions,
                            smb_read="smb_read" in permissions,
                            smb_write="smb_write" in permissions,
@@ -285,7 +292,7 @@ def read_profile_secrets(db, owner, codec, references, secrets):
             secrets[slot] = bytes(codec.open(row[0], f"{owner}/{credential_id}")).decode()
 
 
-def _test_mail(db, owner, vault, submitted, codec):
+def _test_mail(db, vault_owner, submitted, codec):
     settings = _settings("mail", submitted)
     secrets = {"password": submitted.get("secrets", {}).get("password", "")}
     if not secrets["password"] and submitted.get("id"):
@@ -293,10 +300,7 @@ def _test_mail(db, owner, vault, submitted, codec):
         if (previous and previous["kind"] == "mail"
                 and _same_connection("mail", previous["settings"], settings)):
             try:
-                if validate_store(vault) != owner:
-                    raise ValueError("Invalid credential store owner")
-                db.execute("ATTACH DATABASE ? AS vault", (vault.as_uri() + "?mode=ro",))
-                read_profile_secrets(db, owner, codec, _secret_map(db, previous["id"]), secrets)
+                read_profile_secrets(db, vault_owner, codec, _secret_map(db, previous["id"]), secrets)
             except Exception:
                 raise ProfileError("mail_vault_failed") from None
     if not secrets["password"]:
@@ -328,7 +332,7 @@ def _mail_grants(settings, submitted):
     return enabled
 
 
-def _set_agent_permissions(db, submitted):
+def _set_agent_permissions(db, owner, submitted):
     db.execute("PRAGMA foreign_keys = ON")
     db.execute("BEGIN IMMEDIATE")
     profile_id = submitted.get("id")
@@ -339,6 +343,8 @@ def _set_agent_permissions(db, submitted):
     if kind == "mail":
         operations = ("mail_read", *MAIL_ACTION_GRANTS)
         enabled = _mail_grants(profile["settings"], submitted)
+        if submitted.get("mail_read") is True or ("mail_read" not in submitted and profile["mail_read"]):
+            enabled.append("mail_read")
     elif kind == "http":
         operations = ("http_request",)
         enabled = ["http_request"] if submitted.get("http_request") is True else []
@@ -356,17 +362,18 @@ def _set_agent_permissions(db, submitted):
     else:
         raise ProfileError("invalid")
     placeholders = ",".join("?" for _ in operations)
-    db.execute(f"DELETE FROM remote_profile_permissions WHERE profile_id=? "
+    db.execute(f"DELETE FROM agent.remote_connection_grants WHERE profile_id=? "
                f"AND operation IN ({placeholders})", (profile_id, *operations))
-    db.executemany("INSERT INTO remote_profile_permissions VALUES (?, ?)",
-                   ((profile_id, grant) for grant in enabled))
+    db.executemany("""INSERT INTO agent.remote_connection_grants
+                      VALUES (?, ?, COALESCE((SELECT revision FROM connection_revision WHERE profile_id=?),''))""",
+                   ((profile_id, grant, profile_id) for grant in enabled))
+    if enabled:
+        db.execute("INSERT OR IGNORE INTO agent.remote_connection_links VALUES (?)", (profile_id,))
     if kind == "mail":
         from mail_actions import discard_disabled
 
-        owner = db.execute("SELECT value FROM alamp_meta WHERE key='ami_uuid'").fetchone()
         db.commit()
-        if owner:
-            discard_disabled(owner[0], profile_id, enabled)
+        discard_disabled(owner, profile_id, enabled)
     return {"status": "ok"}
 
 
@@ -379,33 +386,44 @@ def manage(data_dir, operation, payload, codec):
         if operation in ("mail_pending", "mail_approve", "mail_reject"):
             from mail_inbox_tool import manage_mail
             return json.dumps(manage_mail(data_dir, operation, submitted, codec))
-        database, owner, vault = _active(data_dir)
-        with closing(_connect(database)) as db, db:
+        from shared_connections import connection
+
+        database, owner, _ = _active(data_dir)
+        with connection(data_dir, database, owner, codec) as (db, vault_owner):
             if operation == "list":
                 groups = sorted((name for name, in db.execute("SELECT name FROM remote_groups")),
                                 key=str.casefold)
                 return json.dumps({"profiles": _list(db), "groups": groups})
             if operation == "agent_permissions":
-                return json.dumps(_set_agent_permissions(db, submitted))
+                return json.dumps(_set_agent_permissions(db, owner, submitted))
             if operation == "test" and submitted.get("kind") == "mail":
-                return json.dumps(_test_mail(db, owner, vault, submitted, codec))
-            db.execute("PRAGMA foreign_keys = ON")
-            db.execute("ATTACH DATABASE ? AS vault", (str(vault),))
-            if validate_store(vault) != owner:
-                raise ProfileError("unavailable")
+                return json.dumps(_test_mail(db, vault_owner, submitted, codec))
             profile_id = submitted.get("id", "")
+            if operation == "save":
+                db.execute("BEGIN IMMEDIATE")
             previous = next((p for p in _list(db) if p["id"] == profile_id), None)
             if profile_id and previous is None:
                 raise ProfileError("unavailable")
+            if operation == "test_saved":
+                if previous is None:
+                    raise ProfileError("unavailable")
+                settings = previous["settings"]
+                if previous["kind"] == "mail":
+                    settings = dict(settings, smtp_enabled=bool(settings.get("smtp_host")))
+                submitted = dict(id=profile_id, kind=previous["kind"], settings=settings)
+                operation = "test"
+                if previous["kind"] == "mail":
+                    return json.dumps(_test_mail(db, vault_owner, submitted, codec))
             if operation == "load_form_secrets":
                 if previous is None or previous["kind"] != submitted.get("kind"):
                     raise ProfileError("unavailable")
                 settings = previous["settings"]
                 slots = _SLOTS[previous["kind"]].get(settings.get("auth", "password"), ())
                 secrets = {slot: "" for slot in slots if slot != "private_key"}
-                read_profile_secrets(db, owner, codec, _secret_map(db, profile_id), secrets)
+                read_profile_secrets(db, vault_owner, codec, _secret_map(db, profile_id), secrets)
                 return json.dumps({"status": "ok", "secrets": secrets})
             if operation == "delete":
+                db.execute("INSERT OR REPLACE INTO connection_revision VALUES (?,?)", (profile_id, str(uuid4())))
                 db.execute("DELETE FROM remote_profiles WHERE id=?", (profile_id,))
                 _remove_orphans(db)
                 return json.dumps({"status": "ok"})
@@ -422,13 +440,13 @@ def manage(data_dir, operation, payload, codec):
             if operation == "prepare_vpn" and kind == "vpn":
                 if not settings["routes"] or not settings["hub"]:
                     raise ProfileError("invalid")
-                read_profile_secrets(db, owner, codec, previous_secrets, secrets)
+                read_profile_secrets(db, vault_owner, codec, previous_secrets, secrets)
                 if not secrets.get("password"):
                     raise ProfileError("credentials_required")
                 return json.dumps({"status": "ok", "settings": settings, "password": secrets["password"]})
 
             if operation == "test":
-                read_profile_secrets(db, owner, codec, previous_secrets, secrets)
+                read_profile_secrets(db, vault_owner, codec, previous_secrets, secrets)
                 if kind != "vpn" and settings["auth"] != "none" and not any(
                     secrets.get(slot) for slot in ("password", "private_key", "api_token")
                 ) and (kind != "ssh" or settings["fingerprint"]):
@@ -451,25 +469,16 @@ def manage(data_dir, operation, payload, codec):
             name = settings["username"] if kind == "mail" else submitted.get("name", "").strip()
             if kind == "mail" and not (secrets["password"] or previous_secrets.get("password")):
                 raise ProfileError("credentials_required")
-            mail_grants = _mail_grants(settings, submitted) if kind == "mail" else []
             if operation != "save" or not name:
                 raise ProfileError("invalid")
-            access_mode = submitted.get("access_mode", "none") if kind == "ssh" else "none"
-            if access_mode not in ("none", "read_only", "full"):
-                raise ProfileError("invalid")
-            if access_mode != "none" and not settings["fingerprint"]:
-                raise ProfileError("unpinned")
             profile_id = profile_id or str(uuid4())
             group = submitted.get("group", "").strip()
             group_id = None
             if kind == "mail":
-                db.execute("BEGIN IMMEDIATE")
                 if any(row["id"] != profile_id and row["kind"] == "mail"
                        and row["name"].casefold() == name.casefold() for row in _list(db)):
                     raise ProfileError("conflict")
             if group:
-                if kind != "mail":
-                    db.execute("BEGIN IMMEDIATE")
                 groups = {name: identifier for identifier, name in db.execute("SELECT id, name FROM remote_groups")}
                 group_id = groups.get(group) or next(
                     (identifier for name, identifier in groups.items() if name.casefold() == group.casefold()), None,
@@ -488,37 +497,25 @@ def manage(data_dir, operation, payload, codec):
                 credential_id = previous_secrets.get(slot)
                 if secret:
                     credential_id = str(uuid4())
-                    encrypted = bytes(codec.seal(secret.encode(), f"{owner}/{credential_id}"))
+                    encrypted = bytes(codec.seal(secret.encode(), f"{vault_owner}/{credential_id}"))
                     if len(encrypted) > 65536:
                         raise ProfileError("invalid")
                     db.execute("INSERT INTO vault.remote_credentials VALUES (?,1,?)", (credential_id, encrypted))
                 if credential_id:
                     db.execute("INSERT INTO remote_profile_credentials VALUES (?,?,?)",
                                (profile_id, slot, credential_id))
-            db.execute("DELETE FROM remote_profile_permissions WHERE profile_id=? AND operation IN "
-                       "('ssh_exec','ssh_read','ssh_edit','ssh_sftp_readonly','smb_read','smb_write','mail_read')", (profile_id,))
-            if access_mode != "none":
-                grant = "ssh_exec" if access_mode == "full" else "ssh_sftp_readonly"
-                db.execute("INSERT INTO remote_profile_permissions VALUES (?, ?)", (profile_id, grant))
-            if kind == "smb":
-                for permission in ("smb_read", "smb_write"):
-                    if submitted.get(permission) is True:
-                        db.execute("INSERT INTO remote_profile_permissions VALUES (?, ?)", (profile_id, permission))
-            if kind == "http" and not same:
-                db.execute("DELETE FROM remote_profile_permissions WHERE profile_id=? AND operation='http_request'",
-                           (profile_id,))
-            if kind == "mail":
-                placeholders = ",".join("?" for _ in MAIL_ACTION_GRANTS)
-                db.execute(f"DELETE FROM remote_profile_permissions WHERE profile_id=? "
-                           f"AND operation IN ({placeholders})", (profile_id, *MAIL_ACTION_GRANTS))
-                db.executemany("INSERT INTO remote_profile_permissions VALUES (?, ?)",
-                               ((profile_id, grant) for grant in mail_grants))
+            if previous is not None and (not same or previous["settings"].get("directory") != settings.get("directory")):
+                # Grants on all agents apply only to the existing endpoint and scope.
+                db.execute("INSERT OR REPLACE INTO connection_revision VALUES (?,?)", (profile_id, str(uuid4())))
             _remove_orphans(db)
             if kind == "mail":
+                permissions = [row[0] for row in db.execute(
+                    "SELECT operation FROM remote_profile_permissions WHERE profile_id=?", (profile_id,),
+                )]
+                db.commit()
                 from mail_actions import discard_disabled
 
-                db.commit()
-                discard_disabled(owner, profile_id, mail_grants if same and not secrets["password"] else ())
+                discard_disabled(owner, profile_id, permissions if same and not secrets["password"] else ())
             return json.dumps({"status": "ok", "id": profile_id})
     except ProfileError as error:
         return json.dumps({"status": str(error)})

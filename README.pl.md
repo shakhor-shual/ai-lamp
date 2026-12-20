@@ -6,7 +6,7 @@ AI-Lamp to aplikacja uruchamiająca system agentowy [NanoBot](https://github.com
 
 | Wersja | Platforma | Format |
 | --- | --- | --- |
-| **AI-Lamp dla Androida** | Android 7.0 lub nowszy, ARM64 | [Podpisany APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) |
+| **AI-Lamp dla Androida** | Android 7.0 lub nowszy, ARM64 lub ARMv7 | [ARM64](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) · [ARMv7](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-armv7.apk) |
 | **AI-Lamp Desktop** | Linux x86_64 | AppImage |
 | **AI-Lamp Desktop** | Windows x64 | Instalator EXE |
 
@@ -47,7 +47,7 @@ Instrukcje budowania AppImage i instalatora Windows, konfigurację oraz diagnost
 
 ## Kompilacja Androida ze źródeł
 
-Potrzebujesz JDK 17, Pythona 3.12, programu `zip` i Android SDK z platformą 34. Ustaw `ANDROID_HOME` lub podaj ścieżkę do SDK w `local.properties`.
+Potrzebujesz JDK 17, Pythona 3.12, Node.js 22, programu `zip` i Android SDK z platformą 34. Ustaw `ANDROID_HOME` lub podaj ścieżkę do SDK w `local.properties`.
 
 ```bash
 ./build_wheel.sh

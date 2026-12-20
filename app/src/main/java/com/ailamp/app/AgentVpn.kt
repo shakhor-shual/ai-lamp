@@ -109,6 +109,10 @@ internal object AgentVpn {
     }
 
     fun start(context: Context, config: ConnectionConfig, pin: String, reconnect: Boolean) {
+        if ((context.applicationContext as AiLampApplication).wireGuard.activeMode.value != null) {
+            android.widget.Toast.makeText(context, R.string.wireguard_stop_first, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
         if (active) return
         profileName = config.sessionName
         udpRequested = !config.useTcp

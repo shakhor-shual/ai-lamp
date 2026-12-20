@@ -33,7 +33,9 @@ def read_asset_text(name):
 
 
 def _config_path(data_dir):
-    return Path(data_dir) / "nanobot" / "config.json"
+    from agent_profiles import active_config_dir
+
+    return active_config_dir(data_dir) / "config.json"
 
 
 def _base_config():
@@ -54,8 +56,8 @@ def configure_android_tls(data_dir):
         os.environ["REQUESTS_CA_BUNDLE"] = str(bundle)
 
 
-def seed_configs(data_dir):
-    path = _config_path(data_dir)
+def seed_configs(data_dir, *, config_dir=None):
+    path = _config_path(data_dir) if config_dir is None else config_dir / "config.json"
     if not path.exists():
         _write_config(path, _base_config())
     services = path.with_name("alamp_config.json")

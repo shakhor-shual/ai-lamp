@@ -5,7 +5,6 @@ import hashlib
 import ipaddress
 import json
 import re
-import shutil
 import socket
 import subprocess
 import sys
@@ -22,8 +21,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 # Load the shared Android Python modules through the bundle module.
 from . import bundle
 import lan_transfer as server
+import agent_sync_wire as wire
 
-MAX_BYTES = 16 * 1024**3
 
 
 @dataclass(frozen=True)
@@ -287,33 +286,10 @@ class Client:
     def download(self, peer, destination, progress):
         self.pair(peer)
         self.check()
-        payload = self.signed(peer, "/bundle")
+        payload = self.signed(peer, wire.ARCHIVE_PATH)
         connection = self.connection(peer.address, 8)
-        try:
-            connection.request("POST", "/bundle", json.dumps(payload), {"Content-Type": "application/json"})
-            # Export can take several minutes on a phone. Keep the dialog responsive.
-            self.download_socket = connection.sock
-            self.check()
-            self.download_socket.settimeout(240)
-            response = connection.getresponse()
-            size = int(response.getheader("Content-Length", "0"))
-            if response.status != 200 or not 1 <= size <= min(MAX_BYTES, shutil.disk_usage(destination.parent).free):
-                raise ValueError("Transfer unavailable or archive size invalid")
-            received = 0
-            previous = -1
-            with destination.open("wb") as target:
-                while received < size:
-                    self.check()
-                    block = response.read(min(256 * 1024, size - received))
-                    if not block:
-                        raise OSError("Incomplete agent archive")
-                    target.write(block)
-                    received += len(block)
-                    percent = received * 100 // size
-                    if percent != previous:
-                        progress("archive_lan_percent", percent)
-                        previous = percent
-            self.check()
-        finally:
-            self.download_socket = None
-            connection.close()
+        wire.download_archive(
+            connection, json.dumps(payload), peer.id, self.identity, destination,
+            lambda percent: progress("archive_lan_percent", percent), self.check,
+            lambda sock: setattr(self, "download_socket", sock),
+        )

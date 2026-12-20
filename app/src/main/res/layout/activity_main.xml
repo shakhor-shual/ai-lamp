@@ -17,6 +17,11 @@
             android:layout_height="match_parent" />
 
         <include layout="@layout/gateway_startup" />
+        <FrameLayout
+            android:id="@+id/remote_chat_host"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
         <include layout="@layout/agent_management" />
         <include layout="@layout/shell_settings" />
         <include layout="@layout/voice_chat" />
@@ -24,6 +29,7 @@
             android:id="@+id/service_diagnostics_host"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clickable="true"
             android:visibility="gone" />
 
         <include layout="@layout/agent_permissions" />
@@ -31,13 +37,24 @@
     </FrameLayout>
 
     <!-- Выдвижная шторка -->
-    <com.google.android.material.navigation.NavigationView
-        android:id="@+id/nav_view"
+    <LinearLayout
+        android:id="@+id/drawer_surface"
         android:layout_width="280dp"
         android:layout_height="match_parent"
         android:layout_gravity="right"
         android:background="@color/shell_surface"
-        app:menu="@menu/drawer_menu"
-        app:headerLayout="@layout/nav_header" />
+        android:orientation="vertical">
+
+        <com.google.android.material.navigation.NavigationView
+            android:id="@+id/nav_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/shell_surface"
+            app:menu="@menu/drawer_menu"
+            app:headerLayout="@layout/nav_header" />
+
+        <include layout="@layout/drawer_remote_chat_switch" />
+    </LinearLayout>
 
 </androidx.drawerlayout.widget.DrawerLayout>

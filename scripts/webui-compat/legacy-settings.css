@@ -1,0 +1,143 @@
+@supports not (padding-inline: 1px) {
+  .settings-grid {
+    padding-left: var(--settings-margin);
+    padding-right: var(--settings-margin);
+  }
+
+  .settings-row,
+  .settings-footer,
+  .settings-disclosure-row {
+    min-height: 60px;
+  }
+
+  .settings-footer-auto {
+    min-height: 40px;
+  }
+}
+
+@supports not (container-type: inline-size) {
+  @media (max-width: 520px) {
+    .settings-grid .appearance-theme-grid { gap: 8px; }
+    .settings-grid .appearance-theme-card { --appearance-theme-inset: 6px; }
+    .settings-grid .appearance-theme-miniature { height: 70px; }
+    .settings-grid .appearance-theme-label { padding-left: 0; padding-right: 0; font-size: 12px; }
+    .settings-grid .appearance-mini-main { padding-left: 8px; padding-right: 8px; }
+    .settings-grid .appearance-size-options {
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .settings-grid .appearance-custom-option {
+      flex: 0 0 auto;
+      flex-direction: column;
+      gap: 0;
+      min-width: 80px;
+      padding: 2px 10px;
+    }
+    .settings-grid .appearance-custom-label { flex-shrink: 0; font-size: 11px; line-height: 12px; }
+    .settings-grid .appearance-reading-controls { padding-top: 16px; }
+  }
+
+  @media (max-width: 400px) {
+    .settings-grid .appearance-theme-label > span > svg { display: none; }
+  }
+}
+
+/* Use opaque theme colors where the older engine cannot render mixed colors. */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  html input:not([type]),
+  html input[type="text"],
+  html input[type="search"],
+  html input[type="password"],
+  html input[type="number"],
+  html input[type="email"],
+  html input[type="url"],
+  html input[type="tel"],
+  html textarea,
+  html select,
+  html [role="combobox"] {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--border));
+  }
+
+  html input::placeholder,
+  html textarea::placeholder {
+    color: hsl(var(--muted-foreground));
+    opacity: 1;
+  }
+
+  html .thread-composer-surface.liquid-glass-surface {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--card));
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html .thread-composer-surface textarea {
+    color: inherit;
+    background-color: transparent;
+  }
+
+  html .settings-grid .appearance-theme-card {
+    border-color: hsl(var(--border));
+  }
+}
+
+/* Older Chromium discards the whole upstream reset when it encounters :where(). */
+@supports not selector(:where(button)) {
+  button {
+    background-color: transparent;
+    background-image: none;
+  }
+}
+
+/* Chromium 83 parses gap but does not apply it to flex layouts. */
+[data-ailamp-no-flex-gap] .gap-px { --ailamp-flex-gap: 1px; }
+[data-ailamp-no-flex-gap] .gap-0\.5 { --ailamp-flex-gap: .125rem; }
+[data-ailamp-no-flex-gap] .gap-1 { --ailamp-flex-gap: .25rem; }
+[data-ailamp-no-flex-gap] .gap-1\.5 { --ailamp-flex-gap: .375rem; }
+[data-ailamp-no-flex-gap] .gap-2 { --ailamp-flex-gap: .5rem; }
+[data-ailamp-no-flex-gap] .gap-2\.5 { --ailamp-flex-gap: .625rem; }
+[data-ailamp-no-flex-gap] .gap-3 { --ailamp-flex-gap: .75rem; }
+[data-ailamp-no-flex-gap] .gap-4 { --ailamp-flex-gap: 1rem; }
+
+[data-ailamp-no-flex-gap] .flex.gap-px:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.gap-0\.5:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.gap-1:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.gap-1\.5:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.gap-2:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.gap-2\.5:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.gap-3:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.gap-4:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.gap-px:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.gap-0\.5:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.gap-1:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.gap-1\.5:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.gap-2:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.gap-2\.5:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.gap-3:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.gap-4:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse):not(.flex-wrap) > :not([hidden]) ~ :not([hidden]) {
+  margin-inline-start: var(--ailamp-flex-gap);
+}
+
+[data-ailamp-no-flex-gap] .flex.flex-col.gap-px:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.flex-col.gap-0\.5:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.flex-col.gap-1:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.flex-col.gap-1\.5:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.flex-col.gap-2:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.flex-col.gap-2\.5:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.flex-col.gap-3:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .flex.flex-col.gap-4:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.flex-col.gap-px:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.flex-col.gap-0\.5:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.flex-col.gap-1:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.flex-col.gap-1\.5:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.flex-col.gap-2:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.flex-col.gap-2\.5:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.flex-col.gap-3:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]),
+[data-ailamp-no-flex-gap] .inline-flex.flex-col.gap-4:not(.flex-wrap) > :not([hidden]) ~ :not([hidden]) {
+  margin-top: var(--ailamp-flex-gap);
+}

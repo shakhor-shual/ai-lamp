@@ -9,7 +9,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.chaquo.python.Python
-import com.google.android.material.tabs.TabLayout
 import androidx.appcompat.widget.TooltipCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,7 +43,13 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 import kotlin.coroutines.resume
 
-internal class ServiceDiagnosticsPanel(private val activity: AppCompatActivity) {
+internal class ServiceDiagnosticsPanel(private val activity: AppCompatActivity, val page: Page) {
+    enum class Page(val title: Int) {
+        SERVICES(R.string.service_diagnostics_title),
+        MODELS(R.string.model_diagnostics_title),
+        CONNECTIONS(R.string.connection_diagnostics_title),
+    }
+
     private enum class Probe { HEAD, MODELS, OPENROUTER_KEY, TRANSCRIPTION, EMBEDDING }
     private enum class State(val color: Int) {
         OK(R.color.diagnostic_success),
@@ -75,36 +80,31 @@ internal class ServiceDiagnosticsPanel(private val activity: AppCompatActivity) 
     private lateinit var results: LinearLayout
 
     val view: View = activity.layoutInflater.inflate(R.layout.activity_service_diagnostics, null)
-    private val tabs: TabLayout = view.findViewById(R.id.diagnostics_tabs)
-    val selectedTab: Int get() = tabs.selectedTabPosition
-
-    fun open(selectedTab: Int, onClose: () -> Unit) {
+    fun open(onClose: () -> Unit) {
         view.findViewById<View>(R.id.diagnostics_back).setOnClickListener { onClose() }
+        view.findViewById<TextView>(R.id.diagnostics_title).setText(page.title)
         testButton = view.findViewById(R.id.diagnostics_test)
         status = view.findViewById(R.id.diagnostics_status)
         results = view.findViewById(R.id.diagnostics_results)
-        TooltipCompat.setTooltipText(testButton, testButton.contentDescription)
-        testButton.setOnClickListener { testServices() }
-        testServices()
-        tabs.addTab(tabs.newTab().setText(R.string.diag_services_tab))
-        tabs.addTab(tabs.newTab().setText(R.string.diag_presets_tab))
-        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) = showPresets(tab.position == 1)
-            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
-            override fun onTabReselected(tab: TabLayout.Tab) = Unit
-        })
-        tabs.getTabAt(selectedTab)?.select()
+        testButton.isVisible = page == Page.SERVICES
+        when (page) {
+            Page.SERVICES -> {
+                TooltipCompat.setTooltipText(testButton, testButton.contentDescription)
+                testButton.setOnClickListener { testServices() }
+                testServices()
+            }
+            Page.MODELS -> {
+                view.findViewById<View>(R.id.diagnostics_service_controls).isVisible = false
+                showPresets()
+            }
+            Page.CONNECTIONS -> ConnectionDiagnostics(activity, scope, view, status, results).open()
+        }
     }
 
     private fun getString(id: Int, vararg args: Any) = activity.getString(id, *args)
 
-    private fun showPresets(show: Boolean) {
-        view.findViewById<View>(R.id.diagnostics_service_controls).isVisible = !show
-        view.findViewById<View>(R.id.diagnostics_service_scroll).isVisible = !show
-        view.findViewById<View>(R.id.diagnostics_preset_scroll).isVisible = show
-        val list = view.findViewById<LinearLayout>(R.id.diagnostics_preset_results)
-        if (!show || list.childCount != 0) return
-
+    private fun showPresets() {
+        val list = results
         val message = TextView(activity).apply {
             val padding = (16 * activity.resources.displayMetrics.density).toInt()
             setPadding(padding, padding, padding, padding)
@@ -244,7 +244,7 @@ internal class ServiceDiagnosticsPanel(private val activity: AppCompatActivity) 
     }
 
     private fun readServices(): Configuration {
-        val configDir = File(activity.filesDir, "nanobot")
+        val configDir = AgentProfileFiles.configDirectory(activity)
         val errors = mutableListOf<String>()
         fun read(name: String): JSONObject? = try {
             JSONObject(File(configDir, name).readText())

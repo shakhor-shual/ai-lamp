@@ -1,0 +1,9 @@
+{
+  "name": "ailamp-webui-compat",
+  "private": true,
+  "dependencies": {
+    "core-js-bundle": "3.49.0",
+    "esbuild": "0.28.1",
+    "lightningcss": "1.30.2"
+  }
+}

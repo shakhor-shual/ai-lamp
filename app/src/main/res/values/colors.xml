@@ -8,4 +8,8 @@
     <color name="diagnostic_success">#17623B</color>
     <color name="diagnostic_failure">#A02227</color>
     <color name="diagnostic_partial">#815600</color>
+    <color name="remote_surface">#E4EAFB</color>
+    <color name="remote_voice_answer">#DEDDF6</color>
+    <color name="permission_button_idle">#59616C</color>
+    <color name="permission_button_pending">#A02227</color>
 </resources>

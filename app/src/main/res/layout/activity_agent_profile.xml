@@ -74,14 +74,30 @@
                     android:scaleType="centerCrop"
                     android:src="@drawable/voice_agent_avatar" />
 
-                <Button
-                    android:id="@+id/profile_choose_avatar"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
                     android:layout_marginTop="8dp"
-                    android:text="@string/profile_choose_avatar"
-                    android:textAllCaps="false" />
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/profile_choose_avatar"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/profile_choose_avatar"
+                        android:textAllCaps="false" />
+
+                    <Button
+                        android:id="@+id/profile_choose_voice"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="@string/profile_choose_voice"
+                        android:textAllCaps="false" />
+
+                </LinearLayout>
 
             </LinearLayout>
 
@@ -111,16 +127,11 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <TextView
-                    style="@style/ShellSectionHeading"
-                    android:labelFor="@+id/profile_language"
-                    android:text="@string/profile_language" />
-
                 <Button
-                    android:id="@id/profile_language"
+                    android:id="@+id/profile_language"
                     style="@style/ShellAction"
                     android:drawableEnd="@android:drawable/arrow_down_float"
-                    android:text="@string/profile_language_choose" />
+                    android:text="@string/stt_language" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -129,6 +140,7 @@
                     android:paddingBottom="12dp"
                     android:text="@string/profile_language_warning"
                     android:textAppearance="?android:attr/textAppearanceSmall" />
+
             </LinearLayout>
 
             <TextView

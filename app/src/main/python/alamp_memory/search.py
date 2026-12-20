@@ -87,7 +87,7 @@ def _load_vec(conn: sqlite3.Connection) -> bool:
 # ─── FTS5 поиск ────────────────────────────────────────────────────────
 
 def _search_fts(conn: sqlite3.Connection, query: str, limit: int = 5,
-                role_filter: str | None = None) -> list[SearchResult]:
+                role_filter: str | None = None, *, after_id: int = 0) -> list[SearchResult]:
     """Полнотекстовый поиск через FTS5.
 
     Args:
@@ -106,11 +106,11 @@ def _search_fts(conn: sqlite3.Connection, query: str, limit: int = 5,
             SELECT m.id, m.content, m.role, m.timestamp, m.session_key
             FROM memories_fts f
             JOIN memories m ON m.id = f.rowid
-            WHERE memories_fts MATCH ? AND m.role = ?
+            WHERE memories_fts MATCH ? AND m.id > ? AND m.role = ?
             ORDER BY rank
             LIMIT ?
             """,
-            (safe_query, role_filter, limit),
+            (safe_query, after_id, role_filter, limit),
         )
     else:
         cur = conn.execute(
@@ -118,11 +118,11 @@ def _search_fts(conn: sqlite3.Connection, query: str, limit: int = 5,
             SELECT m.id, m.content, m.role, m.timestamp, m.session_key
             FROM memories_fts f
             JOIN memories m ON m.id = f.rowid
-            WHERE memories_fts MATCH ?
+            WHERE memories_fts MATCH ? AND m.id > ?
             ORDER BY rank
             LIMIT ?
             """,
-            (safe_query, limit),
+            (safe_query, after_id, limit),
         )
     rows = cur.fetchall()
 
@@ -380,49 +380,40 @@ async def memory_recall(
     conn = _open_db(db_path)
 
     steps: list[str] = []
-    mode_used = mode
 
     try:
-        if mode == "vector":
-            steps.append("🧠 эмбеддинг запроса...")
-            from .embed import embed_text
-            t0 = time.monotonic()
-            vec = await embed_text(query, api_key=api_key, db_path=db_path)
-            steps.append(f"✅ эмбеддинг получен ({len(vec)} dims)")
-            results, vec_method = _search_vector(conn, vec, limit=limit)
-            t1 = time.monotonic()
-            steps.append(f"📊 {vec_method}: {len(results)} результатов за {t1-t0:.2f}s")
-        elif mode == "user":
-            results = _search_fts(conn, query, limit=limit, role_filter="user")
-            steps.append(f"📄 FTS (user): {len(results)} результатов")
-        elif mode == "assistant":
-            results = _search_fts(conn, query, limit=limit, role_filter="assistant")
-            steps.append(f"📄 FTS (assistant): {len(results)} результатов")
-        elif mode == "fts":
-            results = _search_fts(conn, query, limit=limit)
-            steps.append(f"📄 FTS: {len(results)} результатов")
-        else:  # auto
-            steps.append("🧠 auto: пробую векторный поиск...")
+        if mode in ("user", "assistant", "fts"):
+            role = mode if mode != "fts" else None
+            results = _search_fts(conn, query, limit=limit, role_filter=role)
+            steps.append(f"FTS ({mode}): {len(results)}")
+        else:
             try:
                 from .embed import embed_text
-                steps.append("   эмбеддинг запроса...")
-                t0 = time.monotonic()
+
+                started = time.monotonic()
                 vec = await embed_text(query, api_key=api_key, db_path=db_path)
-                steps.append(f"   ✅ эмбеддинг получен ({len(vec)} dims)")
-                results, vec_method = _search_vector(conn, vec, limit=limit)
-                t1 = time.monotonic()
-                steps.append(f"   📊 {vec_method}: {len(results)} результатов за {t1-t0:.2f}s")
-                if not results:
-                    steps.append("   ⚠️ векторный поиск пуст → FTS fallback")
-                    results = _search_fts(conn, query, limit=limit)
-                    steps.append(f"   📄 FTS: {len(results)} результатов")
-                else:
-                    steps.append("   ✅ векторный поиск сработал")
+                results, method = _search_vector(conn, vec, limit=limit)
+                steps.append(f"{method}: {len(results)} за {time.monotonic() - started:.2f}s")
             except Exception as exc:
-                steps.append(f"   ❌ векторный упал: {exc}")
-                steps.append("   → FTS fallback")
+                logger.debug("Vector recall unavailable: %s", exc)
+                steps.append("Векторный поиск недоступен")
+                results = []
+
+            if not results:
                 results = _search_fts(conn, query, limit=limit)
-                steps.append(f"   📄 FTS: {len(results)} результатов")
+                steps.append(f"FTS fallback: {len(results)}")
+            elif mode == "auto":
+                from .vectorize import get_state
+
+                try:
+                    position, _ = get_state(conn)
+                    if position or not conn.execute("SELECT 1 FROM chunks LIMIT 1").fetchone():
+                        pending = _search_fts(conn, query, limit=1, after_id=position)
+                        if pending:
+                            results = (pending + results)[:limit]
+                            steps.append("FTS: совпадение в ещё не векторизованных записях")
+                except sqlite3.Error as exc:
+                    logger.debug("Pending memory FTS unavailable: %s", exc)
         if expand and results:
             results = _expand_results(conn, results, context_before, context_after)
         return results, " | ".join(steps)

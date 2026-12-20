@@ -26,10 +26,17 @@ class AiLampApplication : Application() {
         private set
 
     internal val gatewayPorts by lazy { GatewayPorts.read(this) }
+    internal val wireGuard by lazy { AgentWireGuard(this) }
+    internal val remoteAgentManagement by lazy { RemoteAgentManagement(this) }
+    internal val remoteAssistantName = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    internal lateinit var lanWebAccess: LanWebAccess
+        private set
 
     override fun onCreate() {
         super.onCreate()
+        DictationAudioMute(this).restore()
         lanAvailability = LanAvailability(this)
+        lanWebAccess = LanWebAccess(this)
         registerActivityLifecycleCallbacks(ApprovalIndicator())
     }
 }

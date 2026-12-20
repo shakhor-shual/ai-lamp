@@ -59,5 +59,12 @@
             android:text="@string/gateway_retry"
             android:textAllCaps="false"
             android:visibility="gone" />
+        <Button
+            android:id="@+id/gateway_startup_restore_home"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/home_screen_restore"
+            android:textAllCaps="false"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

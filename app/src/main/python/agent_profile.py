@@ -8,7 +8,7 @@ from uuid import uuid4
 _EDITABLE = ("user_name", "user_gender", "agent_name", "agent_gender", "agent_language")
 
 
-def edit_profile(path, operation, fields, avatar_action, avatar):
+def edit_profile(path, operation, fields, avatar_action, avatar, *, prompt_digests=None):
     uri = path.as_uri() + "?mode=rw"
     with closing(sqlite3.connect(uri, uri=True, timeout=5)) as db, db:
         if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='alamp_meta'").fetchone():
@@ -39,6 +39,8 @@ def edit_profile(path, operation, fields, avatar_action, avatar):
                 values.append(("agent_avatar", None))
             elif avatar_action != "keep":
                 raise ValueError("Unknown agent avatar action")
+            if prompt_digests is not None:
+                values.append(("personalized_prompt_digests", prompt_digests))
 
             db.executemany("""
                 INSERT INTO alamp_meta VALUES (?, ?)

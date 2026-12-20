@@ -9,7 +9,6 @@ internal enum class TextSizePreference(
     val max: Int,
     val step: Int,
 ) {
-    WEB_CHAT("web_chat_text_zoom", 100, 70, 150, 5),
     DICTATION("voice_chat_dictation_text_size", 26, 14, 44, 1),
     REPLY("voice_chat_reply_text_size", 20, 14, 44, 1);
 

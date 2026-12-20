@@ -145,7 +145,7 @@ internal suspend fun MainActivity.showModelSetup(
         .setCancelable(!firstRun)
         .apply {
             if (onContinueWithoutModel != null) {
-                setNeutralButton(R.string.model_setup_continue_without_model) { _, _ -> onContinueWithoutModel() }
+                setNeutralButton(R.string.intro_setup_later, null)
             }
         }
         .create()
@@ -157,6 +157,14 @@ internal suspend fun MainActivity.showModelSetup(
         key.text.clear()
     }
     dialog.show()
+    if (onContinueWithoutModel != null) {
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+            confirmModelSetupLater {
+                dialog.dismiss()
+                onContinueWithoutModel()
+            }
+        }
+    }
     val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
     val dismiss = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
     val controls = listOfNotNull(providers, address, reuseKey, key, paste, importKey, catalog, model,

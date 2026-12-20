@@ -25,28 +25,24 @@ class TtsClient(
         .readTimeout(5, TimeUnit.SECONDS)
         .build()
 
+    @Synchronized
     fun attachToChat(newChatId: String) {
         if (newChatId == attachedChatId) return
-        Log.d(TAG, "attachToChat: $newChatId (was: $attachedChatId")
-
+        stop()
         attachedChatId = newChatId
-        textBuffer = StringBuilder()
-
-        if (webSocket != null) {
-            sendAttach(newChatId)
-        } else {
-            connectAndAttach(newChatId)
-        }
+        connectAndAttach(newChatId)
     }
 
+    @Synchronized
     fun stop() {
         connectionGeneration++
         currentJob?.cancel()
         currentJob = null
-        webSocket?.close(1000, "stopped")
+        webSocket?.cancel()
         webSocket = null
         attachedChatId = null
         chatId = null
+        textBuffer = StringBuilder()
     }
 
     private fun connectAndAttach(chatId: String) {
@@ -74,27 +70,34 @@ class TtsClient(
 
                 wsClient.newWebSocket(request, object : WebSocketListener() {
                     override fun onOpen(webSocket: WebSocket, response: Response) {
-                        if (generation != connectionGeneration) {
-                            webSocket.close(1000, null)
-                            return
+                        synchronized(this@TtsClient) {
+                            if (generation != connectionGeneration) {
+                                webSocket.cancel()
+                                return
+                            }
+                            this@TtsClient.webSocket = webSocket
+                            sendAttach(chatId)
                         }
-                        Log.d(TAG, "WebSocket opened")
-                        this@TtsClient.webSocket = webSocket
-                        sendAttach(chatId)
                     }
 
                     override fun onMessage(webSocket: WebSocket, text: String) {
-                        if (generation == connectionGeneration) handleMessage(text)
+                        handleMessage(generation, text)
                     }
 
                     override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                        Log.e(TAG, "WebSocket failure", t)
-                        if (generation == connectionGeneration) this@TtsClient.webSocket = null
+                        synchronized(this@TtsClient) {
+                            if (generation != connectionGeneration) return
+                            Log.e(TAG, "WebSocket failure", t)
+                            this@TtsClient.webSocket = null
+                        }
                     }
 
                     override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                        Log.d(TAG, "WebSocket closed: $code $reason")
-                        if (generation == connectionGeneration) this@TtsClient.webSocket = null
+                        synchronized(this@TtsClient) {
+                            if (generation != connectionGeneration) return
+                            Log.d(TAG, "WebSocket closed: $code $reason")
+                            this@TtsClient.webSocket = null
+                        }
                     }
                 })
 
@@ -113,7 +116,9 @@ class TtsClient(
         webSocket?.send(msg)
     }
 
-    private fun handleMessage(message: String) {
+    @Synchronized
+    private fun handleMessage(generation: Int, message: String) {
+        if (generation != connectionGeneration) return
         try {
             val json = JSONObject(message)
             val event = json.optString("event", "")
@@ -130,15 +135,14 @@ class TtsClient(
                     val text = json.optString("text", "")
                     if (text.isNotEmpty()) {
                         textBuffer.append(text)
-                        flushSentences()
+                        flushSentences(generation)
                     }
                 }
                 "stream_end" -> {
                     val remainder = textBuffer.toString().trim()
                     textBuffer = StringBuilder()
                     if (remainder.length >= 5) {
-                        Log.d(TAG, "Stream end, speaking remainder: ${remainder.take(50)}...")
-                        ttsBridge.speak(remainder)
+                        ttsBridge.speakIfCurrent(remainder) { generation == connectionGeneration }
                     }
                 }
             }
@@ -150,14 +154,13 @@ class TtsClient(
     /**
      * Ищет в буфере законченные предложения и отправляет их в TTS.
      */
-    private fun flushSentences() {
+    private fun flushSentences(generation: Int) {
         val content = textBuffer.toString()
         val sentenceEnd = findSentenceBoundary(content)
         if (sentenceEnd > 0) {
             val sentence = content.substring(0, sentenceEnd).trim()
             if (sentence.length >= 5) {
-                Log.d(TAG, "Flushing sentence: ${sentence.take(50)}...")
-                ttsBridge.speak(sentence)
+                ttsBridge.speakIfCurrent(sentence) { generation == connectionGeneration }
             }
             // Оставляем остаток в буфере
             textBuffer = StringBuilder(content.substring(sentenceEnd))

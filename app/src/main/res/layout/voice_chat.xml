@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.ailamp.app.VoiceChatGestureLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/voice_chat"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,31 +9,66 @@
     android:orientation="vertical"
     android:visibility="gone">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
         android:layoutDirection="ltr"
-        android:orientation="horizontal"
         android:paddingLeft="16dp">
 
         <TextView
             android:id="@+id/voice_chat_heading"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:accessibilityHeading="true"
+            android:accessibilityLiveRegion="polite"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?android:attr/textAppearanceLarge" />
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/voice_chat_header_wave"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintHorizontal_chainStyle="packed"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <com.ailamp.app.VoiceWaveView
+            android:id="@id/voice_chat_header_wave"
+            android:layout_width="48dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/voice_chat_pause_progress"
+            app:layout_constraintStart_toEndOf="@id/voice_chat_heading"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ProgressBar
+            android:id="@id/voice_chat_pause_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="44dp"
+            android:layout_height="8dp"
+            android:layout_marginStart="6dp"
+            android:importantForAccessibility="no"
+            android:max="1000"
+            android:progressTint="@color/shell_accent"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/voice_chat_close"
+            app:layout_constraintStart_toEndOf="@id/voice_chat_header_wave"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageButton
-            android:id="@+id/voice_chat_close"
+            android:id="@id/voice_chat_close"
             style="@style/EditorAction"
             android:contentDescription="@string/voice_close"
-            android:src="@drawable/ic_shell_back" />
+            android:src="@drawable/ic_shell_back"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -43,16 +79,6 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/voice_chat_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp"
-                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/voice_chat_recording"
@@ -85,21 +111,6 @@
                     </com.ailamp.app.VoiceTranscriptScrollView>
                 </FrameLayout>
 
-                <com.ailamp.app.VoiceWaveView
-                    android:id="@+id/voice_chat_input_wave"
-                    android:layout_width="144dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center_horizontal"
-                    android:importantForAccessibility="no" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/voice_chat_autosend"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center_horizontal"
-                    android:text="@string/voice_auto_send"
-                    android:switchPadding="8dp" />
-
             </LinearLayout>
 
             <LinearLayout
@@ -110,6 +121,18 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
+                <com.ailamp.app.VoiceAvatarView
+                    android:id="@+id/voice_chat_avatar"
+                    android:layout_width="@dimen/voice_avatar_size"
+                    android:layout_height="@dimen/voice_avatar_size"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/voice_avatar_outline"
+                    android:clipToOutline="true"
+                    android:contentDescription="@string/voice_avatar"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/voice_agent_avatar" />
+
                 <ScrollView
                     android:id="@+id/voice_chat_reply_scroll"
                     android:layout_width="match_parent"
@@ -117,41 +140,16 @@
                     android:layout_weight="1"
                     android:clipToPadding="false"
                     android:fillViewport="true"
-                    android:paddingBottom="80dp">
+                    android:paddingBottom="80dp"
+                    android:visibility="gone">
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/voice_chat_answer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <ImageView
-                            android:id="@+id/voice_chat_avatar"
-                            android:layout_width="@dimen/voice_avatar_size"
-                            android:layout_height="@dimen/voice_avatar_size"
-                            android:layout_marginTop="8dp"
-                            android:background="@drawable/voice_avatar_outline"
-                            android:clipToOutline="true"
-                            android:contentDescription="@string/voice_avatar"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/voice_agent_avatar" />
-
-                        <com.ailamp.app.VoiceWaveView
-                            android:id="@+id/voice_chat_output_wave"
-                            android:layout_width="144dp"
-                            android:layout_height="36dp"
-                            android:layout_marginTop="8dp"
-                            android:importantForAccessibility="no" />
-
-                        <TextView
-                            android:id="@+id/voice_chat_answer"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:padding="20dp"
-                            android:textIsSelectable="true"
-                            android:textSize="20sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
+                        android:padding="20dp"
+                        android:textIsSelectable="true"
+                        android:textSize="20sp" />
                 </ScrollView>
             </LinearLayout>
         </LinearLayout>
@@ -202,11 +200,11 @@
                     android:src="@android:drawable/ic_menu_send" />
 
                 <ImageButton
-                    android:id="@+id/voice_chat_text_mode"
+                    android:id="@+id/voice_chat_reply_audio"
                     android:layout_width="72dp"
                     android:layout_height="72dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/voice_audio_answer"
+                    android:contentDescription="@string/voice_disable_reply_audio"
                     android:padding="18dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_shell_speaker"
@@ -214,6 +212,29 @@
 
             </com.ailamp.app.VoiceControlDock>
         </FrameLayout>
+        <ImageButton
+            android:id="@+id/voice_chat_help"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="16dp"
+            android:background="@drawable/voice_control_dock"
+            android:contentDescription="@string/voice_chat_help"
+            android:scaleType="center"
+            android:src="@android:drawable/ic_menu_help"
+            app:tint="@color/shell_accent" />
+
+        <ImageButton
+            android:id="@+id/voice_chat_settings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:background="@drawable/voice_control_dock"
+            android:contentDescription="@string/voice_controls_settings"
+            android:scaleType="center"
+            android:src="@android:drawable/ic_menu_preferences"
+            app:tint="@color/shell_accent" />
     </FrameLayout>
 
 </com.ailamp.app.VoiceChatGestureLayout>

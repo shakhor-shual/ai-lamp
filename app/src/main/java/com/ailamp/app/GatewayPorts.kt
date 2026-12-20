@@ -17,13 +17,17 @@ internal data class GatewayPorts(val webUi: Int, val health: Int) {
         private const val HEALTH_ENV = "ALAMP_HEALTH_PORT"
 
         fun read(context: Context): GatewayPorts {
-            val mobile = PortableAgentSettings.readConfig(context)
+            val armv7Test = context.packageName.startsWith("com.ailamp.app.armv7test")
+            val mobile = if (armv7Test) null else PortableAgentSettings.readDeviceConfig(context)
                 .optJSONObject("profiles")?.optJSONObject("mobile")
             fun port(variable: String, key: String, default: Int): Int =
                 System.getenv(variable)?.toIntOrNull()?.takeIf { it in 1024..65535 }
                     ?: (mobile?.opt(key) as? Int)?.takeIf { it in 1024..65535 }
                     ?: default
-            return GatewayPorts(port(WEB_UI_ENV, "webui_port", 8766), port(HEALTH_ENV, "health_port", 18791))
+            return GatewayPorts(
+                port(WEB_UI_ENV, "webui_port", if (armv7Test) 8767 else 8766),
+                port(HEALTH_ENV, "health_port", if (armv7Test) 18792 else 18791),
+            )
         }
     }
 }

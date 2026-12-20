@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release tag to build and publish (leave empty for artifact only)
+        description: Existing tag to build and prepare as a draft (leave empty for artifacts only)
         required: false
         type: string
   push:
@@ -17,6 +17,17 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - abi: arm64-v8a
+            python: '3.12'
+            build_dir: app/build
+            apk: AI-Lamp-arm64
+          - abi: armeabi-v7a
+            python: '3.11'
+            build_dir: app/build-armv7
+            apk: AI-Lamp-armv7
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,9 +38,12 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python }}
       - name: Install Android build tools
         run: |
           if [[ ! -f "$ANDROID_HOME/platforms/android-34/android.jar" ||
@@ -39,11 +53,13 @@ jobs:
       - name: Build release APK
         run: |
           ./build_wheel.sh
-          CHAQUOPY_BUILD_PYTHON="$(command -v python3)" ./gradlew --no-daemon :app:assembleRelease
+          CHAQUOPY_BUILD_PYTHON="$(command -v python3)" ./gradlew --no-daemon :app:assembleRelease -PaiLampAbi=${{ matrix.abi }}
       - name: Sign and verify APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_TAG: ${{ inputs.release_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+          RELEASE_ABI: ${{ matrix.abi }}
         run: |
           set -euo pipefail
           : "${KEYSTORE_BASE64:?Missing release keystore}" "${KEYSTORE_PASSWORD:?Missing release keystore password}"
@@ -54,46 +70,63 @@ jobs:
           tools="$ANDROID_HOME/build-tools/34.0.0"
           mkdir -p dist
           "$tools/apksigner" sign --ks "$keystore" --ks-key-alias ai-lamp-release \
-            --ks-pass env:KEYSTORE_PASSWORD --out dist/AI-Lamp-arm64.apk \
-            app/build/outputs/apk/release/app-release-unsigned.apk
-          "$tools/apksigner" verify --print-certs dist/AI-Lamp-arm64.apk
-          (cd dist && sha256sum AI-Lamp-arm64.apk > AI-Lamp-arm64.apk.sha256)
+            --ks-pass env:KEYSTORE_PASSWORD --out dist/${{ matrix.apk }}.apk \
+            ${{ matrix.build_dir }}/outputs/apk/release/app-release-unsigned.apk
+          apk=dist/${{ matrix.apk }}.apk
+          "$tools/apksigner" verify --print-certs "$apk"
+          "$tools/zipalign" -c 4 "$apk"
+          badging="$("$tools/aapt" dump badging "$apk")"
+          grep -q "^package: name='com.ailamp.app' " <<< "$badging"
+          grep -qx "native-code: '$RELEASE_ABI'" <<< "$badging"
+          if [[ -n "$RELEASE_TAG" ]]; then
+            version="$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" <<< "$badging")"
+            [[ "v$version" == "$RELEASE_TAG" ]]
+          fi
+          (cd dist && sha256sum ${{ matrix.apk }}.apk > ${{ matrix.apk }}.apk.sha256)
       - uses: actions/upload-artifact@v4
         with:
-          name: AI-Lamp-arm64
+          name: ${{ matrix.apk }}
           path: |
-            dist/AI-Lamp-arm64.apk
-            dist/AI-Lamp-arm64.apk.sha256
+            dist/${{ matrix.apk }}.apk
+            dist/${{ matrix.apk }}.apk.sha256
           if-no-files-found: error
 
-  publish:
+  draft:
     if: github.ref_type == 'tag' || inputs.release_tag != ''
     needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: AI-Lamp-arm64
+          pattern: AI-Lamp-arm*
+          merge-multiple: true
           path: dist
-      - name: Publish GitHub release
+      - name: Prepare draft GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          if gh release view "$RELEASE_TAG" >/dev/null; then
-            gh release upload "$RELEASE_TAG" --clobber \
-              dist/AI-Lamp-arm64.apk dist/AI-Lamp-arm64.apk.sha256
+          set -euo pipefail
+          (cd dist && sha256sum -c AI-Lamp-{arm64,armv7}.apk.sha256)
+          assets=(dist/AI-Lamp-{arm64,armv7}.apk{,.sha256})
+          notes="$RUNNER_TEMP/release-notes.md"
+          awk -v heading="## ${RELEASE_TAG#v}" '
+            $0 == heading { body=1; next }
+            body && /^## / { exit }
+            body { print }
+          ' CHANGELOG.md > "$notes"
+          grep -q '[^[:space:]]' "$notes"
+          if draft="$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            [[ "$draft" == true ]] || { echo "Refusing to overwrite a published release"; exit 1; }
+            gh release upload "$RELEASE_TAG" --clobber "${assets[@]}"
+            gh release edit "$RELEASE_TAG" --notes-file "$notes"
           else
-            tag_ref="$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG")"
-            notes=(--generate-notes)
-            if [[ "$(jq -r .object.type <<< "$tag_ref")" == tag ]]; then
-              tag_sha="$(jq -r .object.sha <<< "$tag_ref")"
-              gh api "repos/$GH_REPO/git/tags/$tag_sha" --jq .message > "$RUNNER_TEMP/release-notes.md"
-              notes=(--notes-file "$RUNNER_TEMP/release-notes.md")
-            fi
-            gh release create "$RELEASE_TAG" --verify-tag "${notes[@]}" \
-              dist/AI-Lamp-arm64.apk dist/AI-Lamp-arm64.apk.sha256
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "AI-Lamp ${RELEASE_TAG#v}" --notes-file "$notes" "${assets[@]}"
           fi

@@ -7,13 +7,8 @@
         android:title="@string/voice_chat_title" />
 
     <item
-        android:id="@+id/action_agent_permissions"
-        android:icon="@android:drawable/ic_lock_lock"
-        android:title="@string/agent_permissions" />
-
-    <item
         android:id="@+id/action_agent_management"
-        android:icon="@drawable/ic_agent_settings"
+        android:icon="@drawable/ic_assistant_profile"
         android:title="@string/agent_management_title" />
 
     <item
@@ -22,9 +17,15 @@
         android:title="@string/shell_settings_title" />
 
     <item
-        android:id="@+id/action_service_diagnostics"
-        android:icon="@android:drawable/ic_menu_info_details"
-        android:title="@string/service_diagnostics_title" />
+        android:id="@+id/action_shell_resources"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:title="@string/shell_resources_title" />
+
+    <item
+        android:id="@+id/action_home_screen"
+        android:icon="@android:drawable/ic_menu_view"
+        android:title="@string/home_screen_title"
+        android:visible="false" />
 
     <item
         android:id="@+id/action_about"

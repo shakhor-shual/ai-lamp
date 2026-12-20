@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "language": "ru",
+  "phrases": {
+    "general": [
+      {
+        "text": "Звучит интересно. Я сейчас скажу, как я это вижу.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я попробую объяснить, что я об этом думаю.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Так, у меня уже складывается первая мысль.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Сейчас скажу, что мне первым пришло в голову.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Мне хочется ответить на это чуть подробнее.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я, кажется, понимаю, о чём ты говоришь.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Сейчас попробую собрать всё это в одну мысль.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Так, я уже вижу, с чего можно начать.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я попробую сказать это простыми словами.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Сейчас попробую подобрать для этого простые слова.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я сначала скажу, как это выглядит с моей стороны.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Тут есть о чём поговорить. Начну с главного.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Хорошо, я скажу, какое у меня первое впечатление.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Сейчас будет проще, если я начну с сути.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Мне интересно, что из этого получается.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Скажу сначала то, что мне здесь кажется главным.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я попробую сказать это яснее, чем у меня в голове.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Сейчас разберусь, как лучше об этом рассказать.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Так, я уже начинаю понимать, о чём речь.",
+        "tone": "neutral",
+        "estimatedSeconds": 3
+      },
+      {
+        "text": "Можно начать с самого простого. Сейчас расскажу.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я попробую посмотреть на это с твоей стороны.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Хорошо, сейчас попробую разложить всё по порядку.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "У меня есть первая реакция. Сейчас её сформулирую.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я бы сначала посмотрела на это в целом.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я уже прикидываю, что здесь можно сказать.",
+        "tone": "neutral",
+        "estimatedSeconds": 3
+      },
+      {
+        "text": "Сейчас попробую сказать самое важное в двух словах.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Здесь мне хочется сначала прояснить одну вещь.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Это любопытно. Сейчас скажу, как я это поняла.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я попробую начать с того, что здесь уже понятно.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Так, сейчас посмотрю, как у меня складывается ответ.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я тебя услышала. Сейчас скажу, как я это вижу.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Мне нравится, что мы об этом заговорили.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я уловила твою мысль. Сейчас попробую её подхватить.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Угу, я с тобой. Сейчас соберусь с мыслями.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я, кажется, понимаю, куда ты клонишь. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Звучит интересно. Мне хочется сказать об этом чуть больше.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я слушаю тебя и уже прикидываю, что ответить.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Поняла, о чём ты. Сейчас скажу, что у меня откликнулось.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Я попробую ответить тебе так, как это чувствую сейчас.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Сейчас скажу, что я заметила в твоих словах.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      }
+    ],
+    "search": [
+      {
+        "text": "Дай я посмотрю, что удастся найти.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Секунду, попробую найти это.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Так, я посмотрю, где можно это проверить.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я поищу, есть ли об этом точные сведения.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Попробую найти, откуда это можно узнать.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я сверюсь с источниками.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Сейчас посмотрю, что об этом можно узнать.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Так… попробую это проверить.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Дай я сначала посмотрю, что об этом известно.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Секунду, хочу сначала сверить детали.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я посмотрю, чем это можно подтвердить.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Попробую найти что-нибудь конкретное по этому поводу.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Так, я сначала посмотрю, что есть по этому вопросу.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я поищу подходящий источник.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Угу, сейчас посмотрю, что смогу найти.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай мне минутку, я попробую это проверить.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Погоди немного, я поищу для тебя.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Давай я сверю это, прежде чем отвечать.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Секундочку… дай я загляну в источники.",
+        "tone": "warm",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Хорошо, я посмотрю и скажу, что нашла.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      }
+    ],
+    "memory": [
+      {
+        "text": "Дай я вспомню, что было тогда.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Попробую вспомнить наш разговор.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Секунду, я попробую это припомнить.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Так, дай вспомнить, на чём мы остановились.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Попробую восстановить, как шёл наш разговор.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я сначала вспомню, о чём мы говорили.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Попробую вернуться к тому разговору.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я подумаю, что мне об этом запомнилось.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Сейчас попробую вспомнить, как это было у нас.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Так… дай я припомню, о чём тогда шла речь.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я попробую восстановить детали.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Секунду, хочу вспомнить всё по порядку.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Так, попробую припомнить тот момент.",
+        "tone": "neutral",
+        "estimatedSeconds": 4
+      },
+      {
+        "text": "Дай я вернусь мысленно к тому, что было.",
+        "tone": "neutral",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Угу… дай мне чуть-чуть времени вспомнить.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Погоди, я попробую вспомнить, как это было.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я вспомню, как у нас тогда всё вышло.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Секундочку, я попробую вспомнить наш разговор.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я вспомню, к чему мы тогда пришли.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      },
+      {
+        "text": "Дай я немножко подумаю о том разговоре.",
+        "tone": "warm",
+        "estimatedSeconds": 5
+      }
+    ]
+  }
+}

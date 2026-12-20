@@ -11,7 +11,7 @@ from contextlib import closing
 from pathlib import Path
 
 from nanobot.agent.tools.base import Tool
-from remote_connections import ProfileError, _active, _connect, _list, ssh_connection
+from remote_connections import ProfileError, catalog_connection, _list, ssh_connection
 from smb_file_tools import _lookup as _lookup_smb, _relative_path
 from ssh_exec_tool import _ERRORS as _SSH_ERRORS, _lookup as _lookup_ssh
 from ssh_file_tools import _project_path
@@ -133,8 +133,7 @@ def _resolve_profile(profile, group, protocol):
         raise ProfileError("unavailable")
     workspace = _gateway_paths[0]
     data_dir = str(Python.getPlatform().getApplication().getFilesDir().getAbsolutePath())
-    database, _, _ = _active(data_dir)
-    with closing(_connect(database)) as db:
+    with catalog_connection(data_dir) as (db, _):
         db.execute("PRAGMA query_only=ON")
         row = _select(_list(db), profile, group, protocol)
     return workspace, data_dir, row, RemoteCredentialCodec()

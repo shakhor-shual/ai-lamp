@@ -10,19 +10,25 @@ import android.view.WindowManager
 import androidx.appcompat.app.AlertDialog
 import com.chaquo.python.Python
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 /** Advertises the agent while the app process is alive on an explicitly saved Wi-Fi network. */
 internal class LanAvailability(private val app: Application) : Application.ActivityLifecycleCallbacks {
-    enum class State { NO_NETWORKS, OUTSIDE_HOME, STARTING, AVAILABLE, FAILED }
+    enum class State { NO_WIFI, IDLE, STARTING, AVAILABLE, FAILED }
 
-    val state = MutableStateFlow(State.NO_NETWORKS)
+    val state = MutableStateFlow(State.NO_WIFI)
     val paired = MutableStateFlow(emptyList<LanAgentTransfer.Peer>())
     val requests = MutableStateFlow(emptyList<JSONObject>())
     val offers = MutableStateFlow(emptyList<JSONObject>())
@@ -36,6 +42,10 @@ internal class LanAvailability(private val app: Application) : Application.Activ
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AI-Lamp:lan-transfer")
             .apply { setReferenceCounted(false) }
     }
+    private val _outgoingHandoff = MutableStateFlow(false)
+    val outgoingHandoff: kotlinx.coroutines.flow.StateFlow<Boolean> = _outgoingHandoff
+    private var outgoingFinish: kotlinx.coroutines.Job? = null
+
     private val listenerBridge = LanSigningIdentity { active ->
         main.post {
             sending = active
@@ -43,13 +53,30 @@ internal class LanAvailability(private val app: Application) : Application.Activ
             else if (transferWakeLock.isHeld) transferWakeLock.release()
             updateScreenWake()
         }
+    }.apply {
+        onDatabaseHandoff = { running ->
+            main.post {
+                outgoingFinish?.cancel()
+                if (running) {
+                    _outgoingHandoff.value = true
+                } else {
+                    outgoingFinish = scope.launch {
+                        withContext(Dispatchers.IO) {
+                            withTimeoutOrNull(15_000) {
+                                while (!chatWebSocketReady()) delay(200)
+                            }
+                        }
+                        _outgoingHandoff.value = false
+                    }
+                }
+            }
+        }
     }
     private var pairingDialog: AlertDialog? = null
     private var lastOfferShown = ""
     private val scope = CoroutineScope(Dispatchers.Main)
     private var activeWifi: LanAgentTransfer.Wifi? = null
-    private var knownNetwork: android.net.Network? = null
-    private var knownSsid: String? = null
+    private var pairingAllowed = false
     private var retryAt = 0L
 
     init {
@@ -81,23 +108,16 @@ internal class LanAvailability(private val app: Application) : Application.Activ
 
     private fun refresh(): JSONObject? {
         try {
-            val names = LanAgentTransfer.homeNetworks(app)
             val wifi = LanAgentTransfer.wifi(app)
-            if (wifi?.network != knownNetwork) {
-                knownNetwork = wifi?.network
-                knownSsid = null
-            }
-            val ssid = wifi?.let { LanAgentTransfer.ssid(app, it) }
-            if (ssid != null || foreground != null) knownSsid = ssid
-            // Wi-Fi identity can be redacted in the background. Reuse it only on the same live network.
-            val allowed = !agentStopped && wifi != null && knownSsid in names
+            val pairing = wifi != null && foreground is LanTransferActivity
+            val allowed = !agentStopped && wifi != null && (pairing || readPaired().isNotEmpty())
             if (activeWifi != null && (!allowed || activeWifi != wifi)) {
                 module().callAttr("stop")
                 activeWifi = null
             }
             if (!allowed) {
                 retryAt = 0
-                state.value = if (names.isEmpty()) State.NO_NETWORKS else State.OUTSIDE_HOME
+                state.value = if (wifi == null) State.NO_WIFI else State.IDLE
                 return null
             }
             if (!Python.isStarted()) {
@@ -111,8 +131,13 @@ internal class LanAvailability(private val app: Application) : Application.Activ
                 VoiceSettings.seedPortable(app)
                 check(module().callAttr("start", app.filesDir.absolutePath, app.cacheDir.absolutePath,
                     wifi.address, wifi.prefix, wifi.port, android.os.Build.MODEL, LanAgentTransfer.id(), listenerBridge,
-                    RemoteCredentialCodec()).toBoolean())
+                    RemoteCredentialCodec(), java.io.File(app.applicationInfo.nativeLibraryDir,
+                        "libsqlite_rsync.so").absolutePath, pairing).toBoolean())
                 activeWifi = wifi
+                pairingAllowed = pairing
+            } else if (pairingAllowed != pairing) {
+                module().callAttr("set_pairing_allowed", pairing)
+                pairingAllowed = pairing
             }
             state.value = State.AVAILABLE
             return JSONObject(module().callAttr("status").toString())
@@ -121,6 +146,149 @@ internal class LanAvailability(private val app: Application) : Application.Activ
             retryAt = android.os.SystemClock.elapsedRealtime() + 3000
             state.value = State.FAILED
             return null
+        }
+    }
+
+    private val chatHandoff = Mutex()
+    class ActiveDeviceUnavailable(message: String) : java.io.IOException(message)
+
+    suspend fun <T> withProfileChange(change: suspend () -> T): T = chatHandoff.withLock { change() }
+    private val _chatHandoffRunning = MutableStateFlow(false)
+    val chatHandoffRunning: kotlinx.coroutines.flow.StateFlow<Boolean> = _chatHandoffRunning
+
+    private val _activeLocally = MutableStateFlow(false)
+    val activeLocally: kotlinx.coroutines.flow.StateFlow<Boolean> = _activeLocally
+    private val offlineEdits by lazy {
+        app.getSharedPreferences("agent-sync-offline", android.content.Context.MODE_PRIVATE)
+    }
+
+    suspend fun hasReachablePairedDevice(discoverIfMissing: Boolean): Boolean = withContext(Dispatchers.IO) {
+        val wifi = LanAgentTransfer.wifi(app)
+            ?: return@withContext false
+        if (state.value != State.AVAILABLE) return@withContext false
+        val peers = readPaired()
+        if (peers.isEmpty()) return@withContext false
+        val responding = coroutineScope {
+            peers.map { peer ->
+                async { LanAgentTransfer.probe(wifi, peer.address)?.id == peer.id }
+            }.awaitAll().any { it }
+        }
+        if (responding || !discoverIfMissing) return@withContext responding
+        val pairedIds = peers.map { it.id }.toSet()
+        val found = LanAgentTransfer.discover(wifi).firstOrNull { it.id in pairedIds }
+        if (found != null) updatePeerAddress(found)
+        found != null
+    }
+
+    /** Return true when the gateway was restarted with the new database. */
+    suspend fun prepareChat(writing: Boolean = false): Boolean = chatHandoff.withLock {
+        withContext(Dispatchers.IO) {
+            if (!Python.isStarted()) return@withContext false
+            val sync = Python.getInstance().getModule("agent_sync_android")
+            val localId = LanAgentTransfer.id()
+            val agentId = sync.callAttr("current_agent")?.toString() ?: return@withContext false
+            val owner = sync.callAttr("status", app.filesDir.absolutePath)?.toString()
+            val role = sync.callAttr("runtime_role", app.filesDir.absolutePath, localId)?.toString()
+            // The foreground check reconciles peers. Sending from the confirmed
+            // leader only needs the local role check, not another subnet scan.
+            if (writing && role == "master") return@withContext false
+            val pairedDevices = readPaired()
+            val wifi = LanAgentTransfer.wifi(app)
+            val visible = if (wifi == null || pairedDevices.isEmpty()) emptyList() else {
+                val known = coroutineScope {
+                    pairedDevices.map { peer ->
+                        async { LanAgentTransfer.probe(wifi, peer.address)?.takeIf { it.id == peer.id } }
+                    }.awaitAll().filterNotNull()
+                }
+                if (known.size == pairedDevices.size || role == "master") known
+                else {
+                    val pairedIds = pairedDevices.map { it.id }.toSet()
+                    val discovered = LanAgentTransfer.discover(wifi).filter { it.id in pairedIds }
+                    discovered.forEach { updatePeerAddress(it) }
+                    (known + discovered).distinctBy { it.id }
+                }
+            }
+            val matching = if (wifi == null) emptyList() else visible.mapNotNull { peer ->
+                val mode = LanAgentTransfer.transferMode(wifi, peer, agentId)
+                if (mode.synchronize) peer to mode.runtimeRole else null
+            }
+            if (matching.isEmpty()) {
+                val gateway = Python.getInstance().getModule("start_gateway")
+                val changed = gateway.callAttr("change_runtime_role", app.filesDir.absolutePath, "local").toBoolean()
+                if (changed) check(gateway.callAttr("wait_until_ready", 15.0).toBoolean())
+                _activeLocally.value = true
+                if (writing && owner != null) offlineEdits.edit().putBoolean(agentId, true).apply()
+                return@withContext changed
+            }
+            val network = checkNotNull(wifi)
+            val otherMasters = matching.filter { (_, state) -> state == "master" || state == "local" }
+            val unavailable = app.getString(R.string.archive_lan_owner_unavailable)
+            if (otherMasters.size > 1 || otherMasters.any { (peer, _) -> peer.id != owner }) {
+                throw ActiveDeviceUnavailable(unavailable)
+            }
+            if (role == "master") {
+                _activeLocally.value = false
+                return@withContext false
+            }
+            if (owner == localId && otherMasters.isEmpty()
+                && matching.all { (_, state) -> state == "passive" }) {
+                val gateway = Python.getInstance().getModule("start_gateway")
+                val changed = gateway.callAttr("change_runtime_role", app.filesDir.absolutePath, "network").toBoolean()
+                if (changed) check(gateway.callAttr("wait_until_ready", 15.0).toBoolean())
+                _activeLocally.value = false
+                return@withContext changed
+            }
+            val peer = matching.firstOrNull { (peer, _) -> peer.id == owner }?.first
+                ?: throw ActiveDeviceUnavailable(unavailable)
+            receiveAgentLocked(network, peer, agentId, roleOnly = offlineEdits.getBoolean(agentId, false))
+        }
+    }
+
+    suspend fun receiveAgent(wifi: LanAgentTransfer.Wifi, peer: LanAgentTransfer.Peer, agentId: String): Boolean =
+        chatHandoff.withLock {
+            withContext(Dispatchers.IO) { receiveAgentLocked(wifi, peer, agentId) }
+        }
+
+    private suspend fun receiveAgentLocked(wifi: LanAgentTransfer.Wifi, peer: LanAgentTransfer.Peer, agentId: String, roleOnly: Boolean = false): Boolean {
+        val python = Python.getInstance()
+        val sync = python.getModule("agent_sync_android")
+        val request = LanAgentTransfer.databaseRequest(wifi, peer)
+        val executable = java.io.File(app.applicationInfo.nativeLibraryDir, "libsqlite_rsync.so")
+        _chatHandoffRunning.value = true
+        try {
+            check(sync.callAttr("receive", app.filesDir.absolutePath, executable.absolutePath,
+                wifi.address, peer.address, wifi.port, LanAgentTransfer.id(), peer.id, request,
+                listenerBridge, RemoteCredentialCodec(), roleOnly).toBoolean())
+            offlineEdits.edit().remove(agentId).apply()
+            _activeLocally.value = false
+            val gateway = python.getModule("start_gateway")
+            check(gateway.callAttr("wait_until_ready", 15.0).toBoolean())
+            val ready = withTimeoutOrNull(15_000) {
+                while (!chatWebSocketReady()) delay(200)
+                true
+            }
+            if (ready != true) throw java.io.IOException(app.getString(R.string.voice_gateway_unavailable))
+            return true
+        } finally {
+            _chatHandoffRunning.value = false
+        }
+    }
+
+    private fun chatWebSocketReady(): Boolean {
+        val ports = (app as AiLampApplication).gatewayPorts
+        val connection = java.net.URL("http://127.0.0.1:${ports.health}/health")
+            .openConnection() as java.net.HttpURLConnection
+        connection.connectTimeout = 800
+        connection.readTimeout = 800
+        return try {
+            val health = connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
+            health.optBoolean("ready") || health.optString("websocket") == "running"
+        } catch (_: java.io.IOException) {
+            false
+        } catch (_: org.json.JSONException) {
+            false
+        } finally {
+            connection.disconnect()
         }
     }
 
@@ -194,6 +362,7 @@ internal class LanAvailability(private val app: Application) : Application.Activ
             dialog.show()
             return
         }
+        if (activity !is LanTransferActivity) return
         val request = status?.optJSONArray("pending")?.optJSONObject(0) ?: return
         val name = request.optString("name")
         val address = request.optString("address")

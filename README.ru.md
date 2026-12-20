@@ -6,7 +6,7 @@ AI-Lamp — приложение для запуска агентской сис
 
 | Версия | Платформа | Формат |
 | --- | --- | --- |
-| **AI-Lamp для Android** | Android 7.0 и новее, ARM64 | [Подписанный APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) |
+| **AI-Lamp для Android** | Android 7.0 и новее, ARM64 или ARMv7 | [ARM64](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) · [ARMv7](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-armv7.apk) |
 | **AI-Lamp Desktop** | Linux x86_64 | AppImage |
 | **AI-Lamp Desktop** | Windows x64 | Установщик EXE |
 
@@ -47,7 +47,7 @@ cd desktop
 
 ## Сборка Android из исходников
 
-Понадобятся JDK 17, Python 3.12, `zip` и Android SDK с платформой 34. Задайте `ANDROID_HOME` или укажите путь к SDK в `local.properties`.
+Понадобятся JDK 17, Python 3.12 для ARM64 или Python 3.11 для ARMv7, Node.js 22, `zip` и Android SDK с платформой 34. Задайте `ANDROID_HOME` или укажите путь к SDK в `local.properties`.
 
 ```bash
 ./build_wheel.sh

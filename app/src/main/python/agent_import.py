@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 from uuid import uuid4
 from zipfile import ZipFile
 
+from agent_export import WEBUI_BACKGROUND_FILES
 from remote_credentials import FILENAME as REMOTE_CREDENTIALS
 
 REQUIRED = {"sessions.sqlite3", "config.json", "alamp_config.json"}
@@ -20,16 +21,16 @@ def _allowed(name: str) -> bool:
     path = PurePosixPath(name)
     if path.as_posix() != name or "\\" in name or ".." in path.parts:
         return False
-    if name in REQUIRED or name == REMOTE_CREDENTIALS:
+    if name in REQUIRED or name == REMOTE_CREDENTIALS or name in WEBUI_BACKGROUND_FILES:
         return True
     if len(path.parts) < 2 or path.parts[0] != "workspace":
         return False
     if len(path.parts) == 2:
-        return path.suffix == ".md"
+        return path.suffix == ".md" or path.name == "MyStyle.json"
     return path.parts[1] in WORKSPACE_DIRS and ".git" not in path.parts
 
 
-def unpack_archive(archive: Path, stage: Path) -> None:
+def unpack_archive(archive: Path, stage: Path, *, only=None) -> None:
     with ZipFile(archive) as bundle:
         entries = bundle.infolist()
         names = {entry.filename for entry in entries}
@@ -43,7 +44,10 @@ def unpack_archive(archive: Path, stage: Path) -> None:
         files = manifest["files"]
         if not isinstance(files, dict) or names != set(files) | {"manifest.json"} or not REQUIRED <= files.keys():
             raise ValueError("Состав ZIP не совпадает с манифестом")
-        if sum(entry.file_size for entry in entries) > shutil.disk_usage(stage).free:
+        selected = set(files) if only is None else set(only)
+        if not selected <= files.keys():
+            raise ValueError("В ZIP нет требуемых файлов")
+        if sum(bundle.getinfo(name).file_size for name in selected) > shutil.disk_usage(stage).free:
             raise OSError("Недостаточно места для распаковки")
         for name, expected in files.items():
             entry = bundle.getinfo(name)
@@ -51,6 +55,12 @@ def unpack_archive(archive: Path, stage: Path) -> None:
                 raise ValueError("Недопустимый путь в ZIP")
             if entry.file_size != expected["size"]:
                 raise ValueError("Размер файла не совпадает с манифестом")
+            if name == "webui/background-style" and entry.file_size > 4096:
+                raise ValueError("Файл настроек фона слишком большой")
+            if name == "webui/background.png" and entry.file_size > 128 * 1024 * 1024:
+                raise ValueError("Файл фона слишком большой")
+            if name not in selected:
+                continue
             destination = stage / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             digest = hashlib.sha256()
@@ -60,9 +70,18 @@ def unpack_archive(archive: Path, stage: Path) -> None:
                     target.write(block)
             if digest.hexdigest() != expected["sha256"]:
                 raise ValueError("Контрольная сумма файла не совпадает с манифестом")
+            if name == "webui/background.png":
+                from PIL import Image
+
+                with Image.open(destination, formats=("PNG",)) as image:
+                    if image.width * image.height > 32_000_000 or getattr(image, "n_frames", 1) != 1:
+                        raise ValueError("В архиве недопустимое изображение фона")
+                    image.verify()
 
 
-def validate_database(path: Path, max_version: int, vec_extension: str | None) -> None:
+def validate_database(
+    path: Path, max_version: int, vec_extension: str | None, *, normalize_journal: bool = True,
+) -> None:
     with closing(sqlite3.connect(path, isolation_level=None)) as db:
         version, = db.execute("PRAGMA user_version").fetchone()
         if not 1 <= version <= max_version:
@@ -91,7 +110,8 @@ def validate_database(path: Path, max_version: int, vec_extension: str | None) -
                 (key, '{"role":"user","content":"AI-Lamp import check","timestamp":"2026-01-01T00:00:00Z"}'))
         finally:
             db.rollback()
-        db.execute("PRAGMA journal_mode=DELETE")
+        if normalize_journal:
+            db.execute("PRAGMA journal_mode=DELETE")
 
 
 def retarget_session_workspaces(database: Path, workspace: Path, source_paths) -> int:
@@ -127,16 +147,27 @@ def replace_agent(stage: Path, workspace: Path, database: Path, config: Path, em
     markdown = {file.name for file in workspace.glob("*.md") if file.is_file() or file.is_symlink()}
     markdown.update(file.name for file in incoming.glob("*.md"))
     moves = [(incoming / name, workspace / name) for name in (*sorted(markdown), *WORKSPACE_DIRS)]
+    moves.append((incoming / "MyStyle.json", workspace / "MyStyle.json"))
+    if any((stage / name).is_file() for name in WEBUI_BACKGROUND_FILES):
+        if (config.parent / "webui").is_symlink():
+            raise ValueError("Каталог оформления WebUI указывает за пределы профиля")
+        moves.extend((stage / name, config.parent / name) for name in WEBUI_BACKGROUND_FILES)
     moves.extend([(stage / "config.json", config), (stage / "alamp_config.json", embeddings)])
     moves.extend((None, target.with_name(target.name + ".bak")) for target in (config, embeddings))
     moves.extend((None, Path(str(database) + suffix)) for suffix in ("-wal", "-shm", "-journal"))
     moves.append((stage / "sessions.sqlite3", database))
     if credentials_store is not None:
         moves.append((stage / REMOTE_CREDENTIALS, credentials_store))
+    install_files(stage, moves)
+
+
+def install_files(stage: Path, moves, after_install=None) -> None:
+    """Apply file replacements with rollback if the operation fails."""
     rollback = stage / "previous"
     rollback.mkdir()
     saved = []
     installed = []
+    created = []
     try:
         for index, (source, target) in enumerate(moves):
             if target.exists() or target.is_symlink():
@@ -144,11 +175,23 @@ def replace_agent(stage: Path, workspace: Path, database: Path, config: Path, em
                 os.replace(target, previous)
                 saved.append((previous, target))
             if source is not None and source.exists():
+                missing = []
+                parent = target.parent
+                while not parent.exists():
+                    missing.append(parent)
+                    parent = parent.parent
+                for folder in reversed(missing):
+                    folder.mkdir()
+                    created.append(folder)
                 os.replace(source, target)
                 installed.append((target, source))
-    except OSError:
+        if after_install is not None:
+            after_install()
+    except Exception:
         for target, source in reversed(installed):
             os.replace(target, source)
+        for folder in reversed(created):
+            folder.rmdir()
         for previous, target in reversed(saved):
             os.replace(previous, target)
         raise

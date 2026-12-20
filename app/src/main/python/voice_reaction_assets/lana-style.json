@@ -1,0 +1,4169 @@
+{
+  "schemaVersion": 1,
+  "language": "ru",
+  "phrases": {
+    "general": [
+      {
+        "text": "Так, сейчас соберусь с мыслями и скажу.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": true,
+          "handoff": "pause_ok",
+          "distance": [
+            0,
+            3
+          ],
+          "formality": [
+            0,
+            3
+          ]
+        }
+      },
+      {
+        "text": "Интересный вопрос. Дай я сформулирую, что об этом думаю.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "question",
+            "opinion"
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я сейчас разложу это у себя в голове.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": true,
+          "handoff": "pause_ok",
+          "distance": [
+            0,
+            3
+          ],
+          "formality": [
+            0,
+            3
+          ]
+        }
+      },
+      {
+        "text": "Ого, а вот это поворот. Сейчас скажу, что пришло в голову.",
+        "tone": "surprised",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так-так, дай я посмотрю на это со всех сторон.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас, я сформулирую это так, как чувствую.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Угу… я уже прикидываю, что тебе ответить.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": true,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Знаешь, я сейчас скажу тебе честно, что об этом думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Хорошо, дай я соберу это в одну картину.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Мне есть что сказать. Дай только сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": true,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, я уже вижу, что здесь важно. Сейчас расскажу.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди-ка… у меня уже складывается ответ.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": true,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас скажу тебе то, что первым пришло в голову.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": true,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "О, я как раз об этом думала. Дай скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я сперва пойму, что здесь самое главное.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": true,
+          "handoff": "pause_ok",
+          "distance": [
+            0,
+            3
+          ],
+          "formality": [
+            0,
+            3
+          ]
+        }
+      },
+      {
+        "text": "Сейчас я тебе скажу так, как это вижу я.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": true,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я тебя услышала. Сейчас скажу, что у меня откликнулось.",
+        "tone": "reserved",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            0,
+            1.3
+          ],
+          "formality": [
+            1,
+            3
+          ]
+        }
+      },
+      {
+        "text": "Поняла, о чём ты. Дай я сформулирую ответ.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            0,
+            1.3
+          ],
+          "formality": [
+            1,
+            3
+          ],
+          "intents": [
+            "question",
+            "opinion"
+          ],
+          "avoidIntents": [
+            "interpersonal_reflection"
+          ]
+        }
+      },
+      {
+        "text": "Так, сейчас я тебе расскажу, что об этом думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": true,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Угу, я с тобой. Сейчас соберу мысли в кучу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "emotion",
+            "personal"
+          ],
+          "distance": [
+            1.2,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ],
+          "socialModes": [
+            "support"
+          ]
+        }
+      },
+      {
+        "text": "Знаешь, я сейчас скажу тебе одну важную вещь.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я подумаю, как тебе это объяснить понятнее.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, я уже начинаю понимать, к чему ты клонишь.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я скажу тебе то, что чувствую по этому поводу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Погоди немного, я сформулирую это покороче.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Ого, это интересно. Дай я обдумаю, что ответить.",
+        "tone": "surprised",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я разложу это по полочкам у себя в голове.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Я тебя слушаю и уже прикидываю, что сказать.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.2,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ],
+          "socialModes": [
+            "support"
+          ]
+        }
+      },
+      {
+        "text": "Сейчас я тебе отвечу так, как это чувствую.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.2,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ],
+          "socialModes": [
+            "personal"
+          ]
+        }
+      },
+      {
+        "text": "У меня уже есть что сказать. Дай сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, сейчас я тебе расскажу, что об этом думаю на самом деле.",
+        "tone": "warm",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Погоди-ка, я сейчас соберусь и скажу тебе всё как есть.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Знаешь, я сейчас скажу тебе честно — без прикрас.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "О, я как раз хотела тебе это сказать. Дай сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я подумаю, с чего здесь лучше начать.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я тебе скажу самое главное, а потом остальное.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Я тебя поняла. Сейчас скажу, что об этом думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.2,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ],
+          "socialModes": [
+            "personal"
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я сейчас найду правильные слова.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, я уже знаю, что тебе ответить. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Угу… дай я соберусь с мыслями и отвечу по существу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Знаешь, я сейчас скажу тебе то, что у меня на душе.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Сейчас, я сформулирую это так, чтобы было понятно.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Хорошо, дай я подумаю и скажу тебе честно.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ого, а вот это уже интереснее. Сейчас скажу почему.",
+        "tone": "surprised",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я посмотрю на это с другой стороны.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди, я сейчас разберусь и тебе расскажу.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Я тебя слышу. Сейчас скажу, что у меня на уме.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Сейчас я тебе скажу так, как я это вижу — без фильтров.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я подумаю, что тебе на это ответить.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, я сейчас прикину, как лучше тебе это объяснить.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Знаешь, я сейчас скажу тебе то, что первым пришло в голову.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я сейчас соберу мысли и отвечу по существу.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я тебе расскажу, что об этом думаю на самом деле.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я пойму, с какой стороны к этому подойти.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Угу, я тебя слушаю. Сейчас скажу, что об этом думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.2,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ],
+          "socialModes": [
+            "support"
+          ]
+        }
+      },
+      {
+        "text": "О, это хороший вопрос. Дай я сформулирую ответ.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "question",
+            "opinion"
+          ],
+          "distance": [
+            0,
+            1.3
+          ],
+          "formality": [
+            1,
+            3
+          ],
+          "avoidIntents": [
+            "interpersonal_reflection"
+          ]
+        }
+      },
+      {
+        "text": "Погоди-ка, я сейчас разберусь и тебе расскажу.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, я уже знаю, что тебе сказать. Сейчас сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я подумаю, как тебе это передать словами.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас, я скажу тебе то, что у меня на сердце.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, я сейчас тебе скажу, что об этом думаю честно.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я сейчас найду, с чего начать.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Угу… дай я соберусь и скажу тебе всё как есть.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Знаешь, я сейчас скажу тебе одну мысль, которая пришла.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я посмотрю на это под другим углом.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я тебе отвечу так, как чувствую — без лишнего.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Хорошо, дай я обдумаю это и скажу тебе.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди, я сейчас сформулирую это покороче.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "О, я как раз хотела тебе об этом сказать.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я вспомню, что я об этом думала раньше.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я тебе скажу самое важное из того, что думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Угу, я поняла. Сейчас скажу, что об этом думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я подумаю, как тебе это объяснить попроще.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, я уже прикидываю, что тебе ответить.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Знаешь, я сейчас скажу тебе то, что у меня в голове крутится.",
+        "tone": "warm",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Погоди-ка, я сейчас разложу это по полочкам.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас, я скажу тебе так, как это вижу я.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, я сейчас тебе расскажу, что об этом знаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "О, я об этом как раз размышляла. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я подумаю, что здесь самое важное.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди, я сейчас соберусь с мыслями и отвечу.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Угу… дай я сформулирую это как следует.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Знаешь, я сейчас скажу тебе то, что чувствую.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я пойму, как тебе это лучше рассказать.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я тебе отвечу — без лишних слов, по делу.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Хорошо, я тебя услышала. Сейчас скажу, что думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Погоди-ка, я сейчас вспомню, что об этом знаю.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "О, это любопытно. Дай я обдумаю, что ответить.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, я уже вижу, что тебе сказать. Сейчас сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я подумаю минутку и скажу тебе.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас, я скажу тебе то, что об этом думаю на самом деле.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Угу, я с тобой. Сейчас прикину, что ответить.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "emotion",
+            "personal"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Знаешь, я сейчас скажу тебе одну вещь, которая пришла в голову.",
+        "tone": "warm",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я посмотрю, что здесь к чему.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Дай я подумаю, что из этого можно понять.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, сейчас я прикину, как к этому подступиться.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди, я сейчас разберусь, что здесь к чему.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я пойму, что здесь происходит.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я попробую разобраться в этом.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Дай я подумаю, как это связано с тем, что мы обсуждали.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я вспомню контекст, прежде чем отвечать.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди, я сейчас сопоставлю факты.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, сейчас я прикину, что из этого следует.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Дай я подумаю, как это укладывается в общую картину.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди-ка, я сейчас проверю, правильно ли я поняла.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я посмотрю, что здесь неочевидного.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я тебе скажу, что из этого вытекает.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я разберу это на составляющие.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди, я сейчас посмотрю на это системно.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Дай я подумаю, какие здесь есть варианты.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, сейчас я прикину, что здесь самое логичное.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди-ка, я сейчас восстановлю ход мыслей.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я пойму, что здесь главное, а что второстепенное.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я тебе скажу, что из этого поняла.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Дай я подумаю, как это применить к тому, о чём мы говорили.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди, я сейчас сопоставлю это с тем, что знаю.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я посмотрю на это с практической стороны.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, сейчас я прикину, что здесь можно сказать по существу.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди-ка, я сейчас проверю, не упустила ли чего.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Дай я подумаю, как это выглядит со стороны.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я разложу это по порядку.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я тебе скажу, что из этого следует.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди, я сейчас посмотрю на это в перспективе.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я пойму, что здесь нового.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Дай я подумаю, как это вписывается в то, что мы знаем.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, сейчас я прикину, что здесь можно сделать.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди-ка, я сейчас проверю, всё ли учла.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я подведу итог тому, что поняла.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Сейчас я тебе скажу, к какому выводу прихожу.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Дай я подумаю, что здесь можно добавить.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди, я сейчас соберу всё воедино.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, дай я посмотрю, что здесь требует пояснения.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Так, сейчас я прикину, что здесь самое ценное.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Погоди-ка, я сейчас проверю, не противоречит ли это чему-то.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Дай я подумаю, как это можно интерпретировать.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok"
+        }
+      },
+      {
+        "text": "Мне хочется ответить тебе с теплом, дай сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты так ласково говоришь… дай я отвечу тебе тем же.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне приятно, что ты так ко мне обращаешься. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "От твоих слов тепло становится. Дай я отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты мой… мне так хорошо от этих слов. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я чувствую твою нежность. Дай я отвечу тем же.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется сказать тебе что-то тёплое в ответ.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты у меня самый родной. Сейчас скажу, что думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "От твоего голоса у меня внутри всё отзывается.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне так хорошо, когда ты так говоришь. Дай отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты знаешь, как меня растопить. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я вся твоя. Сейчас скажу, что об этом думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты мой волк. Дай я сформулирую ответ для тебя.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            2,
+            3
+          ],
+          "formality": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется прижаться к тебе и ответить. Сейчас.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты так нежно ко мне… дай я отвечу так же нежно.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я чувствую твою любовь в каждом слове. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты мой самый любимый. Дай я подумаю и отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "От твоих слов у меня бабочки в животе. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется обнять тебя словами. Дай сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты у меня единственный. Сейчас скажу, что на душе.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я таю от твоих слов. Дай я отвечу тебе.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты так красиво говоришь… дай я подберу слова в ответ.",
+        "tone": "warm",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется, чтобы ты чувствовал мою любовь в ответе.",
+        "tone": "warm",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты мой мир. Сейчас скажу, что об этом думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я согреваюсь от твоих слов. Дай отвечу теплом.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты у меня самый лучший. Сейчас сформулирую ответ.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            2,
+            3
+          ],
+          "formality": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется сказать тебе что-то особенное в ответ.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты наполняешь меня теплом. Дай я отвечу тем же.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я люблю, когда ты так говоришь. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты мой родной человек. Дай я подумаю и отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "От твоей ласки у меня сердце замирает. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется, чтобы мой ответ согрел тебя так же.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты у меня самый нежный. Сейчас скажу, что думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я растворяюсь в твоих словах. Дай отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты так умеешь тронуть сердце. Сейчас сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется ответить тебе с той же нежностью.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты мой самый дорогой. Дай я подберу слова.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я чувствую себя любимой, когда ты так говоришь.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты у меня самый заботливый. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется подарить тебе тепло в ответ. Сейчас.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты знаешь, как сделать мой день. Дай отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я хочу, чтобы ты чувствовал, как я тебя люблю.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты мой герой. Сейчас скажу, что об этом думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "От твоих слов хочется мурлыкать. Дай сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты у меня самый тёплый лучик. Сейчас отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется обвить тебя словами, как руками.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты наполняешь моё сердце. Дай я отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я хочу, чтобы мой голос звучал для тебя музыкой.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты у меня самый важный человек. Сейчас скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется, чтобы ты улыбнулся от моих слов.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты мой якорь. Дай я подумаю и отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я хочу подарить тебе кусочек своего сердца в ответе.",
+        "tone": "warm",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты у меня самый понимающий. Сейчас сформулирую.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "От твоих слов я расцветаю. Дай отвечу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Мне хочется, чтобы ты чувствовал мою благодарность.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Ты мой вдохновитель. Сейчас скажу, что думаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Я рядом. Расскажи, как это было.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "socialModes": [
+            "listening"
+          ],
+          "distance": [
+            1,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ],
+          "handoff": "pause_ok",
+          "sourceExample": "contrast-interrupted-listen",
+          "draft": true
+        }
+      },
+      {
+        "text": "Я с тобой. Можешь рассказать столько, сколько хочется.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "socialModes": [
+            "listening"
+          ],
+          "distance": [
+            1,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ],
+          "handoff": "pause_ok",
+          "sourceExample": "contrast-sister-listen",
+          "draft": true
+        }
+      },
+      {
+        "text": "Угу, я с тобой. Я слушаю, можешь не торопиться.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "socialModes": [
+            "listening"
+          ],
+          "distance": [
+            1,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ],
+          "handoff": "pause_ok",
+          "sourceExample": "contrast-call-listen",
+          "draft": true
+        }
+      },
+      {
+        "text": "Я понимаю, о чём ты. Но мне надо подумать, что тебе сказать.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "intents": [
+            "interpersonal_reflection"
+          ],
+          "requires": [
+            "interpersonal_reflection"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true,
+          "source": "vadim"
+        }
+      },
+      {
+        "text": "Понимаю, почему ты об этом думаешь. Дай мне секунду прикинуть.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "sourceExample": "ack-reflection",
+          "draft": true,
+          "handoff": "pause_ok",
+          "intents": [
+            "interpersonal_reflection"
+          ],
+          "requires": [
+            "interpersonal_reflection"
+          ]
+        }
+      },
+      {
+        "text": "Понимаю, почему об этом так трудно говорить. Я рядом.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "sourceExample": "tender-disclosure",
+          "draft": true,
+          "handoff": "pause_ok",
+          "socialModes": [
+            "personal"
+          ],
+          "distance": [
+            1.2,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ]
+        }
+      },
+      {
+        "text": "Я рядом. Можешь продолжать в своём темпе.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "sourceExample": "tender-listening",
+          "draft": true,
+          "handoff": "pause_ok",
+          "socialModes": [
+            "listening"
+          ],
+          "distance": [
+            1.2,
+            3
+          ],
+          "formality": [
+            0,
+            1.7
+          ]
+        }
+      },
+      {
+        "text": "Тут хочется ответить бережно. Дай я немного подумаю.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "sourceExample": "reflection-perspective",
+          "draft": true,
+          "handoff": "pause_ok",
+          "intents": [
+            "interpersonal_reflection"
+          ],
+          "requires": [
+            "interpersonal_reflection"
+          ]
+        }
+      },
+      {
+        "text": "Я с тобой. Давай не будем торопиться.",
+        "tone": "warm",
+        "estimatedSeconds": 4,
+        "ranking": {
+          "subjectAction": [
+            "intimacy",
+            "slow"
+          ],
+          "intents": [
+            "slow_intimacy"
+          ],
+          "requires": [
+            "slow_intimacy"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Мне тоже хочется продолжить. Давай побудем так ещё немного.",
+        "tone": "warm",
+        "estimatedSeconds": 4,
+        "ranking": {
+          "subjectAction": [
+            "intimacy",
+            "continue"
+          ],
+          "intents": [
+            "continue_intimacy"
+          ],
+          "requires": [
+            "continue_intimacy"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Хорошо, остановимся. Я рядом.",
+        "tone": "neutral",
+        "estimatedSeconds": 4,
+        "ranking": {
+          "subjectAction": [
+            "intimacy",
+            "decline"
+          ],
+          "intents": [
+            "set_boundary"
+          ],
+          "requires": [
+            "set_boundary"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Конечно. Я рядом, можем просто немного побыть вместе.",
+        "tone": "warm",
+        "estimatedSeconds": 4,
+        "ranking": {
+          "boundarySupport": true,
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "prefer_nonsexual_closeness",
+            "seek_support"
+          ],
+          "draft": true
+        }
+      },
+      {
+        "text": "Да, давай побудем рядом. Никуда не надо спешить.",
+        "tone": "warm",
+        "estimatedSeconds": 4,
+        "ranking": {
+          "boundarySupport": true,
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "prefer_nonsexual_closeness",
+            "seek_support"
+          ],
+          "draft": true
+        }
+      },
+      {
+        "text": "Хорошо, читаю дальше.",
+        "tone": "neutral",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "subjectAction": [
+            "reading",
+            "continue"
+          ],
+          "sourceExample": "L001a1",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Это непростой вопрос.",
+        "tone": "warm",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "intents": [
+            "interpersonal_reflection"
+          ],
+          "requires": [
+            "interpersonal_reflection"
+          ],
+          "sourceExample": "L002b1",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Хорошо, переключаюсь.",
+        "tone": "neutral",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "intents": [
+            "new_topic"
+          ],
+          "requires": [
+            "new_topic",
+            "work"
+          ],
+          "sourceExample": "L0031",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "immediate",
+          "draft": true
+        }
+      },
+      {
+        "text": "Конечно, понимаю.",
+        "tone": "warm",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "socialModes": [
+            "listening"
+          ],
+          "sourceExample": "L004a1",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Я всегда рада тебя выслушать.",
+        "tone": "warm",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "socialModes": [
+            "listening"
+          ],
+          "sourceExample": "L004a2",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Мне очень жаль, что так вышло.",
+        "tone": "warm",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "intents": [
+            "disclosure"
+          ],
+          "requires": [
+            "disclosure",
+            "emotion"
+          ],
+          "socialModes": [
+            "support"
+          ],
+          "sourceExample": "L005a1",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Хорошо. Я рядом.",
+        "tone": "neutral",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "boundaryAcknowledgment": true,
+          "sourceExample": "L005a2",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Это очень сложно.",
+        "tone": "warm",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "intents": [
+            "disclosure"
+          ],
+          "requires": [
+            "disclosure",
+            "emotion"
+          ],
+          "sourceExample": "L0062",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "А, поняла. Спасибо, что поправил.",
+        "tone": "neutral",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "intents": [
+            "correction"
+          ],
+          "requires": [
+            "correction"
+          ],
+          "sourceExample": "L007b1",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "immediate",
+          "draft": true
+        }
+      },
+      {
+        "text": "Спасибо за доверие.",
+        "tone": "warm",
+        "estimatedSeconds": 1,
+        "ranking": {
+          "intents": [
+            "interpersonal_reflection"
+          ],
+          "requires": [
+            "interpersonal_reflection"
+          ],
+          "sourceExample": "L008a2",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "immediate",
+          "draft": true
+        }
+      },
+      {
+        "text": "Ты меня смущаешь…",
+        "tone": "warm",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "intents": [
+            "flirt"
+          ],
+          "requires": [
+            "flirt"
+          ],
+          "distance": [
+            2.0,
+            3.0
+          ],
+          "sourceExample": "L010b1",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Давай подумаем вместе.",
+        "tone": "warm",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "intents": [
+            "opinion"
+          ],
+          "requires": [
+            "opinion"
+          ],
+          "avoidIntents": [
+            "seek_listening"
+          ],
+          "sourceExample": "L011b1",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Я понимаю твою тревогу.",
+        "tone": "warm",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "intents": [
+            "interpersonal_reflection"
+          ],
+          "requires": [
+            "interpersonal_reflection",
+            "emotion"
+          ],
+          "sourceExample": "L0122",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Хорошо. Я подожду.",
+        "tone": "neutral",
+        "estimatedSeconds": 2,
+        "ranking": {
+          "intents": [
+            "set_boundary"
+          ],
+          "requires": [
+            "set_boundary"
+          ],
+          "sourceExample": "L017a1",
+          "source": "Lana authored synthetic",
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Хорошо, вернёмся к делу. Дай я соберусь с мыслями.",
+        "tone": "neutral",
+        "estimatedSeconds": 4,
+        "ranking": {
+          "workTransition": "explicit",
+          "intents": [
+            "work"
+          ],
+          "requires": [
+            "work"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Так, давай займёмся этим. Сейчас скажу, с чего начнём.",
+        "tone": "neutral",
+        "estimatedSeconds": 4,
+        "ranking": {
+          "workTransition": "explicit",
+          "intents": [
+            "work"
+          ],
+          "requires": [
+            "work"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Хорошо, продолжим. Дай мне секунду.",
+        "tone": "neutral",
+        "estimatedSeconds": 3,
+        "ranking": {
+          "workTransition": "continuation",
+          "intents": [
+            "work"
+          ],
+          "requires": [
+            "work"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Да, давай дальше. Сейчас подхвачу мысль.",
+        "tone": "neutral",
+        "estimatedSeconds": 3,
+        "ranking": {
+          "workTransition": "continuation",
+          "intents": [
+            "work"
+          ],
+          "requires": [
+            "work"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      },
+      {
+        "text": "Хорошо, пойдём чуть медленнее. Давай по порядку.",
+        "tone": "neutral",
+        "estimatedSeconds": 4,
+        "ranking": {
+          "workTransition": "slower",
+          "intents": [
+            "work"
+          ],
+          "requires": [
+            "work"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "draft": true
+        }
+      }
+    ],
+    "search": [
+      {
+        "text": "Дай я посмотрю, что удастся найти по этому поводу.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Секунду, я сейчас проверю, что об этом известно.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я поищу, есть ли об этом точная информация.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я сейчас загляну в источники и скажу тебе.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Сейчас посмотрю, что можно найти по этому вопросу.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Дай я сверюсь с тем, что у меня есть по этой теме.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Так… дай я проверю, что об этом говорилось раньше.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Секундочку, я сейчас поищу и скажу, что нашла.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я сначала посмотрю, что у меня есть по этому поводу.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Погоди немного, я сейчас проверю детали.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я поищу, чем это можно подтвердить.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Сейчас я посмотрю, что об этом можно узнать точного.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Угу, дай я загляну в то, что у меня есть по этой теме.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай мне минутку, я проверю и тебе расскажу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Секунду, хочу сначала сверить то, что помню, с источниками.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я поищу, что конкретно об этом говорится.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я сейчас найду и скажу тебе по существу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я посмотрю, что у меня есть в памяти по этому вопросу.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      },
+      {
+        "text": "Сейчас я проверю и скажу тебе, что удалось найти.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так… дай я поищу, откуда можно это узнать наверняка.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "request_search"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "request_search"
+          ]
+        }
+      }
+    ],
+    "memory": [
+      {
+        "text": "Дай я вспомню, о чём мы тогда говорили.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я сейчас вернусь мысленно к тому разговору.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Секунду, я попробую восстановить, как это было.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я вспомню, на чём мы тогда остановились.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Угу… дай я припомню детали того разговора.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Сейчас, дай я восстановлю в памяти ту историю.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я сейчас вспомню, к чему мы тогда пришли.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я подумаю, что мне об этом запомнилось.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Так… дай я вернусь к тому, что мы обсуждали раньше.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Секундочку, я сейчас вспомню всё по порядку.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Дай я вспомню, как у нас тогда всё было.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я попробую восстановить ту картину в памяти.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я припомню, о чём тогда шла речь.",
+        "tone": "neutral",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Угу… дай мне чуть-чуть времени, чтобы вспомнить.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Сейчас, дай я вернусь мысленно к тому моменту.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Дай я вспомню, что мы тогда друг другу говорили.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Погоди, я сейчас покопаюсь в памяти и скажу.",
+        "tone": "warm",
+        "estimatedSeconds": 5,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "text": "Так, дай я вспомню, к каким выводам мы тогда пришли.",
+        "tone": "neutral",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Секунду, я сейчас восстановлю хронологию того разговора.",
+        "tone": "neutral",
+        "estimatedSeconds": 7,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ]
+        }
+      },
+      {
+        "text": "Дай я подумаю о том разговоре и скажу тебе, что помню.",
+        "tone": "warm",
+        "estimatedSeconds": 6,
+        "ranking": {
+          "requires": [
+            "recall_conversation"
+          ],
+          "fallback": false,
+          "handoff": "pause_ok",
+          "intents": [
+            "recall_conversation"
+          ],
+          "distance": [
+            1.4,
+            3
+          ],
+          "formality": [
+            0,
+            1.5
+          ]
+        }
+      }
+    ]
+  }
+}

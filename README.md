@@ -6,7 +6,7 @@ AI-Lamp is an application for running the [NanoBot](https://github.com/HKUDS/nan
 
 | Edition | Platform | Distribution |
 | --- | --- | --- |
-| **AI-Lamp for Android** | Android 7.0 or later, ARM64 | [Signed APK](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) |
+| **AI-Lamp for Android** | Android 7.0 or later, ARM64 or ARMv7 | [ARM64](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-arm64.apk) · [ARMv7](https://github.com/shakhor-shual/ai-lamp/releases/latest/download/AI-Lamp-armv7.apk) |
 | **AI-Lamp Desktop** | Linux x86_64 | AppImage |
 | **AI-Lamp Desktop** | Windows x64 | Setup EXE |
 
@@ -47,7 +47,7 @@ See the [desktop documentation](desktop/README.md) for the Linux AppImage build,
 
 ## Build Android from source
 
-You need JDK 17, Python 3.12, `zip`, and the Android SDK with platform 34. Set `ANDROID_HOME` or specify the SDK path in `local.properties`.
+You need JDK 17, Python 3.12 for ARM64 or Python 3.11 for ARMv7, Node.js 22, `zip`, and the Android SDK with platform 34. Set `ANDROID_HOME` or specify the SDK path in `local.properties`.
 
 ```bash
 ./build_wheel.sh

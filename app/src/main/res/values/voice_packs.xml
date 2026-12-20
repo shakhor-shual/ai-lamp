@@ -1,0 +1,10 @@
+<resources>
+    <string name="profile_voice_pack">Find and install voice language pack</string>
+    <string name="profile_voice_pack_gender">Choose how the agent refers to itself before installing a voice pack.</string>
+    <string name="profile_voice_pack_save">Save the agent’s language and speech form first.</string>
+    <string name="profile_voice_pack_loading">Checking for and downloading a compatible voice pack…</string>
+    <string name="profile_voice_pack_installed">Voice pack is ready. Reopen voice chat to use it.</string>
+    <string name="profile_voice_pack_current">The current voice pack is already installed.</string>
+    <string name="profile_voice_pack_unavailable">No compatible voice pack is available for this language.</string>
+    <string name="profile_voice_pack_failed">Could not install the voice pack. Any previously installed version is kept.</string>
+</resources>

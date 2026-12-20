@@ -103,8 +103,17 @@ class TtsBridge(
         stopSpeaking()
     }
 
+    // Both parts use the same Android TTS queue. Only the reply owns the completion callback.
+    fun queueVoiceIntroduction(text: String): Boolean {
+        val clean = SpeechText.clean(text)
+        if (!voiceChat || destroyed || engineFailed || clean.isBlank()) return false
+        queue.addLast(Speech(clean))
+        flushQueue()
+        return true
+    }
+
     fun speakVoiceReply(text: String, onFinished: (Boolean) -> Unit) {
-        val clean = cleanTextForTts(text)
+        val clean = SpeechText.clean(text)
         if (!voiceChat || destroyed || engineFailed || clean.isBlank()) {
             onFinished(false)
             return
@@ -114,11 +123,13 @@ class TtsBridge(
     }
 
     @JavascriptInterface
-    fun speak(text: String) {
-        val clean = cleanTextForTts(text)
+    fun speak(text: String) = speakIfCurrent(text) { true }
+
+    internal fun speakIfCurrent(text: String, isCurrent: () -> Boolean) {
+        val clean = SpeechText.clean(text)
         if (clean.isBlank()) return
         main.post {
-            if (!destroyed && (settings.enabled || voiceChat)) {
+            if (isCurrent() && !destroyed && (settings.enabled || voiceChat)) {
                 if (engineFailed) return@post
                 queue.addLast(Speech(clean))
                 flushQueue()
@@ -203,24 +214,5 @@ class TtsBridge(
         stopSpeaking()
         tts?.shutdown()
         tts = null
-    }
-
-    private fun cleanTextForTts(text: String): String {
-        var result = text
-        // Markdown-ссылки: [text](url) → text
-        result = result.replace(Regex("""\[([^\]]+)\]\([^)]+\)"""), "$1")
-        // Markdown-форматирование: **text**, *text*, __text__, _text_, `text` → text
-        result = result.replace(Regex("""\*\*([^*]+)\*\*"""), "$1")
-        result = result.replace(Regex("""\*([^*]+)\*"""), "$1")
-        result = result.replace(Regex("""__([^_]+)__"""), "$1")
-        result = result.replace(Regex("""_([^_]+)_"""), "$1")
-        result = result.replace(Regex("""`([^`]+)`"""), "$1")
-        // Markdown-заголовки: # text → text
-        result = result.replace(Regex("""^#+\s+""", RegexOption.MULTILINE), "")
-        // Эмодзи (Unicode категория Symbol/Other — большинство эмодзи)
-        result = result.replace(Regex("""\p{So}"""), "")
-        // Варианты селекторов и Zero-Width Joiner
-        result = result.replace(Regex("""[\uFE00-\uFE0F\u200D]"""), "")
-        return result.trim()
     }
 }

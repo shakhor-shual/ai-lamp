@@ -16,6 +16,7 @@
         android:paddingLeft="16dp">
 
         <TextView
+            android:id="@+id/shell_settings_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -32,6 +33,7 @@
     </LinearLayout>
 
     <ScrollView
+        android:id="@+id/shell_settings_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -42,52 +44,202 @@
             android:orientation="vertical"
             android:paddingHorizontal="12dp">
 
-            <Button
-                android:id="@+id/shell_settings_language"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_myplaces"
-                android:text="@string/app_language" />
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/shell_settings_sync_web_language"
+            <LinearLayout
+                android:id="@+id/shell_app_sections"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:paddingHorizontal="16dp"
-                android:text="@string/sync_web_language" />
+                android:orientation="vertical">
 
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/shell_settings_agent_background"
+                <Button
+                    android:id="@+id/shell_section_interface_heading"
+                    style="@style/AgentSectionToggle"
+                    android:text="@string/shell_interface_heading" />
+
+                <LinearLayout
+                    android:id="@+id/shell_section_interface_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:visibility="gone">
+
+                    <Button
+                        android:id="@+id/shell_settings_language"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_myplaces"
+                        android:text="@string/app_language" />
+
+                    <Button
+                        android:id="@+id/shell_settings_home_screen"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_view"
+                        android:text="@string/home_screen_enable" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/shell_settings_agent_background"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:paddingHorizontal="16dp"
+                        android:text="@string/agent_background" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/shell_section_voice_heading"
+                    style="@style/AgentSectionToggle"
+                    android:text="@string/shell_voice_heading" />
+
+                <LinearLayout
+                    android:id="@+id/shell_section_voice_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:visibility="gone">
+
+                    <Button
+                        android:id="@+id/voice_recognition_language"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_myplaces"
+                        android:text="@string/stt_language" />
+
+                    <Button
+                        android:id="@+id/shell_settings_dictation"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_btn_speak_now"
+                        android:text="@string/shell_dictation_options" />
+
+                    <Button
+                        android:id="@+id/shell_settings_voice_display"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_preferences"
+                        android:text="@string/shell_voice_display_heading" />
+
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/shell_section_additional_heading"
+                    style="@style/AgentSectionToggle"
+                    android:text="@string/shell_additional_settings" />
+
+                <LinearLayout
+                    android:id="@+id/shell_section_additional_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:visibility="gone">
+
+                    <Button
+                        android:id="@+id/shell_settings_lan_web_access"
+                        style="@style/ShellAction"
+                        android:text="@string/lan_web_access_title" />
+
+                    <Button
+                        android:id="@+id/shell_settings_voice_components"
+                        style="@style/ShellAction"
+                        android:text="@string/shell_voice_components" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/shell_resource_sections"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:paddingHorizontal="16dp"
-                android:text="@string/agent_background" />
+                android:orientation="vertical" android:visibility="gone">
 
-            <Button
-                android:id="@+id/shell_settings_text_size"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_zoom"
-                android:text="@string/shell_text_size" />
+                <TextView
+                    android:id="@+id/shell_resources_scope"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/shell_resources_local"
+                    android:visibility="gone" />
 
-            <Button
-                android:id="@+id/shell_settings_stt"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_btn_speak_now"
-                android:text="@string/stt_heading" />
+                <Button
+                    android:id="@+id/shell_section_remote_heading"
+                    style="@style/AgentSectionToggle"
+                    android:text="@string/remote_connections" />
 
-            <Button
-                android:id="@+id/shell_settings_tts"
-                style="@style/ShellAction"
-                android:drawableStart="@drawable/ic_shell_speaker"
-                android:text="@string/tts_heading" />
+                <LinearLayout
+                    android:id="@+id/shell_section_remote_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:visibility="gone">
 
-            <Button
-                android:id="@+id/shell_settings_voice_controls"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_preferences"
-                android:text="@string/voice_controls_settings" />
+                    <Button
+                        android:id="@+id/shell_settings_remote_mail"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_dialog_email"
+                        android:text="@string/remote_mail" />
 
+                    <Button
+                        android:id="@+id/shell_settings_remote_smb"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_agenda"
+                        android:text="@string/remote_smb_networks" />
+
+                    <TextView
+                        style="@style/ShellSectionHeading"
+                        android:text="@string/remote_advanced_connections" />
+
+                    <Button
+                        android:id="@+id/shell_settings_remote_http"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_view"
+                        android:text="@string/remote_http_services" />
+
+                    <Button
+                        android:id="@+id/shell_settings_remote_ssh"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_share"
+                        android:text="@string/remote_ssh" />
+
+                    <Button
+                        android:id="@+id/shell_settings_remote_vpn"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_lock_lock"
+                        android:text="@string/remote_vpn_connections" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/shell_section_diagnostics_heading"
+                    style="@style/AgentSectionToggle"
+                    android:text="@string/shell_diagnostics" />
+
+                <LinearLayout
+                    android:id="@+id/shell_section_diagnostics_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:visibility="gone">
+
+                    <Button
+                        android:id="@+id/shell_settings_diagnostics"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_info_details"
+                        android:text="@string/service_diagnostics_title" />
+
+                    <Button
+                        android:id="@+id/shell_settings_model_diagnostics"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_info_details"
+                        android:text="@string/model_diagnostics_title" />
+
+                    <Button
+                        android:id="@+id/shell_settings_connection_diagnostics"
+                        style="@style/ShellAction"
+                        android:drawableStart="@android:drawable/ic_menu_info_details"
+                        android:text="@string/connection_diagnostics_title" />
+                </LinearLayout>
+
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

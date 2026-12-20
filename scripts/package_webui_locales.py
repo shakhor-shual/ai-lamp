@@ -8,8 +8,11 @@ import hashlib
 import io
 import json
 import re
+import subprocess
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from webui_background_pack import patch_background
 
 DIST = "nanobot/web/dist/"
 LABELS = {"de": "Deutsch", "el": "Ελληνικά", "pl": "Polski", "ru": "Русский"}
@@ -88,7 +91,55 @@ def update_email_preset_fields(entries):
     raise ValueError("NanoBot 0.5.0 Email preset handler not found uniquely")
 
 
-def localize(entries, catalogs):
+def lower_webview_assets(entries, modules_dir):
+    """Lower prebuilt assets without changing their filenames or import graph."""
+    with TemporaryDirectory() as work:
+        source = Path(work) / "source"
+        output = Path(work) / "output"
+        # NanoBot's main stylesheet is shared with the chat. Keep its original cascade.
+        names = [name for name in entries if name.startswith(DIST + "assets/") and
+                 (name.endswith(".js") or
+                  (name.startswith(DIST + "assets/SettingsView-") and name.endswith(".css")))]
+        paths = []
+        for name in names:
+            path = source / name.removeprefix(DIST)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            # The loading spinner can skip resetting animation start times on old WebViews.
+            contents = entries[name]
+            if name.endswith(".js"):
+                contents = re.sub(rb"([\w$]+)\.getAnimations\(\)", rb"(\1.getAnimations?.()??[])", contents)
+            path.write_bytes(contents)
+            paths.append(path)
+        subprocess.run(["node", str(modules_dir.parent / "lower.cjs"), source, output, *paths],
+                       check=True)
+        for name in names:
+            contents = (output / name.removeprefix(DIST)).read_bytes()
+            entries[name] = contents
+            if name + ".gz" in entries:
+                entries[name + ".gz"] = gzip.compress(contents, mtime=0)
+
+    polyfill = (modules_dir / "core-js-bundle/minified.js").read_bytes()
+    polyfill = re.sub(rb"\n//# sourceMappingURL=[^\n]*", b"", polyfill)
+    flex_gap = (modules_dir.parent / "flex-gap.js").read_bytes()
+    random_uuid = b"""
+if (window.crypto && !window.crypto.randomUUID) {
+    window.crypto.randomUUID = function () {
+        var bytes = this.getRandomValues(new Uint8Array(16));
+        bytes[6] = (bytes[6] & 15) | 64;
+        bytes[8] = (bytes[8] & 63) | 128;
+        var hex = Array.prototype.map.call(bytes, function (byte) {
+            return ('0' + byte.toString(16)).slice(-2);
+        }).join('');
+        return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16)
+            + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+    };
+}
+"""
+    entries[DIST + "assets/ailamp-webview-polyfills.js"] = polyfill + b";\n" + flex_gap + random_uuid
+    entries[DIST + "assets/core-js-LICENSE.txt"] = (modules_dir / "core-js-bundle/LICENSE").read_bytes()
+
+
+def localize(entries, catalogs, webview_modules=None):
     manifest_path = DIST + "asset-manifest.json"
     manifest = json.loads(entries[manifest_path])
     entry = DIST + manifest["index.html"]["file"]
@@ -108,9 +159,26 @@ def localize(entries, catalogs):
         raise ValueError("NanoBot boot locale dictionary not found")
     entries[index_path] = index.replace(marker, marker + boot_copy).encode()
     preset_patch = b""
+    background_patch = b""
     if any(name.startswith("nanobot_ai-0.5.0.dist-info/") for name in entries):
         preset_patch = update_email_preset_fields(entries)
-    revision = digest(entries[index_path] + entries[entry] + preset_patch)[:12]
+        background_patch = patch_background(entries, DIST, manifest)
+    compatibility = b""
+    if webview_modules is not None:
+        lower_webview_assets(entries, webview_modules)
+        legacy_settings = (webview_modules.parent / "legacy-settings.css").read_bytes()
+        entries[DIST + "assets/ailamp-legacy-settings.css"] = legacy_settings
+        marker = '<script type="module"'
+        html = entries[index_path].decode()
+        if marker not in html:
+            raise ValueError("NanoBot WebUI module entry not found")
+        loader = '<script src="/assets/ailamp-webview-polyfills.js"></script>\n    '
+        html = html.replace(marker, loader + marker, 1)
+        stylesheet = '<link rel="stylesheet" href="/assets/ailamp-legacy-settings.css">'
+        entries[index_path] = html.replace("</head>", "    " + stylesheet + "\n  </head>", 1).encode()
+        compatibility = b"".join(hashlib.sha256(entries[name]).digest() for name in sorted(entries)
+                                 if name.startswith(DIST + "assets/") and name.endswith((".js", ".css")))
+    revision = digest(entries[index_path] + entries[entry] + preset_patch + background_patch + compatibility)[:12]
     asset_dir = f"assets-ailamp-{revision}"
 
     worker_path = DIST + "sw.js"
@@ -167,11 +235,11 @@ def route_updates_through_ai_lamp(entries):
     entries[path] = source.replace(marker, guard + marker, 1).encode()
 
 
-def pack(source, target, catalogs):
+def pack(source, target, catalogs, webview_modules=None):
     with ZipFile(source) as wheel:
         entries = {name: wheel.read(name) for name in wheel.namelist() if not name.endswith("/")}
     route_updates_through_ai_lamp(entries)
-    entries = localize(entries, catalogs)
+    entries = localize(entries, catalogs, webview_modules)
     record = next(name for name in entries if name.endswith(".dist-info/RECORD"))
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\n")
@@ -191,7 +259,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
+    parser.add_argument("--webview-modules", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parent / "webui-locales"
     catalogs = {code: json.loads((root / f"{code}.json").read_text(encoding="utf-8")) for code in LABELS}
-    pack(args.source, args.target, catalogs)
+    pack(args.source, args.target, catalogs, args.webview_modules)

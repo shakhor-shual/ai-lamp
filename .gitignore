@@ -7,6 +7,7 @@ local.properties
 
 # Android
 app/build/
+app/build-armv7/
 app/release/
 
 # Python
@@ -39,3 +40,14 @@ app/nanobot_ai-*-manylinux*.whl
 
 # Local Codex instructions
 /AGENTS.override.md
+
+# Private voice predictor development and corpus. Gradle packages this engine.
+/scripts/voice-intro/*
+!/scripts/voice-intro/reaction_prototype.py
+!/scripts/voice-intro/reaction_language_pack.py
+!/scripts/voice-intro/voice_language_data/
+/scripts/voice-intro/voice_language_data/*
+!/scripts/voice-intro/voice_language_data/__init__.py
+!/scripts/voice-intro/voice_language_data/ru-rules.json
+!/scripts/voice-intro/voice_language_data/seed.ru.json
+/scripts/webui-compat/node_modules/

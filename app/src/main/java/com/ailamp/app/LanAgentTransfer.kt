@@ -8,6 +8,7 @@ import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.chaquo.python.Python
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -36,7 +37,6 @@ internal object LanAgentTransfer {
     private const val DEFAULT_PORT = 54321
     private const val PROTOCOL = "ailamp-transfer-v1"
     private const val ALIAS = "alamp-lan-transfer-v1"
-    private const val MAX_BYTES = 16L * 1024 * 1024 * 1024
 
     data class Wifi(val network: Network, val address: String, val prefix: Int, val port: Int)
     data class Peer(val address: String, val name: String, val id: String = "")
@@ -50,36 +50,11 @@ internal object LanAgentTransfer {
             val link = manager.getLinkProperties(network)?.linkAddresses?.firstOrNull {
                 it.address is Inet4Address && !it.address.isLoopbackAddress && !it.address.isLinkLocalAddress
             } ?: return@firstNotNullOfOrNull null
-            val port = (PortableAgentSettings.readConfig(context).opt("lan_transfer_port") as? Int)
+            val port = (PortableAgentSettings.readDeviceConfig(context).opt("lan_transfer_port") as? Int)
                 ?.takeIf { it in 1024..65535 } ?: DEFAULT_PORT
             Wifi(network, link.address.hostAddress ?: return@firstNotNullOfOrNull null, link.prefixLength, port)
         }
     }
-
-    private const val HOME_NETWORKS = "home_wifi_ssids"
-    private const val HOME_ONLY = "home_wifi_only"
-
-    @Suppress("DEPRECATION")
-    fun ssid(context: Context, wifi: Wifi): String? = try {
-        val info = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java).connectionInfo
-        val ip = (0..3).joinToString(".") { ((info.ipAddress ushr (8 * it)) and 255).toString() }
-        val name = info.ssid?.removeSurrounding("\"")
-        name?.takeIf { ip == wifi.address && it.isNotBlank() && it != android.net.wifi.WifiManager.UNKNOWN_SSID }
-    } catch (_: SecurityException) {
-        null
-    }
-
-    fun homeNetworks(context: Context): List<String> {
-        val array = PortableAgentSettings.read(context).optJSONArray(HOME_NETWORKS) ?: return emptyList()
-        return (0 until array.length()).mapNotNull { array.opt(it) as? String }
-            .filter { it.isNotBlank() }.distinct()
-    }
-
-    fun saveHomeNetworks(context: Context, names: List<String>) =
-        PortableAgentSettings.update(context) { it.put(HOME_NETWORKS, org.json.JSONArray(names.distinct())) }
-
-    fun isAllowed(context: Context, wifi: Wifi): Boolean =
-        ssid(context, wifi) in homeNetworks(context)
 
     private fun candidates(wifi: Wifi): List<String> {
         val prefix = wifi.prefix.coerceIn(24, 32)
@@ -180,9 +155,18 @@ internal object LanAgentTransfer {
 
     fun signPairResponse(nonce: String): String {
         require(nonce.matches(Regex("[a-f0-9]{48}")))
+        return signIdentity("$PROTOCOL:pair-response:$nonce")
+    }
+
+    fun signManagementChallenge(serverId: String, nonce: String): String {
+        require(serverId.matches(Regex("[a-f0-9]{64}")) && nonce.matches(Regex("[a-f0-9]{48}")))
+        return signIdentity("ailamp-remote-v1:$serverId:${id()}:$nonce")
+    }
+
+    private fun signIdentity(message: String): String {
         val signature = Signature.getInstance("SHA256withECDSA").run {
             initSign(identity().privateKey)
-            update("$PROTOCOL:pair-response:$nonce".toByteArray(Charsets.UTF_8))
+            update(message.toByteArray(Charsets.UTF_8))
             sign()
         }
         return Base64.encodeToString(signature, Base64.NO_WRAP)
@@ -280,38 +264,66 @@ internal object LanAgentTransfer {
         }
     }
 
-    fun download(wifi: Wifi, peer: Peer, output: File, stillOnWifi: () -> Boolean, progress: (Int) -> Unit) {
-        request(wifi, peer.address, "/bundle", signed(wifi, peer, "/bundle"), readTimeout = 240000) { connection ->
-            if (connection.responseCode != 200) throw IOException("Transfer unavailable (${connection.responseCode})")
-            val size = connection.getHeaderField("Content-Length")?.toLongOrNull() ?: -1
-            if (size !in 1..MAX_BYTES || size > output.parentFile!!.usableSpace) throw IOException("Insufficient space or invalid size")
-            connection.inputStream.use { input ->
-                output.outputStream().buffered().use { target ->
-                    val buffer = ByteArray(256 * 1024)
-                    var received = 0L
-                    var previous = -1
-                    while (received < size) {
-                        if (!stillOnWifi()) throw IOException("Wi-Fi changed")
-                        val count = input.read(buffer, 0, minOf(size - received, buffer.size.toLong()).toInt())
-                        if (count < 0) throw IOException("Incomplete archive")
-                        target.write(buffer, 0, count)
-                        received += count
-                        val percent = (received * 100 / size).toInt()
-                        if (percent != previous) {
-                            progress(percent)
-                            previous = percent
-                        }
-                    }
-                }
+    data class SourceRole(val agentId: String, val epoch: Long)
+    data class TransferMode(val synchronize: Boolean, val sourceRole: SourceRole? = null, val runtimeRole: String? = null)
+
+    fun transferMode(wifi: Wifi, peer: Peer, agentId: String?): TransferMode {
+        val path = "/agent-match"
+        val data = signed(wifi, peer, path, agentId.orEmpty())
+        return request(wifi, peer.address, path, data) { connection ->
+            if (connection.responseCode == 404) return@request TransferMode(false)
+            if (connection.responseCode != 200) throw IOException("Could not check migration mode")
+            val result = json(connection)
+            val mode = result.getString("mode")
+            if (mode !in setOf("sync", "archive")) throw IOException("Unknown migration mode")
+            val nonce = data.getString("nonce")
+            val proof = fingerprint("agent-match:$nonce:$mode".toByteArray(Charsets.UTF_8)).take(48)
+            verifyPairResponse(peer, proof, result)
+            if (mode == "sync") {
+                if (!result.has("role_proof")) return@request TransferMode(true)
+                val role = result.getString("role")
+                if (role !in setOf("master", "local", "passive")) throw IOException("Unknown agent role")
+                val token = fingerprint("agent-role:$nonce:$agentId:$role".toByteArray(Charsets.UTF_8)).take(48)
+                verifyPairResponse(peer, token, JSONObject().put("key", result.getString("key"))
+                    .put("proof", result.getString("role_proof")))
+                return@request TransferMode(true, runtimeRole = role)
             }
+            if (!result.has("bootstrap_proof")) return@request TransferMode(false)
+            val sourceAgent = result.getString("agent")
+            val epoch = result.getLong("epoch")
+            if (epoch <= 0) throw IOException("Invalid ownership epoch")
+            val token = fingerprint("agent-bootstrap:$nonce:$sourceAgent:$epoch".toByteArray(Charsets.UTF_8)).take(48)
+            verifyPairResponse(peer, token, JSONObject().put("key", result.getString("key"))
+                .put("proof", result.getString("bootstrap_proof")))
+            TransferMode(false, SourceRole(sourceAgent, epoch))
         }
     }
+
+    fun databaseRequest(wifi: Wifi, peer: Peer): String =
+        signed(wifi, peer, "/sqlite-sync").toString()
+
+    fun download(wifi: Wifi, peer: Peer, output: File, stillOnWifi: () -> Boolean, progress: (Int) -> Unit) {
+        val payload = signed(wifi, peer, "/bundle-secure").toString()
+        Python.getInstance().getModule("agent_sync_wire").callAttr("receive_archive",
+            wifi.address, peer.address, wifi.port, payload, peer.id, LanSigningIdentity {},
+            output.absolutePath, LanArchiveReporter(stillOnWifi, progress))
+    }
+
 }
 
+
+class LanArchiveReporter(private val canTransfer: () -> Boolean, private val progress: (Int) -> Unit) {
+    fun canContinue(): Boolean = canTransfer()
+    fun updateProgress(percent: Int) = progress(percent)
+}
 
 /** Bridge from the Python listener to Android device identity and transfer lifecycle. */
 class LanSigningIdentity(private val onSendingChanged: (Boolean) -> Unit) {
     fun publicKey(): String = LanAgentTransfer.publicKey()
     fun signPairResponse(nonce: String): String = LanAgentTransfer.signPairResponse(nonce)
+    var onDatabaseHandoff: (Boolean) -> Unit = {}
+
+    fun setDatabaseHandoff(running: Boolean) = onDatabaseHandoff(running)
+
     fun setSending(sending: Boolean) = onSendingChanged(sending)
 }

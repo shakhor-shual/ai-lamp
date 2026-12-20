@@ -59,7 +59,7 @@
             if (record.type === "attributes") updateField(record.target);
             else {
                 record.addedNodes.forEach(updateTree);
-                removed ||= record.removedNodes.length > 0;
+                removed = removed || record.removedNodes.length > 0;
             }
         }
         if (removed) {

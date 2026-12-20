@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingBottom="8dp">
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/shell_settings_auto_send"
+        style="@style/SettingsDialogSwitch"
+        android:text="@string/voice_auto_send" />
+
+    <TextView
+        android:id="@+id/voice_dictation_pause_label"
+        style="@style/SettingsDialogLabel"
+        android:labelFor="@+id/voice_dictation_pause"
+        android:paddingTop="8dp"
+        android:text="@string/stt_dictation_pause" />
+
+    <SeekBar
+        android:id="@id/voice_dictation_pause"
+        style="@style/Widget.AppCompat.SeekBar.Discrete"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:paddingHorizontal="16dp"
+        android:max="8" />
+
+    <TextView
+        android:id="@+id/voice_mute_window_label"
+        style="@style/SettingsDialogLabel"
+        android:labelFor="@+id/voice_mute_window"
+        android:text="@string/voice_mute_during_dictation" />
+
+    <SeekBar
+        android:id="@id/voice_mute_window"
+        style="@style/Widget.AppCompat.SeekBar.Discrete"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:paddingHorizontal="16dp" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/voice_headset_background"
+        style="@style/SettingsDialogSwitch"
+        android:text="@string/stt_headset_background" />
+
+</LinearLayout>

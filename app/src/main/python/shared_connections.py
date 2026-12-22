@@ -26,10 +26,43 @@ def _codec(codec):
     return codec
 
 
+def _catalog_path(data_dir):
+    return Path(data_dir).parent / "no_backup" / "device-connections" / "catalog.sqlite3"
+
+
+def enabled_connection_grants(data_dir, database):
+    """Read the active profile's grants for tool discovery without opening its vault."""
+    catalog = _catalog_path(data_dir)
+    try:
+        with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=0.1)) as db:
+            db.execute("PRAGMA query_only=ON")
+            db.execute("BEGIN")
+            migrated = db.execute("SELECT value FROM alamp_meta WHERE key=?", (_MIGRATED,)).fetchone()
+            if migrated:
+                if not catalog.is_file():
+                    return set()
+                db.execute("ATTACH DATABASE ? AS catalog", (catalog.as_uri() + "?mode=ro",))
+                owner = db.execute("SELECT value FROM catalog.alamp_meta WHERE key='ami_uuid'").fetchone()
+                if owner != migrated:
+                    return set()
+                return set(db.execute("""
+                    SELECT DISTINCT p.kind, g.operation FROM remote_connection_grants g
+                    JOIN catalog.remote_profiles p ON p.id=g.profile_id
+                    LEFT JOIN catalog.connection_revision r ON r.profile_id=g.profile_id
+                    WHERE g.revision=COALESCE(r.revision,'')
+                """))
+            return set(db.execute("""
+                SELECT DISTINCT p.kind, g.operation FROM remote_profile_permissions g
+                JOIN remote_profiles p ON p.id=g.profile_id
+            """))
+    except sqlite3.Error:
+        return set()
+
+
 def _storage(data_dir):
-    root = Path(data_dir).parent / "no_backup" / "device-connections"
-    root.mkdir(parents=True, exist_ok=True)
-    catalog, vault = root / "catalog.sqlite3", root / FILENAME
+    catalog = _catalog_path(data_dir)
+    catalog.parent.mkdir(parents=True, exist_ok=True)
+    vault = catalog.with_name(FILENAME)
     catalog.touch(exist_ok=True)
     owner = prepare_catalog(catalog)
     if not vault.exists():

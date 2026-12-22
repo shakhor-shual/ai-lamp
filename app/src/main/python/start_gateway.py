@@ -41,8 +41,20 @@ try:
     from document_file import DocumentFileTool
     from mail_inbox_tool import MailTool
     from http_service_tool import HttpServiceTool
+    from connection_tool_visibility import hidden_connection_tools
 
     _orig_tool_registry_init = ToolRegistry.__init__
+    _orig_tool_definitions = ToolRegistry.get_definitions
+
+    def _patched_tool_definitions(self):
+        definitions = _orig_tool_definitions(self)
+        paths = _gateway_paths
+        hidden = hidden_connection_tools(_gateway_device_data, paths[1] if paths else None)
+        cached = getattr(self, "_ailamp_filtered_definitions", None)
+        if cached is None or cached[0] is not definitions or cached[1] != hidden:
+            filtered = [schema for schema in definitions if self._schema_name(schema) not in hidden]
+            cached = self._ailamp_filtered_definitions = (definitions, hidden, filtered)
+        return cached[2]
 
     def _patched_tool_registry_init(self, *args, **kwargs):
         _orig_tool_registry_init(self, *args, **kwargs)
@@ -64,6 +76,7 @@ try:
                     f.write(f"{tool_cls.__name__} register failed: {e}\n{_tb.format_exc()}")
 
     ToolRegistry.__init__ = _patched_tool_registry_init
+    ToolRegistry.get_definitions = _patched_tool_definitions
 except ImportError:
     pass  # Если нет nanobot или alamp_memory — не страшно
 # --- Конец monkey-patch ---

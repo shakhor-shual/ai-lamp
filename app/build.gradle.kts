@@ -39,8 +39,8 @@ android {
         resValue("string", "about_nanobot_version", nanobotVersion)
         minSdk = 24
         targetSdk = 34
-        versionCode = 13
-        versionName = "2.0.0"
+        versionCode = 14
+        versionName = "2.0.1"
         testInstrumentationRunner = "com.ailamp.app.VoicePredictorSmoke"
 
         ndk {

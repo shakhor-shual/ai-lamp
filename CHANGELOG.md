@@ -1,5 +1,11 @@
 # AI-Lamp changelog
 
+## 2.0.1
+
+- Fixed chat requests to llama.cpp that failed while compiling the mail tool grammar. Explicit mail UID lists now allow up to 100 entries each. The correction was verified with the llama.cpp b13002 grammar validator. [Issue #1](https://github.com/shakhor-shual/ai-lamp/issues/1)
+- AI-Lamp now advertises SSH, SMB, mail, HTTP, and related file-transfer tools only when the active assistant has an applicable connection permission. This makes requests smaller and updates the tool list as permissions or the active profile change.
+- Signed updates are available for both ARM64 and ARMv7. Use the same APK architecture as your current installation to update in place.
+
 ## 2.0.0
 
 ### Android downloads

@@ -187,8 +187,9 @@ class MailTool(Tool):
             "uid": {"type": "string"},
             "uidvalidity": {"type": "string"},
             "selection": {"type": "string"},
-            "only": {"type": "array", "items": {"type": "string"}, "maxItems": 2000},
-            "exclude": {"type": "array", "items": {"type": "string"}, "maxItems": 2000},
+            # Keep explicit UID lists small enough for grammar-based tool calling in llama.cpp.
+            "only": {"type": "array", "items": {"type": "string"}, "maxItems": 100},
+            "exclude": {"type": "array", "items": {"type": "string"}, "maxItems": 100},
             "to": {"type": "array", "items": {"type": "string"}, "maxItems": 10},
             "body": {"type": "string"},
             "attachments": {"type": "array", "items": {"type": "string"}, "maxItems": 5},

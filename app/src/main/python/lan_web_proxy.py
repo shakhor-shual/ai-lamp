@@ -162,20 +162,30 @@ class LanProxy:
             return browser
 
 
-async def _serve(proxy, port, ready, result):
+async def _serve(proxies, port, ready, result):
     from aiohttp import ClientSession, DummyCookieJar, ClientTimeout, web
 
     stopping = asyncio.Event()
     result["stop"] = (asyncio.get_running_loop(), stopping)
     application = web.Application(client_max_size=360 * 1024)
-    application.router.add_route("*", "/{path:.*}", proxy.handle)
+    by_host = {proxy.host: proxy for proxy in proxies}
+
+    async def dispatch(request):
+        proxy = by_host.get(request.host)
+        if proxy is None or request.transport.get_extra_info("sockname")[0] != proxy.address:
+            raise web.HTTPForbidden()
+        return await proxy.handle(request)
+
+    application.router.add_route("*", "/{path:.*}", dispatch)
     async with ClientSession(auto_decompress=False, cookie_jar=DummyCookieJar(),
                              timeout=ClientTimeout(total=None, connect=5, sock_read=180)) as client:
-        proxy.client = client
+        for proxy in proxies:
+            proxy.client = client
         runner = web.AppRunner(application, access_log=None, shutdown_timeout=0.25)
         await runner.setup()
         try:
-            await web.TCPSite(runner, str(proxy.address), port).start()
+            for proxy in proxies:
+                await web.TCPSite(runner, str(proxy.address), port).start()
             result["started"] = True
             ready.set()
             await stopping.wait()
@@ -184,7 +194,11 @@ async def _serve(proxy, port, ready, result):
 
 
 def configure(address="", prefix=0, web_port=0, external_port=0, allow_browser=False):
-    """Replace the process-wide listener; return its browser URL when active."""
+    return configure_interfaces([(address, prefix)] if address else [], web_port, external_port, allow_browser)
+
+
+def configure_interfaces(bindings, web_port, external_port, allow_browser=False):
+    """Replace listeners for the explicitly enabled interface addresses."""
     from threading import Event
 
     global _worker, _stop
@@ -197,18 +211,22 @@ def configure(address="", prefix=0, web_port=0, external_port=0, allow_browser=F
             if _worker.is_alive():
                 raise RuntimeError("The previous LAN listener did not stop")
         _worker = _stop = None
-        if not address:
+        proxies = []
+        for binding in bindings:
+            address, prefix = binding[:2]
+            browser_allowed = binding[2] if len(binding) == 3 else allow_browser
+            subnet = ipaddress.IPv4Network(f"{address}/{prefix}", strict=False)
+            if not any(subnet.subnet_of(private) for private in PRIVATE_NETWORKS):
+                raise ValueError("LAN access requires a private IPv4 subnet")
+            proxies.append(LanProxy(address, subnet, web_port, external_port, browser_allowed))
+        if not proxies:
             return ""
-        subnet = ipaddress.IPv4Network(f"{address}/{prefix}", strict=False)
-        if not any(subnet.subnet_of(private) for private in PRIVATE_NETWORKS):
-            raise ValueError("LAN access requires a private IPv4 subnet")
-        proxy = LanProxy(address, subnet, web_port, external_port, allow_browser)
         ready = Event()
         result = {}
 
         def serve():
             try:
-                asyncio.run(_serve(proxy, external_port, ready, result))
+                asyncio.run(_serve(proxies, external_port, ready, result))
             except Exception as error:
                 result["error"] = error
             finally:
@@ -220,8 +238,12 @@ def configure(address="", prefix=0, web_port=0, external_port=0, allow_browser=F
         _stop = result.get("stop")
         if not result.get("started"):
             raise RuntimeError("Could not start the LAN WebUI") from result.get("error")
-        return proxy.origin + "/webui/"
+        return proxies[0].origin + "/webui/"
 
+
+
+def configure_json(bindings, web_port, external_port, allow_browser=False):
+    return configure_interfaces(json.loads(bindings), web_port, external_port, allow_browser)
 
 def qr_png(url):
     import qrcode

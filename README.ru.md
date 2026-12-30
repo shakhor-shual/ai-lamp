@@ -41,9 +41,6 @@
 
 ## Документация
 
-- [Удалённое управление на Android](docs/android-remote-management.md)
-- [Голос и языковые пакеты](docs/voice-language-packs.md)
-- [Схема хранилища SQLite](docs/db-schema.md)
-- [Сборка из исходников](docs/building.md) и [подготовка релизов Android](docs/android-release.md)
+- [Документация AI-Lamp](docs/README.ru.md)
 
 AI-Lamp распространяется по лицензии [GNU GPL v3.0](LICENSE). Благодарим [авторов и участников nanobot](https://github.com/HKUDS/nanobot). Сторонние компоненты сохраняют свои лицензии.

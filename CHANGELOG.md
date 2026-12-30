@@ -1,5 +1,28 @@
 # AI-Lamp changelog
 
+## 2.1
+
+### Assistants across devices
+
+- Join trusted devices to a group with a PIN. The assistant list shows who is running locally, who is reachable remotely, and which profiles can be started.
+- Open a remote assistant from the drawer or start an available profile on a selected device. When a profile needs to be copied, AI-Lamp shows transfer progress and waits for the destination gateway before opening the chat.
+- Keep a local and a remote chat open and switch between them from the chat header. Remote voice chat uses speech recognition and playback on the device in your hands.
+
+### Networking
+
+- Reworked TCP discovery and presence checks for trusted Wi-Fi and VPN networks, with better diagnostics for listener and Wi-Fi trust changes.
+- Fixed VPN connectivity issues in SoftEther and WireGuard. Configure a WireGuard server and send an individual client profile directly to a trusted device in the group. WireGuard clients can try IPv4 and IPv6 endpoints for a server hostname.
+- Added dynamic DNS profiles for DuckDNS, No-IP and deSEC to keep a reachable server's hostname up to date.
+
+### Android interface and reliability
+
+- Reorganized **My assistants**, **App settings** and **Resources and services**. Tap the current assistant's name in the drawer to open its settings. Chat appearance and context controls are available under the assistant's quick settings.
+- Improved gateway recovery and feedback when switching or transferring assistants. Stopping background mode from its notification returns the open app to its local gateway.
+- Improved compatibility with older Android systems, including model connections on Android 7 and an OpenSSL library conflict on some MediaTek firmware.
+- Updated the Android documentation in English, Russian and Polish.
+
+Signed Android APKs are provided for ARM64 and ARMv7. Use the architecture of your installed Android system. The bundled nanobot version is 0.5.0.
+
 ## 2.0.1
 
 - Fixed chat requests to llama.cpp that failed while compiling the mail tool grammar. Explicit mail UID lists now allow up to 100 entries each. The correction was verified with the llama.cpp b13002 grammar validator. [Issue #1](https://github.com/shakhor-shual/ai-lamp/issues/1)

@@ -94,7 +94,6 @@ internal class AgentVoiceController(private val context: Context) {
         publish()
     }
 
-    fun takeCreatedChat(): String? = createdChatId.also { createdChatId = null }
     private var showingReply = false
     private var status = ""
     private var assistantStatus = false
@@ -160,10 +159,11 @@ internal class AgentVoiceController(private val context: Context) {
         val newChat = createdChatId
         createdChatId = null
         chatId = null
-        turn?.cancel()
+        val closingTurn = turn
         turn = null
         waiting = false
         sendWhenReady = false
+        closingTurn?.cancel()
         endDictation()
         touchActive = false
         tts?.destroy()
@@ -251,17 +251,6 @@ internal class AgentVoiceController(private val context: Context) {
     fun setTouchActive(active: Boolean) {
         touchActive = active
         if (pauseArmed) armSilence()
-    }
-
-    fun discardPanelDraft() {
-        touchActive = false
-        sendWhenReady = false
-        showDraftPanel = false
-        if (dictating) endDictation()
-        phrases.clear()
-        partial = ""
-        undo = null
-        if (!waiting && !showingReply) showStatus("") else publish()
     }
 
     fun toggleReplyAudio() {

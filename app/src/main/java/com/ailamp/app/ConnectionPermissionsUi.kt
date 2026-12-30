@@ -18,10 +18,29 @@ internal class ConnectionPermissionsUi(
     private val activity: AppCompatActivity,
     private val scope: CoroutineScope,
 ) {
-    fun refresh(list: LinearLayout) = scope.launch {
-        val profiles = call("list").optJSONArray("profiles")
-        list.removeAllViews()
-        renderAgentPermissions(list, profiles)
+    private var refreshJob: kotlinx.coroutines.Job? = null
+
+    fun cancelRefresh() {
+        refreshJob?.cancel()
+        refreshJob = null
+    }
+
+    fun refresh(
+        list: LinearLayout,
+        request: (suspend (JSONObject?) -> JSONObject)? = null,
+    ) {
+        cancelRefresh()
+        refreshJob = scope.launch {
+            val profiles = try {
+                (if (request == null) call("list") else request(null)).optJSONArray("profiles")
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                null
+            }
+            list.removeAllViews()
+            renderAgentPermissions(list, profiles, request)
+        }
     }
 
     private fun getString(id: Int, vararg args: Any) = activity.getString(id, *args)
@@ -33,7 +52,9 @@ internal class ConnectionPermissionsUi(
     private suspend fun call(operation: String, data: JSONObject = JSONObject()) =
         AgentVpn.manage(activity, operation, data)
 
-    private fun renderAgentPermissions(list: LinearLayout, profiles: org.json.JSONArray?) {
+    private fun renderAgentPermissions(
+        list: LinearLayout, profiles: org.json.JSONArray?, request: (suspend (JSONObject?) -> JSONObject)?,
+    ) {
         val categories = linkedMapOf("mail" to R.string.remote_mail, "ssh" to R.string.remote_ssh,
             "smb" to R.string.remote_smb_networks, "http" to R.string.remote_http_services)
         val rows = profiles?.let { values -> List(values.length(), values::getJSONObject) }.orEmpty()
@@ -57,7 +78,7 @@ internal class ConnectionPermissionsUi(
                     .filter(String::isNotBlank).joinToString(" / ")
                 gravity = Gravity.CENTER
                 text = profileCardText(name, row)
-                setOnClickListener { editAgentPermissions(row) { refresh(list) } }
+                setOnClickListener { editAgentPermissions(row, request) { refresh(list, request) } }
             })
         }
     }
@@ -137,7 +158,9 @@ internal class ConnectionPermissionsUi(
         }
     }
 
-    private fun editAgentPermissions(profile: JSONObject, refresh: () -> Unit) {
+    private fun editAgentPermissions(
+        profile: JSONObject, request: (suspend (JSONObject?) -> JSONObject)?, refresh: () -> Unit,
+    ) {
         val fields = column()
         val values = JSONObject().put("id", profile.getString("id")).put("kind", profile.getString("kind"))
         val collect = mutableListOf<() -> Unit>()
@@ -147,13 +170,14 @@ internal class ConnectionPermissionsUi(
         }
         fun mode(label: Int, key: String, choices: Map<String, Int>, enabled: Boolean = true) {
             val value = permissionControl(fields, label, choices, profile.optString(key), enabled)
-            collect.add { values.put(key, value()) }
+            if (enabled) collect.add { values.put(key, value()) }
         }
         when (profile.optString("kind")) {
             "mail" -> {
                 binary(R.string.remote_mail_read, "mail_read")
                 mode(R.string.remote_mail_delete, "mail_delete", mailModes)
-                val smtp = profile.optJSONObject("settings")?.optString("smtp_host").orEmpty().isNotBlank()
+                val smtp = profile.optBoolean("smtp_configured",
+                    profile.optJSONObject("settings")?.optString("smtp_host").orEmpty().isNotBlank())
                 mode(R.string.remote_mail_send, "mail_send", mailModes, enabled = smtp)
                 if (!smtp) fields.addView(TextView(activity).apply { setText(R.string.remote_mail_action_note) })
             }
@@ -175,7 +199,14 @@ internal class ConnectionPermissionsUi(
             collect.forEach { it() }
             save.isEnabled = false
             scope.launch {
-                val result = call("agent_permissions", values)
+                val result = try {
+                    if (request == null) call("agent_permissions", values)
+                    else request(values).put("status", "ok")
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    JSONObject()
+                }
                 if (!dialog.isShowing) return@launch
                 if (result.optString("status") == "ok") {
                     dialog.dismiss()

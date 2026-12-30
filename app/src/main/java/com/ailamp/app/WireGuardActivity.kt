@@ -2,30 +2,34 @@ package com.ailamp.app
 
 import android.graphics.BitmapFactory
 import android.net.VpnService
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.util.Base64
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.Spinner
+import android.widget.Switch
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.chaquo.python.Python
 import com.wireguard.config.Config
+import com.wireguard.config.InetEndpoint
+import org.json.JSONObject
+import java.net.Inet6Address
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
@@ -37,21 +41,24 @@ class WireGuardActivity : AppCompatActivity() {
     private val wireGuard get() = app.wireGuard
     private lateinit var listener: AgentWireGuard.ListenerProfile
     private var client: Config? = null
+    private val managedClientId get() = intent.getStringExtra(EXTRA_CLIENT_ID)
+    private val screenMode get() = if (intent.getBooleanExtra(EXTRA_SERVER, false))
+        AgentWireGuard.Mode.LISTEN else AgentWireGuard.Mode.CONNECT
     private var busy = false
     private var pendingConfig: Pair<AgentWireGuard.Mode, Config>? = null
     private var pendingExport: String? = null
 
-    private lateinit var modes: RadioGroup
     private lateinit var clientForm: LinearLayout
     private lateinit var listenerForm: LinearLayout
     private lateinit var endpoint: EditText
     private lateinit var port: EditText
-    private lateinit var webAccess: SwitchCompat
     private lateinit var devices: Spinner
     private lateinit var addDevice: Button
     private lateinit var removeDevice: Button
     private lateinit var exportDevice: Button
     private lateinit var showQr: Button
+    private lateinit var editor: AlertDialog
+    private var clientName: EditText? = null
     private lateinit var clientSummary: TextView
     private lateinit var status: TextView
     private lateinit var webAddress: TextView
@@ -98,10 +105,12 @@ class WireGuardActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_AILamp_VpnDialog)
         super.onCreate(savedInstanceState)
         try {
             listener = wireGuard.readListener()
-            client = wireGuard.readClient()
+            client = managedClientId?.let { id -> wireGuard.clientProfiles().firstOrNull { it.id == id }?.config }
+                ?: if (managedClientId == null) wireGuard.readClient() else null
         } catch (_: Exception) {
             AlertDialog.Builder(this).setMessage(R.string.wireguard_failed)
                 .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
@@ -109,31 +118,23 @@ class WireGuardActivity : AppCompatActivity() {
             return
         }
 
-        val root = column().apply { setPadding(dp(20), dp(12), dp(20), dp(24)) }
-        root.addView(button(R.string.wireguard_back) { finish() })
-        root.addView(TextView(this).apply { text = "WireGuard"; textSize = 26f })
-        modes = RadioGroup(this)
-        val connect = RadioButton(this).apply {
-            id = View.generateViewId()
-            setText(R.string.wireguard_connect_mode)
-        }
-        val listen = RadioButton(this).apply {
-            id = View.generateViewId()
-            setText(R.string.wireguard_listen_mode)
-        }
-        modes.addView(connect)
-        modes.addView(listen)
-        modes.check(if ((wireGuard.activeMode.value ?: wireGuard.selectedMode) == AgentWireGuard.Mode.CONNECT) connect.id else listen.id)
-        modes.setOnCheckedChangeListener { _, id ->
-            wireGuard.selectedMode = if (id == connect.id) AgentWireGuard.Mode.CONNECT else AgentWireGuard.Mode.LISTEN
-            render()
-        }
-        root.addView(modes)
+        val root = column().apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }
+        val managed = findManagedClient()
         clientForm = column()
-        clientSummary = TextView(this)
+        if (managed != null) {
+            clientName = EditText(this).apply {
+                setSingleLine()
+                setHint(R.string.remote_name)
+                filters = arrayOf(android.text.InputFilter.LengthFilter(120))
+                setText(managed.name)
+            }.also(clientForm::addView)
+        }
+        clientSummary = TextView(this).apply { setTextIsSelectable(true) }
         clientForm.addView(clientSummary)
-        clientForm.addView(button(R.string.wireguard_import) { importFile.launch(arrayOf("*/*")) })
-        clientForm.addView(button(R.string.wireguard_paste) { pasteConfig() })
+        if (managedClientId == null) {
+            clientForm.addView(button(R.string.wireguard_import) { importFile.launch(arrayOf("*/*")) })
+            clientForm.addView(button(R.string.wireguard_paste) { pasteConfig() })
+        }
         root.addView(clientForm)
         listenerForm = column()
         listenerForm.addView(TextView(this).apply {
@@ -149,20 +150,32 @@ class WireGuardActivity : AppCompatActivity() {
             setSingleLine()
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             setHint(R.string.wireguard_endpoint)
-            setText(listener.endpoint.ifBlank {
-                app.lanWebAccess.localAddress()?.let { "$it:${listener.port}" }.orEmpty()
-            })
+            val stored = listener.endpoint
+            val host = runCatching { InetEndpoint.parse(stored).toString().substringBeforeLast(':') }
+                .getOrDefault(stored).removeSurrounding("[", "]")
+            setText(host.ifBlank { app.lanWebAccess.localAddress().orEmpty() })
         }
         listenerForm.addView(TextView(this).apply { setText(R.string.wireguard_port) })
         listenerForm.addView(port)
         listenerForm.addView(TextView(this).apply { setText(R.string.wireguard_endpoint) })
         listenerForm.addView(endpoint)
-        listenerForm.addView(TextView(this).apply { setText(R.string.wireguard_endpoint_hint) })
-        webAccess = SwitchCompat(this).apply {
-            setText(R.string.wireguard_web_access)
-            isChecked = listener.webAccess
-        }
-        listenerForm.addView(webAccess)
+        val ddnsHost = wireGuard.ddns.settings()?.host
+        endpoint.isVisible = ddnsHost == null
+        if (ddnsHost != null) listenerForm.addView(TextView(this).apply {
+            text = ddnsHost
+            setTextIsSelectable(true)
+        })
+        listenerForm.addView(LinearLayout(this).apply {
+            isVisible = ddnsHost == null
+            addView(button(R.string.wireguard_use_ipv4) { fillLocalAddress(ipv6 = false) },
+                LinearLayout.LayoutParams(0, -2, 1f))
+            addView(button(R.string.wireguard_use_ipv6) { fillLocalAddress(ipv6 = true) },
+                LinearLayout.LayoutParams(0, -2, 1f))
+        })
+        listenerForm.addView(TextView(this).apply {
+            setText(R.string.wireguard_endpoint_hint)
+            isVisible = ddnsHost == null
+        })
         webAddress = TextView(this).apply { setTextIsSelectable(true) }
         listenerForm.addView(webAddress)
         devices = Spinner(this).apply { contentDescription = getString(R.string.wireguard_devices) }
@@ -174,70 +187,128 @@ class WireGuardActivity : AppCompatActivity() {
         showQr = button(R.string.wireguard_qr) { exportPeer(true) }
         for (view in listOf(addDevice, removeDevice, exportDevice, showQr)) listenerForm.addView(view)
         root.addView(listenerForm)
-        status = TextView(this).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        status = TextView(this).apply {
+            setTextIsSelectable(true)
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
         root.addView(status)
-        connection = button(R.string.wireguard_start) { changeConnection() }
+        connection = button(R.string.remote_vpn_connect) { changeConnection() }
         root.addView(connection)
-        setContentView(ScrollView(this).apply { addView(root) })
+        val server = screenMode == AgentWireGuard.Mode.LISTEN
+        val builder = AlertDialog.Builder(this)
+            .setTitle(if (server) R.string.wireguard_server_title else R.string.wireguard_client_title)
+            .setView(ScrollView(this).apply { addView(root) })
+            .setNegativeButton(R.string.cancel, null)
+        if (server || managed != null) builder.setPositiveButton(R.string.remote_save, null)
+        if ((server && wireGuard.hasListener()) || managed != null) {
+            builder.setNeutralButton(R.string.remote_delete, null)
+        }
+        editor = builder.create()
+        editor.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        editor.setOnDismissListener { finish() }
+        editor.show()
+        editor.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        editor.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+            if (server) work(R.string.wireguard_bad_endpoint) {
+                saveListenerFields()
+                editor.dismiss()
+            }
+            else saveClientName()
+        }
+        editor.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
+            if (server) removeServer() else removeClient()
+        }
         updateDevices()
         render()
         lifecycleScope.launch { wireGuard.activeMode.collect { render() } }
+        lifecycleScope.launch { wireGuard.handshake.collect { render() } }
+        lifecycleScope.launch { wireGuard.error.collect { render() } }
         lifecycleScope.launch { app.lanWebAccess.status.collect { render() } }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        if (::listener.isInitialized && ::endpoint.isInitialized && wireGuard.activeMode.value == null) {
-            runCatching { saveListenerFields() }
-        }
     }
 
     private fun render() {
         val active = wireGuard.activeMode.value
-        val listen = (active ?: wireGuard.selectedMode) == AgentWireGuard.Mode.LISTEN
+        val listen = screenMode == AgentWireGuard.Mode.LISTEN
         val canEdit = active == null && !busy
-        for (i in 0 until modes.childCount) modes.getChildAt(i).isEnabled = canEdit
         clientForm.isVisible = !listen
         listenerForm.isVisible = listen
-        for (i in 1 until clientForm.childCount) clientForm.getChildAt(i).isEnabled = canEdit
-        clientSummary.text = client?.let {
+        for (i in 0 until clientForm.childCount) {
+            val child = clientForm.getChildAt(i)
+            if (child != clientSummary) child.isEnabled = canEdit
+        }
+        val managed = findManagedClient()
+        clientSummary.text = managed?.endpoint ?: client?.let {
             getString(R.string.wireguard_imported, it.peers.size)
         } ?: getString(R.string.wireguard_no_config)
         port.isEnabled = canEdit
         endpoint.isEnabled = !busy
-        webAccess.isEnabled = canEdit
-        addDevice.isEnabled = canEdit && listener.devices.size < 253
-        removeDevice.isEnabled = canEdit && listener.devices.isNotEmpty()
-        showQr.isEnabled = !busy && listener.devices.isNotEmpty()
+        editor.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = if (listen) !busy else canEdit
+        editor.getButton(AlertDialog.BUTTON_NEUTRAL)?.isEnabled = canEdit
+        addDevice.isEnabled = !busy && active != AgentWireGuard.Mode.CONNECT
+        removeDevice.isEnabled = !busy && active != AgentWireGuard.Mode.CONNECT && listener.devices.isNotEmpty()
+        showQr.isEnabled = !busy && listener.devices.any { it.deviceId.isEmpty() }
+        showQr.isVisible = listener.devices.any { it.deviceId.isEmpty() }
+        exportDevice.isVisible = showQr.isVisible
         exportDevice.isEnabled = showQr.isEnabled
         val web = app.lanWebAccess.status.value
-        webAddress.isVisible = active == AgentWireGuard.Mode.LISTEN && listener.webAccess
+        webAddress.isVisible = active == AgentWireGuard.Mode.LISTEN
         if (webAddress.isVisible) {
             webAddress.text = when {
-                web.url?.startsWith("http://${AgentWireGuard.SERVER_IP}:") == true ->
-                    getString(R.string.lan_web_access_address, web.url)
+                web.wireGuardUrl != null ->
+                    getString(R.string.lan_web_access_address, web.wireGuardUrl)
                 web.failed -> getString(R.string.lan_web_access_failed)
                 else -> getString(R.string.wireguard_web_starting)
             }
         }
-        connection.isEnabled = !busy
-        connection.setText(if (active != null) R.string.wireguard_stop else R.string.wireguard_start)
+        connection.isEnabled = !busy && (active == null || active == screenMode)
+        connection.setText(if (active != null) R.string.remote_vpn_disconnect else R.string.remote_vpn_connect)
         status.setText(when {
             busy -> R.string.wireguard_working
-            active != null -> R.string.wireguard_active
+            active == AgentWireGuard.Mode.LISTEN -> R.string.wireguard_active
+            active != null && wireGuard.handshake.value -> R.string.wireguard_active
+            active != null -> R.string.wireguard_waiting_handshake
             else -> R.string.wireguard_inactive
         })
+        if (active == null && !busy) wireGuard.error.value?.let {
+            status.text = "${getString(R.string.wireguard_failed)}\n$it"
+        }
     }
 
     private fun saveListenerFields() {
         val number = port.text.toString().toIntOrNull()?.takeIf { it in 1024..65535 }
             ?: throw IllegalArgumentException()
-        val updated = listener.copy(port = number, endpoint = endpoint.text.toString().trim(),
-            webAccess = webAccess.isChecked)
-        if (updated != listener) {
+        val updated = listener.copy(port = number,
+            endpoint = if (wireGuard.ddns.settings() == null) serverEndpoint(number) else listener.endpoint)
+        if (updated != listener || !wireGuard.hasListener()) {
             wireGuard.saveListener(updated)
             listener = updated
         }
+    }
+
+    private fun advertisedEndpoint(): String =
+        wireGuard.ddns.settings()?.let { "${it.host}:${listener.port}" } ?: listener.endpoint
+
+    private fun serverEndpoint(port: Int): String {
+        val host = endpoint.text.toString().trim().removeSurrounding("[", "]")
+        if (host.isEmpty()) return ""
+        val address = if (':' in host) "[$host]" else host
+        return InetEndpoint.parse("$address:$port").toString()
+    }
+
+    private fun fillLocalAddress(ipv6: Boolean) {
+        val manager = getSystemService(ConnectivityManager::class.java)
+        val networks = (listOfNotNull(manager.activeNetwork) + manager.allNetworks).distinct()
+        val addresses = networks.flatMap { network ->
+            val caps = manager.getNetworkCapabilities(network)
+            if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true) emptyList()
+            else manager.getLinkProperties(network)?.linkAddresses.orEmpty().map { it.address }
+        }
+        val address = addresses.firstOrNull {
+            (it is Inet6Address) == ipv6 && !it.isAnyLocalAddress && !it.isLoopbackAddress &&
+                !it.isLinkLocalAddress && !it.isMulticastAddress
+        }
+        if (address == null) message(R.string.wireguard_no_local_address)
+        else endpoint.setText(address.hostAddress?.substringBefore('%'))
     }
 
     private fun changeConnection() {
@@ -255,11 +326,10 @@ class WireGuardActivity : AppCompatActivity() {
             message(R.string.wireguard_stop_softether)
             return
         }
-        val mode = wireGuard.selectedMode
+        val mode = screenMode
         val config = if (mode == AgentWireGuard.Mode.CONNECT) {
             client ?: return message(R.string.wireguard_no_config)
         } else {
-            if (listener.devices.isEmpty()) return message(R.string.wireguard_no_devices)
             try {
                 saveListenerFields()
                 listener.serverConfig()
@@ -279,7 +349,7 @@ class WireGuardActivity : AppCompatActivity() {
     }
 
     private fun start(request: Pair<AgentWireGuard.Mode, Config>) = work {
-        wireGuard.start(request.first, request.second, listener.webAccess)
+        wireGuard.start(request.first, request.second)
     }
 
     private fun pasteConfig() {
@@ -308,22 +378,40 @@ class WireGuardActivity : AppCompatActivity() {
     }
 
     private fun addPeer() {
-        val name = EditText(this).apply {
-            setSingleLine()
-            setHint(R.string.wireguard_device_name)
+        work {
+            val devices = app.groupRegistry.refresh(force = true).filter { it.reachable }.map { it.device }
+            if (devices.isEmpty()) return@work message(R.string.wireguard_no_group_devices)
+            AlertDialog.Builder(this).setTitle(R.string.wireguard_add_device)
+                .setItems(devices.map { it.name }.toTypedArray()) { _, index ->
+                    val address = runCatching { saveListenerFields(); advertisedEndpoint() }.getOrNull()
+                    if (address.isNullOrBlank()) message(R.string.wireguard_bad_endpoint)
+                    else provision(devices[index], address)
+                }.setNegativeButton(android.R.string.cancel, null).show()
         }
-        AlertDialog.Builder(this).setTitle(R.string.wireguard_add_device).setView(name)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val value = name.text.toString().trim()
-                if (value.isBlank()) return@setPositiveButton
-                work {
-                    saveListenerFields()
-                    listener = listener.withDevice(value)
-                    wireGuard.saveListener(listener)
-                    updateDevices(listener.devices.lastIndex)
-                }
+    }
+
+    private fun provision(device: RemoteAgentClient.Device, address: String) = work {
+        val updated = withContext(Dispatchers.IO) {
+            val client = RemoteAgentClient(this@WireGuardActivity)
+            val session = client.connect(device, verifyServer = true, exchangeFamily = false)
+            try {
+                val key = session.wireGuardKey()
+                val profile = wireGuard.readListener().withPeer(device.id, device.name, key)
+                val peer = profile.devices.first { it.deviceId == device.id }
+                val serverKey = com.wireguard.crypto.KeyPair(com.wireguard.crypto.Key.fromBase64(profile.privateKey))
+                    .publicKey.toBase64()
+                session.installWireGuardProfile(JSONObject().put("client_key", key).put("public_key", serverKey)
+                    .put("endpoint", address).put("octet", peer.octet).put("name", "WireGuard · ${Build.MODEL}"))
+                wireGuard.applyListener(profile)
+                profile
+            } finally {
+                runCatching { session.close() }
             }
-            .setNegativeButton(android.R.string.cancel, null).show()
+        }
+        listener = updated
+        updateDevices(listener.devices.indexOfFirst { it.deviceId == device.id })
+        android.widget.Toast.makeText(this, getString(R.string.wireguard_profile_sent, device.name),
+            android.widget.Toast.LENGTH_LONG).show()
     }
 
     private fun removePeer() {
@@ -333,7 +421,7 @@ class WireGuardActivity : AppCompatActivity() {
                 work {
                     saveListenerFields()
                     listener = listener.copy(devices = listener.devices - peer)
-                    wireGuard.saveListener(listener)
+                    wireGuard.applyListener(listener)
                     updateDevices()
                 }
             }
@@ -342,9 +430,10 @@ class WireGuardActivity : AppCompatActivity() {
 
     private fun exportPeer(qr: Boolean) {
         val peer = listener.devices.getOrNull(devices.selectedItemPosition) ?: return
+        if (peer.deviceId.isNotEmpty()) return
         val config = try {
             saveListenerFields()
-            listener.deviceConfig(peer)
+            listener.copy(endpoint = advertisedEndpoint()).deviceConfig(peer)
         } catch (_: Exception) {
             return message(R.string.wireguard_bad_endpoint)
         }
@@ -398,10 +487,61 @@ class WireGuardActivity : AppCompatActivity() {
         AlertDialog.Builder(this).setMessage(text).setPositiveButton(android.R.string.ok, null).show()
     }
 
+    private fun findManagedClient() = managedClientId?.let { id ->
+        wireGuard.clientProfiles().firstOrNull { it.id == id }
+    }
+
+    private fun saveClientName() {
+        val id = managedClientId ?: return
+        val field = clientName ?: return
+        val label = field.text.toString().trim()
+        if (label.isEmpty()) {
+            field.error = getString(R.string.remote_name)
+            return
+        }
+        work {
+            wireGuard.renameClient(id, label)
+            editor.dismiss()
+        }
+    }
+
+    override fun onDestroy() {
+        if (::editor.isInitialized) {
+            editor.setOnDismissListener(null)
+            editor.dismiss()
+        }
+        super.onDestroy()
+    }
+
+    private fun removeClient() {
+        val id = managedClientId ?: return
+        AlertDialog.Builder(this).setMessage(R.string.wireguard_remove_client)
+            .setPositiveButton(android.R.string.ok) { _, _ -> work {
+                    wireGuard.removeClient(id)
+                    editor.dismiss()
+                } }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun removeServer() {
+        AlertDialog.Builder(this).setMessage(R.string.wireguard_remove_server)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                work {
+                    wireGuard.removeListener()
+                    if (AgentVpn.preferredProfile(this) == AgentWireGuard.SERVER_PROFILE) AgentVpn.selectProfile(this, "")
+                    editor.dismiss()
+                }
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    companion object {
+        const val EXTRA_SERVER = "wireguard_server"
+        const val EXTRA_CLIENT_ID = "wireguard_client_id"
+    }
+
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     private fun button(label: Int, action: () -> Unit) = Button(this).apply {
-        isAllCaps = false
         setText(label)
         setOnClickListener { action() }
     }

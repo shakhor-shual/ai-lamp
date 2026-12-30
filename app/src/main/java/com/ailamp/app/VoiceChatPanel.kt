@@ -207,25 +207,25 @@ internal class VoiceChatPanel(
 
     fun resetForProfileChange() {
         requestedChat = null
-        service?.close()
+        if (isOpen) close(restoreHeadset = false) else service?.close()
         state = AgentVoiceController.State()
-        close(restoreHeadset = false)
     }
 
     fun close(restoreHeadset: Boolean = true): String? {
         profileLoad?.cancel()
         profileLoad = null
         undoNotice?.dismiss()
-        val newChat = controller?.takeCreatedChat()
-        if (remoteTarget != null) controller?.close()
-        if (isOpen) controller?.discardPanelDraft()
+        val wasOpen = isOpen
         remoteTarget = null
-        controller?.setPanelVisible(false)
         renderPause(0L, 0L)
         headerWave.animatePlayback(false)
         view.keepScreenOn = false
         view.isVisible = false
-        if (restoreHeadset && panelResumed) service?.resumeHeadsetControls(panelVisible = false)
+        val newChat = if (wasOpen) service?.close() else null
+        if (restoreHeadset && panelResumed) {
+            selectHeadsetChat(newChat ?: requestedChat)
+            service?.resumeHeadsetControls(panelVisible = false)
+        }
         return newChat
     }
 

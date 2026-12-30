@@ -23,6 +23,7 @@ from cryptography.x509.oid import NameOID
 UPGRADE = "ailamp-db-sync"
 SIGNING_PROTOCOL = "ailamp-transfer-v1"
 ARCHIVE_PATH = "/bundle-secure"
+RESTORE_PATH = "/bundle-restore"
 CHUNK = 65536
 
 
@@ -164,6 +165,38 @@ def receive_archive(local_ip, address, port, payload, peer, signer, target, repo
 
     http = HTTPConnection(address, int(port), timeout=12, source_address=(local_ip, 0))
     download_archive(http, payload, peer, signer, Path(target), reporter.updateProgress, check)
+
+
+def upload_archive(local_ip, address, port, payload, peer, signer, path, password, reporter):
+    from http.client import HTTPConnection
+
+    http = HTTPConnection(address, int(port), timeout=12, source_address=(local_ip, 0))
+    archive = Path(path)
+    try:
+        with upgraded_client(http, RESTORE_PATH, payload, peer) as secure:
+            secure.settimeout(240)
+            with secure.makefile("rb", buffering=0) as stream:
+                challenge = read_json(stream)["challenge"]
+                if not re.fullmatch(r"[a-f0-9]{48}", challenge):
+                    raise ValueError("Invalid archive transfer challenge")
+                send_json(secure, {"proof": str(signer.signPairResponse(challenge))})
+                size = archive.stat().st_size
+                send_json(secure, {"archive_bytes": size, "password": password})
+                sent = 0
+                with archive.open("rb") as source:
+                    while block := source.read(CHUNK):
+                        if not reporter.canContinue():
+                            raise OSError("Wi-Fi changed or transfer canceled")
+                        _frame(secure, block)
+                        sent += len(block)
+                        reporter.updateProgress(sent * 100 // size)
+                result = read_json(stream)
+                status = result.get("status")
+                if status not in {"restored", "added", "exists", "decryption_failed"}:
+                    raise ValueError("Remote archive was not restored")
+                return status
+    finally:
+        http.close()
 
 
 def _read(stream, size):

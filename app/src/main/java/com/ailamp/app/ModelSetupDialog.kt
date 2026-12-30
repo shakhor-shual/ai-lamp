@@ -42,16 +42,23 @@ internal suspend fun MainActivity.showModelSetup(
     onSaved: () -> Unit,
     onBack: () -> Unit,
     onContinueWithoutModel: (() -> Unit)? = null,
+    profileId: String? = null,
 ) {
-    val (template, module, options) = withContext(Dispatchers.IO) {
+    val (template, module, configPath) = withContext(Dispatchers.IO) {
         val template = if (embedding) "" else assets.open("config_template.json").bufferedReader().use { it.readText() }
         val python = Python.getInstance()
         // Initialize the Android SQLite and tool adapters before loading NanoBot providers.
-        python.getModule("start_gateway")
+        val gateway = python.getModule("start_gateway")
         val module = python.getModule(if (embedding) "embedding_setup" else "model_setup")
-        val options = if (embedding) module.callAttr("provider_options", filesDir.absolutePath)
-        else module.callAttr("provider_options", template, filesDir.absolutePath)
-        Triple(template, module, JSONArray(options.toString()))
+        val configPath = profileId?.let {
+            gateway.callAttr("local_model_config_path", filesDir.absolutePath, it).toString()
+        }
+        Triple(template, module, configPath)
+    }
+    val options = withContext(Dispatchers.IO) {
+        val value = if (embedding) module.callAttr("provider_options", filesDir.absolutePath, configPath)
+            else module.callAttr("provider_options", template, filesDir.absolutePath, configPath)
+        JSONArray(value.toString())
     }
     if (isDestroyed || isFinishing) return
     val form = LinearLayout(this).apply {
@@ -221,7 +228,7 @@ internal suspend fun MainActivity.showModelSetup(
             val result = try {
                 withContext(Dispatchers.IO) {
                     JSONObject(module.callAttr(
-                        "run_setup", filesDir.absolutePath, template, operation, provider, endpoint, secret, modelId
+                        "run_setup", filesDir.absolutePath, template, operation, provider, endpoint, secret, modelId, configPath
                     ).toString())
                 }
             } catch (error: CancellationException) {

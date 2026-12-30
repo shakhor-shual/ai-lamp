@@ -1,15 +1,21 @@
 package com.ailamp.app
 
 import android.content.Context
+import android.provider.Settings
 import com.chaquo.python.Python
 
 internal data class GatewayPorts(val webUi: Int, val health: Int) {
     val webOrigin: String get() = "http://localhost:$webUi"
 
-    fun applyToPython(python: Python) {
+    fun applyToPython(python: Python, context: Context) {
         val environment = checkNotNull(python.getModule("os").get("environ"))
         environment.callAttr("__setitem__", WEB_UI_ENV, webUi.toString())
         environment.callAttr("__setitem__", HEALTH_ENV, health.toString())
+        val bootCount = runCatching {
+            Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
+        }.getOrDefault(-1)
+        environment.callAttr("__setitem__", "ALAMP_ANDROID_BOOT_COUNT",
+            if (bootCount >= 0) bootCount.toString() else "")
     }
 
     companion object {

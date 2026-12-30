@@ -377,7 +377,7 @@ def _set_agent_permissions(db, owner, submitted):
     return {"status": "ok"}
 
 
-def manage(data_dir, operation, payload, codec):
+def manage(data_dir, operation, payload, codec, assistant_id=None):
     submitted = {}
     try:
         submitted = json.loads(payload)
@@ -388,7 +388,15 @@ def manage(data_dir, operation, payload, codec):
             return json.dumps(manage_mail(data_dir, operation, submitted, codec))
         from shared_connections import connection
 
-        database, owner, _ = _active(data_dir)
+        if assistant_id is None:
+            database, owner, _ = _active(data_dir)
+        else:
+            from start_gateway import _profile_paths
+
+            if operation not in {"list", "agent_permissions"}:
+                raise ProfileError("invalid")
+            database = _profile_paths(data_dir, assistant_id)[1]
+            owner = assistant_id
         with connection(data_dir, database, owner, codec) as (db, vault_owner):
             if operation == "list":
                 groups = sorted((name for name, in db.execute("SELECT name FROM remote_groups")),

@@ -46,6 +46,14 @@ def encrypted_zip(archive, password):
         target.write(encryptor.tag)
 
 
+def encrypt_archive(source, destination, password):
+    from pathlib import Path
+    from shutil import copyfileobj
+
+    with Path(source).open("rb") as raw, encrypted_zip(Path(destination), password) as encrypted:
+        copyfileobj(raw, encrypted, _BLOCK_SIZE)
+
+
 def decrypt_zip(archive, destination, password):
     with archive.open("rb") as source:
         header = source.read(len(MAGIC) + _SALT_SIZE + _NONCE_SIZE)

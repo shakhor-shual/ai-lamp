@@ -6,7 +6,6 @@ import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
-import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
 
@@ -38,7 +37,9 @@ internal object VpnServerCertificate {
                 try {
                     it.startHandshake()
                     error("TLS inspection unexpectedly completed a handshake")
-                } catch (error: SSLHandshakeException) {
+                } catch (error: java.io.IOException) {
+                    // Android TLS providers can report a rejected certificate
+                    // as a general SSLException or IOException.
                     if (observed == null) throw error
                 }
                 MessageDigest.getInstance("SHA-256")

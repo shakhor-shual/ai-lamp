@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/shell_settings"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -50,6 +51,17 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/shell_settings_agent_background"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    app:switchPadding="12dp"
+                    android:text="@string/assistant_activity"
+                    android:textAppearance="@style/ShellMenuText" />
+
                 <Button
                     android:id="@+id/shell_section_interface_heading"
                     style="@style/AgentSectionToggle"
@@ -65,23 +77,26 @@
 
                     <Button
                         android:id="@+id/shell_settings_language"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_myplaces"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/app_language" />
 
                     <Button
                         android:id="@+id/shell_settings_home_screen"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_view"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/home_screen_enable" />
 
                     <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/shell_settings_agent_background"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
+                        android:id="@+id/shell_settings_hide_keyboard"
+                        style="@style/SettingsDialogSwitch"
                         android:paddingHorizontal="16dp"
-                        android:text="@string/agent_background" />
+                        android:text="@string/hide_web_keyboard" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/shell_settings_app_lock_orientation"
+                        style="@style/SettingsDialogSwitch"
+                        android:paddingHorizontal="16dp"
+                        android:text="@string/app_lock_orientation" />
+
                 </LinearLayout>
 
                 <Button
@@ -99,20 +114,17 @@
 
                     <Button
                         android:id="@+id/voice_recognition_language"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_myplaces"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/stt_language" />
 
                     <Button
                         android:id="@+id/shell_settings_dictation"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_btn_speak_now"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/shell_dictation_options" />
 
                     <Button
                         android:id="@+id/shell_settings_voice_display"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_preferences"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/shell_voice_display_heading" />
 
                 </LinearLayout>
@@ -131,9 +143,9 @@
                     android:visibility="gone">
 
                     <Button
-                        android:id="@+id/shell_settings_lan_web_access"
-                        style="@style/ShellAction"
-                        android:text="@string/lan_web_access_title" />
+                        android:id="@+id/shell_settings_user_profile"
+                        style="@style/ShellSettingsAction"
+                        android:text="@string/profile_user" />
 
                     <Button
                         android:id="@+id/shell_settings_voice_components"
@@ -174,37 +186,32 @@
 
                     <Button
                         android:id="@+id/shell_settings_remote_mail"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_dialog_email"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/remote_mail" />
 
                     <Button
                         android:id="@+id/shell_settings_remote_smb"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_agenda"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/remote_smb_networks" />
-
-                    <TextView
-                        style="@style/ShellSectionHeading"
-                        android:text="@string/remote_advanced_connections" />
 
                     <Button
                         android:id="@+id/shell_settings_remote_http"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_view"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/remote_http_services" />
 
                     <Button
                         android:id="@+id/shell_settings_remote_ssh"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_share"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/remote_ssh" />
 
                     <Button
                         android:id="@+id/shell_settings_remote_vpn"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_lock_lock"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/remote_vpn_connections" />
+                    <Button
+                        android:id="@+id/shell_settings_ddns"
+                        style="@style/ShellSettingsAction"
+                        android:text="@string/wireguard_ddns_title" />
                 </LinearLayout>
 
                 <Button
@@ -222,20 +229,17 @@
 
                     <Button
                         android:id="@+id/shell_settings_diagnostics"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_info_details"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/service_diagnostics_title" />
 
                     <Button
                         android:id="@+id/shell_settings_model_diagnostics"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_info_details"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/model_diagnostics_title" />
 
                     <Button
                         android:id="@+id/shell_settings_connection_diagnostics"
-                        style="@style/ShellAction"
-                        android:drawableStart="@android:drawable/ic_menu_info_details"
+                        style="@style/ShellSettingsAction"
                         android:text="@string/connection_diagnostics_title" />
                 </LinearLayout>
 

@@ -139,6 +139,25 @@ if (window.crypto && !window.crypto.randomUUID) {
     entries[DIST + "assets/core-js-LICENSE.txt"] = (modules_dir / "core-js-bundle/LICENSE").read_bytes()
 
 
+def patch_android_webui_offline_banner(source):
+    # Android WebView can report offline while a LAN WebSocket is connected.
+    pattern = (r'(?P<prefix>const [\w$]+=)(?P<offline>[\w$]+)\|\|'
+               r'(?P<disconnected>[\w$]+)\((?P<status>[\w$]+)\)\|\|'
+               r'(?P=status)==="connecting"&&[\w$]+\.current(?=;return)')
+    patched, count = re.subn(
+        pattern,
+        lambda match: match[0].replace(
+            match["prefix"] + match["offline"],
+            match["prefix"] + match["offline"] + "&&" + match["status"] + '!=="open"',
+            1,
+        ),
+        source,
+    )
+    if count != 1:
+        raise ValueError("NanoBot offline banner condition not found uniquely")
+    return patched
+
+
 def localize(entries, catalogs, webview_modules=None):
     manifest_path = DIST + "asset-manifest.json"
     manifest = json.loads(entries[manifest_path])
@@ -165,6 +184,7 @@ def localize(entries, catalogs, webview_modules=None):
         background_patch = patch_background(entries, DIST, manifest)
     compatibility = b""
     if webview_modules is not None:
+        entries[entry] = patch_android_webui_offline_banner(entries[entry].decode()).encode()
         lower_webview_assets(entries, webview_modules)
         legacy_settings = (webview_modules.parent / "legacy-settings.css").read_bytes()
         entries[DIST + "assets/ailamp-legacy-settings.css"] = legacy_settings

@@ -27,10 +27,19 @@ class AiLampApplication : Application() {
 
     internal val gatewayPorts by lazy { GatewayPorts.read(this) }
     internal val wireGuard by lazy { AgentWireGuard(this) }
+    internal val groupRegistry by lazy { GroupRegistry(this) }
+    internal val trustedWifi by lazy { TrustedWifi(this) }
     internal val remoteAgentManagement by lazy { RemoteAgentManagement(this) }
     internal val remoteAssistantName = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     internal lateinit var lanWebAccess: LanWebAccess
         private set
+
+    internal fun refreshLanAccess() {
+        if (::lanWebAccess.isInitialized) lanWebAccess.refresh()
+    }
+
+    internal fun isWireGuardAddress(address: String): Boolean =
+        ::lanWebAccess.isInitialized && lanWebAccess.isWireGuardAddress(address)
 
     override fun onCreate() {
         super.onCreate()

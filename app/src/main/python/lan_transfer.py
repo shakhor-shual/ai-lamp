@@ -80,7 +80,7 @@ class TransferHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         server = self.server
         try:
-            if self.path not in ("/pair", "/unpair", wire.ARCHIVE_PATH, "/sqlite-sync", "/agent-match", "/offer", "/offer-status", "/offer-cancel"):
+            if self.path not in ("/pair", "/unpair", "/family", wire.ARCHIVE_PATH, wire.RESTORE_PATH, "/sqlite-sync", "/agent-match", "/offer", "/offer-status", "/offer-cancel"):
                 self._json(404, {"status": "unknown"})
                 return
             data = self._input()
@@ -99,6 +99,11 @@ class TransferHandler(BaseHTTPRequestHandler):
             if self.path in ("/offer", "/offer-status", "/offer-cancel"):
                 if not re.fullmatch(r"[a-f0-9]{32}", request_id):
                     raise ValueError("Invalid transfer identifier")
+            if self.path == wire.RESTORE_PATH or (self.path == wire.ARCHIVE_PATH and request_id):
+                from remote_catalog import checked_agent_id
+
+                if self.path != wire.RESTORE_PATH or request_id != "new":
+                    checked_agent_id(request_id)
             if self.path == "/unpair" and request_id != server.identity:
                 raise ValueError("Invalid unpair target")
             message = f"{PROTOCOL}:{self.path}:{nonce}"
@@ -123,6 +128,10 @@ class TransferHandler(BaseHTTPRequestHandler):
                         "id": identity, "name": str(data.get("name", ""))[:80],
                         "address": self.client_address[0], "expires": now + 120,
                     }
+        if self.path == wire.RESTORE_PATH or (self.path == wire.ARCHIVE_PATH and request_id):
+            from remote_management import local_trusts
+
+            trusted = not rejected and local_trusts(identity)
         if self.path == "/pair":
             code = 200 if trusted else 403 if rejected else 202
             result = {"status": {200: "trusted", 403: "rejected", 202: "pending"}[code]}
@@ -139,6 +148,16 @@ class TransferHandler(BaseHTTPRequestHandler):
             })
         elif not trusted:
             self._json(403, {"status": "unpaired"})
+        elif self.path == "/family":
+            from user_family import family_reply
+            try:
+                owner, created = request_id.split(":")
+                result = family_reply(server.data_dir,
+                                      {"user_uuid": owner, "user_created_at": int(created)}, nonce, server.signer)
+            except (ValueError, TypeError):
+                self._json(400, {"status": "invalid"})
+                return
+            self._json(200, result)
         elif self.path in ("/offer", "/offer-status", "/offer-cancel"):
             self._offer(identity, request_id)
         elif self.path == "/agent-match":
@@ -184,8 +203,10 @@ class TransferHandler(BaseHTTPRequestHandler):
                     self.server.signer.setSending(False)
                 finally:
                     _export_lock.release()
+        elif self.path == wire.RESTORE_PATH:
+            self._receive_bundle(nonce, key, request_id, identity)
         else:
-            self._stream_bundle(nonce, key)
+            self._stream_bundle(nonce, key, request_id or None)
 
     def _offer(self, identity, request_id):
         server = self.server
@@ -205,7 +226,42 @@ class TransferHandler(BaseHTTPRequestHandler):
             result = entry["status"] if entry and entry["peer"] == identity else "unknown"
         self._json(200, {"status": result})
 
-    def _stream_bundle(self, nonce, peer_key):
+    def _receive_bundle(self, nonce, peer_key, profile_id, identity):
+        import shutil
+
+        from start_gateway import import_agent
+        from remote_management import local_trusts
+
+        if not _export_lock.acquire(blocking=False):
+            self._json(409, {"status": "busy"})
+            return
+        try:
+            server = self.server
+            with wire.upgraded_server(self, nonce) as (secure, stream):
+                wire.authenticate_client(secure, stream, peer_key)
+                secure.settimeout(35)
+                header = wire.read_json(stream)
+                size, password = header.get("archive_bytes"), header.get("password")
+                with tempfile.TemporaryDirectory(prefix="lan-restore-", dir=server.cache_dir) as directory:
+                    if (type(size) is not int or not 1 <= size <= min(16 * 1024**3, shutil.disk_usage(directory).free)
+                            or (password is not None and (not isinstance(password, str) or len(password) > 1024))):
+                        raise ValueError("Invalid restore archive")
+                    archive = Path(directory) / "profile.bundle"
+                    wire.receive_file(stream, archive, size)
+                    if server.closed.is_set() or not local_trusts(identity):
+                        raise PermissionError("Assistant restore access was revoked")
+                    adding = profile_id == "new"
+                    result = import_agent(server.data_dir, str(archive), password=password,
+                                          codec=server.credential_codec, add_profile=adding,
+                                          target_profile=None if adding else profile_id)
+                    status = json.loads(result)["status"] if adding else ("restored" if result else "rejected")
+                    wire.send_json(secure, {"status": status})
+        except Exception as error:
+            print(f"Encrypted LAN restore failed ({type(error).__name__})", flush=True)
+        finally:
+            _export_lock.release()
+
+    def _stream_bundle(self, nonce, peer_key, profile_id):
         if not _export_lock.acquire(blocking=False):
             self._json(409, {"status": "busy"})
             return
@@ -221,9 +277,11 @@ class TransferHandler(BaseHTTPRequestHandler):
                         from start_gateway import export_agent
 
                         export_agent(server.data_dir, str(archive), include_ssh=True,
-                                     codec=server.credential_codec, drain=True)
-                    else:
+                                     codec=server.credential_codec, drain=True, profile_id=profile_id)
+                    elif profile_id is None:
                         server.bundle_exporter(archive)
+                    else:
+                        raise ValueError("Named assistant export is unavailable")
                     if server.closed.is_set():
                         return
                     wire.send_json(secure, {"archive_bytes": archive.stat().st_size})
@@ -241,11 +299,42 @@ class TransferServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def verify_request(self, request, client_address):
-        return not self.closed.is_set() and ipaddress.ip_address(client_address[0]) in self.subnet
+        local = ipaddress.ip_address(request.getsockname()[0])
+        remote = ipaddress.ip_address(client_address[0])
+        return not self.closed.is_set() and any(
+            local == address and remote in subnet for address, subnet in self.bindings
+        )
+
+
+def _bindings(values):
+    result = []
+    for address, prefix in values:
+        address = ipaddress.IPv4Address(str(address))
+        if address.is_unspecified or address.is_multicast:
+            raise ValueError("Invalid transfer interface")
+        result.append((address, ipaddress.ip_network(f"{address}/{int(prefix)}", strict=False)))
+    return tuple(result)
+
+
+def update_bindings(values):
+    bindings = _bindings(values)
+    with _lifecycle:
+        if _server is not None:
+            _server.bindings = bindings
+
+
+def update_bindings_json(values):
+    update_bindings(json.loads(values))
+
+
+def start_interfaces(data_dir, cache_dir, values, port, name, identity, signer, credential_codec,
+                     sqlite_rsync, allow_pairing):
+    return start(data_dir, cache_dir, "0.0.0.0", 0, port, name, identity, signer,
+                 credential_codec, sqlite_rsync, allow_pairing, bindings=json.loads(values))
 
 
 def start(data_dir, cache_dir, ip, prefix, port, name, identity, signer, credential_codec=None,
-          sqlite_rsync=None, allow_pairing=True, *, bundle_exporter=None, trust_path=None):
+          sqlite_rsync=None, allow_pairing=True, *, bundle_exporter=None, trust_path=None, bindings=None):
     if type(port) is not int or not 1024 <= port <= 65535:
         raise ValueError("Invalid LAN transfer port")
     global _server
@@ -254,7 +343,7 @@ def start(data_dir, cache_dir, ip, prefix, port, name, identity, signer, credent
             return False
         server = TransferServer((ip, port), TransferHandler, bind_and_activate=False)
         try:
-            server.subnet = ipaddress.ip_network(f"{ip}/{prefix}", strict=False)
+            server.bindings = _bindings(bindings if bindings is not None else [(ip, prefix)])
             server.state = threading.Lock()
             server.closed = threading.Event()
             server.name = name

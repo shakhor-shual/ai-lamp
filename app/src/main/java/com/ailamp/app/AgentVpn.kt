@@ -31,6 +31,7 @@ internal object AgentVpn {
     })
 
     val connected: Boolean get() = state == SoftEtherVpnService.STATE_CONNECTED
+    val failed: Boolean get() = state == SoftEtherVpnService.STATE_ERROR
 
     suspend fun manage(context: Context, operation: String, data: JSONObject = JSONObject()): JSONObject =
         withContext(Dispatchers.IO) {

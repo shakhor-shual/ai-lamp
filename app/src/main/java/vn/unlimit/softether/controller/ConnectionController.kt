@@ -52,6 +52,30 @@ class ConnectionController(
         private const val STATS_INTERVAL_MS = 1000L
         private const val RX_BATCH_MAX_PACKETS = 32  // Phase 13D: frames per receiveBatch call
         private const val NATIVE_TEARDOWN_TIMEOUT_MS = 500L
+
+        @Synchronized
+        private fun clientMac(context: android.content.Context): ByteArray {
+            val file = android.util.AtomicFile(java.io.File(context.noBackupFilesDir, "softether-client-mac"))
+            try {
+                val saved = file.readFully()
+                if (saved.size == 6 && (saved[0].toInt() and 3) == 2) return saved
+            } catch (_: java.io.FileNotFoundException) {
+                // This installation has not connected yet.
+            }
+
+            val mac = ByteArray(6)
+            java.security.SecureRandom().nextBytes(mac)
+            mac[0] = ((mac[0].toInt() and 0xFC) or 2).toByte()
+            val output = file.startWrite()
+            try {
+                output.write(mac)
+                file.finishWrite(output)
+            } catch (error: java.io.IOException) {
+                file.failWrite(output)
+                throw error
+            }
+            return mac
+        }
     }
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -360,20 +384,7 @@ class ConnectionController(
         // Set timeout
         client.setTimeout(config.connectTimeoutMs)
 
-        // Stable client MAC derived from the server identity. On local-bridge
-        // servers a random MAC per reconnect makes the upstream router's ARP
-        // entry flap between zombie and live sessions holding the same DHCP
-        // IP ("connected but no network" after heavy use).
-        runCatching {
-            val digest = java.security.MessageDigest.getInstance("SHA-256")
-                .digest("vpngate-mac:${config.serverHost}:${config.serverPort}".toByteArray())
-            val mac = ByteArray(6)
-            mac[0] = 0x5E  // SoftEther-style locally administered unicast prefix
-            for (i in 1..5) mac[i] = digest[i]
-            mac[0] = (mac[0].toInt() and 0xFE).toByte()  // clear multicast bit
-            client.setClientMac(nativeHandle, mac)
-            Log.d(TAG, "Stable client MAC: ${mac.joinToString(":") { String.format("%02X", it) }}")
-        }
+        client.setClientMac(nativeHandle, clientMac(service))
 
         // Enable the direct R-UDP stage (UDP-only servers reachable without relay)
         if (config.udpPort > 0) {

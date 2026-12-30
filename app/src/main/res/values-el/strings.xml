@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="agent_management_title">Ρυθμίσεις βοηθού</string>
+    <string name="agent_profile_menu">Προφίλ βοηθού</string>
     <string name="voice_settings_title">Φωνή</string>
     <string name="voice_chat_title">Φωνητική λειτουργία</string>
     <string name="shell_settings_title">Ρυθμίσεις εφαρμογής</string>
@@ -185,7 +186,7 @@
     <string name="archive_export_failed">Η εξαγωγή απέτυχε. Ελέγξτε τον διαθέσιμο χώρο και την πρόσβαση στον επιλεγμένο φάκελο.</string>
     <string name="archive_finishing">4 από 4 · Τελειώνει το γράψιμο...</string>
     <string name="about_title">Σχετικά με την εφαρμογή</string>
-    <string name="about_description">Το AI-Lamp είναι ένα σύστημα με βάση το Nanobot %1$s, που μεταφέρεται στο Android.</string>
+    <string name="about_description">Περιβάλλον εκτέλεσης πολλαπλών πλατφορμών για το σύστημα πρακτόρων NanoBot.\n\nNanoBot v%1$s\nAI-Lamp %2$s (έκδοση για Android)</string>
     <string name="text_size_dictation">Μέγεθος κειμένου ερωτήσεων</string>
     <string name="text_size_reply">Μέγεθος κειμένου απαντήσεων</string>
     <string name="text_size_sample">Δείγμα κειμένου</string>
@@ -204,10 +205,9 @@
     <string name="profile_saved">Το προφίλ αποθηκεύτηκε</string>
     <string name="profile_error">Δεν μπορείτε να διαβάσετε ή να αποθηκεύσετε το προφίλ. ελέγξτε ότι το Nanobot τρέχει.</string>
     <string name="profile_avatar_error">Δεν θα μπορούσε να επεξεργαστεί την εικόνα.</string>
-    <string name="agent_profile_title">Εξατομίκευση συνομιλίας</string>
     <string name="profile_user">Εξατομίκευση χρήστη</string>
     <string name="profile_assistant">Εξατομίκευση βοηθού</string>
-    <string name="profile_gender">Γραμματικό γένος</string>
+    <string name="profile_user_address_form">Γραμματική μορφή προσφώνησης του χρήστη</string>
     <string name="profile_gender_male">Αρσενικό</string>
     <string name="profile_gender_female">Θηλυκό</string>
     <string name="profile_missing_table">Αυτή η βάση δεδομένων δεν περιέχει μεταδεδομένα του προφίλ του πράκτορα.</string>
@@ -263,12 +263,12 @@
     <string name="intro_personalize">Εξατομίκευση συνομιλίας</string>
     <string name="intro_user_name">Το όνομά σας</string>
     <string name="intro_assistant_name">Όνομα βοηθού</string>
-    <string name="intro_speech_form">Μορφή απαντήσεων βοηθού</string>
+    <string name="intro_speech_form">Γραμματική μορφή απαντήσεων του βοηθού</string>
     <string name="intro_save_start">Αποθήκευση και έναρξη</string>
     <string name="intro_profile_failed">Δεν ήταν δυνατή η αποθήκευση του προφίλ και των οδηγιών. Δοκιμάστε ξανά.</string>
     <string name="agent_system_prompts">Οδηγίες λειτουργίας του βοηθού</string>
     <string name="agent_advanced">Για προχωρημένους χρήστες</string>
-    <string name="agent_quick_setup">Γρήγορη ρύθμιση</string>
+    <string name="agent_quick_setup">Γρήγορες ρυθμίσεις συνομιλίας</string>
     <string name="chat_model_setup_title">Σύνδεση μοντέλου συνομιλίας</string>
     <string name="embedding_setup_title">Σύνδεση μοντέλου συνειρμικής μνήμης</string>
     <string name="embedding_setup_hint">Για τις περισσότερες περιπτώσεις συνιστούμε το BAAI/bge-m3. Αν επιλέξετε άλλο μοντέλο, πρέπει να επιστρέφει διανύσματα 1024 διαστάσεων.\n\nΑν η μνήμη έχει ήδη ευρετήριο, χρησιμοποιήστε το ίδιο μοντέλο ή δημιουργήστε νέο ευρετήριο.</string>
@@ -289,7 +289,7 @@
     <string name="connected_models_delete">Αφαίρεση</string>
     <string name="model_setup_reuse_key">Χρήση αποθηκευμένου κλειδιού παρόχου</string>
     <string name="agent_context_window_title">Παράθυρο συμφραζομένων</string>
-    <string name="agent_context_window_value">Παράθυρο συμφραζομένων: %1$s χιλ. token</string>
+    <string name="agent_context_window_value">%1$s χιλ. token</string>
     <string name="agent_context_window_read_failed">Δεν ήταν δυνατή η ανάγνωση του μεγέθους του παραθύρου συμφραζομένων.</string>
     <string name="agent_context_window_save_failed">Δεν ήταν δυνατή η αποθήκευση του μεγέθους του παραθύρου συμφραζομένων.</string>
     <string name="diag_presets_failed">Δεν ήταν δυνατός ο έλεγχος της ρύθμισης του μοντέλου.</string>
@@ -361,6 +361,7 @@
     <string name="voice_controls_settings">Χειριστήρια φωνητικής λειτουργίας</string>
     <string name="voice_controls_mic_right">Μικρόφωνο στα δεξιά</string>
     <string name="voice_controls_transparency">Διαφάνεια κουμπιών</string>
+    <string name="app_lock_orientation">Κλείδωμα περιστροφής οθόνης</string>
     <string name="voice_controls_lock_orientation">Κλείδωμα περιστροφής στη φωνητική λειτουργία</string>
     <string name="intro_api_key_title">Σύνδεση μοντέλου</string>
     <string name="intro_api_key_body">Ένα μοντέλο cloud μπορεί να χρειάζεται κλειδί API. Στο OpenRouter μπορείτε να δημιουργήσετε κλειδί χωρίς κάρτα για δωρεάν μοντέλα. Για τοπικό μοντέλο, συνεχίστε στη ρύθμιση.</string>
@@ -381,7 +382,10 @@
     <string name="agent_background_running">Ο βοηθός AI εκτελείται</string>
     <string name="agent_headset_enable">Ενεργοποίηση ακουστικών</string>
     <string name="agent_headset_disable">Απενεργοποίηση ακουστικών</string>
-    <string name="agent_background_stop">Διακοπή βοηθού</string>
+    <string name="assistant_activity">Δραστηριότητα βοηθού στο παρασκήνιο</string>
+    <string name="assistant_activity_background">Ακόμη και όταν η εφαρμογή είναι κλειστή</string>
+    <string name="assistant_activity_open">Όσο η εφαρμογή είναι ανοιχτή</string>
+    <string name="agent_background_stop">Απενεργοποίηση λειτουργίας στο παρασκήνιο</string>
     <string name="agent_background_notification_denied">Επιτρέψτε τις ειδοποιήσεις στις ρυθμίσεις Android για να σταματάτε τον βοηθού από τον πίνακα ειδοποιήσεων.</string>
     <string name="agent_background_no_approvals">Δεν εκκρεμούν επιβεβαιώσεις</string>
     <string name="permission_deny">Απαγόρευση</string>

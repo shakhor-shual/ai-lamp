@@ -39,8 +39,8 @@ android {
         resValue("string", "about_nanobot_version", nanobotVersion)
         minSdk = 24
         targetSdk = 34
-        versionCode = 14
-        versionName = "2.0.1"
+        versionCode = 15
+        versionName = "2.1"
         testInstrumentationRunner = "com.ailamp.app.VoicePredictorSmoke"
 
         ndk {
@@ -161,6 +161,26 @@ chaquopy {
 afterEvaluate {
     for (variant in listOf("Debug", "Release")) {
         val variantDirectory = variant.lowercase()
+        if (androidAbi == "arm64-v8a") {
+            // Some MediaTek firmware exports SSL_ctrl and SSL_CTX_ctrl. Give the
+            // bundled OpenSSL and its Python caller private names before packaging.
+            val patcher = rootProject.file("scripts/isolate_python_ssl.py")
+            val targets = mapOf(
+                "MiscAssets" to "assets/misc/$variantDirectory/chaquopy/stdlib-$androidAbi.imy",
+                "JniLibs" to "jniLibs/$variantDirectory/$androidAbi/libssl_python.so"
+            )
+            for ((taskSuffix, relativePath) in targets) {
+                val target = layout.buildDirectory.file("python/$relativePath")
+                tasks.named("generate${variant}Python$taskSuffix") {
+                    inputs.file(patcher)
+                    doLast {
+                        project.exec {
+                            commandLine("python3", patcher, target.get().asFile)
+                        }
+                    }
+                }
+            }
+        }
         val requirementsDir = layout.buildDirectory.dir("python/pip/$variantDirectory")
         tasks.named("merge${variant}PythonSources") {
             dependsOn(packageVoiceReaction)

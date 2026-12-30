@@ -1,7 +1,11 @@
-# Структура SQLite БД nanobot 0.4.1 (Android)
+# Схема SQLite профиля nanobot 0.5.0 в AI-Lamp
 
-> Файл: `app/data/sessions.sqlite3`
-> Актуально на: 2026-11-24
+[English](db-schema.en.md) · [Polski](db-schema.pl.md)
+
+> Рабочий файл профиля: `sessions.sqlite3`. Шаблон Android: `app/src/main/assets/sessions_template.sqlite3`.
+> Сверено с шаблоном APK и миграциями SQLite в исходниках nanobot 0.5.0.
+
+Общие базы устройства, связи между файлами и состав сетевого переноса описаны в [обзоре хранения данных AI‑Lamp на Android](android-database-storage.md).
 
 ## Таблицы nanobot (стандартные)
 
@@ -17,10 +21,26 @@
 | `history_turns` | Витки истории |
 | `history_entries` | Записи истории |
 | `session_archives` | Архивы сессий |
-| `session_archives_v4` | Архивы v4 |
 | `storage_meta` | Метаданные хранилища |
 
-## Наши таблицы (добавленные)
+`session_archives_v4` используется как временная таблица миграции: код переименовывает её в `session_archives`.
+
+## Таблицы AI-Lamp
+
+`remote_profiles`, `remote_groups`, `remote_profile_credentials` и `remote_profile_permissions` присутствуют в шаблоне и могут использоваться для переноса или миграции старых записей. Рабочий каталог устройства находится отдельно. `remote_connection_links` и `remote_connection_grants` создаются по мере использования подключений и связывают профиль ассистента с каталогом.
+
+### `alamp_meta` и идентификатор пользователя
+
+`ami_uuid` идентифицирует профиль ассистента. Ключи `user_uuid` и
+`user_created_at` отражают UUID владельца установки и время его создания
+в миллисекундах Unix. В чистом шаблоне эти строки пусты. AI-Lamp заполняет
+их при создании профиля или запуске старой базы.
+
+Источник идентификатора на Android — `files/user-family.json`. При импорте
+архива профиль получает идентификатор принимающей установки. Сопряжённые
+устройства при обмене выбирают наиболее раннюю пару
+`(user_created_at, user_uuid)` и обновляют метаданные своих профилей.
+IP-адрес, UUID устройства и разрешения сопряжения хранятся отдельно.
 
 ### `memories` — плоская память (диалоги)
 
@@ -29,7 +49,7 @@ CREATE TABLE memories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     session_key TEXT NOT NULL,
     seq INTEGER NOT NULL,
-    role TEXT NOT NULL,          -- user | assistant | tool
+    role TEXT NOT NULL,
     content TEXT,
     timestamp TEXT,
     tool_calls TEXT,
@@ -51,13 +71,10 @@ CREATE TABLE chunks (
     roles TEXT,
     ts_from TEXT,
     ts_to TEXT,
-    kind TEXT,                   -- thought | user
+    kind TEXT,
     chunk_seq INTEGER,
     question TEXT,
-    lang TEXT,                   -- ru | en | mixed
-    content TEXT,
-    content_raw TEXT,
-    embedding BLOB,              -- [УДАЛЕНО] больше не используется
+    lang TEXT,
     model TEXT,
     rules_version TEXT,
     created_at TEXT DEFAULT (datetime('now')),
@@ -66,7 +83,7 @@ CREATE TABLE chunks (
 );
 ```
 
-> **Важно:** Колонка `embedding` удалена. Эмбеддинги хранятся только в `vec_chunks`.
+В текущем шаблоне `chunks` хранит метаданные и диапазоны сообщений. Старые базы могут содержать `content` и `content_raw`. Векторы хранятся в `vec_chunks`.
 
 Индексы: `idx_chunks_session`, `idx_chunks_message_id`.
 
@@ -96,7 +113,7 @@ CREATE VIRTUAL TABLE vec_chunks USING vec0(embedding float[1024]);
 
 - Размерность: 1024 float (bge-m3)
 - Формат BLOB: `struct.pack('1024f', *vec)` — 4096 байт
-- Поиск: `SELECT v.distance, c.id, c.content, c.kind FROM vec_chunks v JOIN chunks c ON c.id = v.rowid WHERE v.embedding MATCH ? AND k = ?`
+- Поиск: `SELECT v.distance, c.id, c.kind FROM vec_chunks v JOIN chunks c ON c.id = v.rowid WHERE v.embedding MATCH ? AND k = ?`
 
 Служебные таблицы sqlite-vec: `vec_chunks_chunks`, `vec_chunks_info`, `vec_chunks_rowids`, `vec_chunks_vector_chunks00`.
 
@@ -149,7 +166,7 @@ memories ──→ memories_fts (memories.id = memories_fts.rowid)
 2. Фильтруем (пропускаем tool-записи, системные промпты, код)
 3. Собираем чанки со скользящим окном (WINDOW_MIN=200, WINDOW_MAX=500 токенов, overlap=0.5)
 4. Получаем эмбеддинги через bge-m3 (1024 dims)
-5. Пишем в `chunks` (текстовые данные) и `vec_chunks` (BLOB)
+5. Пишем метаданные фрагментов в `chunks` и векторы в `vec_chunks`
 6. Обновляем `worker_state.last_processed_id`
 
-Каталог удалённых подключений в основной базе и отдельное хранилище секретов описаны в [схеме удалённых подключений](remote-connections.md).
+Каталог устройства, ссылки профиля и отдельное хранилище секретов описаны в [схеме удалённых подключений](remote-connections.md).

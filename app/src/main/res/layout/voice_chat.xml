@@ -233,7 +233,7 @@
             android:background="@drawable/voice_control_dock"
             android:contentDescription="@string/voice_controls_settings"
             android:scaleType="center"
-            android:src="@android:drawable/ic_menu_preferences"
+            android:src="@drawable/ic_settings_destination"
             app:tint="@color/shell_accent" />
     </FrameLayout>
 

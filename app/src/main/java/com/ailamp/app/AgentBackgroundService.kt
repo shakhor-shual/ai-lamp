@@ -151,16 +151,9 @@ internal class AgentBackgroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val lan = (application as AiLampApplication).lanAvailability
-        if (intent?.action == ACTION_STOP) {
+        // Keep accepting pending intents from notifications created by older builds.
+        if (intent?.action == ACTION_STOP || intent?.action == ACTION_LEAVE_BACKGROUND) {
             setEnabled(this, false)
-            lan.setAgentStopped(true)
-            leaveForeground(startId)
-            voiceBinder?.close()
-            stopGatewayInBackground(application as AiLampApplication)
-            return START_NOT_STICKY
-        }
-        if (intent?.action == ACTION_LEAVE_BACKGROUND) {
             leaveForeground(startId)
             return START_NOT_STICKY
         }
@@ -251,7 +244,7 @@ internal class AgentBackgroundService : Service() {
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             immutable)
         val stop = PendingIntent.getService(this, 0,
-            Intent(this, AgentBackgroundService::class.java).setAction(ACTION_STOP), immutable)
+            Intent(this, AgentBackgroundService::class.java).setAction(ACTION_LEAVE_BACKGROUND), immutable)
         val remoteName = (application as AiLampApplication).remoteAssistantName.value
         val title = (remoteName ?: agentName)?.let { localized.getString(R.string.agent_notification_name, it) }
             ?: localized.getString(if (gatewayReady) R.string.agent_notification_unnamed else R.string.agent_background_starting)
@@ -345,10 +338,7 @@ internal class AgentBackgroundService : Service() {
         private const val ACTION_HEADSET_ENABLE = "com.ailamp.app.ENABLE_HEADSET"
         private const val ACTION_HEADSET_DISABLE = "com.ailamp.app.DISABLE_HEADSET"
         private val lifecycleLock = Mutex()
-        private val shutdownScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-        @Volatile private var shutdown: Job? = null
-
-        private fun preferences(context: Context) =
+        internal fun preferences(context: Context) =
             context.getSharedPreferences("agent_background", Context.MODE_PRIVATE)
 
         fun isEnabled(context: Context) = preferences(context).getBoolean("enabled", false)
@@ -365,33 +355,16 @@ internal class AgentBackgroundService : Service() {
             context.startService(Intent(context, AgentBackgroundService::class.java).setAction(ACTION_LEAVE_BACKGROUND))
         }
 
-        private fun stopGatewayInBackground(app: AiLampApplication) {
-            if (shutdown?.isActive == true) return
-            shutdown = shutdownScope.launch {
-                try {
-                    lifecycleLock.withLock {
-                        app.lanAvailability.setAgentStopped(true)
-                        if (Python.isStarted()) Python.getInstance().getModule("start_gateway").callAttr("stop_gateway")
-                    }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    Log.w(TAG, "Could not stop the agent gateway", error)
-                }
-            }
-        }
-
         @Synchronized
         fun initializePython(app: AiLampApplication) {
             if (!Python.isStarted()) Python.start(AndroidPlatform(app))
         }
 
         suspend fun startGateway(app: AiLampApplication, timeoutSeconds: Int = 30) = withContext(Dispatchers.IO) {
-            shutdown?.join()
             lifecycleLock.withLock {
                 initializePython(app)
                 val python = Python.getInstance()
-                app.gatewayPorts.applyToPython(python)
+                app.gatewayPorts.applyToPython(python, app)
                 val gateway = python.getModule("start_gateway")
                 val deviceId = runCatching { LanAgentTransfer.id() }.getOrNull()
                 val result = gateway.callAttr("start_gateway", app.filesDir.absolutePath, deviceId).toString()
@@ -399,7 +372,7 @@ internal class AgentBackgroundService : Service() {
                     "Agent gateway startup failed"
                 }
                 ensureActive()
-                app.lanAvailability.setAgentStopped(false)
+                app.groupRegistry.announce()
             }
         }
     }

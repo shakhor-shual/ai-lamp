@@ -1,8 +1,6 @@
 package com.ailamp.app
 
 import android.annotation.SuppressLint
-import android.text.InputType
-import android.text.InputFilter
 import android.view.Gravity
 import android.view.View
 import android.webkit.CookieManager
@@ -10,12 +8,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.ImageButton
+import android.widget.ProgressBar
 import android.widget.Toast
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
@@ -27,6 +23,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -38,7 +35,6 @@ internal class RemoteChatPanel(
     private val onStateChanged: () -> Unit,
     private val prepareRemote: () -> Boolean,
     private val onBrowserReady: () -> Unit,
-    openMenu: () -> Unit,
 ) {
     private data class Target(
         val session: RemoteAgentClient.Session,
@@ -47,27 +43,36 @@ internal class RemoteChatPanel(
     )
 
     private val client = RemoteAgentClient(activity)
-    private val titleView = TextView(activity).apply {
-        textSize = 16f
-        setPadding(dp(16), dp(6), dp(8), dp(6))
-        setOnClickListener { chooseDevice() }
-    }
+    private val header = ChatSessionHeader(
+        activity.layoutInflater.inflate(R.layout.chat_session_header, host, false), ::showLocal, ::disconnect,
+    )
     private val status = TextView(activity).apply {
         setPadding(dp(16), dp(6), dp(16), dp(6))
         accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         isVisible = false
     }
     private val webContainer = FrameLayout(activity)
+    private val progress = activity.findViewById<View>(R.id.remote_chat_progress)
+    private val progressSpinner = activity.findViewById<View>(R.id.remote_chat_progress_spinner)
+    private val progressBar = activity.findViewById<ProgressBar>(R.id.remote_chat_transfer_bar)
+    private val progressLabel = activity.findViewById<TextView>(R.id.remote_chat_progress_label)
+    private var foregroundRequests = 0
+    private var requestProgressJob: Job? = null
+    private var requestProgressDialog: AlertDialog? = null
     private var target: Target? = null
     private var microphoneHeartbeat: Job? = null
+    private var microphoneRelease: Job? = null
+    private var remoteVisible = false
     private var avatar: Deferred<android.graphics.Bitmap?>? = null
     var browser: ChatWebView? = null
         private set
+    private var transitioningFrom: ChatWebView? = null
     var busy = false
         private set
-    val isActive get() = target != null
-    val deviceId get() = target?.session?.device?.id
-    val caption: String? get() = target?.let {
+    private val activeTarget get() = target.takeIf { remoteVisible }
+    val isActive get() = activeTarget != null
+    val deviceId get() = activeTarget?.session?.device?.id
+    val caption: String? get() = activeTarget?.let {
         val name = it.selected?.name.orEmpty().ifBlank { activity.getString(R.string.remote_chat_agents) }
         activity.getString(R.string.remote_chat_title, it.session.device.name, name)
     }
@@ -78,25 +83,14 @@ internal class RemoteChatPanel(
             setPadding(dp(3), 0, dp(3), dp(3))
             setBackgroundColor(androidx.core.content.ContextCompat.getColor(activity, R.color.remote_surface))
         }
-        val header = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        header.addView(titleView, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(ImageButton(activity).apply {
-            setBackgroundResource(android.R.color.transparent)
-            setImageResource(android.R.drawable.ic_menu_more)
-            contentDescription = activity.getString(R.string.remote_chat_open_menu)
-            setOnClickListener { openMenu() }
-        }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        root.addView(header)
+        root.addView(header.view, LinearLayout.LayoutParams(-1, dp(48)))
         root.addView(status)
         root.addView(webContainer, LinearLayout.LayoutParams(-1, 0, 1f))
         host.addView(root, FrameLayout.LayoutParams(-1, -1))
     }
 
     val voiceTarget: VoiceChatTransport.RemoteTarget? get() {
-        val current = target ?: return null
+        val current = activeTarget ?: return null
         val agent = current.selected ?: return null
         val token = current.webToken ?: return null
         return VoiceChatTransport.RemoteTarget(current.session.device.origin.toString().removeSuffix("/"), token, agent.name)
@@ -110,111 +104,93 @@ internal class RemoteChatPanel(
         client.devices().firstOrNull { it.id == deviceId }?.let(::connect)
     }
 
-    fun chooseDevice() {
-        if (busy) return
-        val records = client.devices()
-        val names = records.map { activity.getString(R.string.remote_chat_device_row, it.name, it.origin.host) } +
-            activity.getString(R.string.remote_chat_add_device)
-        AlertDialog.Builder(activity).setTitle(R.string.remote_chat_devices)
-            .setItems(names.toTypedArray()) { _, index ->
-                val device = records.getOrNull(index)
-                if (device == null) addDevice()
-                else if (device.id == target?.session?.device?.id) showDeviceActions(device)
-                else connect(device)
-            }
-            .apply {
-                if (records.isNotEmpty()) setNeutralButton(R.string.remote_chat_manage_devices) { _, _ ->
-                    manageDevices(records)
+    private val registry get() = (activity.application as AiLampApplication).groupRegistry
+
+    suspend fun groupRoster(discovered: List<RemoteDiscovery.Found>? = null): List<GroupRegistry.Member> =
+        registry.refresh(discovered)
+
+    fun hasOpenChat(deviceId: String, assistantId: String): Boolean =
+        browser != null && target?.let { it.session.device.id == deviceId && it.selected?.id == assistantId } == true
+
+    val hasSavedChat: Boolean get() = browser != null && target?.selected != null
+
+    val savedAssistantName: String? get() =
+        target?.selected?.takeIf { browser != null }?.name?.ifBlank {
+            activity.getString(R.string.voice_assistant)
+        }
+
+    fun resumeSavedChat() {
+        val saved = target ?: return
+        val assistant = saved.selected ?: return
+        if (!isActive && browser != null) {
+            openAssistant(saved.session.device, assistant.id, activate = false)
+        }
+    }
+
+    fun openAssistant(device: RemoteAgentClient.Device, agentId: String, activate: Boolean,
+                      source: RemoteAgentClient.Source? = null) =
+        connect(device, agentId, verifyServer = true, activate = activate, source = source)
+
+    private fun connect(device: RemoteAgentClient.Device, agentId: String? = null,
+                        verifyServer: Boolean = false, activate: Boolean = true,
+                        source: RemoteAgentClient.Source? = null) = work(chatTransition = true, showConnecting = false) {
+        val saved = target
+        if (!isActive && agentId != null && hasOpenChat(device.id, agentId) && saved != null) {
+            val reusable = saved.session.device.origin == device.origin &&
+                !client.wasForgotten(device.id) && withContext(Dispatchers.IO) {
+                    saved.webToken?.let { saved.session.webUiReady(it) } == true
                 }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun showDeviceActions(device: RemoteAgentClient.Device) {
-        AlertDialog.Builder(activity).setTitle(device.name)
-            .setItems(arrayOf(activity.getString(R.string.remote_chat_reconnect), activity.getString(R.string.remote_chat_manage_devices))) { _, index ->
-                if (index == 0) connect(device) else manageDevices(listOf(device))
-            }.setNegativeButton(android.R.string.cancel, null).show()
-    }
-
-    private fun manageDevices(devices: List<RemoteAgentClient.Device>) {
-        AlertDialog.Builder(activity).setTitle(R.string.remote_chat_manage_devices)
-            .setItems(devices.map { it.name }.toTypedArray()) { _, index ->
-                val device = devices[index]
-                AlertDialog.Builder(activity).setTitle(device.name)
-                    .setItems(arrayOf(activity.getString(R.string.remote_chat_change_address), activity.getString(R.string.remote_chat_forget))) { _, action ->
-                        if (action == 0) addDevice(device)
-                        else {
-                            client.forget(device)
-                            if (device.id == target?.session?.device?.id) showLocal() else chooseDevice()
-                        }
-                    }.setNegativeButton(android.R.string.cancel, null).show()
-            }.setNegativeButton(android.R.string.cancel, null).show()
-    }
-
-    private fun addDevice(previous: RemoteAgentClient.Device? = null) {
-        val fields = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), 0, dp(20), 0)
-        }
-        val name = EditText(activity).apply {
-            setSingleLine()
-            setHint(R.string.remote_chat_device_name)
-            setText(previous?.name)
-        }
-        val address = EditText(activity).apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            setSingleLine()
-            setHint(R.string.remote_chat_address)
-            setText(previous?.origin?.toString())
-        }
-        val code = EditText(activity).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            filters = arrayOf(InputFilter.LengthFilter(6))
-            setSingleLine()
-            setHint(R.string.remote_chat_pairing_code)
-        }
-        if (previous == null) fields.addView(TextView(activity).apply {
-            setText(R.string.remote_chat_pairing_hint)
-        })
-        for (field in listOf(name, address, code)) fields.addView(field)
-        val dialog = AlertDialog.Builder(activity).setTitle(R.string.remote_chat_add_device)
-            .setView(ScrollView(activity).apply { addView(fields) })
-            .setPositiveButton(android.R.string.ok, null).setNegativeButton(android.R.string.cancel, null).show()
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val url = RemoteAgentClient.parseAddress(address.text.toString())
-            if (url == null) {
-                address.error = activity.getString(R.string.remote_chat_invalid_address)
-                return@setOnClickListener
-            }
-            val label = name.text.toString().trim().take(80).ifBlank { url.host }
-            val pairingCode = code.text.toString().trim()
-            if ((previous == null || pairingCode.isNotEmpty()) && !pairingCode.matches(Regex("[0-9]{6}"))) {
-                code.error = activity.getString(R.string.remote_chat_pairing_code)
-                return@setOnClickListener
-            }
-            code.text.clear()
-            dialog.dismiss()
-            work {
-                val next = withContext(Dispatchers.IO) {
-                    val session = if (pairingCode.isEmpty() && previous != null)
-                        client.connect(previous.copy(origin = url, name = label)).also { client.save(it.device) }
-                    else client.pair(url, label, pairingCode, previous)
-                    prepare(session)
+            if (reusable && target === saved) {
+                if (!prepareRemote()) {
+                    showStatus(R.string.remote_chat_finish_voice)
+                    return@work
                 }
-                showTarget(next)
+                remoteVisible = true
+                startMicrophoneHeartbeat(saved.session)
+                renderControls()
+                return@work
             }
+            showConnectingProgress()
+            if (target === saved) destroy()
+        } else {
+            showConnectingProgress()
         }
-    }
-
-    private fun connect(device: RemoteAgentClient.Device) = work {
-        val next = withContext(Dispatchers.IO) { prepare(client.connect(device)) }
+        val next = withContext(Dispatchers.IO) {
+            val session = try {
+                client.connect(device, verifyServer)
+            } catch (error: java.io.IOException) {
+                if (error is RemoteAgentClient.ApiError || error is RemoteAgentClient.GroupExcluded) throw error
+                val found = registry.refresh().firstOrNull {
+                    it.reachable && it.device.id == device.id && it.device.origin != device.origin
+                } ?: registry.find().firstOrNull {
+                    it.device.id == device.id && it.device.origin != device.origin
+                }?.let { GroupRegistry.Member(it.device, it.agents, true) } ?: throw error
+                client.connect(device.copy(origin = found.device.origin), verifyServer = true)
+            }
+            prepare(session, agentId, activate, source).also { client.save(it.session.device) }
+        }
         showTarget(next)
     }
 
-    private suspend fun prepare(session: RemoteAgentClient.Session): Target {
+    private suspend fun prepare(session: RemoteAgentClient.Session, agentId: String?, activate: Boolean,
+                                source: RemoteAgentClient.Source?): Target {
         try {
+            if (agentId != null) {
+                val selected = session.agents().firstOrNull { it.id == agentId }
+                if (activate && selected?.active != true) {
+                    if (selected == null && source == null) throw RemoteAgentClient.ApiError(409)
+                    withContext(Dispatchers.Main) {
+                        progressLabel.setText(if (selected == null) R.string.remote_chat_initializing_profile
+                            else R.string.remote_chat_waiting_gateway)
+                    }
+                    if (selected == null && source != null) activateWithTransfer(session, agentId, source)
+                    else session.activate(agentId)
+                }
+                if (!activate && selected?.running != true) throw RemoteAgentClient.ApiError(409)
+                val result = readTarget(session)
+                if (result.selected?.id != agentId) throw RemoteAgentClient.ApiError(409)
+                return result
+            }
             return readTarget(session)
         } catch (error: Exception) {
             runCatching { session.close() }
@@ -222,55 +198,94 @@ internal class RemoteChatPanel(
         }
     }
 
+    private suspend fun activateWithTransfer(
+        session: RemoteAgentClient.Session, agentId: String, source: RemoteAgentClient.Source,
+    ) = coroutineScope {
+        val polling = launch {
+            while (isActive) {
+                val percent = try {
+                    session.transferProgress(agentId)
+                } catch (_: java.io.IOException) {
+                    null
+                }
+                if (percent != null) withContext(Dispatchers.Main) {
+                    if (percent == 100) {
+                        showTransferPercent(null)
+                        progressLabel.setText(R.string.profile_transfer_installing_remote)
+                    } else {
+                        showTransferPercent(percent)
+                        progressLabel.text = activity.getString(R.string.profile_transfer_with_percent,
+                            activity.getString(R.string.profile_transfer_sending), percent)
+                    }
+                }
+                delay(750)
+            }
+        }
+        try {
+            session.activate(agentId, source)
+        } finally {
+            polling.cancel()
+            withContext(Dispatchers.Main) { showTransferPercent(null) }
+        }
+    }
+
+    private fun showTransferPercent(percent: Int?) {
+        progressSpinner.isVisible = percent == null
+        progressBar.isVisible = percent != null
+        progressBar.progress = percent ?: 0
+    }
+
     private suspend fun readTarget(
         session: RemoteAgentClient.Session, agents: List<RemoteAgentClient.Agent> = session.agents(),
     ): Target {
         val selected = agents.firstOrNull { it.active }
-        return Target(session, selected, selected?.let { session.webToken(it) })
+        if (selected == null) return Target(session, null, null)
+        withContext(Dispatchers.Main) {
+            if (progress.isVisible) progressLabel.setText(R.string.remote_chat_waiting_gateway)
+        }
+        val token = session.webToken(selected)
+        session.awaitWebUi(token)
+        return Target(session, selected, token)
     }
 
-    fun chooseAgent() {
-        val current = target ?: return
-        work {
-            val agents = withContext(Dispatchers.IO) { current.session.agents() }
-            val names = agents.map {
-                (if (it.active) "✓  " else "") + it.name.ifBlank { activity.getString(R.string.voice_assistant) }
-            }
-            val options = names + activity.getString(R.string.agent_profile_create) +
-                if (agents.size > 1) listOf(activity.getString(R.string.assistant_delete)) else emptyList()
-            AlertDialog.Builder(activity).setTitle(R.string.remote_chat_agents).setItems(options.toTypedArray()) { _, index ->
-                if (index == agents.size) {
-                    RemoteAssistantSettings(activity, this).create()
-                    return@setItems
-                }
-                if (index > agents.size) {
-                    AlertDialog.Builder(activity).setTitle(R.string.assistant_delete)
-                        .setItems(names.toTypedArray()) { _, selected ->
-                            val agent = agents[selected]
-                            AlertDialog.Builder(activity)
-                                .setMessage(activity.getString(R.string.assistant_delete_confirm, agent.name))
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .setPositiveButton(R.string.assistant_delete) { _, _ -> deleteAssistant(agent) }.show()
-                        }.setNegativeButton(android.R.string.cancel, null).show()
-                    return@setItems
-                }
-                val agent = agents[index]
-                if (agent.id != current.selected?.id || !agent.active) work {
-                    val next = withContext(Dispatchers.IO) {
-                        if (!agent.active) current.session.activate(agent)
-                        readTarget(current.session)
-                    }
-                    showTarget(next)
-                }
-            }.setNegativeButton(android.R.string.cancel, null).show()
+    val deviceName: String? get() = activeTarget?.session?.device?.name
+
+    fun archiveSource(): RemoteAgentClient.Source? = activeTarget?.session?.let {
+        RemoteAgentClient.Source(it.device, it.archivePort)
+    }
+
+    fun reloadChatAfterArchive() {
+        val current = activeTarget ?: return
+        work(chatTransition = true) {
+            val next = withContext(Dispatchers.IO) { readTarget(current.session) }
+            showTarget(next)
         }
     }
 
-    val assistantId: String? get() = target?.selected?.id
-    val assistantName: String? get() = target?.selected?.name?.takeIf(String::isNotBlank)
+    suspend fun profiles(): List<RemoteAgentClient.Agent> {
+        val current = activeTarget ?: return emptyList()
+        return withRequestProgress { withContext(Dispatchers.IO) { current.session.agents() } }
+            .takeIf { target?.session === current.session }.orEmpty()
+    }
+
+    fun activateAssistant(agent: RemoteAgentClient.Agent, done: () -> Unit) {
+        val current = activeTarget ?: return
+        work(chatTransition = true) {
+            val next = withContext(Dispatchers.IO) {
+                withContext(Dispatchers.Main) { progressLabel.setText(R.string.remote_chat_waiting_gateway) }
+                current.session.activate(agent)
+                readTarget(current.session)
+            }
+            showTarget(next)
+            done()
+        }
+    }
+
+    val assistantId: String? get() = activeTarget?.selected?.id
+    val assistantName: String? get() = activeTarget?.selected?.name?.takeIf(String::isNotBlank)
 
     suspend fun pendingApprovals(): Int? {
-        val current = target ?: return null
+        val current = activeTarget ?: return null
         val agent = current.selected ?: return null
         if (busy) return null
         val count = withContext(Dispatchers.IO) {
@@ -279,18 +294,38 @@ internal class RemoteChatPanel(
         return count.takeIf { target?.session === current.session && target?.selected?.id == agent.id }
     }
 
+    fun profileSettingsRequest(profile: RemoteAgentClient.Agent?, section: String):
+        (suspend (org.json.JSONObject?) -> org.json.JSONObject)? {
+        val current = activeTarget ?: return null
+        val agent = profile ?: current.selected ?: return null
+        return { changes ->
+            if (activeTarget?.session !== current.session) throw java.io.IOException("Remote device changed")
+            withContext(Dispatchers.IO) { current.session.settings(agent, section, changes) }
+        }
+    }
+
+    fun modelSettingsRequest(profile: RemoteAgentClient.Agent?): (suspend (String?, String?) -> org.json.JSONObject)? {
+        val current = activeTarget ?: return null
+        val agent = profile ?: current.selected ?: return null
+        return { kind, id ->
+            current.session.settings(agent, "models", if (kind == null) null else
+                org.json.JSONObject().put("kind", kind).put("id", id))
+        }
+    }
+
     fun settings(
         section: String,
         changes: org.json.JSONObject? = null,
         name: String? = null,
+        profile: RemoteAgentClient.Agent? = null,
         result: (org.json.JSONObject) -> Unit = {},
     ) {
-        val current = target ?: return
-        val agent = current.selected ?: return
+        val current = activeTarget ?: return
+        val agent = profile ?: current.selected ?: return
         work {
             val value = withContext(Dispatchers.IO) { current.session.settings(agent, section, changes, name) }
             if (target !== current) return@work
-            if (section == "personalization" && changes?.has("agent_name") == true) {
+            if (current.selected?.id == agent.id && section == "personalization" && changes?.has("agent_name") == true) {
                 val label = (value.opt("agent_name") as? String).orEmpty()
                 target = current.copy(selected = agent.copy(name = label))
             }
@@ -298,43 +333,45 @@ internal class RemoteChatPanel(
         }
     }
 
-    fun createAssistant(name: String) {
-        val current = target ?: return
+    fun createAssistant(name: String, done: () -> Unit = {}) {
+        val current = activeTarget ?: return
         work {
-            val next = withContext(Dispatchers.IO) {
-                val id = current.session.create(name)
-                val agent = current.session.agents().first { it.id == id }
-                current.session.activate(agent)
-                readTarget(current.session)
-            }
-            showTarget(next)
+            withContext(Dispatchers.IO) { current.session.create(name) }
+            done()
         }
     }
 
-    fun deleteAssistant(agent: RemoteAgentClient.Agent) {
-        val current = target ?: return
-        work {
+    fun deleteAssistant(agent: RemoteAgentClient.Agent, done: () -> Unit) {
+        val current = activeTarget ?: return
+        work(chatTransition = current.selected?.id == agent.id) {
             val next = withContext(Dispatchers.IO) {
                 current.session.delete(agent)
-                readTarget(current.session)
+                if (current.selected?.id == agent.id) readTarget(current.session) else null
             }
-            showTarget(next)
+            next?.let(::showTarget)
+            done()
         }
     }
 
     private fun showTarget(next: Target) {
+        if (client.wasForgotten(next.session.device.id)) {
+            closeSession(next.session)
+            showStatus(R.string.remote_chat_access_rejected)
+            return
+        }
         val before = target
-        if (before == null && !prepareRemote()) {
+        if (!isActive && !prepareRemote()) {
             closeSession(next.session)
             showStatus(R.string.remote_chat_finish_voice)
             return
         }
         closeBrowser()
+        status.isVisible = false
         if (before?.session !== next.session) {
             microphoneHeartbeat?.cancel()
             before?.let { closeSession(it.session) }
-            startMicrophoneHeartbeat(next.session)
         }
+        if (microphoneHeartbeat?.isActive != true) startMicrophoneHeartbeat(next.session)
         avatar?.cancel()
         avatar = next.selected?.let { agent ->
             activity.lifecycleScope.async(Dispatchers.IO) {
@@ -351,6 +388,7 @@ internal class RemoteChatPanel(
             }
         }
         target = next
+        remoteVisible = true
         renderControls()
         val agent = next.selected
         val token = next.webToken
@@ -366,6 +404,9 @@ internal class RemoteChatPanel(
         val origin = device.origin.toString()
         val home = device.origin.newBuilder().encodedPath("/webui/").build().toString()
         val firstPage = client.savedPage(device, agent)?.takeIf { belongsTo(device, it) } ?: home
+        fun freshPage(): String = checkNotNull(firstPage.toHttpUrlOrNull()).newBuilder()
+            .setQueryParameter("alamp_remote_reload", System.nanoTime().toString())
+            .build().toString()
         val web = ChatWebView(activity).apply {
             keyboardOrigin = origin.removeSuffix("/")
         }
@@ -377,8 +418,13 @@ internal class RemoteChatPanel(
         web.settings.allowContentAccess = false
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false)
         web.webViewClient = object : WebViewClient() {
+            private var startupRetries = 0
+            private var retrying = false
+            private var pageReady = false
+
             override fun onPageFinished(view: WebView, url: String) {
-                if (browser === web && belongsTo(device, url)) {
+                if (browser === web && !retrying && belongsTo(device, url)) {
+                    pageReady = true
                     web.applyKeyboardSetting()
                     onBrowserReady()
                 }
@@ -392,9 +438,39 @@ internal class RemoteChatPanel(
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, error: WebResourceResponse) {
-                if (browser === view && error.statusCode in setOf(401, 403, 409) &&
-                    (request.isForMainFrame || request.url.path == "/webui/bootstrap")) {
+                if (browser !== view || transitioningFrom === view ||
+                    (!request.isForMainFrame && request.url.path != "/webui/bootstrap")) return
+                if (error.statusCode in setOf(401, 403, 409)) {
                     showStatus(R.string.remote_chat_session_ended)
+                } else if (error.statusCode in 502..504 && (!pageReady || request.url.path == "/webui/bootstrap")) {
+                    if (retrying) return
+                    if (startupRetries >= 2) {
+                        web.isVisible = false
+                        showStatus(R.string.remote_chat_gateway_not_ready)
+                        return
+                    }
+                    val session = target?.session ?: return
+                    startupRetries++
+                    retrying = true
+                    web.isVisible = false
+                    status.setText(R.string.remote_chat_waiting_gateway)
+                    status.isVisible = true
+                    activity.lifecycleScope.launch {
+                        try {
+                            withContext(Dispatchers.IO) { session.awaitWebUi(token) }
+                            if (browser !== web) return@launch
+                            status.isVisible = false
+                            pageReady = false
+                            web.isVisible = true
+                            web.loadUrl(freshPage())
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (failure: Exception) {
+                            if (browser === web) showStatus(R.string.remote_chat_gateway_not_ready)
+                        } finally {
+                            retrying = false
+                        }
+                    }
                 }
             }
         }
@@ -405,7 +481,7 @@ internal class RemoteChatPanel(
                 if (ok) {
                     web.setKeyboardHidden(VoiceSettings.preferences(activity)
                         .getBoolean(VoiceSettings.HIDE_WEB_KEYBOARD, false))
-                    web.loadUrl(firstPage)
+                    web.loadUrl(freshPage())
                 } else showStatus(R.string.remote_chat_session_ended)
             }
         }
@@ -437,6 +513,7 @@ internal class RemoteChatPanel(
     private fun startMicrophoneHeartbeat(session: RemoteAgentClient.Session) {
         if (session.device.id == LanAgentTransfer.id()) return
         microphoneHeartbeat = activity.lifecycleScope.launch {
+            microphoneRelease?.join()
             var notified = false
             while (isActive) {
                 try {
@@ -462,15 +539,47 @@ internal class RemoteChatPanel(
         CoroutineScope(Dispatchers.IO).launch { runCatching { session.close() } }
     }
 
+    fun excludeTargets(ids: Set<String>) {
+        val current = target?.session?.device?.id ?: return
+        if (current !in ids) return
+        destroy()
+        status.isVisible = false
+        renderControls()
+    }
+
     fun showLocal() {
+        if (busy || !isActive) return
+        val session = target?.session ?: return
+        val heartbeat = microphoneHeartbeat
+        heartbeat?.cancel()
+        microphoneHeartbeat = null
+        microphoneRelease = activity.lifecycleScope.launch(Dispatchers.IO) {
+            heartbeat?.join()
+            runCatching { session.releaseMicrophone() }
+        }
+        remoteVisible = false
+        renderControls()
+    }
+
+    fun disconnect() {
         if (busy) return
         destroy()
         status.isVisible = false
         renderControls()
     }
 
+    fun checkNetworkPolicy() {
+        val current = target ?: return
+        val access = (activity.application as AiLampApplication).lanWebAccess
+        if (access.discoveryNetworks().none { it.contains(current.session.device.origin.host) }) {
+            destroy()
+            status.isVisible = false
+            renderControls()
+        }
+    }
+
     fun goBack(): Boolean {
-        val current = target ?: return false
+        val current = activeTarget ?: return false
         val web = browser ?: return false
         val history = web.copyBackForwardList()
         for (index in history.currentIndex - 1 downTo 0) {
@@ -484,6 +593,7 @@ internal class RemoteChatPanel(
     }
 
     fun destroy() {
+        remoteVisible = false
         microphoneHeartbeat?.cancel()
         microphoneHeartbeat = null
         avatar?.cancel()
@@ -493,19 +603,63 @@ internal class RemoteChatPanel(
         target = null
     }
 
-    private fun work(action: suspend () -> Unit) {
+    private suspend fun <T> withRequestProgress(action: suspend () -> T): T =
+        withContext(Dispatchers.Main.immediate) {
+            foregroundRequests++
+            if (foregroundRequests == 1) {
+                requestProgressJob = activity.lifecycleScope.launch {
+                    delay(250)
+                    if (activity.isFinishing || activity.isDestroyed) return@launch
+                    val content = FrameLayout(activity).apply {
+                        setPadding(0, 0, 0, dp(24))
+                        addView(ProgressBar(activity), FrameLayout.LayoutParams(dp(32), dp(32), Gravity.CENTER))
+                    }
+                    requestProgressDialog = AlertDialog.Builder(activity)
+                        .setMessage(R.string.remote_chat_request_pending)
+                        .setView(content)
+                        .setCancelable(false)
+                        .show()
+                }
+            }
+            try {
+                action()
+            } finally {
+                foregroundRequests--
+                if (foregroundRequests == 0) {
+                    requestProgressJob?.cancel()
+                    requestProgressJob = null
+                    requestProgressDialog?.dismiss()
+                    requestProgressDialog = null
+                }
+            }
+        }
+
+    private fun showConnectingProgress() {
+        showTransferPercent(null)
+        progressLabel.setText(R.string.remote_chat_connecting)
+        progress.isVisible = true
+    }
+
+    private fun work(
+        chatTransition: Boolean = false,
+        showConnecting: Boolean = chatTransition,
+        action: suspend () -> Unit,
+    ) {
         if (busy) return
         busy = true
-        showStatus(R.string.remote_chat_connecting)
+        status.isVisible = false
+        if (chatTransition) transitioningFrom = browser
+        if (showConnecting) showConnectingProgress()
         renderControls()
         activity.lifecycleScope.launch {
             try {
-                action()
-                if (status.text == activity.getText(R.string.remote_chat_connecting)) status.isVisible = false
+                if (chatTransition) action() else withRequestProgress(action)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
+                android.util.Log.w("AI-Lamp", "Remote assistant operation failed", error)
                 showStatus(when {
+                    error is RemoteAgentClient.GatewayNotReady -> R.string.remote_chat_gateway_not_ready
                     error is RemoteAgentClient.IdentityChanged -> R.string.remote_chat_identity_changed
                     error is RemoteAgentClient.PairingRejected -> R.string.remote_chat_pin_rejected
                     error is RemoteAgentClient.ApiError && error.status in setOf(400, 401, 403) ->
@@ -514,14 +668,21 @@ internal class RemoteChatPanel(
                     else -> R.string.remote_chat_failed
                 })
             } finally {
+                if (chatTransition) {
+                    transitioningFrom = null
+                    progress.isVisible = false
+                }
                 busy = false
                 renderControls()
             }
         }
     }
 
+    fun renderHeader(localName: String) {
+        header.render(assistantName ?: activity.getString(R.string.agent_notification_unnamed), localName, busy)
+    }
+
     private fun renderControls() {
-        titleView.text = caption
         onStateChanged()
     }
 

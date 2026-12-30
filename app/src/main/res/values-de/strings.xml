@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="agent_management_title">Assistenteneinstellungen</string>
+    <string name="agent_profile_menu">Assistentenprofil</string>
     <string name="voice_settings_title">Sprache und Stimme</string>
     <string name="voice_chat_title">Sprachmodus</string>
     <string name="shell_settings_title">App-Einstellungen</string>
@@ -185,7 +186,7 @@
     <string name="archive_export_failed">Export fehlgeschlagen. Prüfen Sie den freien Speicherplatz und den Zugriff auf den Ordner.</string>
     <string name="archive_finishing">4 von 4 · Schließlich schreiben ...</string>
     <string name="about_title">Über die App</string>
-    <string name="about_description">AI-Lamp ist ein Agent-System auf der Basis von Nanobot %1$s, das auf Android übertragen wird.</string>
+    <string name="about_description">Plattformübergreifende Laufzeitumgebung für das Agentensystem NanoBot.\n\nNanoBot v%1$s\nAI-Lamp %2$s (Android-Version)</string>
     <string name="text_size_dictation">Textgröße der Fragen</string>
     <string name="text_size_reply">Textgröße der Antworten</string>
     <string name="text_size_sample">Beispieltext</string>
@@ -204,10 +205,9 @@
     <string name="profile_saved">Profil gespeichert</string>
     <string name="profile_error">Sie können das Profil nicht lesen oder speichern. Überprüfen Sie, dass Nanobot funktioniert.</string>
     <string name="profile_avatar_error">Das Bild konnte nicht verarbeitet werden.</string>
-    <string name="agent_profile_title">Gespräch personalisieren</string>
     <string name="profile_user">Personalisierung des Nutzers</string>
     <string name="profile_assistant">Personalisierung des Assistenten</string>
-    <string name="profile_gender">Grammatisches Geschlecht</string>
+    <string name="profile_user_address_form">Grammatische Form der Anrede</string>
     <string name="profile_gender_male">Männlich</string>
     <string name="profile_gender_female">Weiblich</string>
     <string name="profile_missing_table">Diese Datenbank enthält keine Agent-Profil-Metadaten.</string>
@@ -263,12 +263,12 @@
     <string name="intro_personalize">Gespräch personalisieren</string>
     <string name="intro_user_name">Ihr Name</string>
     <string name="intro_assistant_name">Name des Assistenten</string>
-    <string name="intro_speech_form">Antwortform des Assistenten</string>
+    <string name="intro_speech_form">Grammatische Form der Antworten des Assistenten</string>
     <string name="intro_save_start">Speichern und starten</string>
     <string name="intro_profile_failed">Profil und Prompts konnten nicht gespeichert werden. Versuchen Sie es erneut.</string>
     <string name="agent_system_prompts">Dienstprompts des Assistenten</string>
     <string name="agent_advanced">Für Fortgeschrittene</string>
-    <string name="agent_quick_setup">Schnelleinrichtung</string>
+    <string name="agent_quick_setup">Chat-Schnelleinstellungen</string>
     <string name="chat_model_setup_title">Chatmodell verbinden</string>
     <string name="embedding_setup_title">Modell für assoziatives Gedächtnis verbinden</string>
     <string name="embedding_setup_hint">Für die meisten Fälle empfehlen wir BAAI/bge-m3. Ein anderes Modell muss Embeddings mit 1024 Dimensionen liefern.\n\nVerwenden Sie für vorhandene Vektorindizes dasselbe Modell wie zuvor oder indexieren Sie sie neu.</string>
@@ -289,7 +289,7 @@
     <string name="connected_models_delete">Entfernen</string>
     <string name="model_setup_reuse_key">Gespeicherten Anbieterschlüssel verwenden</string>
     <string name="agent_context_window_title">Kontextfenster</string>
-    <string name="agent_context_window_value">Kontextfenster: %1$s Tsd. Token</string>
+    <string name="agent_context_window_value">%1$s Tsd. Token</string>
     <string name="agent_context_window_read_failed">Die Größe des Kontextfensters konnte nicht gelesen werden.</string>
     <string name="agent_context_window_save_failed">Die Größe des Kontextfensters konnte nicht gespeichert werden.</string>
     <string name="diag_presets_failed">Die Modellkonfiguration konnte nicht geprüft werden.</string>
@@ -361,6 +361,7 @@
     <string name="voice_controls_settings">Steuerung im Sprachmodus</string>
     <string name="voice_controls_mic_right">Mikrofon rechts</string>
     <string name="voice_controls_transparency">Transparenz der Schaltflächen</string>
+    <string name="app_lock_orientation">Bildschirmdrehung sperren</string>
     <string name="voice_controls_lock_orientation">Bildschirmdrehung im Sprachmodus sperren</string>
     <string name="intro_api_key_title">Modell verbinden</string>
     <string name="intro_api_key_body">Ein Cloudmodell kann einen API-Schlüssel benötigen. Bei OpenRouter kannst du ohne Karte einen Schlüssel erstellen und kostenlose Modelle ausprobieren. Für ein lokales Modell kannst du direkt fortfahren.</string>
@@ -381,7 +382,10 @@
     <string name="agent_background_running">KI-Assistent läuft</string>
     <string name="agent_headset_enable">Headset aktivieren</string>
     <string name="agent_headset_disable">Headset deaktivieren</string>
-    <string name="agent_background_stop">Assistent stoppen</string>
+    <string name="assistant_activity">Assistentenaktivität im Hintergrund</string>
+    <string name="assistant_activity_background">Auch bei geschlossener App</string>
+    <string name="assistant_activity_open">Solange die App geöffnet ist</string>
+    <string name="agent_background_stop">Hintergrundbetrieb ausschalten</string>
     <string name="agent_background_notification_denied">Erlaube Benachrichtigungen in den Android-Einstellungen, um den Assistenten dort zu stoppen.</string>
     <string name="agent_background_no_approvals">Keine offenen Bestätigungen</string>
     <string name="permission_deny">Verweigern</string>

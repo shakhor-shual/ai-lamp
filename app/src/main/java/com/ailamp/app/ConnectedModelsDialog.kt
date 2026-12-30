@@ -19,7 +19,11 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal fun MainActivity.showConnectedModels(onAdd: (Boolean) -> Unit) {
+internal fun MainActivity.showConnectedModels(
+    request: (suspend (kind: String?, identifier: String?, remove: Boolean) -> JSONObject)? = null,
+    allowRemoval: Boolean = request == null,
+    onAdd: ((Boolean) -> Unit)? = null,
+) {
     val form = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         val padding = (20 * resources.displayMetrics.density).toInt()
@@ -60,7 +64,7 @@ internal fun MainActivity.showConnectedModels(onAdd: (Boolean) -> Unit) {
                 for (index in 0 until rows.length()) {
                     val row = rows.getJSONObject(index)
                     val identifier = row.getString("id")
-                    val hint = row.getString("provider")
+                    val hint = row.optString("provider")
                     val detail = when {
                         embedding || identifier == "default" -> hint
                         else -> "$identifier · $hint"
@@ -98,12 +102,13 @@ internal fun MainActivity.showConnectedModels(onAdd: (Boolean) -> Unit) {
                     form.addView(LinearLayout(this).apply {
                         gravity = Gravity.CENTER_VERTICAL
                         addView(button, LinearLayout.LayoutParams(0, -2, 1f))
-                        addView(remove, LinearLayout.LayoutParams(touchTarget, touchTarget))
+                        if (allowRemoval) addView(remove, LinearLayout.LayoutParams(touchTarget, touchTarget))
                     })
                     controls += button
-                    controls += remove
+                    if (allowRemoval) controls += remove
                 }
             }
+            if (onAdd == null) return
             val add = Button(this).apply {
                 setText(addText)
                 isAllCaps = false
@@ -126,6 +131,7 @@ internal fun MainActivity.showConnectedModels(onAdd: (Boolean) -> Unit) {
         scope.launch {
             try {
                 val saved = withContext(Dispatchers.IO) {
+                    if (request != null) return@withContext request(kind, identifier, remove)
                     val models = Python.getInstance().getModule("connected_models")
                     if (kind != null) {
                         val operation = if (remove) "remove_model" else "set_primary"
@@ -144,12 +150,7 @@ internal fun MainActivity.showConnectedModels(onAdd: (Boolean) -> Unit) {
             } catch (_: Exception) {
                 if (dialog.isShowing && !isDestroyed) {
                     status.setText(R.string.connected_models_error)
-                    if (kind != null) {
-                        val previous = withContext(Dispatchers.IO) { runCatching { read() }.getOrNull() }
-                        if (dialog.isShowing && previous != null) {
-                            render(previous, ::update)
-                        }
-                    }
+                    controls.forEach { it.isEnabled = true }
                 }
             }
         }

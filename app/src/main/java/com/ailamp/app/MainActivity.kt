@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -114,6 +115,7 @@ class MainActivity : AppCompatActivity() {
         private const val WEBUI_URL_STATE = "webui_url"
         private const val REMOTE_CHAT_DEVICE = "remote_chat_device"
         private const val REMOTE_PROFILE_REVISION = "remote_profile_revision"
+        private const val APP_LOCK_ORIENTATION = "app_lock_orientation"
 
         internal fun invalidateRemoteProfilePage(context: android.content.Context) {
             val settings = context.getSharedPreferences("shell_settings", android.content.Context.MODE_PRIVATE)
@@ -133,6 +135,9 @@ class MainActivity : AppCompatActivity() {
     private var requestDefaultAgentNotifications = false
     private val firstRunPreferences by lazy { getSharedPreferences("first_run", MODE_PRIVATE) }
     private val shellPreferences by lazy { getSharedPreferences("shell_settings", MODE_PRIVATE) }
+    private val backgroundModeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        updateAssistantActivityMode()
+    }
 
     private var pendingExportPassword: String? = null
     private var pendingPlainExport: Boolean? = null
@@ -142,7 +147,11 @@ class MainActivity : AppCompatActivity() {
     ) { uri ->
         val password = pendingExportPassword
         pendingExportPassword = null
-        if (uri != null && password != null) exportAgent(uri, password)
+        val profile = pendingArchiveProfile
+        pendingArchiveProfile = null
+        val remote = pendingArchiveSource
+        pendingArchiveSource = null
+        if (uri != null && password != null) exportAgent(uri, password, profileId = profile?.id, remote = remote)
     }
 
     private val localExportDestination = registerForActivityResult(
@@ -151,9 +160,11 @@ class MainActivity : AppCompatActivity() {
         val includeSsh = pendingPlainExport
         pendingPlainExport = null
         val uri = result.data?.data
+        val profile = pendingArchiveProfile
+        pendingArchiveProfile = null
         if (result.resultCode == RESULT_OK && uri != null && includeSsh != null) {
             if (uri.authority in setOf("com.android.externalstorage.documents", "com.android.providers.downloads.documents")) {
-                exportAgent(uri, includeSsh = includeSsh)
+                exportAgent(uri, includeSsh = includeSsh, profileId = profile?.id)
             } else {
                 Toast.makeText(this, R.string.archive_local_only, Toast.LENGTH_LONG).show()
             }
@@ -161,30 +172,63 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val importSource = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.agent_import)
-                .setMessage(R.string.archive_import_confirm)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.archive_replace_button) { _, _ -> prepareAgentImport(uri) }
-                .show()
-        }
+        val profile = pendingArchiveProfile
+        pendingArchiveProfile = null
+        val remote = pendingArchiveSource
+        pendingArchiveSource = null
+        if (uri != null && profile != null) confirmArchiveImport(uri, profile, remote)
+    }
+
+    private val firstRunArchiveSource = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) confirmArchiveImport(uri, profile = null, remote = null)
+    }
+
+    private fun confirmArchiveImport(uri: Uri, profile: MyAssistantsPage.Profile?, remote: RemoteAgentClient.Source?) {
+        val title = if (profile == null) R.string.agent_import else R.string.profile_restore_archive
+        val message = if (profile == null) getString(R.string.archive_import_confirm)
+            else getString(R.string.profile_restore_confirm, profile.name)
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.archive_replace_button) { _, _ ->
+                prepareAgentImport(uri, target = profile, remote = remote)
+            }.show()
     }
 
     private val newAgentArchive = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) prepareAgentImport(uri, addProfile = true)
+        val remote = pendingArchiveSource
+        pendingArchiveSource = null
+        if (uri != null) prepareAgentImport(uri, addProfile = true, remote = remote)
     }
 
     private val assistantPersonalization = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
-            if (agentManagement.isVisible) showAgentManagement(true)
-            restartGatewayAndOpenChat()
+            val profile = editingProfile
+            if (profile?.active == false) {
+                lifecycleScope.launch {
+                    val updated = agentProfiles().firstOrNull { it.id == profile.id }
+                    if (updated != null && editingProfile?.id == profile.id) {
+                        editingProfile = profile.copy(name = updated.name)
+                        showAgentManagement(true)
+                    }
+                }
+            } else {
+                if (agentManagement.isVisible) showAgentManagement(true)
+                restartGatewayAndOpenChat()
+            }
         }
     }
 
-    private data class AgentEntry(val id: String, val name: String, val active: Boolean)
+    private var editingProfile: MyAssistantsPage.Profile? = null
+    private var editingDeviceId: String? = null
+    private var editableProfileCount = 0
+    private var pendingArchiveProfile: MyAssistantsPage.Profile? = null
+    private var pendingArchiveSource: RemoteAgentClient.Source? = null
 
-    private lateinit var agentSelector: Button
+    private data class AgentEntry(val id: String, val name: String, val active: Boolean, val running: Boolean = active)
+
+    private lateinit var agentManagementHeading: TextView
 
     private var onModelKeyDocument: ((Uri) -> Unit)? = null
     private val modelKeyDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -265,9 +309,18 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: ChatWebView
     private lateinit var remoteChat: RemoteChatPanel
+    private lateinit var localChatHeader: ChatSessionHeader
+    private var localChatName: String? = null
+    private var localChatNameJob: Job? = null
     private lateinit var remoteChatHost: android.widget.FrameLayout
-    private lateinit var remoteModeSwitch: SwitchCompat
+    private lateinit var assistantList: LinearLayout
+    private lateinit var assistantScroll: android.widget.ScrollView
     private lateinit var remoteTargetCaption: TextView
+    private lateinit var returnLocal: Button
+    private lateinit var disconnectRemote: Button
+    private var assistantListJob: Job? = null
+    private var localAssistants = emptyList<AgentEntry>()
+    private var groupMembers = emptyList<GroupRegistry.Member>()
     private var showingRemoteChat = false
     private val isRemoteChatActive get() = ::remoteChat.isInitialized && remoteChat.isActive
     private lateinit var vpnHeader: AppCompatButton
@@ -277,29 +330,48 @@ class MainActivity : AppCompatActivity() {
     private var vpnConnect: Job? = null
     private data class QuickVpn(val config: ConnectionConfig, val pin: String, val reconnect: Boolean)
     private var pendingQuickVpn: QuickVpn? = null
+    private var pendingWireGuard: AgentWireGuard.StartProfile? = null
+    private var quickVpnFailed = false
     private val quickVpnPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val request = pendingQuickVpn
         pendingQuickVpn = null
+        val wireGuard = pendingWireGuard
+        pendingWireGuard = null
         vpnBusy = false
-        if (result.resultCode == RESULT_OK && request != null) {
-            AgentVpn.start(this, request.config, request.pin, request.reconnect)
+        if (result.resultCode == RESULT_OK) {
+            if (wireGuard != null) startWireGuardFromHeader(wireGuard)
+            else if (request != null) AgentVpn.start(this, request.config, request.pin, request.reconnect)
         }
         updateVpnHeader()
     }
     private val vpnMenuObserver: () -> Unit = { updateVpnHeader() }
 
     private fun updateVpnHeader() {
-        val needsProfile = !AgentVpn.active && vpnProfiles.isEmpty()
+        val wg = (application as AiLampApplication).wireGuard
+        val wireGuardActive = wg.activeMode.value != null
+        val wireGuardConnected = wireGuardActive && (wg.activeMode.value == AgentWireGuard.Mode.LISTEN || wg.handshake.value)
+        val preferred = AgentVpn.preferredProfile(this)
+        val server = wg.activeMode.value == AgentWireGuard.Mode.LISTEN ||
+            (!wireGuardActive && !AgentVpn.active && preferred == AgentWireGuard.SERVER_PROFILE)
+        vpnHeader.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            if (server) R.drawable.ic_vpn_server_indicator else R.drawable.ic_vpn_indicator, 0, 0, 0)
+        val failed = quickVpnFailed || if (preferred.startsWith("wg:")) wg.error.value != null else AgentVpn.failed
+        val needsProfile = !AgentVpn.active && !wireGuardActive && vpnProfiles.isEmpty() &&
+            !AgentVpn.preferredProfile(this).startsWith("wg:")
         vpnHeader.isEnabled = !vpnBusy
-        vpnHeader.isSelected = AgentVpn.connected
+        vpnHeader.isSelected = AgentVpn.connected || wireGuardConnected
         vpnHeader.contentDescription = when {
             vpnBusy -> getString(R.string.remote_vpn_connecting)
             needsProfile -> getString(R.string.remote_vpn_setup_required)
+            failed -> getString(R.string.remote_vpn_failed)
+            wireGuardConnected -> getString(R.string.wireguard_active)
+            wireGuardActive -> getString(R.string.wireguard_waiting_handshake)
             else -> AgentVpn.label(this)
         }
         TextViewCompat.setCompoundDrawableTintList(vpnHeader, ColorStateList.valueOf(when {
-            AgentVpn.connected -> 0xFF75E58D.toInt()
-            AgentVpn.active || vpnBusy -> 0xFFFFCF78.toInt()
+            AgentVpn.connected || wireGuardConnected -> 0xFF75E58D.toInt()
+            AgentVpn.active || wireGuardActive || vpnBusy -> 0xFFFFCF78.toInt()
+            failed -> 0xFFFF7676.toInt()
             else -> 0xFFC3CED8.toInt()
         }))
         vpnHeader.alpha = if (needsProfile && !vpnBusy) 0.65f else 1f
@@ -317,11 +389,48 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toggleVpnFromHeader() {
+        val wireGuard = (application as AiLampApplication).wireGuard
+        if (wireGuard.activeMode.value != null) {
+            vpnBusy = true
+            updateVpnHeader()
+            lifecycleScope.launch {
+                try {
+                    wireGuard.stop()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    quickVpnFailed = true
+                    Log.w("AI-Lamp", "Could not stop WireGuard from the drawer", error)
+                } finally {
+                    vpnBusy = false
+                    updateVpnHeader()
+                }
+            }
+            return
+        }
         if (AgentVpn.active) {
             AgentVpn.stop(this)
             return
         }
         val preferred = AgentVpn.preferredProfile(this)
+        if (preferred.startsWith("wg:")) {
+            quickVpnFailed = false
+            val profile = runCatching { wireGuard.startProfile(preferred) }.getOrNull()
+            if (profile == null) {
+                quickVpnFailed = true
+                updateVpnHeader()
+                return
+            }
+            val permission = VpnService.prepare(this)
+            if (permission == null) startWireGuardFromHeader(profile)
+            else {
+                vpnBusy = true
+                pendingWireGuard = profile
+                updateVpnHeader()
+                quickVpnPermission.launch(permission)
+            }
+            return
+        }
         val profile = vpnProfiles.firstOrNull { it.optString("id") == preferred } ?: vpnProfiles.singleOrNull()
         when {
             profile != null -> connectVpnFromHeader(profile)
@@ -332,6 +441,24 @@ class MainActivity : AppCompatActivity() {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.remote_vpn_open_settings) { _, _ -> openVpnSettings() }
                 .show()
+        }
+    }
+
+    private fun startWireGuardFromHeader(profile: AgentWireGuard.StartProfile) {
+        vpnBusy = true
+        updateVpnHeader()
+        lifecycleScope.launch {
+            try {
+                (application as AiLampApplication).wireGuard.start(profile.mode, profile.config)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                quickVpnFailed = true
+                Log.w("AI-Lamp", "Could not start WireGuard from the drawer", error)
+            } finally {
+                vpnBusy = false
+                updateVpnHeader()
+            }
         }
     }
 
@@ -367,40 +494,72 @@ class MainActivity : AppCompatActivity() {
 
     private fun connectVpnFromHeader(profile: JSONObject) {
         if (vpnBusy || AgentVpn.active) return
+        quickVpnFailed = false
         vpnBusy = true
         updateVpnHeader()
-        vpnConnect = CoroutineScope(Dispatchers.Main).launch {
-            val profileId = profile.getString("id")
-            val prepared = AgentVpn.manage(this@MainActivity, "prepare_vpn", JSONObject()
-                .put("id", profileId).put("kind", "vpn").put("settings", profile.getJSONObject("settings")))
-            val settings = prepared.optJSONObject("settings")
-            val pin = settings?.optString("certificate_pin").orEmpty()
-            val matches = if (pin.isEmpty() || settings == null) false else withContext(Dispatchers.IO) {
-                try {
-                    VpnServerCertificate.fingerprint(settings.getString("host"), settings.getString("port").toInt()) == pin
-                } catch (_: java.io.IOException) {
-                    false
+        vpnConnect = lifecycleScope.launch {
+            try {
+                val prepared = AgentVpn.manage(this@MainActivity, "prepare_vpn", JSONObject()
+                    .put("id", profile.getString("id")).put("kind", "vpn")
+                    .put("settings", profile.getJSONObject("settings")))
+                val settings = prepared.getJSONObject("settings")
+                val host = settings.getString("host")
+                val port = settings.getString("port").toInt()
+                val storedPin = settings.optString("certificate_pin")
+                val pin = withContext(Dispatchers.IO) { VpnServerCertificate.fingerprint(host, port) }
+                val name = profile.getString("name")
+                val config = AgentVpn.config(this@MainActivity, settings, prepared.getString("password"), name)
+                val request = QuickVpn(config, pin, settings.optBoolean("auto_reconnect"))
+                if (pin == storedPin) requestSoftEtherStart(request)
+                else {
+                    val message = if (storedPin.isEmpty()) getString(R.string.remote_vpn_trust_first,
+                        host, port, VpnServerCertificate.display(pin))
+                    else getString(R.string.remote_vpn_trust_changed,
+                        host, port, VpnServerCertificate.display(storedPin), VpnServerCertificate.display(pin))
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(if (storedPin.isEmpty()) R.string.remote_vpn_trust_title else R.string.remote_vpn_changed_title)
+                        .setMessage(message)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.remote_trust_action) { _, _ ->
+                            vpnBusy = true
+                            updateVpnHeader()
+                            lifecycleScope.launch {
+                                val updated = JSONObject(profile.toString()).put("settings",
+                                    JSONObject(settings.toString()).put("certificate_pin", pin))
+                                if (AgentVpn.manage(this@MainActivity, "save", updated).optString("status") == "ok") {
+                                    refreshVpnHeader()
+                                    requestSoftEtherStart(request)
+                                } else {
+                                    quickVpnFailed = true
+                                    vpnBusy = false
+                                    updateVpnHeader()
+                                }
+                            }
+                        }.show()
                 }
-            }
-            if (!matches || settings == null) {
-                vpnBusy = false
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                quickVpnFailed = true
+                Log.w("AI-Lamp", "Could not prepare SoftEther from the drawer", error)
+            } finally {
+                if (pendingQuickVpn == null) vpnBusy = false
                 updateVpnHeader()
-                startActivity(Intent(this@MainActivity, RemoteConnectionsActivity::class.java)
-                    .putExtra(RemoteConnectionsActivity.EXTRA_KIND, "vpn")
-                    .putExtra(RemoteConnectionsActivity.EXTRA_VPN_PROFILE, profileId))
-                return@launch
             }
-            val config = AgentVpn.config(this@MainActivity, settings, prepared.getString("password"), profile.getString("name"))
-            val reconnect = settings.optBoolean("auto_reconnect")
-            val permission = VpnService.prepare(this@MainActivity)
-            if (permission == null) {
-                vpnBusy = false
-                AgentVpn.start(this@MainActivity, config, pin, reconnect)
-                updateVpnHeader()
-            } else {
-                pendingQuickVpn = QuickVpn(config, pin, reconnect)
-                quickVpnPermission.launch(permission)
-            }
+        }
+    }
+
+    private fun requestSoftEtherStart(request: QuickVpn) {
+        val permission = VpnService.prepare(this)
+        if (permission == null) {
+            vpnBusy = false
+            AgentVpn.start(this, request.config, request.pin, request.reconnect)
+            updateVpnHeader()
+        } else {
+            vpnBusy = true
+            pendingQuickVpn = request
+            updateVpnHeader()
+            quickVpnPermission.launch(permission)
         }
     }
 
@@ -413,6 +572,7 @@ class MainActivity : AppCompatActivity() {
     private var diagnosticsAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     private var permissionsAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     private lateinit var shellSettings: View
+    private lateinit var myAssistantsPage: MyAssistantsPage
     private lateinit var shellSettingsControls: ShellSettingsControls
     private lateinit var agentManagement: View
     private lateinit var voiceChat: VoiceChatPanel
@@ -435,6 +595,7 @@ class MainActivity : AppCompatActivity() {
         packageManager.getPackageInfo(packageName, 0).lastUpdateTime.toString()
     }
 
+    private val profileTransfer = MutableStateFlow<ExportProgress?>(null)
     private lateinit var chatHandoffOverlay: View
     private var foregroundHandoff: Job? = null
     private var roleHeaderWatch: Job? = null
@@ -504,11 +665,12 @@ class MainActivity : AppCompatActivity() {
                     else android.graphics.Color.WHITE
                 title.setTextColor(color)
                 migration.imageTintList = ColorStateList.valueOf(color)
-                title.contentDescription = when {
+                val roleDescription = when {
                     local -> getString(R.string.archive_lan_role_local)
                     active -> getString(R.string.archive_lan_role_here)
                     else -> null
                 }
+                title.contentDescription = roleDescription?.let { "${title.text}. $it" }
                 if (!drawerLayout.isDrawerVisible(drawerSurface)) break
                 delay(750)
             } while (drawerLayout.isDrawerVisible(drawerSurface))
@@ -565,12 +727,20 @@ class MainActivity : AppCompatActivity() {
         ))
         lifecycleScope.launch {
             val lan = (application as AiLampApplication).lanAvailability
-            combine(lan.chatHandoffRunning, lan.outgoingHandoff) { incoming, outgoing ->
-                incoming to outgoing
-            }.collect { (incoming, outgoing) ->
-                val running = incoming || outgoing
-                val label = if (outgoing) R.string.agent_handoff_outgoing else R.string.agent_handoff_in_progress
-                chatHandoffOverlay.findViewById<TextView>(R.id.chat_handoff_label).setText(label)
+            combine(lan.chatHandoffRunning, lan.outgoingHandoff, profileTransfer, ::Triple)
+                .collect { (incoming, outgoing, transfer) ->
+                val running = incoming || outgoing || transfer != null
+                val label = transfer?.label ?: if (outgoing) R.string.agent_handoff_outgoing
+                    else R.string.agent_handoff_in_progress
+                val percent = transfer?.percent
+                chatHandoffOverlay.findViewById<View>(R.id.chat_handoff_spinner).isVisible = percent == null
+                chatHandoffOverlay.findViewById<ProgressBar>(R.id.chat_handoff_bar).apply {
+                    isVisible = percent != null
+                    progress = percent ?: 0
+                }
+                chatHandoffOverlay.findViewById<TextView>(R.id.chat_handoff_label).text =
+                    if (percent == null) getString(label)
+                    else getString(R.string.profile_transfer_with_percent, getString(label), percent)
                 ViewCompat.setAccessibilityPaneTitle(chatHandoffOverlay, getString(label))
                 chatHandoffOverlay.isVisible = running
                 if (running && ::webView.isInitialized) {
@@ -622,10 +792,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.gateway_startup_restore_home).setOnClickListener { homeScreenControls.configure() }
         findViewById<Button>(R.id.shell_settings_language).setOnClickListener { chooseAppLanguage() }
         findViewById<SwitchCompat>(R.id.shell_settings_agent_background).apply {
-            isChecked = AgentBackgroundService.isEnabled(this@MainActivity)
             setOnClickListener {
-                AgentBackgroundService.setEnabled(this@MainActivity, isChecked)
                 if (isChecked) {
+                    AgentBackgroundService.setEnabled(this@MainActivity, true)
                     if (Build.VERSION.SDK_INT >= 33 &&
                         ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) !=
                         PackageManager.PERMISSION_GRANTED
@@ -633,20 +802,28 @@ class MainActivity : AppCompatActivity() {
                         agentNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                     startNanobotGateway()
-                    waitForGateway()
+                    if (startup.isVisible) waitForGateway()
                 } else {
                     AgentBackgroundService.leaveBackground(this@MainActivity)
-                    startNanobotGateway()
                 }
             }
         }
-        findViewById<SwitchCompat>(R.id.agent_chat_hide_keyboard).apply {
+        updateAssistantActivityMode()
+        AgentBackgroundService.preferences(this).registerOnSharedPreferenceChangeListener(backgroundModeListener)
+        findViewById<SwitchCompat>(R.id.shell_settings_hide_keyboard).apply {
             val preferences = VoiceSettings.preferences(this@MainActivity)
             isChecked = preferences.getBoolean(VoiceSettings.HIDE_WEB_KEYBOARD, false)
             setOnCheckedChangeListener { _, checked ->
                 preferences.edit().putBoolean(VoiceSettings.HIDE_WEB_KEYBOARD, checked).apply()
                 webView.setKeyboardHidden(checked)
                 if (::remoteChat.isInitialized) remoteChat.browser?.setKeyboardHidden(checked)
+            }
+        }
+        findViewById<SwitchCompat>(R.id.shell_settings_app_lock_orientation).apply {
+            isChecked = shellPreferences.getBoolean(APP_LOCK_ORIENTATION, false)
+            setOnCheckedChangeListener { _, checked ->
+                shellPreferences.edit().putBoolean(APP_LOCK_ORIENTATION, checked).apply()
+                applyScreenOrientation()
             }
         }
         findViewById<SwitchCompat>(R.id.agent_chat_dark_theme).apply {
@@ -656,7 +833,9 @@ class MainActivity : AppCompatActivity() {
                 val theme = if (isChecked) "dark" else "light"
                 isEnabled = false
                 chat.evaluateJavascript("window.aiLampSetChatTheme?.('$theme') ?? false") { saved ->
-                    updateChatTheme()
+                    if (saved == "true" && chat === displayedChatWebView() && agentManagement.isVisible) {
+                        showAgentManagement(false, returnToProfiles = false)
+                    } else updateChatTheme()
                     if (saved != "true") Toast.makeText(this@MainActivity, R.string.app_loading, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -671,29 +850,19 @@ class MainActivity : AppCompatActivity() {
         startupRetry = findViewById(R.id.gateway_startup_retry)
         webView = findViewById(R.id.webview)
         agentManagement = findViewById(R.id.agent_management)
-        agentSelector = findViewById<Button>(R.id.agent_profile_selector).apply {
-            setOnClickListener { if (!exportInProgress.get()) {
-                if (isRemoteChatActive) remoteChat.chooseAgent() else showAgentSelector()
-            } }
-        }
+        agentManagementHeading = findViewById(R.id.agent_management_heading)
         setupSettingsSections()
         shellSettingsControls = ShellSettingsControls(this, { voiceChat.applyTextSizes() }, ::headsetSettingChanged)
         shellSettingsControls.bind()
         findViewById<View>(R.id.agent_management_back).setOnClickListener { showAgentManagement(false) }
+        findViewById<View>(R.id.shell_settings_user_profile).setOnClickListener {
+            if (!exportInProgress.get()) openProfilePersonalization(editUser = true)
+        }
         val actions = listOf(
-            R.id.agent_management_user_profile to {
-                startActivity(Intent(this, AgentProfileActivity::class.java)
-                    .putExtra(AgentProfileActivity.EDIT_USER, true))
-            },
-            R.id.agent_management_assistant_profile to {
-                assistantPersonalization.launch(Intent(this, AgentProfileActivity::class.java))
-            },
+            R.id.agent_profile_selector to { openProfilePersonalization(editUser = false) },
             R.id.agent_management_permissions to { openAgentPermissions(review = permissionRequests > 0) },
-            R.id.agent_management_lan to { openLanTransferScreen() },
             R.id.agent_management_export to { chooseExportDestination() },
-            R.id.agent_management_import to {
-                newAgentArchive.launch(arrayOf("application/zip", "application/octet-stream"))
-            },
+            R.id.agent_management_import to { chooseProfileRestore() },
             R.id.agent_management_external_import to {
                 AlertDialog.Builder(this)
                     .setTitle(R.string.agent_import_external)
@@ -709,6 +878,7 @@ class MainActivity : AppCompatActivity() {
             R.id.shell_settings_remote_smb to { openRemoteConnections("smb") },
             R.id.shell_settings_remote_mail to { openRemoteConnections("mail") },
             R.id.shell_settings_remote_vpn to { openRemoteConnections("vpn") },
+            R.id.shell_settings_ddns to { openRemoteConnections("ddns") },
             R.id.shell_settings_diagnostics to { openServiceDiagnostics(ServiceDiagnosticsPanel.Page.SERVICES) },
             R.id.shell_settings_model_diagnostics to { openServiceDiagnostics(ServiceDiagnosticsPanel.Page.MODELS) },
             R.id.shell_settings_connection_diagnostics to { openServiceDiagnostics(ServiceDiagnosticsPanel.Page.CONNECTIONS) },
@@ -725,27 +895,10 @@ class MainActivity : AppCompatActivity() {
         }
         when {
             savedInstanceState?.getBoolean(MANAGEMENT_OPEN) == true &&
+                !savedInstanceState.getBoolean("my_assistants_open") &&
                 savedInstanceState.getString(REMOTE_CHAT_DEVICE) == null -> showAgentManagement(true)
             savedInstanceState?.getBoolean(SETTINGS_OPEN) == true ->
                 showShellSettings(true, resourcesOnly = savedInstanceState.getBoolean(RESOURCES_OPEN))
-        }
-        val lanAction = findViewById<Button>(R.id.agent_management_lan)
-        lanStatusJob = CoroutineScope(Dispatchers.Main).launch {
-            (application as AiLampApplication).lanAvailability.state.collect { state ->
-                val label = when (state) {
-                    LanAvailability.State.NO_WIFI -> R.string.archive_lan_no_wifi
-                    LanAvailability.State.IDLE -> R.string.archive_lan_state_outside
-                    LanAvailability.State.STARTING -> R.string.archive_lan_state_starting
-                    LanAvailability.State.AVAILABLE -> R.string.archive_lan_state_available
-                    LanAvailability.State.FAILED -> R.string.archive_lan_state_failed
-                }
-                val color = if (state == LanAvailability.State.AVAILABLE)
-                    R.color.diagnostic_success else R.color.diagnostic_failure
-                lanAction.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(this@MainActivity, color)
-                )
-                lanAction.contentDescription = "${lanAction.text}. ${getString(label)}"
-            }
         }
         val exportPanel = findViewById<View>(R.id.export_progress_panel)
         val exportLabel = findViewById<TextView>(R.id.export_progress_label)
@@ -762,6 +915,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        navView.getHeaderView(0).findViewById<View>(R.id.header_agent_role).apply {
+            setOnClickListener { openCurrentAssistantSettings() }
+            ViewCompat.replaceAccessibilityAction(
+                this,
+                androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                getString(R.string.agent_management_title),
+                null,
+            )
+        }
         vpnHeader = navView.getHeaderView(0).findViewById(R.id.header_vpn)
         vpnHeader.setOnClickListener { toggleVpnFromHeader() }
         vpnHeader.setOnLongClickListener {
@@ -769,11 +931,15 @@ class MainActivity : AppCompatActivity() {
             true
         }
         AgentVpn.observe(vpnMenuObserver)
+        lifecycleScope.launch { (application as AiLampApplication).wireGuard.activeMode.collect { updateVpnHeader() } }
+        lifecycleScope.launch { (application as AiLampApplication).wireGuard.handshake.collect { updateVpnHeader() } }
+        lifecycleScope.launch { (application as AiLampApplication).wireGuard.error.collect { updateVpnHeader() } }
         drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
             override fun onDrawerOpened(drawerView: View) {
                 refreshVpnHeader()
                 refreshAgentRoleHeader()
                 watchHeaderMigrationAvailability()
+                if (!isRemoteChatActive) refreshAssistantList(force = true)
             }
 
             override fun onDrawerClosed(drawerView: View) {
@@ -797,23 +963,49 @@ class MainActivity : AppCompatActivity() {
         ) { target -> remoteChat.voiceAvatar(target) }
         remoteChatHost = findViewById(R.id.remote_chat_host)
         remoteChat = RemoteChatPanel(this, remoteChatHost, ::updateRemoteMode, voiceChat::prepareRemoteChat,
-            onBrowserReady = { if (agentManagement.isVisible) updateChatTheme() }) {
-            drawerLayout.openDrawer(drawerSurface)
-        }
-        remoteModeSwitch = findViewById(R.id.drawer_remote_mode)
+            onBrowserReady = { if (agentManagement.isVisible) updateChatTheme() })
+        localChatHeader = ChatSessionHeader(findViewById(R.id.local_chat_header), remoteChat::resumeSavedChat)
+        assistantList = findViewById(R.id.drawer_assistant_list)
+        assistantScroll = findViewById(R.id.drawer_assistant_scroll)
         remoteTargetCaption = findViewById(R.id.drawer_remote_target)
-        remoteModeSwitch.setOnClickListener {
-            val requestedRemote = remoteModeSwitch.isChecked
-            remoteModeSwitch.isChecked = isRemoteChatActive
+        returnLocal = findViewById(R.id.drawer_return_local)
+        disconnectRemote = findViewById(R.id.drawer_disconnect_remote)
+        disconnectRemote.setOnClickListener {
             drawerLayout.closeDrawer(drawerSurface)
-            if (requestedRemote) remoteChat.chooseDevice() else remoteChat.showLocal()
+            remoteChat.disconnect()
         }
-        remoteTargetCaption.setOnClickListener {
+        returnLocal.setOnClickListener {
             drawerLayout.closeDrawer(drawerSurface)
-            remoteChat.chooseDevice()
+            remoteChat.showLocal()
+            refreshAssistantList()
         }
+        myAssistantsPage = MyAssistantsPage(
+            this, ::managedAssistantProfiles, ::showAddAgent,
+            { profile, count -> openManagedProfile(profile, count) },
+            ::requestWifiNamePermission, ::updateTrustedWifi,
+            { if (isRemoteChatActive) remoteChat.deviceName else null },
+        ) { showMyAssistants(false) }
+        findViewById<View>(R.id.profile_make_active).setOnClickListener { activateManagedProfile() }
+        findViewById<View>(R.id.profile_remove).setOnClickListener { removeManagedProfile() }
         updateRemoteMode()
+        if (savedInstanceState?.getBoolean("my_assistants_open") == true) {
+            showMyAssistants(true)
+        }
         remoteChat.restore(savedInstanceState?.getString(REMOTE_CHAT_DEVICE))
+        lifecycleScope.launch {
+            (application as AiLampApplication).groupRegistry.exclusions.collect { excluded ->
+                remoteChat.excludeTargets(excluded)
+            }
+        }
+
+        lifecycleScope.launch {
+            (application as AiLampApplication).groupRegistry.members.collect { members ->
+                groupMembers = members
+                if (!(application as AiLampApplication).trustedWifi.allowsCurrent()) remoteChat.checkNetworkPolicy()
+                if (drawerLayout.isDrawerOpen(drawerSurface)) renderAssistantList()
+            }
+        }
+
         lifecycleScope.launch {
             (application as AiLampApplication).remoteAgentManagement.remoteSelections.collect {
                 gatewayCheckJob?.cancel()
@@ -824,7 +1016,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.voice_chat_settings).setOnClickListener {
             shellSettingsControls.showVoiceChatSettings {
                 if (voiceChat.isOpen) {
-                    applyVoiceOrientation()
+                    applyScreenOrientation()
                     voiceChat.applyDisplaySettings()
                 }
             }
@@ -881,8 +1073,8 @@ class MainActivity : AppCompatActivity() {
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.about_title)
-            .setMessage(getString(R.string.about_description, getString(R.string.about_nanobot_version)) +
-                "\n\n" + getString(R.string.app_update_installed, installedAppVersion()))
+            .setMessage(getString(R.string.about_description,
+                getString(R.string.about_nanobot_version), installedAppVersion()))
             .setView(updateCheckboxContainer(automatic))
             .setNeutralButton(R.string.app_update_check) { _, _ -> checkAppUpdate(manual = true) }
             .setPositiveButton(android.R.string.ok, null)
@@ -1015,15 +1207,15 @@ class MainActivity : AppCompatActivity() {
     private fun handleMenuItem(item: MenuItem) {
         when (item.itemId) {
             R.id.action_voice_chat -> openVoiceChat()
-            R.id.action_agent_management -> showAgentManagement(true)
             R.id.action_shell_settings -> showShellSettings(true)
             R.id.action_shell_resources -> showShellSettings(true, resourcesOnly = true)
             R.id.action_home_screen -> homeScreenControls.showMenu()
+            R.id.action_ai_group -> showMyAssistants(true)
             R.id.action_about -> showAbout()
         }
     }
 
-    private var orientationBeforeVoice: Int? = null
+    private var orientationBeforeLock: Int? = null
 
     private fun onVoiceState(state: AgentVoiceController.State, canShowPanel: Boolean) {
         if (isRemoteChatActive) return
@@ -1068,20 +1260,22 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.getInsetsController(window, webView).hide(WindowInsetsCompat.Type.ime())
         chat.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         setShellMenuEnabled(false)
-        applyVoiceOrientation()
+        applyScreenOrientation(voiceOpen = true)
         voiceChat.open(chatId, resumeDraft, remote)
         webView.followVoiceReply(null)
     }
 
-    private fun applyVoiceOrientation() {
-        if (VoiceSettings.lockOrientation(this)) {
-            if (orientationBeforeVoice == null) {
-                orientationBeforeVoice = requestedOrientation
+    private fun applyScreenOrientation(voiceOpen: Boolean = voiceChat.isOpen) {
+        val locked = shellPreferences.getBoolean(APP_LOCK_ORIENTATION, false) ||
+            (voiceOpen && VoiceSettings.lockOrientation(this))
+        if (locked) {
+            if (orientationBeforeLock == null) {
+                orientationBeforeLock = requestedOrientation
                 requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED
             }
         } else {
-            orientationBeforeVoice?.let { requestedOrientation = it }
-            orientationBeforeVoice = null
+            orientationBeforeLock?.let { requestedOrientation = it }
+            orientationBeforeLock = null
         }
     }
 
@@ -1090,8 +1284,7 @@ class MainActivity : AppCompatActivity() {
         val newChat = voiceChat.close(restoreHeadset = !isRemoteChatActive)
         webView.followVoiceReply(voiceWaitingChatId)
         webView.resumeVoiceFollow()
-        orientationBeforeVoice?.let { requestedOrientation = it }
-        orientationBeforeVoice = null
+        applyScreenOrientation(voiceOpen = false)
         chat?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         setShellMenuEnabled(true)
         if (newChat != null) {
@@ -1111,38 +1304,61 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var contextWindowJob: Job? = null
+
     private fun loadContextWindowSlider() {
+        contextWindowJob?.cancel()
         val slider = findViewById<SeekBar>(R.id.agent_context_window_slider)
         val label = findViewById<TextView>(R.id.agent_context_window_label)
         slider.setOnSeekBarChangeListener(null)
         slider.isEnabled = false
-        if (isRemoteChatActive) {
-            label.setText(R.string.connected_models_loading)
-            remoteChat.settings("context") { configureContextSlider(it.getInt("tokens"), remotely = true) }
-        } else {
-            val tokens = try {
-                Python.getInstance().getModule("model_setup").callAttr("context_window", filesDir.absolutePath).toInt()
+        label.setText(R.string.agent_context_window_title)
+        val profile = editingProfile
+        val remote = isRemoteChatActive
+        val remoteRequest = if (remote) remoteChat.profileSettingsRequest(profile?.asRemoteAgent(), "context") else null
+        val request: suspend (Int?) -> Int = { tokens ->
+            val changes = tokens?.let { JSONObject().put("tokens", it) }
+            if (remote) {
+                checkNotNull(remoteRequest)(changes).getInt("tokens")
+            } else withContext(Dispatchers.IO) {
+                val python = Python.getInstance()
+                if (profile == null) {
+                    val setup = python.getModule("model_setup")
+                    if (tokens != null) setup.callAttr("save_context_window", filesDir.absolutePath, tokens)
+                    setup.callAttr("context_window", filesDir.absolutePath).toInt()
+                } else {
+                    val app = application as AiLampApplication
+                    val result = python.getModule("start_gateway")
+                        .callAttr("local_profile_operation", filesDir.absolutePath, profile.id, "context",
+                            changes?.toString(), app.remoteAgentManagement).toString()
+                    JSONObject(result).getInt("tokens")
+                }
+            }
+        }
+        contextWindowJob = lifecycleScope.launch {
+            try {
+                configureContextSlider(request(null), request)
+            } catch (error: CancellationException) {
+                throw error
             } catch (_: Exception) {
                 label.setText(R.string.agent_context_window_read_failed)
-                return
             }
-            configureContextSlider(tokens, remotely = false)
         }
     }
 
-    private fun configureContextSlider(tokens: Int, remotely: Boolean) {
+    private fun configureContextSlider(tokens: Int, request: suspend (Int?) -> Int) {
         val slider = findViewById<SeekBar>(R.id.agent_context_window_slider)
         val label = findViewById<TextView>(R.id.agent_context_window_label)
         val minimum = 64_000
+        val maximum = 512_000
         val step = 1_000
-        slider.setOnSeekBarChangeListener(null)
-        slider.max = (512_000 - minimum) / step
+        slider.max = (maximum - minimum) / step
         var saved = tokens
         val numberFormat = java.text.NumberFormat.getNumberInstance(resources.configuration.locales[0])
 
-        fun showValue(tokens: Int) {
-            val value = numberFormat.format(tokens / 1_000.0)
-            label.text = getString(R.string.agent_context_window_value, value)
+        fun showValue(value: Int) {
+            val summary = getString(R.string.agent_context_window_value, numberFormat.format(value / 1_000.0))
+            label.showMenuSummary(getString(R.string.agent_context_window_title), summary)
         }
 
         fun showSaved() {
@@ -1150,27 +1366,20 @@ class MainActivity : AppCompatActivity() {
             slider.progress = ((saved - minimum + step / 2) / step).coerceIn(0, slider.max)
         }
 
-        fun save(tokens: Int) {
-            if (tokens != saved) {
-                if (remotely) {
-                    showSaved()
-                    remoteChat.settings("context", JSONObject().put("tokens", tokens)) {
-                        saved = it.getInt("tokens")
-                        showSaved()
-                    }
-                    return
-                }
+        fun save(value: Int) {
+            if (value == saved) return
+            slider.isEnabled = false
+            contextWindowJob = lifecycleScope.launch {
                 try {
-                    Python.getInstance().getModule("model_setup")
-                        .callAttr("save_context_window", filesDir.absolutePath, tokens)
-                    saved = tokens
+                    saved = request(value)
+                } catch (error: CancellationException) {
+                    throw error
                 } catch (_: Exception) {
-                    showSaved()
-                    Toast.makeText(this, R.string.agent_context_window_save_failed, Toast.LENGTH_SHORT).show()
-                    return
+                    Toast.makeText(this@MainActivity, R.string.agent_context_window_save_failed, Toast.LENGTH_SHORT).show()
                 }
+                showSaved()
+                slider.isEnabled = true
             }
-            showSaved()
         }
 
         showSaved()
@@ -1181,9 +1390,9 @@ class MainActivity : AppCompatActivity() {
         slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(view: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                val tokens = minimum + progress * step
-                showValue(tokens)
-                if (tracking) changed = true else save(tokens)
+                val value = minimum + progress * step
+                showValue(value)
+                if (tracking) changed = true else save(value)
             }
 
             override fun onStartTrackingTouch(view: SeekBar) {
@@ -1207,9 +1416,10 @@ class MainActivity : AppCompatActivity() {
             "shell_voice" to (R.id.shell_section_voice_heading to R.id.shell_section_voice_body),
             "shell_diagnostics" to (R.id.shell_section_diagnostics_heading to R.id.shell_section_diagnostics_body),
             "shell_additional" to (R.id.shell_section_additional_heading to R.id.shell_section_additional_body),
-            "profiles" to (R.id.agent_section_profiles_heading to R.id.agent_section_profiles_body),
             "archive" to (R.id.agent_section_archive_heading to R.id.agent_section_archive_body),
             "advanced" to (R.id.agent_section_advanced_heading to R.id.agent_section_advanced_body),
+            "my_devices" to (R.id.my_devices_heading to R.id.my_devices_body),
+            "my_profiles" to (R.id.my_profiles_heading to R.id.my_profiles_body),
         )
         for ((section, views) in sections) {
             val (headingId, bodyId) = views
@@ -1225,7 +1435,7 @@ class MainActivity : AppCompatActivity() {
                 ViewCompat.setStateDescription(heading, getString(state))
             }
 
-            render(shellPreferences.getBoolean(preference, false))
+            render(shellPreferences.getBoolean(preference, section in setOf("my_devices", "my_profiles")))
             heading.setOnClickListener {
                 val expanded = !body.isVisible
                 if (!expanded && body.hasFocus()) {
@@ -1235,24 +1445,64 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 render(expanded)
+                if (section == "my_devices" && ::myAssistantsPage.isInitialized) {
+                    myAssistantsPage.networkSectionChanged(expanded)
+                }
                 shellPreferences.edit().putBoolean(preference, expanded).apply()
             }
         }
     }
 
     private fun handleRemoteAssistantAction(id: Int, view: View): Boolean {
-        if (!isRemoteChatActive) return false
-        val remote = RemoteAssistantSettings(this, remoteChat)
+        val selected = editingProfile
+        if (editingDeviceId != null && editingDeviceId != remoteChat.deviceId) return true
+        if (!isRemoteChatActive) {
+            if (selected == null || selected.active) return false
+            when (id) {
+                R.id.agent_management_permissions -> openAgentPermissions(name = selected.name, request = { changes ->
+                    withContext(Dispatchers.IO) {
+                        val app = application as AiLampApplication
+                        val result = Python.getInstance().getModule("start_gateway")
+                            .callAttr("local_profile_operation", filesDir.absolutePath, selected.id, "permissions",
+                                changes?.toString(), app.remoteAgentManagement).toString()
+                        JSONObject(result)
+                    }
+                })
+                R.id.agent_management_model -> openLocalProfileModels(selected.id)
+                else -> return false
+            }
+            return true
+        }
+        val remote = RemoteAssistantSettings(this, remoteChat, selected?.asRemoteAgent())
         val title = (view as? TextView)?.text?.toString() ?: getString(R.string.agent_management_title)
         when (id) {
-            R.id.agent_management_user_profile -> remote.profile(true, title)
-            R.id.agent_management_assistant_profile -> remote.profile(false, title)
-            R.id.agent_management_permissions -> remote.permissions(title)
-            R.id.agent_management_model -> remote.models(title)
+            R.id.agent_profile_selector -> {
+                val device = remoteChat.deviceId
+                val assistant = selected?.id ?: remoteChat.assistantId
+                remote.profile(false, getString(R.string.profile_assistant)) { profile ->
+                    if (agentManagement.isVisible && remoteChat.deviceId == device &&
+                        (editingProfile?.id ?: remoteChat.assistantId) == assistant) {
+                        val name = (profile.opt("agent_name") as? String).orEmpty()
+                        editingProfile = editingProfile?.copy(name = name)
+                        showSettingsAssistantName(name)
+                    }
+                }
+            }
+            R.id.agent_management_permissions -> {
+                val request = remoteChat.profileSettingsRequest(selected?.asRemoteAgent(), "permissions")
+                if (request != null) {
+                    openAgentPermissions(name = selected?.name ?: remoteChat.assistantName, request = request)
+                } else Toast.makeText(this, R.string.remote_unavailable, Toast.LENGTH_SHORT).show()
+            }
+            R.id.agent_management_model -> {
+                val request = remoteChat.modelSettingsRequest(selected?.asRemoteAgent())
+                if (request != null) showConnectedModels(request = { kind, identifier, _ -> request(kind, identifier) })
+                else Toast.makeText(this, R.string.remote_unavailable, Toast.LENGTH_SHORT).show()
+            }
             R.id.agent_management_prompts -> remote.prompts("prompts", title)
             R.id.agent_management_system_prompts -> remote.prompts("system-prompts", title)
-            R.id.agent_management_configs, R.id.agent_management_lan, R.id.agent_management_export,
-            R.id.agent_management_import, R.id.agent_management_external_import -> {
+            R.id.agent_management_configs,
+            R.id.agent_management_external_import -> {
                 AlertDialog.Builder(this).setTitle(title).setMessage(R.string.remote_settings_on_host)
                     .setPositiveButton(android.R.string.ok, null).show()
             }
@@ -1261,24 +1511,166 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    private fun showAgentManagement(open: Boolean) {
+    private fun MyAssistantsPage.Profile.asRemoteAgent() =
+        RemoteAgentClient.Agent(id, name, active, running)
+
+    private suspend fun managedAssistantProfiles(): List<MyAssistantsPage.Profile> =
+        if (isRemoteChatActive) remoteChat.profiles().map {
+            MyAssistantsPage.Profile(it.id, it.name.ifBlank { getString(R.string.voice_assistant) }, it.active, it.running)
+        } else agentProfiles().map { MyAssistantsPage.Profile(it.id, it.name, it.active, it.running) }
+
+    private var currentAssistantSettingsJob: Job? = null
+    private var returnToAssistantList = true
+
+    private fun openCurrentAssistantSettings() {
+        if (exportInProgress.get() || remoteChat.busy || currentAssistantSettingsJob?.isActive == true) return
+        val device = remoteChat.deviceId
+        val assistant = remoteChat.assistantId
+        currentAssistantSettingsJob = lifecycleScope.launch {
+            val profiles = try {
+                managedAssistantProfiles()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w("AI-Lamp", "Cannot load current assistant settings", error)
+                emptyList()
+            }
+            if (!drawerLayout.isDrawerOpen(drawerSurface) || exportInProgress.get() || remoteChat.busy ||
+                device != remoteChat.deviceId || assistant != remoteChat.assistantId) return@launch
+            val current = profiles.firstOrNull { if (device == null) it.active else it.id == assistant }
+            if (current == null) {
+                Toast.makeText(this@MainActivity, R.string.assistant_profile_missing, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            drawerLayout.closeDrawer(drawerSurface, false)
+            openManagedProfile(current, profiles.size, fromAssistantList = false)
+        }
+    }
+
+    private fun openManagedProfile(profile: MyAssistantsPage.Profile, count: Int, fromAssistantList: Boolean = true) {
+        editingProfile = profile
+        editingDeviceId = if (isRemoteChatActive) remoteChat.deviceId else null
+        editableProfileCount = count
+        returnToAssistantList = fromAssistantList
+        myAssistantsPage.show(false)
+        showAgentManagement(true)
+    }
+
+    private fun activateManagedProfile() {
+        if (exportInProgress.get() || remoteChat.busy) return
+        val profile = editingProfile?.takeUnless { it.active } ?: return
+        val destination = editingDeviceId
+        val host = if (destination == null) getString(R.string.assistant_this_device) else remoteChat.deviceName ?: return
+        val current = if (destination == null)
+            localChatName ?: localAssistants.firstOrNull { it.active }?.name else remoteChat.assistantName
+        val message = if (current.isNullOrBlank()) getString(R.string.profile_activate_confirm, profile.name, host)
+            else getString(R.string.profile_replace_active_confirm, profile.name, current, host)
+        AlertDialog.Builder(this).setMessage(message)
+            .setPositiveButton(R.string.profile_make_active) { _, _ ->
+                lifecycleScope.launch {
+                    groupMembers = remoteChat.groupRoster()
+                    if (editingProfile?.id != profile.id || editingDeviceId != destination) return@launch
+                    val alreadyLocal = destination != null && agentProfiles().any { it.id == profile.id && it.running }
+                    if (alreadyLocal || groupMembers.any { it.reachable && it.device.id != destination &&
+                            it.agents.any { agent -> agent.id == profile.id && agent.running } }) {
+                        Toast.makeText(this@MainActivity, R.string.assistant_remote_running, Toast.LENGTH_SHORT).show()
+                    } else if (destination == null) {
+                        changeAgent(profile.id)
+                    } else if (destination == remoteChat.deviceId) {
+                        remoteChat.activateAssistant(profile.asRemoteAgent()) {
+                            editingProfile = profile.copy(active = true)
+                            showAgentManagement(true)
+                        }
+                    }
+                }
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
+
+    private fun removeManagedProfile() {
+        val profile = editingProfile ?: return
+        val destination = editingDeviceId
+        lifecycleScope.launch {
+            val profiles = try {
+                if (destination == null) agentProfiles().map {
+                    MyAssistantsPage.Profile(it.id, it.name, it.active, it.running)
+                } else remoteChat.profiles().map {
+                    MyAssistantsPage.Profile(it.id, it.name, it.active, it.running)
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                Toast.makeText(this@MainActivity, R.string.remote_unavailable, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            if (editingProfile?.id != profile.id || editingDeviceId != destination) return@launch
+            val selected = profiles.firstOrNull { it.id == profile.id } ?: return@launch
+            val replacement = profiles.firstOrNull { it.id != profile.id } ?: return@launch
+            val message = if (selected.active)
+                getString(R.string.profile_remove_active_confirm, selected.name, replacement.name)
+            else getString(R.string.assistant_delete_confirm, selected.name)
+            AlertDialog.Builder(this@MainActivity).setMessage(message)
+                .setPositiveButton(R.string.assistant_delete) { _, _ ->
+                    if (editingProfile?.id != profile.id || editingDeviceId != destination) return@setPositiveButton
+                    if (destination == null) deleteAssistant(selected.id, selected.active)
+                    else if (destination == remoteChat.deviceId) {
+                        remoteChat.deleteAssistant(selected.asRemoteAgent()) { showAgentManagement(false) }
+                    }
+                }.setNegativeButton(R.string.cancel, null).show()
+        }
+    }
+
+    private fun showSettingsAssistantName(name: String) {
+        agentManagementHeading.text = name
+        findViewById<Button>(R.id.profile_make_active).apply {
+            text = name
+            contentDescription = "${getString(R.string.profile_make_active)}: $name"
+        }
+    }
+
+    private fun showAgentManagement(open: Boolean, returnToProfiles: Boolean = true) {
+        val previous = editingProfile
+        val scoped = if (open) previous else null
         if (open) {
-            updateChatTheme()
+            if (scoped?.active != false) updateChatTheme()
             loadContextWindowSlider()
-            if (isRemoteChatActive) {
-                agentSelector.text = remoteChat.caption
-                remoteManagementDevice = remoteChat.deviceId
-                remoteManagementAgent = remoteChat.assistantId
-            } else {
+            if (scoped != null) showSettingsAssistantName(scoped.name)
+            else if (isRemoteChatActive) showSettingsAssistantName(remoteChat.assistantName.orEmpty())
+            else {
+                showSettingsAssistantName("")
                 lifecycleScope.launch {
                     runCatching { agentProfiles() }.getOrNull()?.firstOrNull { it.active }?.let {
-                        if (!isRemoteChatActive) agentSelector.text = it.name
+                        if (agentManagement.isVisible && !isRemoteChatActive && editingProfile == null) {
+                            showSettingsAssistantName(it.name)
+                        }
                     }
                 }
             }
         }
-        agentManagement.visibility = if (open) View.VISIBLE else View.GONE
-        watchPermissionRequests(open)
+        val active = open && scoped?.active != false
+        findViewById<View>(R.id.agent_management_active_icon).isVisible = active
+        ViewCompat.setStateDescription(agentManagementHeading, if (active) getString(R.string.group_active_profile) else null)
+        val canActivate = scoped?.active == false
+        findViewById<View>(R.id.profile_make_active).isVisible = canActivate
+        agentManagementHeading.isVisible = !canActivate
+        findViewById<View>(R.id.profile_remove).isVisible = scoped != null && editableProfileCount > 1
+        for (id in listOf(R.id.agent_chat_appearance, R.id.agent_chat_dark_theme, R.id.agent_management_external_import)) {
+            findViewById<View>(id).isVisible = scoped?.active != false
+        }
+        findViewById<Button>(R.id.agent_management_import).setText(R.string.profile_restore_archive)
+        findViewById<View>(R.id.agent_management_configs).isVisible = !isRemoteChatActive
+        findViewById<View>(R.id.agent_management_import).isVisible = scoped != null
+        findViewById<View>(R.id.agent_management_export).isVisible = scoped != null || !isRemoteChatActive
+        if (!open) contextWindowJob?.cancel()
+        agentManagement.isVisible = open
+        watchPermissionRequests(open && scoped?.active != false)
+        if (!open && previous != null) {
+            editingProfile = null
+            editingDeviceId = null
+            if (returnToProfiles && returnToAssistantList) {
+                showMyAssistants(true)
+                return
+            }
+        }
         updateChatSurface()
         setShellMenuEnabled(!open)
     }
@@ -1295,10 +1687,6 @@ class MainActivity : AppCompatActivity() {
             permissionRequests = count
             button.text = if (count > 0) getString(R.string.agent_permissions_pending_label, label, count) else label
             button.contentDescription = if (count > 0) "$label. ${getString(R.string.agent_approval_count, count)}" else null
-            val fill = (button.background.mutate() as android.graphics.drawable.RippleDrawable)
-                .getDrawable(0) as android.graphics.drawable.GradientDrawable
-            fill.setColor(ContextCompat.getColor(this, if (count > 0) R.color.permission_button_pending
-                else R.color.permission_button_idle))
         }
         render(0)
         permissionWatch = lifecycleScope.launch {
@@ -1318,55 +1706,279 @@ class MainActivity : AppCompatActivity() {
             val row = result.getJSONObject(index)
             val name = if (row.isNull("name")) "" else row.optString("name").trim()
             val label = name.ifBlank { getString(R.string.agent_profile_numbered, index + 1) }
-            AgentEntry(row.getString("id"), label, row.optBoolean("active"))
+            AgentEntry(row.getString("id"), label, row.optBoolean("active"), row.optBoolean("running"))
         }
     }
 
-    private fun showAgentSelector() = lifecycleScope.launch {
-        val agents = runCatching { agentProfiles() }.getOrElse {
-            Toast.makeText(this@MainActivity, R.string.agent_profile_unavailable, Toast.LENGTH_SHORT).show()
-            return@launch
-        }
-        if (!agentManagement.isVisible) return@launch
-        val labels = agents.map { if (it.active) "✓  ${it.name}" else it.name } +
-            (if (agents.size > 1) listOf("＋  " + getString(R.string.agent_profile_add), getString(R.string.assistant_delete))
-             else listOf("＋  " + getString(R.string.agent_profile_add)))
-        AlertDialog.Builder(this@MainActivity)
-            .setTitle(R.string.agent_profile_choose)
-            .setItems(labels.toTypedArray()) { _, index ->
-                val selection = agents.getOrNull(index)
-                if (index == agents.size + 1) showDeleteAssistant(agents)
-                else if (selection == null) showAddAgent(agents.size + 1)
-                else if (!selection.active) changeAgent(selection.id)
+    private fun refreshAssistantList(force: Boolean = false) {
+        if (assistantListJob?.isActive == true || isRemoteChatActive) return
+        assistantListJob = lifecycleScope.launch {
+            try {
+                coroutineScope {
+                    launch {
+                        groupMembers = (application as AiLampApplication).groupRegistry.refresh(force = force)
+                        renderAssistantList()
+                    }
+                    localAssistants = agentProfiles()
+                    renderAssistantList()
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w("AI-Lamp", "Cannot refresh group assistants", error)
+            } finally {
+                assistantList.post { renderAssistantList() }
             }
+        }
+    }
+
+    private fun renderAssistantList() {
+        assistantList.removeAllViews()
+        val divider = findViewById<View>(R.id.drawer_assistant_divider)
+        divider.isVisible = false
+        if (isRemoteChatActive) return
+        val themeColor = android.util.TypedValue()
+        theme.resolveAttribute(android.R.attr.selectableItemBackground, themeColor, true)
+        val maxHeight = resources.displayMetrics.heightPixels / 3
+        val density = resources.displayMetrics.density
+        val rowHeight = (48 * density).toInt()
+        fun row(label: String, inactive: Boolean = false, openChat: Boolean = false, clicked: () -> Unit) {
+            assistantList.addView(TextView(this).apply {
+                text = label
+                gravity = android.view.Gravity.CENTER
+                val sidePadding = (12 * density).toInt()
+                setPaddingRelative(sidePadding, 0, sidePadding, 0)
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                textSize = 15f
+                val indicatorSize = ((if (inactive) 8 else 18) * density).toInt()
+                val indicator = when {
+                    openChat -> {
+                        contentDescription = getString(R.string.assistant_open_chat, label)
+                        requireNotNull(ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_remote_open_chat))
+                            .mutate().apply { setTint(context.getColor(R.color.shell_accent)) }
+                    }
+                    inactive -> android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL
+                        setStroke(density.toInt().coerceAtLeast(1), currentTextColor)
+                    }
+                    else -> requireNotNull(ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_assistant_running))
+                }
+                indicator.setBounds(0, 0, indicatorSize, indicatorSize)
+                // Reserve equal space on both sides so the name itself stays centered.
+                val balance = android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT).apply {
+                    setBounds(0, 0, indicatorSize, indicatorSize)
+                }
+                setCompoundDrawablesRelative(indicator, null, balance, null)
+                compoundDrawablePadding = (12 * density).toInt()
+                if (themeColor.resourceId != 0) setBackgroundResource(themeColor.resourceId)
+                isFocusable = true
+                isEnabled = !remoteChat.busy
+                setOnClickListener { clicked() }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight))
+        }
+        val visible = mutableSetOf<String>()
+        localAssistants.firstOrNull { it.active }?.let { visible.add(it.id) }
+        val reachableMembers = groupMembers.filter { it.reachable }.sortedByDescending { member ->
+            member.agents.any { it.running && remoteChat.hasOpenChat(member.device.id, it.id) }
+        }
+        for (member in reachableMembers) {
+            for (agent in member.agents.filter { it.running }) {
+                if (!visible.add(agent.id)) continue
+                row(agent.name.ifBlank { getString(R.string.voice_assistant) },
+                    openChat = remoteChat.hasOpenChat(member.device.id, agent.id)) {
+                    drawerLayout.closeDrawer(drawerSurface)
+                    remoteChat.openAssistant(member.device, agent.id, activate = false)
+                }
+            }
+        }
+        val known = localAssistants.map { it.id to it.name } +
+            groupMembers.filter { it.reachable }.flatMap { it.agents }.map { it.id to it.name }
+        for ((id, name) in known) {
+            if (!visible.add(id)) continue
+            row(name.ifBlank { getString(R.string.voice_assistant) }, inactive = true) {
+                chooseAssistantAfterRefresh(id, name.ifBlank { getString(R.string.voice_assistant) })
+            }
+        }
+        divider.isVisible = assistantList.childCount > 0
+        assistantScroll.layoutParams = assistantScroll.layoutParams.apply {
+            height = minOf(maxHeight, assistantList.childCount * rowHeight)
+        }
+    }
+
+    private fun chooseAssistantAfterRefresh(id: String, name: String) {
+        val refresh = assistantListJob?.takeIf { it.isActive }
+        if (refresh == null) {
+            chooseAssistantHost(id, name)
+            return
+        }
+        val pending = AlertDialog.Builder(this)
+            .setMessage(R.string.assistant_checking_hosts)
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create()
+        val selection = lifecycleScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                refresh.join()
+                if (pending.isShowing && drawerLayout.isDrawerVisible(drawerSurface)) {
+                    pending.dismiss()
+                    chooseAssistantHost(id, name)
+                }
+            } finally {
+                pending.dismiss()
+            }
+        }
+        pending.setOnDismissListener { if (!selection.isCompleted) selection.cancel() }
+        pending.show()
+        selection.start()
+    }
+
+    private fun chooseAssistantHost(id: String, name: String) {
+        if (isRemoteChatActive || remoteChat.busy || localAssistants.any { it.id == id && it.active }) return
+        val running = groupMembers.firstOrNull { member ->
+            member.reachable && member.agents.any { it.id == id && it.running }
+        }
+        if (running != null) {
+            drawerLayout.closeDrawer(drawerSurface)
+            remoteChat.openAssistant(running.device, id, activate = false)
+            return
+        }
+        val hasLocalProfile = localAssistants.any { it.id == id }
+        val reachable = groupMembers.filter { it.reachable }
+        val sources = reachable.filter { member -> member.agents.any { it.id == id } }
+            .map { RemoteAgentClient.Source(it.device, it.archivePort) }
+        val interfaces = LanAgentTransfer.interfaces(this)
+        val localSources = sources.mapNotNull { source ->
+            LanAgentTransfer.forAddress(interfaces, source.device.origin.host)?.let { source to it }
+        }
+        val localAvailable = hasLocalProfile || localSources.isNotEmpty()
+        val remote = reachable.mapNotNull { member ->
+            if (member.agents.any { it.id == id }) return@mapNotNull member to null
+            val route = LanAgentTransfer.forAddress(interfaces, member.device.origin.host) ?: return@mapNotNull null
+            val localSource = if (hasLocalProfile) {
+                RemoteAgentClient.parseAddress(route.address)?.let {
+                    RemoteAgentClient.Source(RemoteAgentClient.Device(LanAgentTransfer.id(), "", it), route.port)
+                }
+            } else null
+            val source = localSource ?: localSources.firstOrNull { (source, sourceRoute) ->
+                source.device.id != member.device.id && sourceRoute == route
+            }?.first
+            source?.let { member to it }
+        }.sortedByDescending { (member, _) -> member.agents.any { it.running } }
+        if (!localAvailable && remote.isEmpty()) {
+            Toast.makeText(this, R.string.assistant_profile_missing, Toast.LENGTH_LONG).show()
+            return
+        }
+        val localName = getString(R.string.assistant_this_device)
+        val inactive = getString(R.string.assistant_no_running)
+        val localCurrent = localAssistants.firstOrNull { it.active }?.name
+        fun selectHost(choice: Pair<GroupRegistry.Member, RemoteAgentClient.Source?>?) {
+            val member = choice?.first
+            val current = if (member == null) localCurrent else member.agents.firstOrNull { it.running }?.name
+            val device = member?.device?.name ?: localName
+            val open = {
+                drawerLayout.closeDrawer(drawerSurface)
+                if (member == null) {
+                    if (hasLocalProfile) changeAgent(id)
+                    else copyAssistantHere(id, localSources.first().first)
+                } else {
+                    remoteChat.openAssistant(member.device, id, activate = true, source = choice?.second)
+                }
+            }
+            if (current.isNullOrBlank()) open()
+            else AlertDialog.Builder(this)
+                .setMessage(getString(R.string.assistant_replace_on_host, name, current, device))
+                .setPositiveButton(android.R.string.ok) { _, _ -> open() }
+                .setNegativeButton(R.string.cancel, null).show()
+        }
+        if (localAvailable && remote.isEmpty()) {
+            selectHost(null)
+            return
+        }
+        val labels = remote.map { (member, _) ->
+            getString(R.string.assistant_host_caption, member.device.name,
+                member.agents.firstOrNull { it.running }?.name ?: inactive)
+        }
+        val hosts = if (localAvailable)
+            listOf(getString(R.string.assistant_host_caption, localName, localCurrent ?: inactive)) + labels else labels
+        AlertDialog.Builder(this).setTitle(getString(R.string.assistant_choose_host, name))
+            .setItems(hosts.toTypedArray()) { _, index ->
+                val member = if (localAvailable && index == 0) null
+                    else remote[index - if (localAvailable) 1 else 0]
+                selectHost(member)
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
+
+    private fun copyAssistantHere(id: String, source: RemoteAgentClient.Source) {
+        if (!exportInProgress.compareAndSet(false, true)) return
+        fun report(progress: ExportProgress) {
+            profileTransfer.value = progress
+            exportProgress.value = progress
+        }
+        report(ExportProgress(R.string.profile_transfer_receiving))
+        lifecycleScope.launch {
+            try {
+                val management = (application as AiLampApplication).remoteAgentManagement
+                val device = source.device
+                check(management.copyProfile(id, LanAgentTransfer.Peer(device.origin.host, device.name, device.id),
+                    source.archivePort.takeIf { it > 0 },
+                    { percent ->
+                        report(if (percent < 100) ExportProgress(R.string.profile_transfer_receiving, percent)
+                            else ExportProgress(R.string.profile_transfer_installing))
+                    },
+                    { withContext(Dispatchers.Main) { resetProfileVoice() } }))
+                report(ExportProgress(R.string.profile_transfer_starting_here))
+                openSwitchedAgent()
+                gatewayCheckJob?.join()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w("AI-Lamp", "Cannot copy assistant from the group", error)
+                Toast.makeText(this@MainActivity, R.string.archive_import_failed, Toast.LENGTH_LONG).show()
+            } finally {
+                profileTransfer.value = null
+                exportProgress.value = null
+                exportInProgress.set(false)
+                if (!isDestroyed) voiceChat.restoreHeadsetAfterProfileChange()
+            }
+        }
     }
 
     private fun showAddAgent(number: Int) {
+        val remote = if (isRemoteChatActive) remoteChat.archiveSource() ?: return else null
         AlertDialog.Builder(this)
             .setTitle(R.string.agent_profile_add)
             .setItems(arrayOf(getString(R.string.agent_profile_create), getString(R.string.agent_import_archive))) { _, choice ->
-                if (choice == 0) changeAgent(createName = getString(R.string.agent_profile_numbered, number))
-                else newAgentArchive.launch(arrayOf("application/zip", "application/octet-stream"))
+                if (remote != null && remote.device.id != remoteChat.deviceId) return@setItems
+                if (choice == 0) {
+                    if (remote == null) createProfile(getString(R.string.agent_profile_numbered, number))
+                    else RemoteAssistantSettings(this, remoteChat).create { myAssistantsPage.refreshProfiles() }
+                } else {
+                    pendingArchiveSource = remote
+                    newAgentArchive.launch(arrayOf("application/zip", "application/octet-stream"))
+                }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun showDeleteAssistant(agents: List<AgentEntry>) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.assistant_delete)
-            .setItems(agents.map { it.name }.toTypedArray()) { _, index ->
-                val assistant = agents[index]
-                AlertDialog.Builder(this)
-                    .setMessage(getString(R.string.assistant_delete_confirm, assistant.name))
-                    .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.assistant_delete) { _, _ -> deleteAssistant(assistant.id, assistant.active) }
-                    .show()
+    private fun createProfile(name: String) {
+        lifecycleScope.launch {
+            try {
+                val id = withContext(Dispatchers.IO) {
+                    Python.getInstance().getModule("start_gateway")
+                        .callAttr("create_agent_profile", filesDir.absolutePath, name).toString()
+                }
+                myAssistantsPage.refreshProfiles()
+                val profiles = agentProfiles()
+                profiles.firstOrNull { it.id == id }?.let {
+                    openManagedProfile(MyAssistantsPage.Profile(it.id, it.name, it.active, it.running), profiles.size)
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                Toast.makeText(this@MainActivity, R.string.agent_profile_switch_failed, Toast.LENGTH_LONG).show()
             }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        }
     }
 
     private fun deleteAssistant(id: String, active: Boolean) {
@@ -1381,7 +1993,9 @@ class MainActivity : AppCompatActivity() {
                             .callAttr("delete_agent_profile", filesDir.absolutePath, id).toBoolean()
                     }
                 }
-                if (switched) openSwitchedAgent() else showAgentSelector()
+                if (editingProfile?.id == id && agentManagement.isVisible) showAgentManagement(false)
+                if (switched) openSwitchedAgent()
+                if (myAssistantsPage.isOpen) myAssistantsPage.refreshProfiles()
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -1395,7 +2009,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun changeAgent(id: String? = null, createName: String? = null) {
+    private fun changeAgent(id: String) {
         if (!exportInProgress.compareAndSet(false, true)) return
         exportProgress.value = ExportProgress(R.string.agent_profile_switching)
         gatewayCheckJob?.cancel()
@@ -1404,13 +2018,12 @@ class MainActivity : AppCompatActivity() {
             try {
                 (application as AiLampApplication).lanAvailability.withProfileChange {
                     withContext(Dispatchers.IO) {
-                        val gateway = Python.getInstance().getModule("start_gateway")
-                        val selected = id ?: gateway.callAttr("create_agent_profile", filesDir.absolutePath, createName).toString()
-                        check((application as AiLampApplication).remoteAgentManagement.selectProfile(selected))
+                        check((application as AiLampApplication).remoteAgentManagement.selectProfile(id))
                     }
                 }
+                val stay = editingProfile?.takeIf { it.id == id }
                 openSwitchedAgent()
-                if (createName != null) assistantPersonalization.launch(Intent(this@MainActivity, AgentProfileActivity::class.java))
+                if (stay != null) openManagedProfile(stay.copy(active = true), editableProfileCount, returnToAssistantList)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -1431,6 +2044,9 @@ class MainActivity : AppCompatActivity() {
         ttsBridge?.reloadSettings()
         if (agentManagement.isVisible) showAgentManagement(false)
         refreshAgentRoleHeader()
+        refreshLocalChatName()
+        refreshAssistantList()
+        if (::myAssistantsPage.isInitialized && myAssistantsPage.isOpen) myAssistantsPage.refreshProfiles()
         waitForGateway()
     }
 
@@ -1440,8 +2056,7 @@ class MainActivity : AppCompatActivity() {
         voiceChat.resetForProfileChange()
         voiceTurnActive = false
         voiceWaitingChatId = null
-        orientationBeforeVoice?.let { requestedOrientation = it }
-        orientationBeforeVoice = null
+        applyScreenOrientation(voiceOpen = false)
         webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         webView.followVoiceReply(null)
         lastChatId = null
@@ -1450,6 +2065,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var showingResources = false
+
+    private fun showMyAssistants(open: Boolean) {
+        if (open) {
+            val remote = isRemoteChatActive
+            findViewById<View>(R.id.my_devices_body).isVisible =
+                !remote && shellPreferences.getBoolean("agent_section_expanded_my_devices", true)
+            findViewById<View>(R.id.my_profiles_body).isVisible =
+                remote || shellPreferences.getBoolean("agent_section_expanded_my_profiles", true)
+        }
+        myAssistantsPage.show(open)
+        updateChatSurface()
+        setShellMenuEnabled(!open)
+    }
 
     private fun showShellSettings(open: Boolean, resourcesOnly: Boolean = false) {
         if (open) {
@@ -1461,7 +2089,7 @@ class MainActivity : AppCompatActivity() {
             findViewById<View>(R.id.shell_resources_scope).isVisible = resourcesOnly && isRemoteChatActive
             shellSettings.findViewById<android.widget.ScrollView>(R.id.shell_settings_scroll).scrollTo(0, 0)
             if (!resourcesOnly) {
-                findViewById<SwitchCompat>(R.id.shell_settings_agent_background).isChecked = AgentBackgroundService.isEnabled(this)
+                updateAssistantActivityMode()
                 updateAppLanguageLabel()
                 shellSettingsControls.updateRecognitionLanguage()
             }
@@ -1471,13 +2099,29 @@ class MainActivity : AppCompatActivity() {
         setShellMenuEnabled(!open)
     }
 
+    private val wifiNamePermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        updateTrustedWifi()
+        if (::myAssistantsPage.isInitialized) myAssistantsPage.refreshWifiRow()
+    }
+
+    private fun requestWifiNamePermission() {
+        wifiNamePermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+
+    private fun updateTrustedWifi() {
+        val app = application as AiLampApplication
+        app.trustedWifi.refreshSsid()
+        app.lanWebAccess.refresh()
+        if (::remoteChat.isInitialized && !app.trustedWifi.allowsCurrent()) remoteChat.checkNetworkPolicy()
+    }
+
     private fun openChatAppearance() {
         val chat = displayedChatWebView()
         if (chat?.url == null || (!isRemoteChatActive && !isNanobotPage(chat.url.orEmpty()))) {
             Toast.makeText(this, R.string.app_starting, Toast.LENGTH_SHORT).show()
             return
         }
-        showAgentManagement(false)
+        showAgentManagement(false, returnToProfiles = false)
         chat.evaluateJavascript("location.hash = '/settings?section=appearance';", null)
     }
 
@@ -1499,9 +2143,34 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateChatSurface() {
         val showChat = !shellSettings.isVisible && !agentManagement.isVisible &&
-            !agentPermissions.isVisible && serviceDiagnostics == null
+            !agentPermissions.isVisible && serviceDiagnostics == null &&
+            !(::myAssistantsPage.isInitialized && myAssistantsPage.isOpen)
         webView.visibility = if (showChat && !isRemoteChatActive) View.VISIBLE else View.INVISIBLE
         if (::remoteChatHost.isInitialized) remoteChatHost.isVisible = showChat && isRemoteChatActive
+        if (::localChatHeader.isInitialized) {
+            // Keep the local viewport stable while the remote WebView is retained.
+            localChatHeader.view.visibility = when {
+                !remoteChat.hasSavedChat -> View.GONE
+                showChat && !isRemoteChatActive -> View.VISIBLE
+                else -> View.INVISIBLE
+            }
+            updateChatHeaders()
+        }
+    }
+
+    private fun updateChatHeaders() {
+        val localName = localChatName ?: localAssistants.firstOrNull { it.active }?.name
+            ?: getString(R.string.agent_notification_unnamed)
+        localChatHeader.render(localName, remoteChat.savedAssistantName, remoteChat.busy)
+        if (isRemoteChatActive) remoteChat.renderHeader(localName)
+    }
+
+    private fun refreshLocalChatName() {
+        localChatNameJob?.cancel()
+        localChatNameJob = lifecycleScope.launch {
+            localChatName = withContext(Dispatchers.IO) { VoiceSettings.activeAssistantName(this@MainActivity) }
+            updateChatHeaders()
+        }
     }
 
     private var remoteManagementDevice: String? = null
@@ -1515,17 +2184,27 @@ class MainActivity : AppCompatActivity() {
         remoteDisplay.value = remoteName
         if (active && nameChanged && showingRemoteChat) refreshAgentRoleHeader()
         findViewById<View>(R.id.shell_resources_scope).isVisible = showingResources && active
-        remoteModeSwitch.isChecked = active
-        remoteModeSwitch.isEnabled = !remoteChat.busy
+        assistantScroll.isVisible = !active
         remoteTargetCaption.text = remoteChat.caption
         remoteTargetCaption.isVisible = active
+        returnLocal.isVisible = active
+        returnLocal.isEnabled = !remoteChat.busy
+        disconnectRemote.isVisible = active
+        disconnectRemote.isEnabled = !remoteChat.busy
+        if (active) {
+            val localName = localAssistants.firstOrNull { it.active }?.name
+            returnLocal.text = if (localName.isNullOrBlank()) getString(R.string.assistant_return_local)
+                else getString(R.string.assistant_return_to_name, localName)
+            disconnectRemote.text = getString(R.string.assistant_disconnect_from_name, remoteName)
+        }
+        renderAssistantList()
         val surface = ContextCompat.getColor(this, if (active) R.color.remote_surface else R.color.shell_surface)
         listOf(drawerSurface, navView, shellSettings, agentManagement).forEach {
             it.setBackgroundColor(surface)
         }
         updateChatSurface()
-        if (active && agentManagement.isVisible) {
-            agentSelector.text = remoteChat.caption
+        if (active && agentManagement.isVisible && editingProfile == null) {
+            showSettingsAssistantName(remoteChat.assistantName.orEmpty())
             if (!remoteChat.busy &&
                 (remoteChat.deviceId != remoteManagementDevice || remoteChat.assistantId != remoteManagementAgent)) {
                 remoteManagementDevice = remoteChat.deviceId
@@ -1533,6 +2212,9 @@ class MainActivity : AppCompatActivity() {
                 watchPermissionRequests(true)
                 lifecycleScope.launch { if (agentManagement.isVisible && isRemoteChatActive) loadContextWindowSlider() }
             }
+        }
+        if (editingDeviceId != null && editingDeviceId != remoteChat.deviceId && agentManagement.isVisible) {
+            showAgentManagement(false)
         }
         if (active == showingRemoteChat) return
         showingRemoteChat = active
@@ -1548,6 +2230,10 @@ class MainActivity : AppCompatActivity() {
             remoteManagementDevice = null
             remoteManagementAgent = null
             voiceChat.resumeHeadsetControls()
+            if (startupRetry.isVisible) {
+                startNanobotGateway()
+                waitForGateway()
+            }
             checkUrlAndAttach()
         }
     }
@@ -1563,7 +2249,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setShellMenuEnabled(enabled: Boolean) {
-        val mode = if (enabled) DrawerLayout.LOCK_MODE_UNLOCKED else DrawerLayout.LOCK_MODE_LOCKED_CLOSED
+        val canOpen = enabled && !(::myAssistantsPage.isInitialized && myAssistantsPage.isOpen)
+        val mode = if (canOpen) DrawerLayout.LOCK_MODE_UNLOCKED else DrawerLayout.LOCK_MODE_LOCKED_CLOSED
         drawerLayout.setDrawerLockMode(mode, drawerSurface)
         updateDrawerGestureArea()
     }
@@ -1617,10 +2304,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun chooseAgentArchive() {
-        importSource.launch(arrayOf("application/zip", "application/octet-stream"))
+        firstRunArchiveSource.launch(arrayOf("application/zip", "application/octet-stream"))
     }
 
-    private fun openModelSetup(firstRun: Boolean = false, embedding: Boolean = false) {
+    private fun openLocalProfileModels(profileId: String) {
+        showConnectedModels(request = { kind, identifier, remove ->
+            val python = Python.getInstance()
+            val path = python.getModule("start_gateway")
+                .callAttr("local_model_config_path", filesDir.absolutePath, profileId).toString()
+            val models = python.getModule("connected_models")
+            if (kind != null) {
+                models.callAttr(if (remove) "remove_model" else "set_primary", filesDir.absolutePath, kind, identifier, path)
+            }
+            JSONObject(models.callAttr("list_models", filesDir.absolutePath, path).toString())
+        }, allowRemoval = true) { embedding -> openModelSetup(embedding = embedding, profileId = profileId) }
+    }
+
+    private fun openModelSetup(firstRun: Boolean = false, embedding: Boolean = false, profileId: String? = null) {
+        fun reopenModels() {
+            if (profileId == null) showConnectedModels { next -> openModelSetup(embedding = next) }
+            else openLocalProfileModels(profileId)
+        }
         CoroutineScope(Dispatchers.Main).launch {
             try {
                 showModelSetup(firstRun, embedding, onSaved = {
@@ -1628,16 +2332,16 @@ class MainActivity : AppCompatActivity() {
                         startNanobotGateway()
                         waitForGateway()
                     } else {
-                        showConnectedModels { next -> openModelSetup(embedding = next) }
+                        reopenModels()
                     }
                 }, onBack = {
                     if (firstRun) {
                         firstRunPreferences.edit().remove(PROFILE_SETUP_PENDING).apply()
                         openFirstRunIntro(returning = true)
                     } else {
-                        showConnectedModels { next -> openModelSetup(embedding = next) }
+                        reopenModels()
                     }
-                }, onContinueWithoutModel = if (firstRun) ::continueWithoutModel else null)
+                }, onContinueWithoutModel = if (firstRun) ::continueWithoutModel else null, profileId = profileId)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -1710,7 +2414,13 @@ class MainActivity : AppCompatActivity() {
         setShellMenuEnabled(!agentManagement.isVisible && !shellSettings.isVisible && !voiceChat.isOpen)
     }
 
-    internal fun openAgentPermissions(review: Boolean = false) {
+    private var scopedPermissions = false
+
+    internal fun openAgentPermissions(
+        review: Boolean = false,
+        name: String? = null,
+        request: (suspend (JSONObject?) -> JSONObject)? = null,
+    ) {
         drawerLayout.closeDrawer(drawerSurface, false)
         if (!agentPermissions.isVisible) {
             permissionsAccessibility = webView.importantForAccessibility
@@ -1718,19 +2428,24 @@ class MainActivity : AppCompatActivity() {
             WindowCompat.getInsetsController(window, webView).hide(WindowInsetsCompat.Type.ime())
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             agentPermissions.isVisible = true
+            scopedPermissions = request != null
             updateChatSurface()
             setShellMenuEnabled(false)
-            permissionsUi.refresh(findViewById(R.id.agent_permissions_list))
+            findViewById<View>(R.id.agent_permissions_pending).isVisible = request == null
+            val list = findViewById<LinearLayout>(R.id.agent_permissions_list)
+            list.removeAllViews()
+            permissionsUi.refresh(list, request)
             val title = findViewById<TextView>(R.id.agent_permissions_title)
-            title.setText(R.string.agent_permissions)
-            lifecycleScope.launch {
+            title.text = if (name.isNullOrBlank()) getString(R.string.agent_permissions)
+                else getString(R.string.agent_permissions_named, name)
+            if (request == null) lifecycleScope.launch {
                 val name = withContext(Dispatchers.IO) {
                     runCatching {
                         Python.getInstance().getModule("start_gateway")
                             .callAttr("read_agent_voice_profile").asList()[0]?.toString()
                     }.getOrNull()
                 }
-                if (agentPermissions.isVisible && !name.isNullOrBlank()) {
+                if (agentPermissions.isVisible && !scopedPermissions && !name.isNullOrBlank()) {
                     title.text = getString(R.string.agent_permissions_named, name)
                 }
             }
@@ -1739,6 +2454,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun closeAgentPermissions() {
+        permissionsUi.cancelRefresh()
         agentPermissions.isVisible = false
         updateChatSurface()
         if (serviceDiagnostics == null) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -1765,13 +2481,34 @@ class MainActivity : AppCompatActivity() {
             .putExtra(RemoteConnectionsActivity.EXTRA_KIND, kind))
     }
 
-    private fun openAgentEditor(section: String) {
-        agentEditor.launch(
-            Intent(this, AgentEditorActivity::class.java).putExtra(AgentEditorActivity.SECTION, section)
-        )
+    private fun openProfilePersonalization(editUser: Boolean) {
+        val targetProfile = if (editUser) null else editingProfile?.id
+        assistantPersonalization.launch(Intent(this, AgentProfileActivity::class.java)
+            .putExtra(AgentProfileActivity.EDIT_USER, editUser)
+            .putExtra(AgentProfileActivity.TARGET_PROFILE, targetProfile))
     }
 
-    private fun prepareAgentImport(source: Uri, addProfile: Boolean = false) {
+    private fun openAgentEditor(section: String) {
+        agentEditor.launch(Intent(this, AgentEditorActivity::class.java)
+            .putExtra(AgentEditorActivity.SECTION, section)
+            .putExtra(AgentProfileActivity.TARGET_PROFILE, editingProfile?.id)
+            .putExtra("inactive_profile", editingProfile?.active == false))
+    }
+
+    private fun chooseProfileRestore() {
+        val profile = editingProfile ?: return
+        val remote = remoteChat.archiveSource().takeIf { editingDeviceId != null }
+        if (editingDeviceId != null && (remote == null || remote.device.id != editingDeviceId)) {
+            Toast.makeText(this, R.string.remote_unavailable, Toast.LENGTH_SHORT).show()
+            return
+        }
+        pendingArchiveProfile = profile
+        pendingArchiveSource = remote
+        importSource.launch(arrayOf("application/zip", "application/octet-stream"))
+    }
+
+    private fun prepareAgentImport(source: Uri, addProfile: Boolean = false, target: MyAssistantsPage.Profile? = null,
+                                   remote: RemoteAgentClient.Source? = null) {
         CoroutineScope(Dispatchers.Main).launch {
             val encrypted = try {
                 withContext(Dispatchers.IO) {
@@ -1788,8 +2525,8 @@ class MainActivity : AppCompatActivity() {
                 return@launch
             }
             if (isDestroyed) return@launch
-            if (encrypted) askBundlePassword(exporting = false) { importAgent(source, it, addProfile) }
-            else importAgent(source, addProfile = addProfile)
+            if (encrypted) askBundlePassword(exporting = false) { importAgent(source, it, addProfile, target, remote) }
+            else importAgent(source, addProfile = addProfile, target = target, remote = remote)
         }
     }
 
@@ -1870,36 +2607,39 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun importAgent(source: Uri, password: String? = null, addProfile: Boolean = false) {
+    private fun importAgent(source: Uri, password: String? = null, addProfile: Boolean = false,
+                            target: MyAssistantsPage.Profile? = null,
+                            remote: RemoteAgentClient.Source? = null) {
         if (!exportInProgress.compareAndSet(false, true)) return
         val context = applicationContext
         exportProgress.value = ExportProgress(R.string.archive_reading)
         CoroutineScope(Dispatchers.Main).launch {
             try {
+                val affectsActive = remote == null && !addProfile &&
+                    (target == null || agentProfiles().any { it.id == target.id && it.active })
                 val imported = withContext(Dispatchers.IO) {
                     val archive = File.createTempFile("alamp-import-", ".bundle", context.cacheDir)
                     try {
                         val input = context.contentResolver.openInputStream(source)
                             ?: throw IOException("Cannot open selected archive")
                         input.use { stream -> archive.outputStream().use { stream.copyTo(it) } }
+                        if (remote != null) {
+                            val (wifi, peer) = profileArchivePeer(remote)
+                            val status = LanAgentTransfer.restore(wifi, peer, archive,
+                                if (addProfile) "new" else checkNotNull(target).id, password,
+                                { LanAgentTransfer.interfaces(context).any { it.network == wifi.network && it.address == wifi.address } },
+                                { percent -> exportProgress.value = ExportProgress(R.string.archive_reading, percent) })
+                            return@withContext JSONObject().put("status", status)
+                        }
                         exportProgress.value = ExportProgress(R.string.archive_unpack)
                         (application as AiLampApplication).lanAvailability.withProfileChange {
-                            if (!addProfile) withContext(Dispatchers.Main) { resetProfileVoice() }
+                            if (affectsActive) withContext(Dispatchers.Main) { resetProfileVoice() }
                             val gateway = Python.getInstance().getModule("start_gateway")
                             val result = gateway.callAttr("import_agent", context.filesDir.absolutePath,
                                 archive.absolutePath, ExportStageReporter(), password, RemoteCredentialCodec(),
-                                Kwarg("add_profile", addProfile))
-                            if (!addProfile) {
-                                JSONObject().put("status", if (result.toBoolean()) "restored" else "decryption_failed")
-                            } else {
-                                val outcome = JSONObject(result.toString())
-                                if (outcome.getString("status") == "added") {
-                                    withContext(Dispatchers.Main) { resetProfileVoice() }
-                                    check(gateway.callAttr("switch_agent_profile", context.filesDir.absolutePath,
-                                        outcome.getString("id")).toBoolean())
-                                }
-                                outcome
-                            }
+                                Kwarg("add_profile", addProfile), Kwarg("target_profile", target?.id))
+                            if (addProfile) JSONObject(result.toString())
+                            else JSONObject().put("status", if (result.toBoolean()) "restored" else "decryption_failed")
                         }
                     } finally {
                         archive.delete()
@@ -1910,31 +2650,16 @@ class MainActivity : AppCompatActivity() {
                     return@launch
                 }
                 if (addProfile && imported.getString("status") == "exists") {
-                    val existing = imported.getString("id")
-                    val alreadyActive = agentProfiles().any { it.id == existing && it.active }
-                    val dialog = AlertDialog.Builder(this@MainActivity)
-                        .setMessage(R.string.agent_profile_exists)
-                        .setNegativeButton(R.string.cancel, null)
-                    if (alreadyActive) {
-                        dialog.setPositiveButton(R.string.archive_replace_button) { _, _ ->
-                            AlertDialog.Builder(this@MainActivity)
-                                .setMessage(R.string.archive_import_confirm)
-                                .setNegativeButton(R.string.cancel, null)
-                                .setPositiveButton(R.string.archive_replace_button) { _, _ -> importAgent(source, password) }
-                                .show()
-                        }
-                    } else {
-                        dialog.setPositiveButton(R.string.agent_profile_choose) { _, _ -> changeAgent(existing) }
+                    Toast.makeText(context, R.string.agent_profile_exists, Toast.LENGTH_LONG).show()
+                    return@launch
+                }
+                if (!isDestroyed) {
+                    if (affectsActive) waitForGateway()
+                    if (remote?.device?.id == remoteChat.deviceId && target?.id == remoteChat.assistantId && remote != null) {
+                        remoteChat.reloadChatAfterArchive()
                     }
-                    dialog.show()
-                    return@launch
+                    if (myAssistantsPage.isOpen) myAssistantsPage.refreshProfiles()
                 }
-                if (addProfile) {
-                    openSwitchedAgent()
-                    if (password != null) offerToRememberImportedPassword(password)
-                    return@launch
-                }
-                if (!isDestroyed) openSwitchedAgent()
                 Toast.makeText(context, getString(R.string.archive_imported), Toast.LENGTH_LONG).show()
                 if (password != null) offerToRememberImportedPassword(password)
             } catch (e: Exception) {
@@ -1948,7 +2673,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private var lanStatusJob: Job? = null
     private val lanTransferScreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == RESULT_OK) {
             openSwitchedAgent()
@@ -1965,14 +2689,38 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.archive_export_busy), Toast.LENGTH_SHORT).show()
             return
         }
+        val profile = editingProfile
+        val remote = remoteChat.archiveSource().takeIf { editingDeviceId != null }
+        if (editingDeviceId != null) {
+            if (remote == null || remote.device.id != editingDeviceId || profile == null) {
+                Toast.makeText(this, R.string.remote_unavailable, Toast.LENGTH_SHORT).show()
+                return
+            }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.agent_export)
+                .setMessage(R.string.archive_export_remote_mode)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.archive_encrypt) { _, _ ->
+                    askBundlePassword(exporting = true) { password ->
+                        pendingExportPassword = password
+                        pendingArchiveProfile = profile
+                        pendingArchiveSource = remote
+                        exportDestination.launch(archiveName("ailamp"))
+                    }
+                }
+                .show()
+            return
+        }
+        pendingArchiveSource = null
         AlertDialog.Builder(this)
             .setTitle(R.string.agent_export)
             .setMessage(R.string.archive_export_mode)
             .setNegativeButton(R.string.cancel, null)
-            .setNeutralButton(R.string.archive_plain) { _, _ -> chooseLocalExport() }
+            .setNeutralButton(R.string.archive_plain) { _, _ -> chooseLocalExport(profile) }
             .setPositiveButton(R.string.archive_encrypt) { _, _ ->
                 askBundlePassword(exporting = true) { password ->
                     pendingExportPassword = password
+                    pendingArchiveProfile = profile
                     exportDestination.launch(archiveName("ailamp"))
                 }
             }
@@ -1984,7 +2732,7 @@ class MainActivity : AppCompatActivity() {
         return "AI-Lamp-agent-$date.$extension"
     }
 
-    private fun chooseLocalExport() {
+    private fun chooseLocalExport(profile: MyAssistantsPage.Profile?) {
         var includeSsh = false
         AlertDialog.Builder(this)
             .setTitle(R.string.archive_plain)
@@ -1994,6 +2742,7 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.archive_choose_destination) { _, _ ->
                 pendingPlainExport = includeSsh
+                pendingArchiveProfile = profile
                 localExportDestination.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "application/zip"
@@ -2004,7 +2753,15 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun exportAgent(destination: Uri, password: String? = null, includeSsh: Boolean = false) {
+    private fun profileArchivePeer(source: RemoteAgentClient.Source): Pair<LanAgentTransfer.Wifi, LanAgentTransfer.Peer> {
+        val host = source.device.origin.host
+        val wifi = LanAgentTransfer.forAddress(this, host) ?: throw IOException("Device network unavailable")
+        return wifi.copy(port = source.archivePort.takeIf { it > 0 } ?: wifi.port) to
+            LanAgentTransfer.Peer(host, source.device.name, source.device.id)
+    }
+
+    private fun exportAgent(destination: Uri, password: String? = null, includeSsh: Boolean = false,
+                            profileId: String? = null, remote: RemoteAgentClient.Source? = null) {
         if (!exportInProgress.compareAndSet(false, true)) return
         val context = applicationContext
         exportProgress.value = ExportProgress(R.string.archive_preparing)
@@ -2014,10 +2771,24 @@ class MainActivity : AppCompatActivity() {
                     VoiceSettings.seedPortable(context)
                     val archive = File.createTempFile("alamp-agent-", ".bundle", context.cacheDir)
                     try {
-                        Python.getInstance().getModule("start_gateway").callAttr(
-                            "export_agent", context.filesDir.absolutePath, archive.absolutePath, ExportStageReporter(),
-                            password, includeSsh, RemoteCredentialCodec()
-                        )
+                        if (remote == null) {
+                            Python.getInstance().getModule("start_gateway").callAttr(
+                                "export_agent", context.filesDir.absolutePath, archive.absolutePath, ExportStageReporter(),
+                                password, includeSsh, RemoteCredentialCodec(), Kwarg("profile_id", profileId))
+                        } else {
+                            val (wifi, peer) = profileArchivePeer(remote)
+                            val raw = File.createTempFile("alamp-remote-", ".zip", context.cacheDir)
+                            try {
+                                LanAgentTransfer.download(wifi, peer, raw,
+                                    { LanAgentTransfer.interfaces(context).any { it.network == wifi.network && it.address == wifi.address } }, checkNotNull(profileId)) {
+                                    exportProgress.value = ExportProgress(R.string.archive_preparing, it)
+                                }
+                                Python.getInstance().getModule("bundle_crypto").callAttr("encrypt_archive",
+                                    raw.absolutePath, archive.absolutePath, checkNotNull(password))
+                            } finally {
+                                raw.delete()
+                            }
+                        }
                         exportProgress.value = ExportProgress(R.string.archive_writing, 0)
                         val output = context.contentResolver.openOutputStream(destination, "wt")
                             ?: throw IOException("Cannot open selected destination")
@@ -2075,6 +2846,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateTrustedWifi()
+        refreshLocalChatName()
+        applyScreenOrientation()
         if (isHomeLaunch()) {
             regularChat?.get()?.takeUnless { it === this || it.isFinishing }?.finish()
         } else {
@@ -2084,8 +2858,7 @@ class MainActivity : AppCompatActivity() {
         if (agentManagement.isVisible) watchPermissionRequests(true)
         if (!isRemoteChatActive && ::voiceChat.isInitialized) voiceChat.resumeHeadsetControls()
         requestForegroundHandoff()
-        findViewById<SwitchCompat>(R.id.shell_settings_agent_background).isChecked =
-            AgentBackgroundService.isEnabled(this)
+        updateAssistantActivityMode()
         refreshVpnHeader()
         applySystemLanguageFallback()
         val preferences = VoiceSettings.preferences(this)
@@ -2397,17 +3170,19 @@ class MainActivity : AppCompatActivity() {
 
         val needsProfile = firstRunPreferences.getBoolean(PROFILE_SETUP_PENDING, false)
         gatewayCheckJob = CoroutineScope(Dispatchers.Main).launch {
-            val loaded = withTimeoutOrNull(if (isHomeLaunch()) 120_000L else 60_000L) {
+            val loaded = withTimeoutOrNull(if (isHomeLaunch()) 120_000L else 60_000L) startup@{
                 var committed = false
                 while (!committed) {
                     if (withContext(Dispatchers.IO) { gatewayIsReady() }) {
-                        if (needsProfile) return@withTimeoutOrNull true
+                        if (needsProfile) return@startup true
                         startupTitle.setText(R.string.app_loading)
                         val pending = CompletableDeferred<Boolean>()
                         pageCommit = pending
                         // Force a document load when the target differs only by its chat fragment.
                         webView.loadUrl(freshWebUiPage(page, forceReload = webView.url?.let(::isNanobotPage) == true))
-                        committed = pending.await()
+                        committed = withTimeoutOrNull(15_000L) { pending.await() } == true
+                        pageCommit = null
+                        if (!committed) webView.stopLoading()
                     }
                     if (!committed) delay(2_000)
                 }
@@ -2425,6 +3200,7 @@ class MainActivity : AppCompatActivity() {
             } else if (loaded) {
                 webView.clearHistory()
                 startup.isVisible = false
+                refreshLocalChatName()
                 if (shellSettings.isVisible) shellSettingsControls.updateRecognitionLanguage()
                 if (agentManagement.isVisible && !isRemoteChatActive) updateChatTheme()
                 if (ttsEnabled) checkUrlAndAttach()
@@ -2535,7 +3311,16 @@ class MainActivity : AppCompatActivity() {
         val language = selectedAppLanguage() ?: systemLanguage().takeIf(::supportedAppLanguage) ?: "en"
         val name = appLanguages.firstOrNull { it.first == language }?.second
             ?: getString(R.string.app_language_system)
-        findViewById<Button>(R.id.shell_settings_language).showCurrentLanguage(getString(R.string.app_language), name)
+        findViewById<Button>(R.id.shell_settings_language).showMenuSummary(getString(R.string.app_language), name)
+    }
+
+    private fun updateAssistantActivityMode() {
+        val background = AgentBackgroundService.isEnabled(this)
+        val mode = if (background) R.string.assistant_activity_background else R.string.assistant_activity_open
+        findViewById<SwitchCompat>(R.id.shell_settings_agent_background).apply {
+            isChecked = background
+            showMenuSummary(getString(R.string.assistant_activity), getString(mode))
+        }
     }
 
     private fun chooseAppLanguage() {
@@ -2592,6 +3377,8 @@ class MainActivity : AppCompatActivity() {
             showAgentManagement(false)
         } else if (shellSettings.visibility == View.VISIBLE) {
             showShellSettings(false)
+        } else if (::myAssistantsPage.isInitialized && myAssistantsPage.isOpen) {
+            showMyAssistants(false)
         } else if (isRemoteChatActive) {
             if (!remoteChat.goBack()) remoteChat.showLocal()
         } else {
@@ -2649,6 +3436,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        if (::myAssistantsPage.isInitialized) myAssistantsPage.hidePin()
         permissionWatch?.cancel()
         rememberWebUiPage(webView.url)
         webView.pauseVoiceFollow()
@@ -2659,20 +3447,23 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         serviceDiagnostics?.let { outState.putString("diagnostic_page", it.page.name) }
-        outState.putBoolean(PERMISSIONS_OPEN, agentPermissions.isVisible)
+        outState.putBoolean(PERMISSIONS_OPEN, agentPermissions.isVisible && !scopedPermissions)
         outState.putBoolean(MANAGEMENT_OPEN, agentManagement.visibility == View.VISIBLE)
         outState.putBoolean(SETTINGS_OPEN, shellSettings.visibility == View.VISIBLE)
         outState.putBoolean(RESOURCES_OPEN, showingResources)
+        if (editingProfile != null || (::myAssistantsPage.isInitialized && myAssistantsPage.isOpen)) {
+            outState.putBoolean("my_assistants_open", true)
+        }
         if (::remoteChat.isInitialized) remoteChat.deviceId?.let { outState.putString(REMOTE_CHAT_DEVICE, it) }
         outState.putLong(REMOTE_PROFILE_REVISION, shellPreferences.getLong(REMOTE_PROFILE_REVISION, 0))
         webView.url?.takeIf(::isNanobotPage)?.let { outState.putString(WEBUI_URL_STATE, it) }
     }
 
     override fun onDestroy() {
+        AgentBackgroundService.preferences(this).unregisterOnSharedPreferenceChangeListener(backgroundModeListener)
         webImageRequest?.onReceiveValue(null)
         webImageRequest = null
         serviceDiagnostics?.close()
-        lanStatusJob?.cancel()
         updateCheckJob?.cancel()
         updateDownloadJob?.cancel()
         AgentVpn.remove(vpnMenuObserver)

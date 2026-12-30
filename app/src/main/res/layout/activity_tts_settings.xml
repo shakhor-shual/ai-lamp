@@ -52,20 +52,17 @@
 
             <Button
                 android:id="@+id/voice_engine"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_preferences"
+                style="@style/ShellSettingsAction"
                 android:text="@string/tts_engine" />
 
             <Button
                 android:id="@+id/voice_language"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_myplaces"
+                style="@style/ShellSettingsAction"
                 android:text="@string/tts_language" />
 
             <Button
                 android:id="@+id/voice_selection"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_btn_speak_now"
+                style="@style/ShellSettingsAction"
                 android:text="@string/tts_voice" />
 
             <TextView
@@ -91,13 +88,11 @@
             <Button
                 android:id="@+id/voice_preview"
                 style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_media_play"
                 android:text="@string/tts_preview" />
 
             <Button
                 android:id="@+id/voice_data"
-                style="@style/ShellAction"
-                android:drawableStart="@android:drawable/ic_menu_save"
+                style="@style/ShellSettingsAction"
                 android:text="@string/tts_download" />
 
             <TextView

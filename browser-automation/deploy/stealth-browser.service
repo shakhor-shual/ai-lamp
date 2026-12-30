@@ -1,0 +1,18 @@
+[Unit]
+Description=Local Browser MCP (Streamable HTTP)
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+Environment=STEALTH_MCP_HOST=127.0.0.1
+Environment=STEALTH_MCP_PORT=8765
+Environment=STEALTH_CHROMIUM_PROFILE=%h/.config/stealth-chromium-mcp
+ExecStart=/home/ubuntu/HelloAndroid/browser-automation/bin/stealth-mcp
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

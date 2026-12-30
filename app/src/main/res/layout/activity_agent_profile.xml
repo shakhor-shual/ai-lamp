@@ -90,6 +90,8 @@
 
                     <Button
                         android:id="@+id/profile_choose_voice"
+                        android:drawableEnd="@drawable/ic_settings_destination"
+                        android:drawablePadding="6dp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
@@ -117,7 +119,7 @@
             <TextView
                 android:id="@+id/profile_gender_heading"
                 style="@style/ShellSectionHeading"
-                android:text="@string/profile_gender" />
+                android:text="@string/profile_user_address_form" />
 
             <include layout="@layout/profile_response_choices" />
 
@@ -129,8 +131,7 @@
 
                 <Button
                     android:id="@+id/profile_language"
-                    style="@style/ShellAction"
-                    android:drawableEnd="@android:drawable/arrow_down_float"
+                    style="@style/ShellSettingsAction"
                     android:text="@string/stt_language" />
 
                 <TextView

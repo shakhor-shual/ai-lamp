@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="agent_management_title">Ustawienia asystenta</string>
+    <string name="agent_profile_menu">Profil asystenta</string>
     <string name="voice_settings_title">Głos</string>
     <string name="voice_chat_title">Tryb głosowy</string>
     <string name="shell_settings_title">Ustawienia aplikacji</string>
@@ -187,7 +188,7 @@
     <string name="archive_export_failed">Eksport się nie powiódł. Sprawdź wolne miejsce i dostęp do wybranego folderu.</string>
     <string name="archive_finishing">4 z 4 · Kończenie zapisu…</string>
     <string name="about_title">O aplikacji</string>
-    <string name="about_description">AI-Lamp to system agentowy przeniesiony na Androida, oparty na Nanobot %1$s.</string>
+    <string name="about_description">Wieloplatformowe środowisko uruchomieniowe dla systemu agentów NanoBot.\n\nNanoBot v%1$s\nAI-Lamp %2$s (wersja na Androida)</string>
     <string name="text_size_dictation">Rozmiar tekstu pytań</string>
     <string name="text_size_reply">Rozmiar tekstu odpowiedzi</string>
     <string name="text_size_sample">Przykładowy tekst</string>
@@ -208,10 +209,9 @@
     <string name="profile_saved">Zapisano profil</string>
     <string name="profile_error">Nie udało się odczytać lub zapisać profilu. Sprawdź, czy Nanobot działa.</string>
     <string name="profile_avatar_error">Nie udało się przetworzyć obrazu.</string>
-    <string name="agent_profile_title">Personalizacja rozmowy</string>
     <string name="profile_user">Personalizacja użytkownika</string>
     <string name="profile_assistant">Personalizacja asystenta</string>
-    <string name="profile_gender">Rodzaj gramatyczny</string>
+    <string name="profile_user_address_form">Forma gramatyczna zwracania się do użytkownika</string>
     <string name="profile_gender_male">Męski</string>
     <string name="profile_gender_female">Żeński</string>
     <string name="profile_missing_table">Ta baza nie zawiera tabeli metadanych profilu.</string>
@@ -267,12 +267,12 @@
     <string name="intro_personalize">Personalizacja rozmowy</string>
     <string name="intro_user_name">Twoje imię</string>
     <string name="intro_assistant_name">Imię asystenta</string>
-    <string name="intro_speech_form">Forma odpowiedzi asystenta</string>
+    <string name="intro_speech_form">Forma gramatyczna odpowiedzi asystenta</string>
     <string name="intro_save_start">Zapisz i rozpocznij</string>
     <string name="intro_profile_failed">Nie udało się zapisać profilu i promptów. Spróbuj ponownie.</string>
     <string name="agent_system_prompts">Prompty usługowe asystenta</string>
     <string name="agent_advanced">Dla zaawansowanych użytkowników</string>
-    <string name="agent_quick_setup">Szybka konfiguracja</string>
+    <string name="agent_quick_setup">Szybkie ustawienia czatu</string>
     <string name="chat_model_setup_title">Podłącz model do rozmowy</string>
     <string name="embedding_setup_title">Podłącz model pamięci asocjacyjnej</string>
     <string name="embedding_setup_hint">W większości przypadków zalecamy BAAI/bge-m3. Jeśli wybierzesz inny model, musi on zwracać embeddingi o 1024 wymiarach.\n\nJeśli pamięć ma już indeks, użyj dotychczasowego modelu lub przeindeksuj ją nowym.</string>
@@ -293,7 +293,7 @@
     <string name="connected_models_delete">Usuń</string>
     <string name="model_setup_reuse_key">Użyj zapisanego klucza dostawcy</string>
     <string name="agent_context_window_title">Okno kontekstu</string>
-    <string name="agent_context_window_value">Okno kontekstu: %1$s tys. tokenów</string>
+    <string name="agent_context_window_value">%1$s tys. tokenów</string>
     <string name="agent_context_window_read_failed">Nie udało się odczytać rozmiaru okna kontekstu.</string>
     <string name="agent_context_window_save_failed">Nie udało się zapisać rozmiaru okna kontekstu.</string>
     <string name="diag_presets_failed">Nie udało się sprawdzić konfiguracji modelu.</string>
@@ -365,6 +365,7 @@
     <string name="voice_controls_settings">Sterowanie trybem głosowym</string>
     <string name="voice_controls_mic_right">Mikrofon po prawej</string>
     <string name="voice_controls_transparency">Przezroczystość przycisków</string>
+    <string name="app_lock_orientation">Zablokuj obrót ekranu</string>
     <string name="voice_controls_lock_orientation">Zablokuj obrót ekranu w trybie głosowym</string>
     <string name="intro_api_key_title">Podłącz model</string>
     <string name="intro_api_key_body">Model w chmurze może wymagać klucza API. W OpenRouter można utworzyć klucz bez karty, by wypróbować darmowe modele. W przypadku modelu lokalnego przejdź do konfiguracji.</string>
@@ -385,7 +386,10 @@
     <string name="agent_background_running">Asystent AI działa</string>
     <string name="agent_headset_enable">Włącz zestaw słuchawkowy</string>
     <string name="agent_headset_disable">Wyłącz zestaw słuchawkowy</string>
-    <string name="agent_background_stop">Zatrzymaj asystenta</string>
+    <string name="assistant_activity">Aktywność asystenta w tle</string>
+    <string name="assistant_activity_background">Także po zamknięciu aplikacji</string>
+    <string name="assistant_activity_open">Gdy aplikacja jest otwarta</string>
+    <string name="agent_background_stop">Wyłącz działanie w tle</string>
     <string name="agent_background_notification_denied">Zezwól na powiadomienia w ustawieniach Androida, by zatrzymywać asystenta z panelu powiadomień.</string>
     <string name="agent_background_no_approvals">Brak próśb o potwierdzenie</string>
     <string name="permission_deny">Zablokuj</string>

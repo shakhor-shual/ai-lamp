@@ -1,6 +1,7 @@
 """Device-local selection and storage for independent Android agents."""
 
 import json
+import shutil
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -44,21 +45,36 @@ def profile_database(data_dir, agent_id, initial):
     return Path(record["database"])
 
 
-def retire(data_dir, agent_id, *, initial):
+def stage_removal(data_dir, agent_id, *, initial, workspace=None):
     from remote_credentials import store_path
 
     root = profiles_directory(data_dir)
-    deleted = root / "deleted"
-    deleted.mkdir(exist_ok=True)
-    destination = Path(mkdtemp(prefix=checked_agent_id(agent_id) + "-", dir=deleted))
-    # The original config directory also holds device-wide settings.
+    checked_agent_id(agent_id)
     profile = root / "initial.json" if initial else profile_directory(data_dir, agent_id)
     credentials = store_path(data_dir, agent_id).parent
+    sources = [profile, credentials]
+    if initial:
+        device_files = Path(data_dir).resolve()
+        config = device_files / "nanobot"
+        database = profile_database(data_dir, agent_id, initial).resolve()
+        if not database.is_relative_to(device_files):
+            raise ValueError("Assistant database is outside app storage")
+        for sqlite in (database, config / "llm_usage.sqlite3", config / "image-dimensions.sqlite3"):
+            sources.append(sqlite)
+            sources.extend(sqlite.with_name(sqlite.name + suffix) for suffix in ("-wal", "-shm", "-journal"))
+        sources.extend(config / name for name in (
+            "config.json", "config.json.bak", "webui", "cron", "media", "run",
+        ))
+        if workspace is not None and workspace.resolve() in {
+            device_files / ".nanobot" / "workspace", config / "workspace", device_files / "workspace",
+        }:
+            sources.append(workspace)
+    destination = Path(mkdtemp(prefix=".profile-removal-", dir=root))
     moved = []
     try:
-        for source, name in ((profile, "profile"), (credentials, "credentials")):
-            if source == profile or source.exists():
-                target = destination / name
+        for index, source in enumerate(sources):
+            if source == profile or source.exists() or source.is_symlink():
+                target = destination / str(index)
                 source.replace(target)
                 moved.append((source, target))
     except Exception:
@@ -66,6 +82,11 @@ def retire(data_dir, agent_id, *, initial):
             target.replace(source)
         destination.rmdir()
         raise
+    return destination
+
+
+def purge_removal(destination):
+    shutil.rmtree(destination)
 
 
 def remember_database(data_dir, database, config_dir, agent_id):

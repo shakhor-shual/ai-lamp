@@ -7,18 +7,18 @@
         android:title="@string/voice_chat_title" />
 
     <item
-        android:id="@+id/action_agent_management"
+        android:id="@+id/action_ai_group"
         android:icon="@drawable/ic_assistant_profile"
-        android:title="@string/agent_management_title" />
+        android:title="@string/ai_group" />
 
     <item
         android:id="@+id/action_shell_settings"
-        android:icon="@android:drawable/ic_menu_preferences"
+        android:icon="@drawable/ic_settings_destination"
         android:title="@string/shell_settings_title" />
 
     <item
         android:id="@+id/action_shell_resources"
-        android:icon="@android:drawable/ic_menu_manage"
+        android:icon="@drawable/ic_shell_resources"
         android:title="@string/shell_resources_title" />
 
     <item

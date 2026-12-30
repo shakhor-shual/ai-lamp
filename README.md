@@ -41,9 +41,6 @@ We build on upstream nanobot releases and apply targeted patches, including WebU
 
 ## Documentation
 
-- [Remote management on Android](docs/android-remote-management.md)
-- [Voice and language packs](docs/voice-language-packs.md)
-- [SQLite storage schema](docs/db-schema.md)
-- [Building from source](docs/building.md) and [Android release process](docs/android-release.md)
+- [AI-Lamp documentation](docs/README.md)
 
 AI-Lamp is licensed under [GNU GPL v3.0](LICENSE). Thanks to the [nanobot authors and contributors](https://github.com/HKUDS/nanobot). Bundled third-party components retain their own licenses.

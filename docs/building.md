@@ -1,5 +1,7 @@
 # Building AI-Lamp from source
 
+[Русский](building.ru.md) · [Polski](building.pl.md)
+
 ## Android
 
 Install JDK 17, Node.js 22, `zip`, and the Android SDK with platform 34. Set `ANDROID_HOME` or configure `sdk.dir` in `local.properties`. Use Python 3.12 for ARM64 and Python 3.11 for ARMv7.

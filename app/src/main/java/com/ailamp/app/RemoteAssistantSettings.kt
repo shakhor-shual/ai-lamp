@@ -16,17 +16,23 @@ import org.json.JSONObject
 internal class RemoteAssistantSettings(
     private val activity: MainActivity,
     private val remote: RemoteChatPanel,
+    private val profile: RemoteAgentClient.Agent? = null,
 ) {
-    fun create() {
+    fun create(done: () -> Unit = {}) {
         val name = field(activity.getString(R.string.profile_name))
         form(activity.getString(R.string.agent_profile_create), listOf(name)) {
             val value = name.text.toString().trim()
             if (value.isEmpty() || value.length > 120) false
-            else { remote.createAssistant(value); true }
+            else { remote.createAssistant(value, done); true }
         }
     }
 
-    fun profile(user: Boolean, title: String) = remote.settings("personalization") { profile ->
+    private fun settings(section: String, changes: JSONObject? = null, name: String? = null,
+                         result: (JSONObject) -> Unit = {}) {
+        remote.settings(section, changes, name, profile, result)
+    }
+
+    fun profile(user: Boolean, title: String, onSaved: (JSONObject) -> Unit = {}) = settings("personalization") { profile ->
         val prefix = if (user) "user" else "agent"
         val name = field(activity.getString(R.string.profile_name), profile.string("${prefix}_name"))
         val genders = listOf("", "female", "male")
@@ -37,17 +43,18 @@ internal class RemoteAssistantSettings(
             setSelection(genders.indexOf(profile.string("${prefix}_gender")).coerceAtLeast(0))
         }
         val language = field(activity.getString(R.string.profile_language), profile.string("agent_language"))
-        val controls = mutableListOf<View>(name, label(R.string.profile_gender), gender)
+        val formLabel = if (user) R.string.profile_user_address_form else R.string.intro_speech_form
+        val controls = mutableListOf<View>(name, label(formLabel), gender)
         if (!user) controls.add(language)
         form(title, controls, if (user) null else ({
-            remote.settings("voice") { voice -> voice(voice) }
+            settings("voice") { voice -> voice(voice) }
         })) {
             if (name.length() > 120 || (!user && language.length() > 120)) return@form false
             val changes = JSONObject()
                 .put("${prefix}_name", nullable(name.text.toString().trim()))
                 .put("${prefix}_gender", nullable(genders[gender.selectedItemPosition]))
             if (!user) changes.put("agent_language", nullable(language.text.toString().trim()))
-            remote.settings("personalization", changes)
+            settings("personalization", changes, result = onSaved)
             true
         }
     }
@@ -72,68 +79,24 @@ internal class RemoteAssistantSettings(
                 }
                 changes.put(key, setting)
             }
-            remote.settings("voice", changes)
+            settings("voice", changes)
             true
         }
     }
 
-    fun models(title: String) = remote.settings("models") { settings ->
-        val kinds = listOf("chat", "embedding")
-        val rows = kinds.flatMap { kind -> settings.optJSONArray(kind).objects().map { kind to it } }
-        choose(title, rows.map { (kind, row) ->
-            (if (row.optBoolean("active")) "✓  " else "") + "[$kind] ${row.string("id")} · ${row.string("model")}"
-        }) { index ->
-            val (kind, row) = rows[index]
-            if (!row.optBoolean("active")) remote.settings("models", JSONObject().put("kind", kind).put("id", row.string("id")))
-        }
-    }
-
-    fun permissions(title: String) = remote.settings("permissions") { settings ->
-        val rows = settings.optJSONArray("profiles").objects()
-        choose(title, rows.map { it.string("name").ifBlank { it.string("id") } }) { index ->
-            val row = rows[index]
-            val name = row.string("name")
-            val kind = row.string("kind")
-            val changes = JSONObject().put("id", row.string("id")).put("kind", kind)
-            if (kind == "ssh") {
-                val modes = listOf("none", "read_only", "full")
-                choose(name, modes.map { if (it == row.string("access_mode")) "✓  $it" else it }) {
-                    remote.settings("permissions", changes.put("access_mode", modes[it]))
-                }
-                return@choose
-            }
-            val labels = when (kind) {
-                "mail" -> mapOf("mail_read" to R.string.remote_mail_read, "mail_send" to R.string.remote_mail_send,
-                    "mail_delete" to R.string.remote_mail_delete)
-                "smb" -> mapOf("smb_read" to R.string.remote_smb_allow_agent_read,
-                    "smb_write" to R.string.remote_smb_allow_agent_write)
-                "http" -> mapOf("http_request" to R.string.permission_http_access)
-                else -> return@choose
-            }
-            val controls = labels.mapValues { (key, label) ->
-                CheckBox(activity).apply { setText(label); isChecked = row.optBoolean(key) }
-            }
-            form(name, controls.values.toList()) {
-                controls.forEach { (key, control) -> changes.put(key, control.isChecked) }
-                remote.settings("permissions", changes)
-                true
-            }
-        }
-    }
-
-    fun prompts(section: String, title: String) = remote.settings(section) { settings ->
+    fun prompts(section: String, title: String) = settings(section) { settings ->
         val list = settings.getJSONArray("files")
         val names = List(list.length()) { list.getString(it) }
         choose(title, names) { index ->
             val name = names[index]
-            remote.settings(section, name = name) { file ->
+            settings(section, name = name) { file ->
                 val input = field(name, file.getString("text")).apply {
                     isSingleLine = false
                     minLines = 6
                     gravity = android.view.Gravity.TOP
                 }
                 form(name, listOf(input)) {
-                    remote.settings(section, JSONObject().put("revision", file.getString("revision"))
+                    settings(section, JSONObject().put("revision", file.getString("revision"))
                         .put("text", input.text.toString()), name)
                     true
                 }

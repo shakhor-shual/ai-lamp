@@ -165,12 +165,12 @@ class LanTransferActivity : AppCompatActivity() {
     }
 
     private suspend fun monitorAvailability() {
-        var network: LanAgentTransfer.Wifi? = null
+        var networks = emptyList<LanAgentTransfer.Wifi>()
         var nextDiscovery = 0L
         while (kotlin.coroutines.coroutineContext.isActive) {
-            val wifi = LanAgentTransfer.wifi(this)
-            if (wifi != network) {
-                network = wifi
+            val interfaces = LanAgentTransfer.interfaces(this)
+            if (interfaces != networks) {
+                networks = interfaces
                 nextDiscovery = 0L
                 lastAddresses.clear()
                 missedProbes.clear()
@@ -178,17 +178,17 @@ class LanTransferActivity : AppCompatActivity() {
                 renderNetwork()
             }
             val devices = (availability.paired.value + reachable.values).distinctBy { it.id }
-            if (visible && wifi != null && transfer == null) {
+            if (visible && interfaces.isNotEmpty() && transfer == null) {
                 val ids = devices.map { it.id }.toSet()
                 val addresses = devices.associate { it.id to (lastAddresses[it.id] ?: it.address) }
                 val results = withContext(Dispatchers.IO) {
                     coroutineScope {
                         addresses.map { (id, address) ->
-                            async { id to LanAgentTransfer.probe(wifi, address, timeout = 1200)?.takeIf { it.id == id } }
+                            async { id to LanAgentTransfer.probeAny(this@LanTransferActivity, address, timeout = 1200)?.takeIf { it.id == id } }
                         }.awaitAll()
                     }
                 }
-                if (visible && LanAgentTransfer.wifi(this) == wifi) {
+                if (visible && LanAgentTransfer.interfaces(this) == interfaces) {
                     val updated = reachable.filterKeys { it in ids }.toMutableMap()
                     lastAddresses.keys.retainAll(ids)
                     missedProbes.keys.retainAll(ids)
@@ -208,14 +208,14 @@ class LanTransferActivity : AppCompatActivity() {
                     if (now >= nextDiscovery && transfer == null) {
                         nextDiscovery = now + 15000
                         val found = try {
-                            LanAgentTransfer.discover(wifi).filter { it.id.matches(Regex("[a-f0-9]{64}")) }
+                            LanAgentTransfer.discoverAll(this@LanTransferActivity).filter { it.id.matches(Regex("[a-f0-9]{64}")) }
                         } catch (error: CancellationException) {
                             throw error
                         } catch (error: Exception) {
                             android.util.Log.w("AI-Lamp", "LAN discovery failed", error)
                             emptyList()
                         }
-                        if (visible && transfer == null && LanAgentTransfer.wifi(this) == wifi) {
+                        if (visible && transfer == null && LanAgentTransfer.interfaces(this) == interfaces) {
                             recordDiscoveries(found)
                         }
                     }
@@ -363,9 +363,10 @@ class LanTransferActivity : AppCompatActivity() {
                     if (isPaired && available != null) R.color.diagnostic_success else R.color.diagnostic_failure))
                 setOnClickListener {
                     if (transfer != null || replacementSource != null || incomingOffers.isNotEmpty()) return@setOnClickListener
-                    val wifi = LanAgentTransfer.wifi(this@LanTransferActivity) ?: return@setOnClickListener
+                    val wifi = available?.let { LanAgentTransfer.forAddress(this@LanTransferActivity, it.address) }
+                        ?: return@setOnClickListener
                     if (!isPaired) {
-                        available?.let { pairOnly(wifi, it) }
+                        pairOnly(wifi, checkNotNull(available))
                         return@setOnClickListener
                     }
                     selected = available
@@ -382,8 +383,8 @@ class LanTransferActivity : AppCompatActivity() {
                         .setMessage(getString(R.string.archive_lan_unpair_confirm, peer.name))
                         .setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(R.string.remote_delete) { _, _ ->
-                            val wifi = LanAgentTransfer.wifi(this@LanTransferActivity)
                             val target = reachable[peer.id]
+                            val wifi = target?.let { LanAgentTransfer.forAddress(this@LanTransferActivity, it.address) }
                             runPeerTask(R.string.archive_lan_unpair_working) {
                                 check(availability.forget(peer.id))
                                 withContext(Dispatchers.Main) {
@@ -392,7 +393,7 @@ class LanTransferActivity : AppCompatActivity() {
                                         clearConfirmation()
                                     }
                                 }
-                                if (wifi == null || target == null) {
+                                if (wifi == null) {
                                     R.string.archive_lan_unpair_unavailable
                                 } else {
                                     try {
@@ -449,8 +450,8 @@ class LanTransferActivity : AppCompatActivity() {
 
     private fun pairOnly(wifi: LanAgentTransfer.Wifi, peer: LanAgentTransfer.Peer) {
         runPeerTask(R.string.archive_lan_pair_wait_device) {
-            LanAgentTransfer.pair(wifi, peer) {
-                LanAgentTransfer.wifi(applicationContext) == wifi
+            LanAgentTransfer.pair(this@LanTransferActivity, wifi, peer) {
+                wifi in LanAgentTransfer.interfaces(applicationContext)
             }
             check(availability.remember(peer))
             withContext(Dispatchers.Main) {
@@ -488,7 +489,7 @@ class LanTransferActivity : AppCompatActivity() {
     }
 
     private fun startTransfer(source: LanAgentTransfer.Peer, offerId: String? = null, databaseOnly: Boolean = false) {
-        val wifi = LanAgentTransfer.wifi(this) ?: return
+        val wifi = LanAgentTransfer.forAddress(this, source.address) ?: return
         if (transfer != null) return
         clearConfirmation()
         confirmation.visibility = View.GONE
@@ -507,13 +508,13 @@ class LanTransferActivity : AppCompatActivity() {
                     val stillOnWifi = {
                         val now = android.os.SystemClock.elapsedRealtime()
                         if (now >= wifiCheck) {
-                            available = LanAgentTransfer.wifi(applicationContext) == wifi
+                            available = wifi in LanAgentTransfer.interfaces(applicationContext)
                             wifiCheck = now + 300
                         }
                         isActive && available
                     }
                     if (offerId != null) check(availability.offerState(offerId, "accepted"))
-                    LanAgentTransfer.pair(wifi, source, stillOnWifi)
+                    LanAgentTransfer.pair(this@LanTransferActivity, wifi, source, stillOnWifi)
                     check(availability.remember(source))
                     step = R.string.archive_lan_stage_download
                     withContext(Dispatchers.Main) {

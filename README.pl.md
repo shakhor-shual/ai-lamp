@@ -41,9 +41,6 @@ Bazujemy na wydaniach nanobot i stosujemy poprawki dostosowane do platform, w ty
 
 ## Dokumentacja
 
-- [Zdalne zarządzanie na Androidzie](docs/android-remote-management.md)
-- [Głos i pakiety językowe](docs/voice-language-packs.md)
-- [Schemat bazy SQLite](docs/db-schema.md)
-- [Budowanie ze źródeł](docs/building.md) i [proces wydawania wersji na Androida](docs/android-release.md)
+- [Dokumentacja AI-Lamp](docs/README.pl.md)
 
 AI-Lamp jest dostępny na licencji [GNU GPL v3.0](LICENSE). Dziękujemy [autorom i współtwórcom nanobot](https://github.com/HKUDS/nanobot). Dołączone komponenty zewnętrzne zachowują własne licencje.

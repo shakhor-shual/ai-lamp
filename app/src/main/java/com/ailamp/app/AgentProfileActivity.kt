@@ -34,6 +34,7 @@ import java.io.ByteArrayOutputStream
 class AgentProfileActivity : AppCompatActivity() {
     companion object {
         const val EDIT_USER = "edit_user"
+        const val TARGET_PROFILE = "target_profile"
     }
 
     private data class Profile(val fields: JSONObject, val avatar: Bitmap?)
@@ -131,7 +132,8 @@ class AgentProfileActivity : AppCompatActivity() {
         operation: String, payload: String = "{}", avatarAction: String = "keep", bytes: ByteArray? = null,
     ): Profile {
         val profile = Python.getInstance().getModule("start_gateway")
-            .callAttr("agent_profile", operation, payload, avatarAction, bytes).asList()
+            .callAttr("agent_profile", operation, payload, avatarAction, bytes,
+                filesDir.absolutePath, intent.getStringExtra(TARGET_PROFILE)).asList()
         val metadata = JSONObject(profile[0].toString())
         val image = if (editUser) null else profile[1]?.toJava(ByteArray::class.java)
         return Profile(metadata, image?.let(::decodeAgentAvatar))

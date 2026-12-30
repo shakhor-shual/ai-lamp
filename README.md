@@ -1,72 +1,44 @@
-# AI-Lamp
+# AI-Lamp — cross-platform runtime for nanobot
 
 [Русский](README.ru.md) · [Polski](README.pl.md)
 
-AI-Lamp is an application for running the [NanoBot](https://github.com/HKUDS/nanobot) agent system on **Android, Linux, and Windows**. It runs the agent on your device and connects to a local or cloud model of your choice.
+**An upstream-first, cross-platform runtime for [nanobot](https://github.com/HKUDS/nanobot).**
 
-| Edition | Platform | Distribution |
-| --- | --- | --- |
-| **AI-Lamp for Android** | Android 7.0 or later, ARM64 or ARMv7 | [Signed APKs](https://github.com/shakhor-shual/ai-lamp/releases) |
-| **AI-Lamp Desktop** | Linux x86_64 | AppImage |
-| **AI-Lamp Desktop** | Windows x64 | Setup EXE |
+Run your assistants on your own devices and reach them from one app. For example, leave an assistant running on a tablet and open its chat on your phone. Use a trusted local network at home or a configured VPN for remote access.
 
-## Quick start
+[Download AI-Lamp for Android](https://github.com/shakhor-shual/ai-lamp/releases/latest)
 
-1. **Android.** Choose the signed APK for your Android system and install it. See [APK selection](#android).
-2. **Linux.** Make `AI-Lamp-x86_64.AppImage` executable and open it. From a terminal, run `chmod +x AI-Lamp-x86_64.AppImage` and then `./AI-Lamp-x86_64.AppImage`. On systems without FUSE, use `./AI-Lamp-x86_64.AppImage --appimage-extract-and-run`.
-3. **Windows.** Run the AI-Lamp x64 setup EXE, then open **AI-Lamp** from the Start menu. The app uses the system Microsoft Edge WebView2 Runtime.
+![NanoBot chat in AI-Lamp for Android](docs/screenshots/nanobot-chat.jpg)
 
-The AI-Lamp packages include NanoBot. Open AI-Lamp and use its first-run wizard to connect a model or restore an existing agent. A separate NanoBot or Python installation is unnecessary for these packages.
+## What AI-Lamp adds
 
-The Android APK is available on [GitHub Releases](https://github.com/shakhor-shual/ai-lamp/releases). The Linux AppImage and Windows installer currently exist as test builds. Build instructions are in the [Desktop documentation](desktop/README.md).
+- **Assistants across devices.** Join trusted devices to a group, see which assistants are available, and switch between local and remote chats. Move an assistant profile and its data through an archive or over the network.
+- **Long-term memory.** AI-Lamp adds full-text and vector search so an assistant can recall relevant earlier conversations.
+- **Voice and background operation on Android.** Talk to a local or remote assistant using the phone's voice interface. Choose whether the local assistant runs in the background or while the app is open.
+- **Private networking.** Connect through trusted Wi-Fi or use AI-Lamp's integrated WireGuard and SoftEther support. Dynamic DNS can give a reachable WireGuard server a stable hostname when its address changes.
+- **External tools.** Configure connections such as SSH, SMB and email and grant access per assistant.
 
-## Features
+## Download and start
 
-- NanoBot chat interface and a guided setup for local or cloud models.
-- Agent profile, prompts, memory, and chat history.
-- Agent migration between Android and a PC through an archive or a local network.
-- Voice conversations and external connections on Android.
+| Platform | Availability |
+| --- | --- |
+| Android 7.0+, ARM64 and ARMv7 | [Signed APKs on GitHub Releases](https://github.com/shakhor-shual/ai-lamp/releases) |
+| Linux x86_64 | AppImage test builds |
+| Windows x64 | Installer test builds |
 
-## Android
+On Android, install `AI-Lamp-arm64.apk` for a 64-bit Android system or `AI-Lamp-armv7.apk` for a 32-bit Android system. Choose by the installed Android system, including on devices with a 64-bit processor. Open AI-Lamp and use the setup wizard to connect a local or cloud model or restore an assistant profile. Ready-to-use packages include nanobot and Python.
 
-Starting with AI-Lamp 2.0, Android 7.0 or later is supported on ARM64 and ARMv7. Choose the APK for the Android system installed on your device. A device with a 64-bit processor and a 32-bit Android system needs the ARMv7 APK.
+[Add AI-Lamp to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fshakhor-shual%2Fai-lamp) · [Desktop setup](desktop/README.md)
 
-- `AI-Lamp-arm64.apk` for 64-bit ARM Android.
-- `AI-Lamp-armv7.apk` for 32-bit ARM Android, including compatible older phones and TV boxes.
+## Upstream-first
 
-Install the signed APK and follow the first-run wizard to connect a model or restore an existing agent. Releases, checksums, and update information are available on [GitHub Releases](https://github.com/shakhor-shual/ai-lamp/releases). You can also [add AI-Lamp to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fshakhor-shual%2Fai-lamp).
-
-## AI-Lamp Desktop for Linux and Windows
-
-The desktop edition is in development. It uses the same NanoBot chat interface and a native setup wizard. Linux uses Qt WebEngine, and Windows uses Microsoft Edge WebView2 Runtime.
-
-To run from source on Linux, install Python 3.12 and `uv`, then run these commands from the repository root:
-
-```bash
-bash desktop/setup.sh
-cd desktop
-.venv/bin/python -m ailamp_desktop
-```
-
-See the [desktop documentation](desktop/README.md) for the Linux AppImage build, Windows installer build, configuration, and troubleshooting.
-
-## Build Android from source
-
-You need JDK 17, Python 3.12 for ARM64 or Python 3.11 for ARMv7, Node.js 22, `zip`, and the Android SDK with platform 34. Set `ANDROID_HOME` or specify the SDK path in `local.properties`.
-
-```bash
-./build_wheel.sh
-CHAQUOPY_BUILD_PYTHON="$(command -v python3.12)" ./gradlew :app:assembleDebug
-```
-
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. [GitHub Actions](.github/workflows/android-release.yml) builds signed Android releases.
+We build on upstream nanobot releases and apply targeted patches, including WebUI compatibility changes for older browser engines. When updating nanobot, we review these patches and can drop them once an equivalent fix is available upstream. AI-Lamp maintains the platform packaging, device integration, tools and storage extensions. We welcome opportunities to contribute generally useful improvements upstream.
 
 ## Documentation
 
-- [Desktop configuration and packaging](desktop/README.md)
-- [External connections on Android](docs/remote-connections.md)
-- [SQLite database schema](docs/db-schema.md)
+- [Remote management on Android](docs/android-remote-management.md)
+- [Voice and language packs](docs/voice-language-packs.md)
+- [SQLite storage schema](docs/db-schema.md)
+- [Building from source](docs/building.md) and [Android release process](docs/android-release.md)
 
-## License
-
-AI-Lamp is licensed under [GNU GPL v3.0](LICENSE). Bundled third-party components have their own licenses.
+AI-Lamp is licensed under [GNU GPL v3.0](LICENSE). Thanks to the [nanobot authors and contributors](https://github.com/HKUDS/nanobot). Bundled third-party components retain their own licenses.

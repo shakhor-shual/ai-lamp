@@ -72,7 +72,7 @@ class AgentEditorActivity : AppCompatActivity() {
         restart = findViewById(R.id.editor_restart)
         heading.text = getString(sectionTitle)
         revert.visibility = if (section == CONFIGS) View.VISIBLE else View.GONE
-        restart.visibility = revert.visibility
+        restart.visibility = if (intent.getBooleanExtra("inactive_profile", false)) View.GONE else revert.visibility
         val close = findViewById<ImageButton>(R.id.editor_close)
         close.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         listOf(choose, save, revert, restart, close).forEach { button ->
@@ -97,7 +97,8 @@ class AgentEditorActivity : AppCompatActivity() {
             runOperation(getString(R.string.editor_restarting)) {
                 withContext(Dispatchers.IO) {
                     Python.getInstance().getModule("start_gateway")
-                        .callAttr("restart_gateway", filesDir.absolutePath)
+                        .callAttr("restart_gateway", filesDir.absolutePath,
+                            intent.getStringExtra(AgentProfileActivity.TARGET_PROFILE))
                 }
                 setResult(RESULT_OK)
                 finish()
@@ -139,9 +140,14 @@ class AgentEditorActivity : AppCompatActivity() {
             AlertDialog.Builder(this)
                 .setTitle(getString(sectionTitle))
                 .setItems(files) { _, index -> open(files[index]) }
-                .setNegativeButton(getString(R.string.cancel), null)
+                .setNegativeButton(R.string.cancel) { _, _ -> cancelFileSelection() }
+                .setOnCancelListener { cancelFileSelection() }
                 .show()
         }
+    }
+
+    private fun cancelFileSelection() {
+        if (name == null) finish()
     }
 
     private fun open(file: String) = runOperation(getString(R.string.editor_opening)) {
@@ -174,7 +180,8 @@ class AgentEditorActivity : AppCompatActivity() {
     private suspend fun request(operation: String, file: String = "", revision: String = "", text: String = "") =
         withContext(Dispatchers.IO) {
             val result = Python.getInstance().getModule("start_gateway").callAttr(
-                "agent_editor", filesDir.absolutePath, section, operation, file, revision, text
+                "agent_editor", filesDir.absolutePath, section, operation, file, revision, text,
+                intent.getStringExtra(AgentProfileActivity.TARGET_PROFILE)
             )
             JSONObject(result.toString()).also {
                 if (it.has("error")) throw IllegalArgumentException(it.getString("error"))
@@ -223,7 +230,7 @@ class AgentEditorActivity : AppCompatActivity() {
         revert.isEnabled = fileIsOpen && hasBackup
         restart.isEnabled = !busy && !hasChanges()
         val close = findViewById<ImageButton>(R.id.editor_close)
-        close.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        close.isEnabled = !busy
         listOf(choose, save, revert, restart, close).forEach { button ->
             button.alpha = if (button.isEnabled) 1f else 0.38f
         }

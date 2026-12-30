@@ -8,14 +8,14 @@ from tempfile import NamedTemporaryFile
 from threading import Event
 
 from PySide6.QtCore import QTimer, Qt
-from PySide6.QtWidgets import QComboBox, QDialog, QLabel, QMessageBox, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from . import bundle
 from .lan import Cancelled, Client, Identity, Peer, current_network, server
 from .paths import _write_config, read_config
 
 
-class TransferDialog(QDialog):
+class TransferPage(QWidget):
     def __init__(self, window):
         super().__init__(window)
         self.window = window
@@ -42,8 +42,11 @@ class TransferDialog(QDialog):
         self.offer_id = None
         self.archive = None
         self.completion = None
+        self.confirmation = None
 
         layout = QVBoxLayout(self)
+        header, self.title = window.panel_header(self.text("lan_title"), window.close_service_page)
+        layout.addWidget(header)
         self.state = QLabel()
         self.result = QLabel()
         self.result.setWordWrap(True)
@@ -67,6 +70,27 @@ class TransferDialog(QDialog):
         add("archive_lan_unpair_working", self.unpair)
         add("cancel", self.cancel)
         layout.addWidget(self.result)
+        self.confirm_box = QFrame()
+        self.confirm_box.setFrameShape(QFrame.Shape.StyledPanel)
+        confirm_layout = QVBoxLayout(self.confirm_box)
+        self.confirm_text = QLabel()
+        self.confirm_text.setTextFormat(Qt.TextFormat.PlainText)
+        self.confirm_text.setWordWrap(True)
+        confirm_layout.addWidget(self.confirm_text)
+        choices = QHBoxLayout()
+        confirm_layout.addLayout(choices)
+        self.confirm_accept = QPushButton()
+        self.confirm_block = QPushButton()
+        self.confirm_cancel = QPushButton()
+        for button, decision in (
+            (self.confirm_accept, "accept"), (self.confirm_block, "block"),
+            (self.confirm_cancel, "cancel"),
+        ):
+            button.clicked.connect(lambda checked=False, decision=decision: self.answer_confirmation(decision))
+            choices.addWidget(button)
+        layout.addWidget(self.confirm_box)
+        self.confirm_box.hide()
+        layout.addStretch()
         self.selected.currentIndexChanged.connect(self.update_controls)
         self.refresh_text()
         self.update_controls()
@@ -83,7 +107,7 @@ class TransferDialog(QDialog):
         return value.replace("%%", "%")
 
     def refresh_text(self):
-        self.setWindowTitle(self.text("lan_title"))
+        self.title.setText(self.text("lan_title"))
         for key, button in self.actions.items():
             if key != "network":
                 button.setText(self.text("unpair" if key == "archive_lan_unpair_working" else key))
@@ -95,14 +119,27 @@ class TransferDialog(QDialog):
         self.status_key, self.status_values = key, values
         self.result.setText(self.label(key, *values))
 
-    def ask(self, key, *values):
-        box = QMessageBox(self)
-        box.setWindowTitle(self.text("lan_title"))
-        box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setText(self.label(key, *values))
-        box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-        box.setDefaultButton(QMessageBox.StandardButton.No)
-        return box.exec() == QMessageBox.StandardButton.Yes
+    def ask(self, key, *values, callback, accept="archive_lan_allow", block=False):
+        self.confirmation = callback
+        self.confirm_text.setText(self.label(key, *values))
+        self.confirm_accept.setText(self.text(accept))
+        self.confirm_block.setText(self.text("archive_lan_pair_block"))
+        self.confirm_block.setVisible(block)
+        self.confirm_cancel.setText(self.text("cancel"))
+        self.confirm_box.show()
+        self.confirm_cancel.setFocus()
+        self.update_controls()
+
+    def answer_confirmation(self, decision):
+        callback, self.confirmation = self.confirmation, None
+        self.confirm_box.hide()
+        if callback is not None:
+            callback(decision)
+        self.update_controls()
+
+    def dismiss_confirmation(self):
+        if self.confirmation is not None:
+            self.answer_confirmation("cancel")
 
     def approved(self):
         return read_config(self.network_settings).get("profiles", []) if self.network_settings.exists() else []
@@ -112,18 +149,27 @@ class TransferDialog(QDialog):
         if network is None or network.wired:
             return
         try:
-            approved = set(self.approved())
-            allowed = network.profile in approved
-            key = "archive_lan_revoke_network_question" if allowed else "archive_lan_allow_network_question"
-            if self.ask(key) and self.network == network:
+            allowed = network.profile in self.approved()
+        except (OSError, ValueError):
+            self.message("archive_portable_settings_failed")
+            return
+
+        def apply(decision):
+            if decision != "accept" or self.network != network:
+                return
+            try:
+                approved = set(self.approved())
                 if allowed:
-                    approved.remove(network.profile)
+                    approved.discard(network.profile)
                 else:
                     approved.add(network.profile)
                 _write_config(self.network_settings, {"profiles": sorted(approved)})
                 self.refresh_network()
-        except (OSError, ValueError):
-            self.message("archive_portable_settings_failed")
+            except (OSError, ValueError):
+                self.message("archive_portable_settings_failed")
+
+        key = "archive_lan_revoke_network_question" if allowed else "archive_lan_allow_network_question"
+        self.ask(key, callback=apply, accept="archive_lan_revoke_network" if allowed else "archive_lan_allow")
 
     def refresh_network(self):
         try:
@@ -160,7 +206,7 @@ class TransferDialog(QDialog):
         self.update_controls()
 
     def update_controls(self):
-        busy = self.job is not None
+        busy = self.job is not None or self.confirmation is not None
         wireless = self.network is not None and not self.network.wired
         self.actions["network"].setVisible(wireless)
         self.actions["network"].setEnabled(wireless and not busy)
@@ -169,7 +215,7 @@ class TransferDialog(QDialog):
         peer = self.selected.currentData()
         for key in ("archive_lan_add_peer", "archive_lan_pull", "archive_lan_push", "archive_lan_unpair_working"):
             self.actions[key].setEnabled(self.available and not busy and peer is not None)
-        self.actions["cancel"].setEnabled(busy)
+        self.actions["cancel"].setEnabled(self.job is not None)
 
     def update_peers(self, trusted):
         selected = self.selected.currentData()
@@ -221,9 +267,12 @@ class TransferDialog(QDialog):
 
     def pair(self):
         peer = self.selected.currentData()
-        if peer and self.ask("archive_lan_pair_with", peer.name):
-            self.start_job(lambda client: client.pair(peer), "archive_lan_pair_wait_device",
-                           lambda _: self.message("archive_lan_paired_done"))
+        if peer:
+            def confirm(decision):
+                if decision == "accept":
+                    self.start_job(lambda client: client.pair(peer), "archive_lan_pair_wait_device",
+                                   lambda _: self.message("archive_lan_paired_done"))
+            self.ask("archive_lan_pair_with", peer.name, callback=confirm, accept="archive_lan_add_peer")
 
     def push(self):
         peer = self.selected.currentData()
@@ -235,18 +284,27 @@ class TransferDialog(QDialog):
 
     def unpair(self):
         peer = self.selected.currentData()
-        if peer and self.ask("archive_lan_unpair_confirm", peer.name):
-            self.start_job(lambda client: client.unpair(peer, self.trust_path), "archive_lan_unpair_working",
-                           lambda _: self.message("archive_lan_unpaired"))
+        if peer:
+            def confirm(decision):
+                if decision == "accept":
+                    self.start_job(lambda client: client.unpair(peer, self.trust_path), "archive_lan_unpair_working",
+                                   lambda _: self.message("archive_lan_unpaired"))
+            self.ask("archive_lan_unpair_confirm", peer.name, callback=confirm, accept="unpair")
 
     def pull(self, peer=None, offer_id=None):
         peer = peer if isinstance(peer, Peer) else self.selected.currentData()
         if not peer or self.job is not None or not self.available:
             return
-        if not self.ask("archive_lan_confirm_source", peer.name, self.text("archive_import_confirm")):
-            if offer_id:
+        def confirm(decision):
+            if decision == "accept":
+                self.receive_archive(peer, offer_id)
+            elif offer_id:
                 server.offer_state(offer_id, "rejected")
-            return
+
+        self.ask("archive_lan_confirm_source", peer.name, self.text("archive_import_confirm"),
+                 callback=confirm, accept="archive_lan_pull")
+
+    def receive_archive(self, peer, offer_id):
         try:
             with NamedTemporaryFile(prefix=".lan-agent-", suffix=".zip", dir=self.window.data, delete=False) as file:
                 self.archive = Path(file.name)
@@ -268,6 +326,7 @@ class TransferDialog(QDialog):
                 if offer_id:
                     server.offer_state(offer_id, "done")
                 self.message("archive_imported")
+                self.window.complete_network_import()
             else:
                 self.message("archive_lan_failed")
 
@@ -299,30 +358,27 @@ class TransferDialog(QDialog):
             self.cleanup_archive()
 
     def incoming(self, state):
-        if self.handling_request or self.window.importing or not self.available:
+        if (self.handling_request or self.confirmation is not None or self.job is not None
+                or self.window.importing or not self.available):
             return
-        self.handling_request = True
-        try:
-            if state.get("pending"):
-                entry = state["pending"][0]
-                self.show()
-                box = QMessageBox(self)
-                box.setWindowTitle(self.text("lan_title"))
-                box.setTextFormat(Qt.TextFormat.PlainText)
-                box.setText(self.label("archive_lan_pair_request", entry["name"], entry["address"]))
-                allow = box.addButton(self.text("archive_lan_allow"), QMessageBox.ButtonRole.AcceptRole)
-                block = box.addButton(self.text("archive_lan_pair_block"), QMessageBox.ButtonRole.DestructiveRole)
-                box.addButton(QMessageBox.StandardButton.Cancel)
-                box.exec()
-                decision = box.clickedButton()
-                server.decide(entry["id"], decision is allow, decision is block)
-            elif self.job is None and state.get("offers"):
-                entry = state["offers"][0]
-                self.show()
-                peer = Peer(entry["address"], entry["name"], entry["peer"])
-                self.pull(peer, entry["id"])
-        finally:
-            self.handling_request = False
+        if not self.isVisible() and (
+            self.window.setup_screen is not None or self.window.service_page is not None
+        ):
+            return
+        if state.get("pending"):
+            entry = state["pending"][0]
+            self.window.show_transfer()
+
+            def decide(decision):
+                server.decide(entry["id"], decision == "accept", decision == "block")
+
+            self.ask("archive_lan_pair_request", entry["name"], entry["address"],
+                     callback=decide, block=True)
+        elif state.get("offers"):
+            entry = state["offers"][0]
+            self.window.show_transfer()
+            peer = Peer(entry["address"], entry["name"], entry["peer"])
+            self.pull(peer, entry["id"])
 
     def tick(self):
         if self.closed:
@@ -352,6 +408,7 @@ class TransferDialog(QDialog):
         self.incoming(state)
 
     def shutdown(self):
+        self.dismiss_confirmation()
         self.closed = True
         self.timer.stop()
         self.cancel()

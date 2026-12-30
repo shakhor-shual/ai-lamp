@@ -9,6 +9,9 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
+WEBUI_BACKGROUND_FILES = ("webui/background.png", "webui/background-style")
+
+
 def snapshot_agent(
     snapshot: Path, workspace: Path, database: Path, config: Path, embedding_config: Path
 ) -> None:
@@ -17,6 +20,13 @@ def snapshot_agent(
         destination = snapshot / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
+    if not (config.parent / "webui").is_symlink():
+        for name in WEBUI_BACKGROUND_FILES:
+            source = config.parent / name
+            if source.is_file() and not source.is_symlink():
+                destination = snapshot / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
 
 
 def portable_files(workspace: Path, config: Path, embedding_config: Path):

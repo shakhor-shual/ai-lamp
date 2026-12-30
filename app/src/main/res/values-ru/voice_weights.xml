@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_weights_download">Загрузить веса голосовых вступлений (%1$s)</string>
+    <string name="voice_weights_loading">Загрузка весов…</string>
+    <string name="voice_weights_installed">Веса установлены. Открой голосовой чат заново, чтобы их использовать.</string>
+    <string name="voice_weights_current">Актуальная версия весов уже установлена.</string>
+    <string name="voice_weights_unavailable">Для этого языка пока нет совместимых весов.</string>
+    <string name="voice_weights_failed">Не удалось скачать или проверить веса. Установленная версия сохранена.</string>
+</resources>

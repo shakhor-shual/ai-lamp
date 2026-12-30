@@ -19,8 +19,16 @@ _PROVIDERS = (
 )
 
 
-def _saved_key(data_dir, provider, endpoint):
-    config_path = Path(data_dir) / "nanobot" / "alamp_config.json"
+def _service_config_path(data_dir, chat_config_path):
+    if chat_config_path is not None:
+        return Path(chat_config_path).with_name("alamp_config.json")
+    from agent_profiles import active_config_dir
+
+    return active_config_dir(data_dir) / "alamp_config.json"
+
+
+def _saved_key(data_dir, provider, endpoint, chat_config_path):
+    config_path = _service_config_path(data_dir, chat_config_path)
     if config_path.is_file():
         services = json.loads(config_path.read_text(encoding="utf-8")).get("embedding_services", [])
         for service in services:
@@ -28,16 +36,16 @@ def _saved_key(data_dir, provider, endpoint):
             if key and key != "your-key" and embedding_endpoint(service["url"]) == endpoint:
                 return key
     if provider != "custom":
-        _, _, base, key = provider_connection(saved_chat_config(data_dir), find_by_name(provider))
+        _, _, base, key = provider_connection(saved_chat_config(data_dir, chat_config_path), find_by_name(provider))
         if base and embedding_endpoint(base) == endpoint:
             return key
     return ""
 
 
-def provider_options(data_dir=""):
+def provider_options(data_dir="", chat_config_path=None):
     return json.dumps([
         {**option, "savedKey": bool(data_dir and option["base"] and
-                                    _saved_key(data_dir, option["id"], embedding_endpoint(option["base"])))}
+                                    _saved_key(data_dir, option["id"], embedding_endpoint(option["base"]), chat_config_path))}
         for option in _PROVIDERS
     ])
 
@@ -60,14 +68,14 @@ def _catalog(provider, endpoint, key):
     ]
 
 
-def run_setup(data_dir, _template, operation, provider, address, key, model):
+def run_setup(data_dir, _template, operation, provider, address, key, model, chat_config_path=None):
     try:
         parsed = urlsplit(address)
         if (parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username
                 or parsed.password or parsed.query or parsed.fragment):
             return '{"error":"address"}'
         endpoint = embedding_endpoint(address)
-        key = key or _saved_key(data_dir, provider, endpoint)
+        key = key or _saved_key(data_dir, provider, endpoint, chat_config_path)
         if provider != "custom" and not key:
             return '{"error":"key"}'
         configure_android_tls(data_dir)
@@ -77,7 +85,7 @@ def run_setup(data_dir, _template, operation, provider, address, key, model):
         if not model:
             return '{"error":"model"}'
 
-        config_path = Path(data_dir) / "nanobot" / "alamp_config.json"
+        config_path = _service_config_path(data_dir, chat_config_path)
         original = config_path.read_text(encoding="utf-8")
         config = json.loads(original)
         services = config.setdefault("embedding_services", [])

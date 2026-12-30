@@ -6,7 +6,7 @@ import android.view.inputmethod.InputMethodManager
 import android.webkit.WebView
 import org.json.JSONObject
 
-class ChatWebView(context: Context, attrs: AttributeSet) : WebView(context, attrs) {
+class ChatWebView(context: Context, attrs: AttributeSet? = null) : WebView(context, attrs) {
     private val keyboardScript by lazy {
         context.assets.open("chat_keyboard.js").bufferedReader().use { it.readText() }
     }
@@ -16,6 +16,7 @@ class ChatWebView(context: Context, attrs: AttributeSet) : WebView(context, attr
     private var voiceFollowChatId: String? = null
     private var voiceCatchUpChatId: String? = null
     private var keyboardHidden = false
+    internal var keyboardOrigin: String? = null
 
     fun setKeyboardHidden(hidden: Boolean) {
         if (keyboardHidden == hidden) return
@@ -58,7 +59,7 @@ class ChatWebView(context: Context, attrs: AttributeSet) : WebView(context, attr
     }
 
     fun applyKeyboardSetting() {
-        val origin = (context.applicationContext as AiLampApplication).gatewayPorts.webOrigin
+        val origin = keyboardOrigin ?: (context.applicationContext as AiLampApplication).gatewayPorts.webOrigin
         evaluateJavascript("$keyboardScript($keyboardHidden, ${JSONObject.quote(origin)});", null)
     }
 }

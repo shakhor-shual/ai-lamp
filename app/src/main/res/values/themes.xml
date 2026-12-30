@@ -5,6 +5,10 @@
         <item name="android:windowBackground">@color/shell_surface</item>
         <item name="colorAccent">@color/shell_accent</item>
     </style>
+    <style name="Theme.AILamp.VpnDialog" parent="Theme.AILamp">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
     <style name="EditorAction">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
@@ -21,6 +25,9 @@
         <item name="android:textAppearance">?android:attr/textAppearanceSmall</item>
         <item name="android:textStyle">bold</item>
     </style>
+    <style name="ShellMenuText" parent="android:style/TextAppearance.Material.Medium">
+        <item name="android:textStyle">bold</item>
+    </style>
     <style name="ShellAction">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -32,9 +39,26 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:textAppearance">?android:attr/textAppearanceMedium</item>
     </style>
-    <style name="AgentSectionToggle" parent="ShellAction">
+    <style name="ShellSettingsAction" parent="ShellAction">
+        <item name="android:drawableEnd">@drawable/ic_settings_destination</item>
+    </style>
+    <style name="ShellPrimarySettingsAction" parent="ShellSettingsAction">
+        <item name="android:textAppearance">@style/ShellMenuText</item>
+    </style>
+    <style name="AgentNestedSectionToggle" parent="ShellAction">
         <item name="android:accessibilityHeading">true</item>
         <item name="android:drawableEnd">@drawable/ic_section_expand</item>
-        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AgentSectionToggle" parent="AgentNestedSectionToggle">
+        <item name="android:textAppearance">@style/ShellMenuText</item>
+    </style>
+    <style name="SettingsDialogLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?android:attr/textAppearanceMedium</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="SettingsDialogSwitch" parent="SettingsDialogLabel">
+        <item name="android:minHeight">48dp</item>
     </style>
 </resources>

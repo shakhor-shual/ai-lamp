@@ -33,7 +33,9 @@ def read_asset_text(name):
 
 
 def _config_path(data_dir):
-    return Path(data_dir) / "nanobot" / "config.json"
+    from agent_profiles import active_config_dir
+
+    return active_config_dir(data_dir) / "config.json"
 
 
 def _base_config():
@@ -54,8 +56,8 @@ def configure_android_tls(data_dir):
         os.environ["REQUESTS_CA_BUNDLE"] = str(bundle)
 
 
-def seed_configs(data_dir):
-    path = _config_path(data_dir)
+def seed_configs(data_dir, *, config_dir=None):
+    path = _config_path(data_dir) if config_dir is None else config_dir / "config.json"
     if not path.exists():
         _write_config(path, _base_config())
     services = path.with_name("alamp_config.json")
@@ -63,19 +65,19 @@ def seed_configs(data_dir):
         _write_config(services, json.loads(read_asset_text("alamp_config_template.json")))
 
 
-def saved_chat_config(data_dir):
-    path = _config_path(data_dir)
-    return json.loads(path.read_text(encoding="utf-8")) if data_dir and path.is_file() else {}
+def saved_chat_config(data_dir, config_path=None):
+    path = Path(config_path) if config_path is not None else _config_path(data_dir)
+    return json.loads(path.read_text(encoding="utf-8")) if (data_dir or config_path) and path.is_file() else {}
 
 
 def context_window(data_dir):
     return _validate(saved_chat_config(data_dir)).resolve_preset().context_window_tokens
 
 
-def save_context_window(data_dir, tokens):
+def save_context_window(data_dir, tokens, config_path=None):
     if not 64_000 <= tokens <= 512_000:
         raise ValueError("Context window is outside the slider range")
-    path = _config_path(data_dir)
+    path = Path(config_path) if config_path is not None else _config_path(data_dir)
     raw = json.loads(path.read_text(encoding="utf-8"))
     active = _validate(raw).agents.defaults.model_preset
     if active and active != "default":
@@ -102,8 +104,8 @@ def provider_connection(config, spec):
     return alias, entry, base, "" if key == "your-key" else key
 
 
-def provider_options(template, data_dir=""):
-    return provider_options_for_config(template, saved_chat_config(data_dir))
+def provider_options(template, data_dir="", config_path=None):
+    return provider_options_for_config(template, saved_chat_config(data_dir, config_path))
 
 
 def provider_options_for_config(template, config):
@@ -243,9 +245,10 @@ async def _check(config, preset_name, **generation):
     return None
 
 
-def run_setup(data_dir, template, operation, provider, base, key, model):
+def run_setup(data_dir, template, operation, provider, base, key, model, config_path=None):
+    path = Path(config_path) if config_path is not None else _config_path(data_dir)
     return run_setup_for_path(
-        _config_path(data_dir), template, operation, provider, base, key, model,
+        path, template, operation, provider, base, key, model,
         prepare_tls=lambda: configure_android_tls(data_dir),
     )
 

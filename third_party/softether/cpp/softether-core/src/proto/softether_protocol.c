@@ -2900,6 +2900,52 @@ static int softether_send_data_block(softether_connection_t* conn,
     return (int)frame_len;
 }
 
+static uint64_t arp_now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + (uint64_t)ts.tv_nsec / 1000000;
+}
+
+// Resolve on-link peers directly. Routed destinations still use the gateway.
+static int arp_on_link(softether_connection_t* conn, uint32_t ip) {
+    return conn->assigned_ip && conn->subnet_mask && ip != conn->assigned_ip &&
+        (ip & conn->subnet_mask) == (conn->assigned_ip & conn->subnet_mask);
+}
+
+static void arp_request_peer(softether_connection_t* conn, uint32_t ip) {
+    uint8_t frame[42] = {0};
+    memset(frame, 0xff, 6);
+    memcpy(frame + 6, conn->client_mac, 6);
+    frame[12] = 8; frame[13] = 6;
+    frame[15] = 1; frame[16] = 8; frame[18] = 6; frame[19] = 4;
+    frame[21] = 1;
+    memcpy(frame + 22, conn->client_mac, 6);
+    for (int i = 0; i < 4; i++) {
+        frame[28 + i] = (uint8_t)(conn->assigned_ip >> (24 - 8 * i));
+        frame[38 + i] = (uint8_t)(ip >> (24 - 8 * i));
+    }
+    softether_send_raw(conn, frame, sizeof(frame));
+}
+
+// Learn only valid on-link ARP senders. Replies must be addressed to this client.
+static void arp_learn_peer(softether_connection_t* conn, const uint8_t* frame) {
+    if (frame[14] != 0 || frame[15] != 1 || frame[16] != 8 || frame[17] != 0 ||
+        frame[18] != 6 || frame[19] != 4 ||
+        (frame[21] != 1 && frame[21] != 2) || frame[20] != 0) return;
+    uint32_t ip = ((uint32_t)frame[28] << 24) | ((uint32_t)frame[29] << 16) |
+                  ((uint32_t)frame[30] << 8) | frame[31];
+    uint32_t target = ((uint32_t)frame[38] << 24) | ((uint32_t)frame[39] << 16) |
+                      ((uint32_t)frame[40] << 8) | frame[41];
+    if (!arp_on_link(conn, ip) || target != conn->assigned_ip ||
+        (frame[22] & 1) || memcmp(frame + 6, frame + 22, 6) != 0) return;
+    unsigned slot = ip & 255;
+    pthread_mutex_lock(&conn->write_mutex);
+    conn->arp_peers[slot].ip = ip;
+    memcpy(conn->arp_peers[slot].mac, frame + 22, 6);
+    conn->arp_peers[slot].learned_ms = arp_now_ms();
+    pthread_mutex_unlock(&conn->write_mutex);
+}
+
 // Send data — wraps IP packet in Ethernet frame for SoftEther L2 tunnel
 int softether_send(softether_connection_t* conn, const uint8_t* data, size_t len) {
     if (conn == NULL || data == NULL || len == 0) {
@@ -2916,9 +2962,34 @@ int softether_send(softether_connection_t* conn, const uint8_t* data, size_t len
         return -1;
     }
 
-    // Use gateway MAC if resolved, otherwise broadcast
-    const uint8_t broadcast_mac[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
-    const uint8_t* dst_mac = conn->gateway_mac_resolved ? conn->gateway_mac : broadcast_mac;
+    // Resolve same-subnet destinations with ARP; routed traffic uses the gateway.
+    uint32_t peer_ip = 0;
+    int request_peer = 0;
+    if (len >= 20 && (data[0] >> 4) == 4) {
+        peer_ip = ((uint32_t)data[16] << 24) | ((uint32_t)data[17] << 16) |
+                  ((uint32_t)data[18] << 8) | data[19];
+        if (!arp_on_link(conn, peer_ip) || peer_ip == conn->gateway_ip) peer_ip = 0;
+    }
+    uint8_t dst_mac[6];
+    pthread_mutex_lock(&conn->write_mutex);
+    if (conn->gateway_mac_resolved) memcpy(dst_mac, conn->gateway_mac, 6);
+    else memset(dst_mac, 0xff, 6);
+    if (peer_ip) {
+        unsigned slot = peer_ip & 255;
+        uint64_t now = arp_now_ms();
+        if (conn->arp_peers[slot].ip == peer_ip && conn->arp_peers[slot].learned_ms &&
+            now - conn->arp_peers[slot].learned_ms < 120000) {
+            memcpy(dst_mac, conn->arp_peers[slot].mac, 6);
+        } else if (conn->arp_peers[slot].ip != peer_ip ||
+                   now - conn->arp_peers[slot].requested_ms >= 1000) {
+            conn->arp_peers[slot].ip = peer_ip;
+            conn->arp_peers[slot].learned_ms = 0;
+            conn->arp_peers[slot].requested_ms = now;
+            request_peer = 1;
+        }
+    }
+    pthread_mutex_unlock(&conn->write_mutex);
+    if (request_peer) arp_request_peer(conn, peer_ip);
 
     // Phase 13C: build "[block_count=1][block_size][eth hdr][ip packet]"
     // directly in the preallocated staging buffer — no stack frame copy and
@@ -2976,6 +3047,7 @@ static void* additional_connect_thread_routine(void* arg);
 // shared by softether_receive and softether_receive_batch — the batched
 // data path must keep answering ARP or the gateway stops routing to us)
 static void softether_reply_arp_request(softether_connection_t* conn, const uint8_t* data) {
+    arp_learn_peer(conn, data);
     if (!(data[20] == 0x00 && data[21] == 0x01 && conn->assigned_ip != 0)) return;
 
     // ARP request — check if it's for our IP
@@ -3000,7 +3072,7 @@ static void softether_reply_arp_request(softether_connection_t* conn, const uint
     memcpy(reply + 32, data + 22, 6);
     memcpy(reply + 38, data + 28, 4);
     softether_send_raw(conn, reply, 42);
-    LOGD("Sent ARP reply for our IP");
+    // ARP scans can generate many replies; avoid logging each one.
 }
 
 // Per-call link housekeeping previously done inside softether_receive only

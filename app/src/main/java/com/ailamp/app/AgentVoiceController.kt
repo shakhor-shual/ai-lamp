@@ -6,9 +6,11 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.ToneGenerator
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import android.view.KeyEvent
 import androidx.core.content.ContextCompat
@@ -37,6 +39,10 @@ import org.json.JSONArray
 import java.io.IOException
 import java.text.BreakIterator
 
+private const val LEGACY_RECOGNIZER_RETRY_DELAY_MS = 10L
+private const val LEGACY_RECOGNIZER_RETRY_WINDOW_MS = 100L
+private const val SPEECH_ONSET_GRACE_MS = 400L
+
 /** Owns the audio and conversation state. Commands and recognizer callbacks run on the main thread. */
 internal class AgentVoiceController(private val context: Context) {
     data class State(
@@ -44,7 +50,7 @@ internal class AgentVoiceController(private val context: Context) {
         val reply: String = "",
         val status: String = "",
         val showingReply: Boolean = false,
-        val showText: Boolean = false,
+        val replyAudioEnabled: Boolean = true,
         val waiting: Boolean = false,
         val playing: Boolean = false,
         val dictating: Boolean = false,
@@ -54,11 +60,17 @@ internal class AgentVoiceController(private val context: Context) {
         val inputLevel: Float = 0f,
         val showDraftPanel: Boolean = false,
         val waitingChatId: String? = null,
+        val assistantStatus: Boolean = false,
+        val silenceDeadline: Long = 0L,
+        val silenceDuration: Long = 0L,
     )
 
     private data class DraftEdit(val index: Int, val original: String, val remaining: String)
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private val preferences = VoiceSettings.preferences(context)
+    private val dictationAudioMute = DictationAudioMute(context)
+    private var recognitionSoundWindow: Job? = null
+    private var sendTone: ToneGenerator? = null
     private val transport = VoiceChatTransport(context)
     private val currentState = MutableStateFlow(State())
     val state = currentState.asStateFlow()
@@ -74,10 +86,6 @@ internal class AgentVoiceController(private val context: Context) {
 
     fun setPanelVisible(visible: Boolean) {
         panelVisible = visible
-        if (!visible && showingReply && showText && reply.isNotBlank()) {
-            showText = false
-            speakReply()
-        }
     }
 
     fun acknowledgeDraftPanel() {
@@ -86,9 +94,9 @@ internal class AgentVoiceController(private val context: Context) {
         publish()
     }
 
-    fun takeCreatedChat(): String? = createdChatId.also { createdChatId = null }
     private var showingReply = false
     private var status = ""
+    private var assistantStatus = false
     private var undo: DraftEdit? = null
     private var inputLevel = 0f
     private var headsetSession: MediaSession? = null
@@ -99,16 +107,20 @@ internal class AgentVoiceController(private val context: Context) {
     private var chatId: String? = null
     private var createdChatId: String? = null
     private var speech: SpeechRecognizer? = null
+    private var segmentedAudio: DictationAudioSource? = null
     private var turn: Job? = null
     private val phrases = mutableListOf<String>()
     private var partial = ""
     private var finishing = false
     private var sendAfterRecognition = false
+    private var keepDraftAfterRecognition = false
     private var dictating = false
+    private var dictationLanguage: String? = null
     private var pauseSeconds = 0
     private var silence: Job? = null
+    private var silenceDeadline = 0L
     private var pauseArmed = false
-    private var pendingSpeech = false
+    private var lastSpeechOnset = 0L
     private var touchActive = false
     private var restart: Job? = null
     private var finalizeRecognition: Job? = null
@@ -117,16 +129,21 @@ internal class AgentVoiceController(private val context: Context) {
     private var sendWhenReady = false
     private var reply = ""
     private var spokenIntroduction: String? = null
-    private var showText = false
+    private var replyAudioEnabled = !preferences.getBoolean("voice_chat_text_replies", false)
     private var playing = false
 
-    fun open(chat: String?) {
+    private var remoteTarget: VoiceChatTransport.RemoteTarget? = null
+
+    fun open(chat: String?, remote: VoiceChatTransport.RemoteTarget? = null) {
+        if (remote != remoteTarget) close()
+        remoteTarget = remote
         if (isOpen && (chatId == chat || dictating || waiting || playing || showDraftPanel || phrases.isNotEmpty())) return
         isOpen = true
         chatId = chat
         showRecording()
-        val language = VoiceSettings.recognitionLanguage(context)
+        if (remote != null) return
         scope.launch(Dispatchers.IO) {
+            val language = VoiceSettings.recognitionLanguage(context)
             val warmed = voiceGateway("warm_voice_turn", chat, language)
             Log.d("AILampVoice", "Voice predictor warmup: ${warmed ?: "gateway unavailable"}")
         }
@@ -134,16 +151,19 @@ internal class AgentVoiceController(private val context: Context) {
 
     fun close(): String? {
         isOpen = false
+        remoteTarget = null
         panelVisible = false
         showDraftPanel = false
         setHeadsetControls(false)
+        headsetChatId = null
         val newChat = createdChatId
         createdChatId = null
         chatId = null
-        turn?.cancel()
+        val closingTurn = turn
         turn = null
         waiting = false
         sendWhenReady = false
+        closingTurn?.cancel()
         endDictation()
         touchActive = false
         tts?.destroy()
@@ -153,13 +173,16 @@ internal class AgentVoiceController(private val context: Context) {
         return newChat
     }
 
+    private val microphoneBlocked get() =
+        (context.applicationContext as AiLampApplication).remoteAgentManagement.microphoneBlocked.value
+
     fun setHeadsetControls(enabled: Boolean) {
         if (!enabled) {
             headsetSession?.release()
             headsetSession = null
             return
         }
-        if (headsetSession != null) return
+        if (microphoneBlocked || headsetSession != null) return
         headsetSession = MediaSession(context, "AI-Lamp Voice").apply {
             setPlaybackState(PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE)
@@ -216,6 +239,10 @@ internal class AgentVoiceController(private val context: Context) {
     }
 
     fun prepareMicrophone(): Boolean {
+        if (microphoneBlocked) {
+            showStatus(context.getString(R.string.remote_microphone_paused))
+            return false
+        }
         if (!isOpen || dictating) return false
         if (showingReply) showRecording()
         return true
@@ -226,7 +253,17 @@ internal class AgentVoiceController(private val context: Context) {
         if (pauseArmed) armSilence()
     }
 
-    fun toggleReplyMode() = setReplyMode(!showText, remember = true)
+    fun toggleReplyAudio() {
+        if (!showingReply) return
+        replyAudioEnabled = !replyAudioEnabled
+        preferences.edit().putBoolean("voice_chat_text_replies", !replyAudioEnabled).apply()
+        if (!replyAudioEnabled) tts?.stop()
+        else if (reply.isNotBlank()) {
+            showStatus("")
+            speakReply(replay = true)
+        }
+        publish()
+    }
 
     private fun showRecording() {
         tts?.stop()
@@ -239,8 +276,9 @@ internal class AgentVoiceController(private val context: Context) {
         showStatus("")
     }
 
-    private fun showStatus(message: String) {
+    private fun showStatus(message: String, fromAssistant: Boolean = showingReply) {
         status = message
+        assistantStatus = message.isNotEmpty() && fromAssistant
         publish()
     }
 
@@ -253,15 +291,15 @@ internal class AgentVoiceController(private val context: Context) {
         val draft = if (partial.isBlank()) phrases.joinToString(" ")
             else (phrases + partial).joinToString(" ")
         currentState.value = State(
-            draft, reply, status, showingReply, showText, waiting, playing, dictating,
+            draft, reply, status, showingReply, replyAudioEnabled, waiting, playing, dictating,
             !stopRequested, draft.isNotBlank() && !sendAfterRecognition,
             phrases.isNotEmpty() && !sendAfterRecognition, inputLevel, showDraftPanel,
-            chatId.takeIf { waiting },
+            chatId.takeIf { waiting }, assistantStatus, silenceDeadline, pauseSeconds * 1_000L,
         )
     }
 
     fun startListening(fromHeadset: Boolean = false) {
-        if (!isOpen || showingReply || dictating) return
+        if (!isOpen || showingReply || dictating || microphoneBlocked) return
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             showStatus(context.getString(R.string.voice_unavailable))
             return
@@ -273,30 +311,91 @@ internal class AgentVoiceController(private val context: Context) {
         dictating = true
         val headsetInput = fromHeadset && selectHeadsetInput()
         if (fromHeadset) Log.d("AILampVoice", "Bluetooth microphone route selected: $headsetInput")
-        if (headsetInput) {
-            publish()
-            routeStart = scope.launch {
-                delay(250)
-                routeStart = null
+        publish()
+        routeStart = scope.launch {
+            dictationLanguage = withContext(Dispatchers.IO) { VoiceSettings.recognitionLanguage(context) }
+            if (headsetInput) delay(250)
+            routeStart = null
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && pauseSeconds > 0) {
+                beginSegmentedRecognition(headsetInput)
+            } else {
                 beginRecognition()
             }
-        } else {
-            beginRecognition()
         }
     }
 
-    private fun beginRecognition() {
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun beginSegmentedRecognition(headset: Boolean) {
+        val language = dictationLanguage ?: return
+        try {
+            val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
+            speech = recognizer
+            val audio = DictationAudioSource()
+            segmentedAudio = audio
+            recognizer.setRecognitionListener(listenerFor(recognizer, null))
+            val intent = recognitionIntent(language)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, audio.input)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, DictationAudioSource.ENCODING)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, DictationAudioSource.SAMPLE_RATE)
+                .putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)
+            recognizer.startListening(intent)
+            audio.start(scope, headset) {
+                if (segmentedAudio === audio && !stopRequested) resumeWithoutSegmenting()
+            }
+            Log.d("AILampVoice", "Started segmented speech recognition")
+        } catch (_: Exception) {
+            resumeWithoutSegmenting()
+        }
+    }
+
+    private fun recognitionIntent(language: String) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+        .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+
+    private fun resumeWithoutSegmenting(text: String = partial) {
+        if (text.isNotBlank()) phrases.add(text)
+        val stoppedCapture = segmentedAudio?.close()
+        segmentedAudio = null
+        releaseRecognizer()
+        if (text.isNotBlank()) armSilence()
+        Log.d("AILampVoice", "Segmented speech ended early; using regular recognition")
+        restart = scope.launch {
+            stoppedCapture?.join()
+            if (restoreHeadsetRoute()) delay(250)
+            restart = null
+            beginRecognition()
+        }
+        publish()
+    }
+
+    private fun finishSegmentedInput() {
+        val audio = segmentedAudio ?: return
+        if (stopRequested) return
+        stopRequested = true
+        finishing = true
+        cancelSilence()
+        updateInputLevel(0f)
+        publish()
+        audio.finish()
+        finalizeRecognition = scope.launch {
+            delay(3_000)
+            finalizeRecognition = null
+            completeDictation(partial)
+        }
+    }
+
+    private fun beginRecognition(retryUntil: Long? = null, automaticRestart: Boolean = false) {
         if (!dictating || speech != null) return
+        val language = dictationLanguage ?: return
+        if (automaticRestart) muteRecognitionTransition()
         try {
             val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
             speech = recognizer
             publish()
-            recognizer.setRecognitionListener(listenerFor(recognizer))
-            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, VoiceSettings.recognitionLanguage(context))
-                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            recognizer.startListening(intent)
+            recognizer.setRecognitionListener(listenerFor(recognizer, retryUntil))
+            recognizer.startListening(recognitionIntent(language))
         } catch (error: RuntimeException) {
             Log.w("AILampVoice", "Speech recognizer failed to start: ${error.javaClass.simpleName}")
             releaseRecognizer()
@@ -308,19 +407,19 @@ internal class AgentVoiceController(private val context: Context) {
         }
     }
 
-    private fun listenerFor(recognizer: SpeechRecognizer) = object : RecognitionListener {
+    private fun listenerFor(recognizer: SpeechRecognizer, retryUntil: Long?) = object : RecognitionListener {
+        private var retryDeadline = retryUntil
+        private var hasSegments = false
+
         override fun onReadyForSpeech(params: Bundle?) {
-            if (speech == recognizer) Log.d("AILampVoice", "Speech recognizer ready")
+            if (speech != recognizer) return
+            retryDeadline = null
+            Log.d("AILampVoice", "Speech recognizer ready")
         }
         override fun onBeginningOfSpeech() {
             if (speech != recognizer || finishing || stopRequested) return
             Log.d("AILampVoice", "Speech detected in current recognition segment")
-            pendingSpeech = true
-            if (pauseArmed) {
-                // A new phrase owns the microphone until its results or error arrive.
-                silence?.cancel()
-                silence = null
-            }
+            lastSpeechOnset = SystemClock.elapsedRealtime()
         }
         override fun onRmsChanged(rmsdB: Float) {
             if (speech == recognizer && !finishing) updateInputLevel((rmsdB + 2f) / 12f)
@@ -328,6 +427,13 @@ internal class AgentVoiceController(private val context: Context) {
         override fun onBufferReceived(buffer: ByteArray?) = Unit
         override fun onEndOfSpeech() {
             if (speech != recognizer) return
+            lastSpeechOnset = 0L
+            if (segmentedAudio != null) {
+                updateInputLevel(0f)
+                if (!stopRequested && partial.isNotBlank()) armSilence()
+                return
+            }
+            if (pauseSeconds > 0 && !stopRequested) muteRecognitionTransition()
             finishing = true
             updateInputLevel(0f)
             publish()
@@ -342,11 +448,34 @@ internal class AgentVoiceController(private val context: Context) {
             }
             publish()
         }
+        override fun onSegmentResults(segmentResults: Bundle) {
+            if (speech != recognizer || segmentedAudio == null) return
+            val text = transcription(segmentResults).ifBlank { partial }
+            partial = ""
+            if (text.isNotBlank()) {
+                hasSegments = true
+                phrases.add(text)
+                if (!stopRequested) armSilence()
+            }
+            publish()
+        }
+
+        override fun onEndOfSegmentedSession() {
+            if (speech != recognizer || segmentedAudio == null) return
+            if (stopRequested) completeDictation(partial)
+            else resumeWithoutSegmenting()
+        }
+
         override fun onResults(results: Bundle?) {
             if (speech != recognizer) return
-            pendingSpeech = false
             val text = transcription(results).ifBlank { partial }
             Log.d("AILampVoice", "Speech recognition completed: hasText=${text.isNotBlank()}")
+            if (segmentedAudio != null) {
+                val remainder = if (hasSegments) partial else text
+                if (stopRequested) completeDictation(remainder)
+                else resumeWithoutSegmenting(remainder)
+                return
+            }
             if (stopRequested || pauseSeconds == 0) {
                 completeDictation(text)
                 return
@@ -365,10 +494,23 @@ internal class AgentVoiceController(private val context: Context) {
         override fun onError(error: Int) {
             if (speech != recognizer) return
             Log.w("AILampVoice", "Speech recognition error: $error")
-            pendingSpeech = false
             val noSpeech = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
             if (stopRequested) {
                 completeDictation(partial)
+                return
+            }
+            if (segmentedAudio != null && error in setOf(
+                    SpeechRecognizer.ERROR_AUDIO, SpeechRecognizer.ERROR_CLIENT,
+                    SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_NO_MATCH,
+                    SpeechRecognizer.ERROR_SPEECH_TIMEOUT,
+                )) {
+                resumeWithoutSegmenting()
+                return
+            }
+            val deadline = retryDeadline
+            if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && deadline != null && pauseArmed &&
+                SystemClock.elapsedRealtime() + LEGACY_RECOGNIZER_RETRY_DELAY_MS <= deadline) {
+                retryBusyRecognition(deadline)
                 return
             }
             if (pauseSeconds > 0 && noSpeech && (pauseArmed || partial.isNotBlank())) {
@@ -403,19 +545,31 @@ internal class AgentVoiceController(private val context: Context) {
         pauseArmed = false
         silence?.cancel()
         silence = null
+        silenceDeadline = 0L
+        currentState.value = currentState.value.copy(silenceDeadline = 0L)
     }
 
     private fun armSilence() {
         if (pauseSeconds <= 0 || stopRequested) return
         cancelSilence()
         pauseArmed = true
-        if (touchActive || pendingSpeech) return
+        if (touchActive) return
+        val duration = pauseSeconds * 1_000L
+        silenceDeadline = SystemClock.elapsedRealtime() + duration
+        currentState.value = currentState.value.copy(silenceDeadline = silenceDeadline, silenceDuration = duration)
         silence = scope.launch {
-            delay(pauseSeconds * 1000L)
+            delay(duration)
+            val now = SystemClock.elapsedRealtime()
+            val recentOnset = lastSpeechOnset > 0 && now - lastSpeechOnset <= SPEECH_ONSET_GRACE_MS
+            if (recentOnset || segmentedAudio?.hasRecentAudioActivity(now) == true) {
+                Log.d("AILampVoice", "Waiting briefly for speech confirmation")
+                delay(SPEECH_ONSET_GRACE_MS)
+            }
             silence = null
             pauseArmed = false
             Log.d("AILampVoice", "Dictation completed after ${pauseSeconds}s without a new phrase")
-            completeDictation(partial)
+            if (segmentedAudio != null) finishSegmentedInput()
+            else completeDictation(partial)
         }
     }
 
@@ -423,10 +577,39 @@ internal class AgentVoiceController(private val context: Context) {
         releaseRecognizer()
         publish()
         restart = scope.launch {
-            delay(100)
+            val legacy = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+            delay(if (legacy) LEGACY_RECOGNIZER_RETRY_DELAY_MS else 100L)
             if (restoreHeadsetRoute()) delay(250)
             restart = null
-            beginRecognition()
+            val deadline = if (legacy) SystemClock.elapsedRealtime() + LEGACY_RECOGNIZER_RETRY_WINDOW_MS else null
+            beginRecognition(deadline, automaticRestart = true)
+        }
+    }
+
+    private fun retryBusyRecognition(deadline: Long) {
+        releaseRecognizer()
+        publish()
+        restart = scope.launch {
+            delay(LEGACY_RECOGNIZER_RETRY_DELAY_MS)
+            restart = null
+            if (SystemClock.elapsedRealtime() <= deadline) {
+                Log.d("AILampVoice", "Retrying busy recognizer during dictation")
+                beginRecognition(deadline, automaticRestart = true)
+            } else if (pauseArmed && silence == null) {
+                armSilence()
+            }
+        }
+    }
+
+    private fun muteRecognitionTransition() {
+        val seconds = VoiceSettings.dictationMuteSeconds(preferences)
+        if (seconds == 0) return
+        if (recognitionSoundWindow == null) dictationAudioMute.mute()
+        recognitionSoundWindow?.cancel()
+        recognitionSoundWindow = scope.launch {
+            delay(seconds * 1_000L)
+            recognitionSoundWindow = null
+            dictationAudioMute.restore()
         }
     }
 
@@ -445,7 +628,7 @@ internal class AgentVoiceController(private val context: Context) {
 
     private fun completeDictation(text: String) {
         val send = sendAfterRecognition || sendWhenReady ||
-            preferences.getBoolean("voice_chat_auto_send", false)
+            (!keepDraftAfterRecognition && preferences.getBoolean(VoiceSettings.AUTO_SEND, false))
         if (text.isNotBlank()) phrases.add(text)
         val needsPanel = headsetDictation && !panelVisible && !send && phrases.isNotEmpty()
         endDictation()
@@ -461,8 +644,10 @@ internal class AgentVoiceController(private val context: Context) {
 
     private fun endDictation() {
         dictating = false
+        dictationLanguage = null
         stopRequested = false
         sendAfterRecognition = false
+        keepDraftAfterRecognition = false
         cancelSilence()
         restart?.cancel()
         restart = null
@@ -470,7 +655,13 @@ internal class AgentVoiceController(private val context: Context) {
         finalizeRecognition = null
         routeStart?.cancel()
         routeStart = null
-        releaseRecognizer()
+        recognitionSoundWindow?.cancel()
+        recognitionSoundWindow = null
+        try {
+            releaseRecognizer()
+        } finally {
+            dictationAudioMute.restore()
+        }
         communicationAudio?.let { audio ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) audio.clearCommunicationDevice()
             audio.mode = AudioManager.MODE_NORMAL
@@ -488,7 +679,7 @@ internal class AgentVoiceController(private val context: Context) {
             sendDraft()
         } else {
             sendAfterRecognition = true
-            finishRecording()
+            stopRecognition()
             publish()
         }
     }
@@ -541,6 +732,17 @@ internal class AgentVoiceController(private val context: Context) {
 
     fun finishRecording() {
         if (!dictating || stopRequested) return
+        sendWhenReady = false
+        keepDraftAfterRecognition = true
+        stopRecognition()
+    }
+
+    private fun stopRecognition() {
+        if (!dictating || stopRequested) return
+        if (segmentedAudio != null) {
+            finishSegmentedInput()
+            return
+        }
         stopRequested = true
         cancelSilence()
         val recognizer = speech
@@ -568,6 +770,13 @@ internal class AgentVoiceController(private val context: Context) {
 
     fun showPermissionError() = showStatus(context.getString(R.string.voice_mic_permission))
 
+    fun pauseForRemoteMicrophone() {
+        setHeadsetControls(false)
+        pauseRecording()
+        partial = ""
+        if (isOpen && !waiting && !showingReply) showStatus(context.getString(R.string.remote_microphone_paused))
+    }
+
     fun pauseRecording() {
         if (!dictating) return
         if (partial.isNotBlank()) phrases.add(partial)
@@ -590,40 +799,43 @@ internal class AgentVoiceController(private val context: Context) {
         showDraftPanel = false
         undo = null
         val text = phrases.joinToString(" ")
+        val remote = remoteTarget
         showingReply = true
         waiting = true
         reply = ""
         spokenIntroduction = null
-        showText = panelVisible && preferences.getBoolean("voice_chat_text_replies", false)
-        showStatus(context.getString(if (target == null) R.string.voice_creating_chat else R.string.voice_waiting))
+        replyAudioEnabled = !panelVisible || !preferences.getBoolean("voice_chat_text_replies", false)
+        showStatus(context.getString(R.string.voice_waiting))
         turn = scope.launch {
             val currentTurn = coroutineContext[Job]
             try {
-                val language = VoiceSettings.recognitionLanguage(context)
-                val introduction = if (!showText) prepareIntroduction(text, language, target) else null
-                val outgoing = if (!showText && introduction != null &&
-                    voiceOutput().queueVoiceIntroduction(introduction.first)
-                ) {
-                    spokenIntroduction = introduction.first
-                    Log.d("AILampVoice", "Voice introduction queued")
-                    introduction.second
-                } else {
-                    if (!showText) Log.d("AILampVoice", "Voice turn proceeding without introduction")
-                    text
-                }
-                reply = withTimeout(120_000) {
-                    transport.send(target, outgoing) { id ->
+                val language = withContext(Dispatchers.IO) { VoiceSettings.recognitionLanguage(context) }
+                val completedReply = withTimeout(120_000) {
+                    if (remote == null) transport.prepare()
+                    val introduction = if (remote == null && replyAudioEnabled) prepareIntroduction(text, language, target) else null
+                    val outgoing = if (replyAudioEnabled && introduction != null &&
+                        voiceOutput().queueVoiceIntroduction(introduction.first)
+                    ) {
+                        spokenIntroduction = introduction.first
+                        Log.d("AILampVoice", "Voice introduction queued")
+                        introduction.second
+                    } else {
+                        if (replyAudioEnabled) Log.d("AILampVoice", "Voice turn proceeding without introduction")
+                        text
+                    }
+                    transport.send(target, outgoing, remote, onMessageAccepted = {
+                        if (turn == currentTurn && isOpen) playSendConfirmation()
+                    }) { id ->
                         if (turn == currentTurn && isOpen) {
                             chatId = id
                             createdChatId = id
                             if (headsetChatId == target) headsetChatId = id
-                            if (showingReply) showStatus(context.getString(R.string.voice_waiting))
+                            publish()
                         }
                     }
                 }
                 val completedChat = chatId
-                if (completedChat != null && reply.isNotBlank()) {
-                    val completedReply = reply
+                if (remote == null && completedChat != null && completedReply.isNotBlank()) {
                     val spoken = spokenIntroduction.orEmpty()
                     withContext(Dispatchers.IO) {
                         voiceGateway("complete_voice_turn", completedChat, target == null,
@@ -631,16 +843,19 @@ internal class AgentVoiceController(private val context: Context) {
                     }
                 }
                 if (!showingReply) return@launch
+                reply = completedReply
                 if (reply.isBlank()) showStatus(context.getString(R.string.voice_empty_reply))
                 else {
                     showStatus("")
-                    if (!panelVisible) showText = false
-                    if (!showText) speakReply()
+                    if (replyAudioEnabled) speakReply()
                 }
             } catch (_: TimeoutCancellationException) {
                 if (showingReply) showStatus(context.getString(R.string.voice_timeout))
             } catch (error: CancellationException) {
                 throw error
+            } catch (error: LanAvailability.ActiveDeviceUnavailable) {
+                showingReply = false
+                showStatus(error.message ?: context.getString(R.string.archive_lan_owner_unavailable), fromAssistant = true)
             } catch (error: IOException) {
                 if (showingReply) showStatus(error.message ?: context.getString(R.string.voice_reply_failed))
             } catch (_: Exception) {
@@ -654,8 +869,7 @@ internal class AgentVoiceController(private val context: Context) {
                         val draft = phrases.toList()
                         showRecording()
                         phrases.addAll(draft)
-                        publish()
-                        showStatus(failure)
+                        showStatus(failure, fromAssistant = true)
                     } else if (!showingReply && sendWhenReady && !dictating) {
                         sendDraft()
                     } else {
@@ -691,15 +905,6 @@ internal class AgentVoiceController(private val context: Context) {
         }
     }
 
-    private fun setReplyMode(text: Boolean, remember: Boolean) {
-        if (!showingReply || showText == text) return
-        showText = text
-        if (remember) preferences.edit().putBoolean("voice_chat_text_replies", text).apply()
-        if (text) tts?.stop()
-        else if (reply.isNotBlank()) speakReply()
-        publish()
-    }
-
     private fun voiceOutput(): TtsBridge {
         val engine = tts ?: TtsBridge(context) { active ->
             playing = active
@@ -712,14 +917,14 @@ internal class AgentVoiceController(private val context: Context) {
         return engine
     }
 
-    private fun speakReply() {
-        val speech = spokenIntroduction?.let { SpeechText.withoutRepeatedIntroduction(reply, it) } ?: reply
+    private fun speakReply(replay: Boolean = false) {
+        val introduction = spokenIntroduction.takeUnless { replay }
+        val speech = introduction?.let { SpeechText.withoutRepeatedIntroduction(reply, it) } ?: reply
         if (speech.isBlank()) return
         voiceOutput().speakVoiceReply(speech) onFinished@{ success ->
-            if (!isOpen || !showingReply || showText) return@onFinished
-            if (success) showRecording()
-            else {
-                setReplyMode(text = true, remember = false)
+            if (!isOpen || !showingReply || !replyAudioEnabled) return@onFinished
+            if (!success) {
+                replyAudioEnabled = false
                 showStatus(context.getString(R.string.voice_playback_failed))
             }
         }
@@ -728,15 +933,28 @@ internal class AgentVoiceController(private val context: Context) {
     private fun releaseRecognizer() {
         val current = speech
         speech = null
+        segmentedAudio?.close()
+        segmentedAudio = null
         finishing = false
-        pendingSpeech = false
+        lastSpeechOnset = 0L
         partial = ""
         inputLevel = 0f
         current?.destroy()
     }
 
+    private fun playSendConfirmation() {
+        try {
+            val tone = sendTone ?: ToneGenerator(AudioManager.STREAM_MUSIC, 35).also { sendTone = it }
+            tone.startTone(ToneGenerator.TONE_PROP_ACK, 100)
+        } catch (error: RuntimeException) {
+            Log.w("AILampVoice", "Could not play send confirmation", error)
+        }
+    }
+
     fun destroy() {
         close()
+        sendTone?.release()
+        sendTone = null
         scope.cancel()
     }
 }

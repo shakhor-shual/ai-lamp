@@ -31,6 +31,7 @@ internal object AgentVpn {
     })
 
     val connected: Boolean get() = state == SoftEtherVpnService.STATE_CONNECTED
+    val failed: Boolean get() = state == SoftEtherVpnService.STATE_ERROR
 
     suspend fun manage(context: Context, operation: String, data: JSONObject = JSONObject()): JSONObject =
         withContext(Dispatchers.IO) {
@@ -109,6 +110,10 @@ internal object AgentVpn {
     }
 
     fun start(context: Context, config: ConnectionConfig, pin: String, reconnect: Boolean) {
+        if ((context.applicationContext as AiLampApplication).wireGuard.activeMode.value != null) {
+            android.widget.Toast.makeText(context, R.string.wireguard_stop_first, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
         if (active) return
         profileName = config.sessionName
         udpRequested = !config.useTcp

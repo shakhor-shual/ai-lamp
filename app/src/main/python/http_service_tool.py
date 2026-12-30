@@ -2,23 +2,20 @@
 
 import asyncio
 import json
-from contextlib import closing
 
 import httpx
 from nanobot.agent.tools.base import Tool
 
 from remote_connections import (
-    ProfileError, _active, _connect, _http_headers, _list, _secret_map, _settings,
+    ProfileError, catalog_connection, _http_headers, _list, _secret_map, _settings,
     read_profile_secrets,
 )
-from remote_credentials import validate_store
 
 _BODY_LIMIT = 16384
 
 
 def _run(data_dir, codec, action, profile, path):
-    database, owner, vault = _active(data_dir)
-    with closing(_connect(database)) as db:
+    with catalog_connection(data_dir, codec) as (db, vault_owner):
         db.execute("PRAGMA query_only=ON")
         db.execute("BEGIN")
         profiles = [row for row in _list(db) if row["kind"] == "http" and row["http_request"]]
@@ -32,10 +29,7 @@ def _run(data_dir, codec, action, profile, path):
             raise ProfileError("invalid_path")
         secrets = {"api_token": ""}
         if settings["auth"] != "none":
-            if validate_store(vault) != owner:
-                raise ProfileError("credentials_required")
-            db.execute("ATTACH DATABASE ? AS vault", (vault.as_uri() + "?mode=ro",))
-            read_profile_secrets(db, owner, codec, _secret_map(db, row["id"]), secrets)
+            read_profile_secrets(db, vault_owner, codec, _secret_map(db, row["id"]), secrets)
             if not secrets["api_token"]:
                 raise ProfileError("credentials_required")
 

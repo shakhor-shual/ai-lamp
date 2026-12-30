@@ -191,18 +191,27 @@ def build_chunks(stream: list[dict], *, store_raw: bool = True) -> list[dict]:
 
 
 # ─── Эмбеддинг ─────────────────────────────────────────────────────────
-async def _embed_batch(texts: list[str], db_path: str, api_key: str = "") -> list[list[float]]:
-    """Получает векторы той же модели, которой построен индекс v2."""
+def _index_services(db_path: str) -> list[dict]:
     from .config import load_services
-    from .embed import request_embedding_batch
 
     services = load_services(db_path)
     if not services and (url := os.environ.get("LOCAL_EMBED_URL")):
         services = [{"url": url, "model": MODEL}]
-    candidates = [
-        service for service in services
-        if service.get("indexing", True) and service.get("model", "").casefold() == MODEL
-    ]
+    candidates = []
+    for service in services:
+        if not service.get("indexing", True):
+            continue
+        model = service.get("model") or "bge-m3"
+        if model.casefold() in (MODEL, "bge-m3", "baai/bge-m3"):
+            candidates.append({**service, "model": model})
+    return candidates
+
+
+async def _embed_batch(texts: list[str], db_path: str, api_key: str = "") -> list[list[float]]:
+    """Получает векторы той же модели, которой построен индекс v2."""
+    from .embed import request_embedding_batch
+
+    candidates = _index_services(db_path)
     if not candidates:
         raise RuntimeError(f"Для векторизации нужен сервис индексации с моделью {MODEL}")
 
@@ -220,7 +229,9 @@ async def _embed_batch(texts: list[str], db_path: str, api_key: str = "") -> lis
 # ─── Работа с worker_state ─────────────────────────────────────────────
 def get_state(conn: sqlite3.Connection) -> tuple[int, str]:
     """Читает состояние воркера."""
-    cur = conn.execute(
+    cur = conn.cursor()
+    cur.row_factory = None
+    cur.execute(
         "SELECT last_processed_id, rules_version FROM worker_state WHERE worker_id=?",
         (WORKER_ID,),
     )
@@ -271,6 +282,53 @@ def _write_vec(conn: sqlite3.Connection, rowid: int, embedding: list[float]) -> 
 
 
 # ─── Один проход ───────────────────────────────────────────────────────
+def _indexable_messages(rows: list[dict]) -> dict[str, list[dict]]:
+    sessions = {}
+    for message in rows:
+        sessions.setdefault(message["session_key"], []).append(message)
+
+    kept = {}
+    for key, messages in sessions.items():
+        for i, message in enumerate(messages):
+            content = message.get("content") or ""
+            next_is_assistant = i + 1 < len(messages) and messages[i + 1]["role"] == "assistant"
+            if passes_filter(
+                message["role"], content, message.get("extra") or {},
+                len(content) < 30, next_is_assistant,
+            ):
+                kept.setdefault(key, []).append(message)
+    return kept
+
+
+def _background_boundary(conn: sqlite3.Connection, position: int) -> int | None:
+    candidates = conn.execute(
+        """SELECT id, julianday(timestamp) > julianday('now', '-60 seconds'),
+                  julianday(timestamp) <= julianday('now', '-30 minutes')
+           FROM memories WHERE id > ? AND content IS NOT NULL ORDER BY id LIMIT ?""",
+        (position, READ_CHUNK),
+    ).fetchall()
+
+    aged = {}
+    for message_id, recent, idle in candidates:
+        if recent:
+            break
+        aged[message_id] = bool(idle)
+    if not aged:
+        return None
+
+    max_id = next(reversed(aged))
+    if len(aged) == READ_CHUNK:
+        return max_id
+
+    # A cursor is shared across sessions, so defer the batch if a session
+    # still has a short active tail. Idle tails can be flushed eventually.
+    for messages in _indexable_messages(load_messages(conn, position, max_id=max_id)).values():
+        tokens = sum(count_tokens(prepare_message_text(message) or "") for message in messages)
+        if tokens < WINDOW_MIN and not aged[messages[-1]["id"]]:
+            return None
+    return max_id
+
+
 async def vectorize_once(
     conn: sqlite3.Connection,
     after_id: int,
@@ -294,28 +352,8 @@ async def vectorize_once(
         return after_id, stats
     stats["read"] = len(rows)
 
-    # Группируем по сессиям
-    by_session = OrderedDict()
-    for m in rows:
-        by_session.setdefault(m["session_key"], []).append(m)
-
-    # Фильтруем
-    kept = []
-    for sk, msgs in by_session.items():
-        sorted_msgs = sorted(msgs, key=lambda m: m["id"])
-        for i, m in enumerate(sorted_msgs):
-            nxt = sorted_msgs[i + 1] if i + 1 < len(sorted_msgs) else None
-            is_short = len(m.get("content") or "") < 30
-            if passes_filter(
-                m["role"], m.get("content") or "", m.get("extra") or {},
-                is_short, nxt is not None and nxt["role"] == "assistant",
-            ):
-                kept.append(m)
-    stats["filtered"] = stats["read"] - len(kept)
-    # Собираем чанки
-    kept_by_session = OrderedDict()
-    for m in kept:
-        kept_by_session.setdefault(m["session_key"], []).append(m)
+    kept_by_session = _indexable_messages(rows)
+    stats["filtered"] = stats["read"] - sum(map(len, kept_by_session.values()))
 
     columns = {row[1] for row in conn.execute("PRAGMA table_info(chunks)")}
     text_columns = tuple(name for name in ("content", "content_raw") if name in columns)
@@ -517,3 +555,34 @@ async def run_vectorize(
             )
     finally:
         conn.close()
+
+
+async def index_in_background(db_path: str) -> None:
+    """Catch up in small batches while the gateway owns this database."""
+    last_error = None
+    while True:
+        delay = 30
+        try:
+            if _index_services(db_path):
+                conn = sqlite3.connect(db_path, timeout=0.25)
+                try:
+                    position, _ = get_state(conn)
+                    if position == 0 and conn.execute("SELECT 1 FROM chunks LIMIT 1").fetchone():
+                        raise RuntimeError("В базе уже есть чанки, но нет сохранённой позиции воркера")
+                    max_id = _background_boundary(conn, position)
+                    if max_id is not None:
+                        _, stats = await vectorize_once(conn, position, db_path, max_id=max_id)
+                        if stats["read"] == READ_CHUNK:
+                            delay = 2
+                finally:
+                    conn.close()
+            last_error = None
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            error = type(exc).__name__, str(exc)
+            if error != last_error:
+                logger.warning("Background memory indexing: %s", exc)
+                last_error = error
+            delay = 60
+        await asyncio.sleep(delay)

@@ -19,6 +19,15 @@ cd desktop
 Скрипт использует wheel NanoBot из Android-сборки и общие локализации.
 Настройки хранятся в `$XDG_CONFIG_HOME/ai-lamp` (обычно `~/.config/ai-lamp`).
 Рабочая папка находится в `$XDG_DATA_HOME/ai-lamp` (обычно `~/.local/share/ai-lamp`).
+Для проверки первого запуска задайте отдельный профиль AI-Lamp, сохранив
+системные настройки браузера:
+
+```bash
+profile=$(mktemp -d)
+ALAMP_PROFILE_DIR="$profile" ALAMP_WEBUI_PORT=28782 ALAMP_HEALTH_PORT=28783 \
+    .venv/bin/python -m ailamp_desktop
+```
+
 Журнал фонового Gateway хранится в `logs/` внутри каталога настроек.
 Порты WebUI и Gateway задаются в профиле `profiles.desktop` файла
 `alamp_config.json`. Значения по умолчанию — 18792 и 18793. При запуске их можно

@@ -4,16 +4,24 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.graphics.Typeface
 import android.os.IBinder
+import android.os.SystemClock
 import android.graphics.Bitmap
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextUtils
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.view.KeyEvent
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.SwitchCompat
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -25,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -34,11 +43,11 @@ internal class VoiceChatPanel(
     private val onClose: () -> Unit,
     private val onMicrophone: () -> Unit,
     private val onVoiceState: (AgentVoiceController.State, Boolean) -> Unit,
+    private val readRemoteAvatar: suspend (VoiceChatTransport.RemoteTarget) -> Bitmap?,
 ) {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private val preferences = VoiceSettings.preferences(activity)
     private val heading = view.findViewById<TextView>(R.id.voice_chat_heading)
-    private val status = view.findViewById<TextView>(R.id.voice_chat_status)
     private val recording = view.findViewById<View>(R.id.voice_chat_recording)
     private val response = view.findViewById<View>(R.id.voice_chat_reply)
     private val transcriptScroll = view.findViewById<ScrollView>(R.id.voice_chat_transcript_scroll)
@@ -46,12 +55,18 @@ internal class VoiceChatPanel(
     private val replyScroll = view.findViewById<ScrollView>(R.id.voice_chat_reply_scroll)
     private val answer = view.findViewById<TextView>(R.id.voice_chat_answer)
     private val avatar = view.findViewById<ImageView>(R.id.voice_chat_avatar)
-    private val inputWave = view.findViewById<VoiceWaveView>(R.id.voice_chat_input_wave)
-    private val outputWave = view.findViewById<VoiceWaveView>(R.id.voice_chat_output_wave)
+    private val headerWave = view.findViewById<VoiceWaveView>(R.id.voice_chat_header_wave)
+    private val pauseProgress = view.findViewById<ProgressBar>(R.id.voice_chat_pause_progress)
     private val microphone = view.findViewById<ImageButton>(R.id.voice_chat_mic)
     private val sendButton = view.findViewById<ImageButton>(R.id.voice_chat_send)
-    private val autoSend = view.findViewById<SwitchCompat>(R.id.voice_chat_autosend)
-    private val replyMode = view.findViewById<ImageButton>(R.id.voice_chat_text_mode)
+    private val replyAudio = view.findViewById<ImageButton>(R.id.voice_chat_reply_audio)
+    private val dock = view.findViewById<VoiceControlDock>(R.id.voice_chat_dock)
+    private val buttonSurfaces = listOf(
+        dock,
+        view.findViewById<View>(R.id.voice_chat_close),
+        view.findViewById<View>(R.id.voice_chat_help),
+        view.findViewById<View>(R.id.voice_chat_settings),
+    )
     private data class VoiceProfile(val agentName: String?, val avatar: Bitmap?, val userName: String?)
 
     private var profileLoad: Job? = null
@@ -59,11 +74,13 @@ internal class VoiceChatPanel(
     private var userName: String? = null
     private var undoNotice: Snackbar? = null
     private var binding = false
+    private var remoteTarget: VoiceChatTransport.RemoteTarget? = null
     private var requestedChat: String? = null
     private var panelResumed = false
     private var service: AgentBackgroundService.VoiceBinder? = null
     private val controller get() = service?.controller
     private var stateCollection: Job? = null
+    private var pauseAnimation: Job? = null
     private var state = AgentVoiceController.State()
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
@@ -71,7 +88,7 @@ internal class VoiceChatPanel(
             service = connection
             val voice = connection.controller
             voice.selectHeadsetChat(requestedChat)
-            if (isOpen) voice.open(requestedChat)
+            if (isOpen) voice.open(requestedChat, remoteTarget)
             if (panelResumed) resumeHeadsetControls()
             stateCollection?.cancel()
             stateCollection = scope.launch { voice.state.collect(::receiveState) }
@@ -80,19 +97,30 @@ internal class VoiceChatPanel(
         override fun onServiceDisconnected(name: ComponentName) {
             stateCollection?.cancel()
             service = null
-            render(AgentVoiceController.State(status = activity.getString(R.string.voice_gateway_unavailable)))
+            render(AgentVoiceController.State(
+                status = activity.getString(R.string.voice_gateway_unavailable), assistantStatus = true,
+            ))
         }
     }
 
     val isOpen get() = view.isVisible
 
+    fun prepareRemoteChat(): Boolean = !isOpen && service?.suspendHeadsetForRemoteChat() != false
+
     init {
         view.findViewById<View>(R.id.voice_chat_close).setOnClickListener { onClose() }
-        TooltipCompat.setTooltipText(sendButton, sendButton.contentDescription)
-        autoSend.isChecked = preferences.getBoolean("voice_chat_auto_send", false)
-        autoSend.setOnCheckedChangeListener { _, enabled ->
-            preferences.edit().putBoolean("voice_chat_auto_send", enabled).apply()
+        val help = view.findViewById<View>(R.id.voice_chat_help)
+        TooltipCompat.setTooltipText(help, help.contentDescription)
+        help.setOnClickListener {
+            controller?.setTouchActive(true)
+            AlertDialog.Builder(activity)
+                .setTitle(R.string.voice_chat_help)
+                .setMessage(R.string.voice_chat_help_message)
+                .setPositiveButton(android.R.string.ok, null)
+                .setOnDismissListener { controller?.setTouchActive(false) }
+                .show()
         }
+        TooltipCompat.setTooltipText(sendButton, sendButton.contentDescription)
         microphone.setOnClickListener {
             if (state.dictating) controller?.finishRecording()
             else requestMicrophone()
@@ -114,7 +142,7 @@ internal class VoiceChatPanel(
                 }
             },
         )
-        replyMode.setOnClickListener { controller?.toggleReplyMode() }
+        replyAudio.setOnClickListener { controller?.toggleReplyAudio() }
     }
 
     fun selectHeadsetChat(chat: String?) {
@@ -128,7 +156,9 @@ internal class VoiceChatPanel(
             Intent(activity, AgentBackgroundService::class.java), serviceConnection, Context.BIND_AUTO_CREATE,
         )
         if (!binding && isOpen) {
-            render(AgentVoiceController.State(status = activity.getString(R.string.voice_gateway_unavailable)))
+            render(AgentVoiceController.State(
+                status = activity.getString(R.string.voice_gateway_unavailable), assistantStatus = true,
+            ))
         }
     }
 
@@ -137,15 +167,16 @@ internal class VoiceChatPanel(
         onVoiceState(next, panelResumed)
     }
 
-    fun open(chat: String?, resumeDraft: Boolean = false) {
+    fun open(chat: String?, resumeDraft: Boolean = false, remote: VoiceChatTransport.RemoteTarget? = null) {
+        remoteTarget = remote
         if (!resumeDraft) selectHeadsetChat(chat)
         agentName = null
         userName = null
-        view.findViewById<VoiceControlDock>(R.id.voice_chat_dock).applyAppearance()
+        applyControlsAppearance()
         view.keepScreenOn = preferences.getBoolean(VoiceSettings.KEEP_VOICE_SCREEN_ON, true)
         view.isVisible = true
         controller?.let { voice ->
-            if (!resumeDraft) voice.open(chat)
+            if (!resumeDraft) voice.open(chat, remote)
             voice.setPanelVisible(panelResumed)
             voice.acknowledgeDraftPanel()
         }
@@ -154,7 +185,8 @@ internal class VoiceChatPanel(
         avatar.setImageResource(R.drawable.voice_agent_avatar)
         profileLoad?.cancel()
         profileLoad = scope.launch {
-            val profile = withContext(Dispatchers.IO) { readVoiceProfile() }
+            val profile = if (remote == null) withContext(Dispatchers.IO) { readVoiceProfile() }
+                else VoiceProfile(remote.name, readRemoteAvatar(remote), null)
             if (!isOpen || profile == null) return@launch
             agentName = profile.agentName
             userName = profile.userName
@@ -173,25 +205,43 @@ internal class VoiceChatPanel(
         null
     }
 
-    fun close(): String? {
+    fun resetForProfileChange() {
+        requestedChat = null
+        if (isOpen) close(restoreHeadset = false) else service?.close()
+        state = AgentVoiceController.State()
+    }
+
+    fun close(restoreHeadset: Boolean = true): String? {
         profileLoad?.cancel()
         profileLoad = null
         undoNotice?.dismiss()
-        val newChat = controller?.takeCreatedChat()
-        controller?.setTouchActive(false)
-        controller?.setPanelVisible(false)
-        outputWave.animatePlayback(false)
+        val wasOpen = isOpen
+        remoteTarget = null
+        renderPause(0L, 0L)
+        headerWave.animatePlayback(false)
         view.keepScreenOn = false
         view.isVisible = false
-        if (panelResumed) service?.resumeHeadsetControls(panelVisible = false)
+        val newChat = if (wasOpen) service?.close() else null
+        if (restoreHeadset && panelResumed) {
+            selectHeadsetChat(newChat ?: requestedChat)
+            service?.resumeHeadsetControls(panelVisible = false)
+        }
         return newChat
+    }
+
+    fun restoreHeadsetAfterProfileChange() {
+        if (panelResumed) resumeHeadsetControls()
     }
 
     fun resumeHeadsetControls() {
         panelResumed = true
         connectService()
         view.keepScreenOn = isOpen && preferences.getBoolean(VoiceSettings.KEEP_VOICE_SCREEN_ON, true)
-        service?.resumeHeadsetControls(panelVisible = isOpen)
+        if (remoteTarget != null) {
+            controller?.setPanelVisible(isOpen)
+        } else {
+            service?.resumeHeadsetControls(panelVisible = isOpen)
+        }
         controller?.state?.value?.let(::receiveState)
     }
 
@@ -225,23 +275,29 @@ internal class VoiceChatPanel(
     private fun render(next: AgentVoiceController.State) {
         if (next.inputLevel != state.inputLevel && next.copy(inputLevel = state.inputLevel) == state) {
             state = next
-            inputWave.showLevel(next.inputLevel)
+            headerWave.showLevel(next.inputLevel)
             return
         }
         if (next.showingReply != state.showingReply) {
             undoNotice?.dismiss()
             if (next.showingReply) replyScroll.scrollTo(0, 0)
         }
+        if (next.silenceDeadline != state.silenceDeadline || next.silenceDuration != state.silenceDuration) {
+            renderPause(next.silenceDeadline, next.silenceDuration)
+        }
         state = next
         recording.isVisible = !next.showingReply
         response.isVisible = next.showingReply
         sendButton.isVisible = !next.showingReply
-        replyMode.isVisible = next.showingReply
-        val surface = if (next.showingReply) R.color.voice_answer_surface else R.color.voice_input_surface
+        replyAudio.isVisible = next.showingReply
+        val surface = when {
+            remoteTarget != null && next.showingReply -> R.color.remote_voice_answer
+            remoteTarget != null -> R.color.remote_surface
+            next.showingReply -> R.color.voice_answer_surface
+            else -> R.color.voice_input_surface
+        }
         view.setBackgroundColor(ContextCompat.getColor(activity, surface))
         updateHeading()
-        status.text = next.status
-        status.isVisible = next.status.isNotEmpty()
         if (prompt.text.toString() != next.draft) {
             prompt.text = next.draft
             transcriptScroll.post {
@@ -249,7 +305,6 @@ internal class VoiceChatPanel(
                 transcriptScroll.scrollTo(0, (prompt.bottom - bottom).coerceAtLeast(0))
             }
         }
-        inputWave.showLevel(next.inputLevel)
         microphone.isEnabled = controller != null && next.canStop
         microphone.setImageResource(if (next.dictating) android.R.drawable.ic_media_pause else android.R.drawable.ic_btn_speak_now)
         microphone.contentDescription = activity.getString(if (next.dictating) R.string.voice_stop else R.string.voice_start)
@@ -257,33 +312,70 @@ internal class VoiceChatPanel(
         renderReply()
     }
 
-    private fun updateHeading() {
-        val name = if (response.isVisible) agentName else userName
-        if (name != null) {
-            heading.text = activity.getString(R.string.voice_named_speaker, name)
-        } else {
-            val label = when {
-                response.isVisible -> R.string.voice_assistant
-                agentName != null -> R.string.voice_me
-                else -> R.string.voice_user
+    private fun renderPause(deadline: Long, duration: Long) {
+        pauseAnimation?.cancel()
+        pauseProgress.isVisible = deadline > 0L && duration > 0L
+        if (!pauseProgress.isVisible) return
+        pauseAnimation = scope.launch {
+            while (true) {
+                val remaining = (deadline - SystemClock.elapsedRealtime()).coerceIn(0L, duration)
+                pauseProgress.progress = (remaining * pauseProgress.max / duration).toInt()
+                if (remaining == 0L) break
+                delay(minOf(50L, remaining))
             }
-            heading.setText(label)
         }
     }
 
-    private fun renderReply() = with(state) {
-        val visual = showingReply && !showText && (waiting || reply.isNotBlank())
-        avatar.isVisible = visual
-        outputWave.isVisible = visual
-        outputWave.animatePlayback(visual && playing)
-        answer.isVisible = showText && reply.isNotBlank()
-        if (answer.text.toString() != reply) answer.text = reply
-        replyMode.setImageResource(
-            if (showText) R.drawable.voice_reply_text else R.drawable.ic_shell_speaker
+    private fun updateHeading() {
+        val assistant = state.showingReply || state.assistantStatus
+        val name = if (assistant) agentName else userName
+        val title = if (name != null) {
+            activity.getString(R.string.voice_named_speaker, name)
+        } else {
+            activity.getString(when {
+                assistant -> R.string.voice_assistant
+                agentName != null -> R.string.voice_me
+                else -> R.string.voice_user
+            })
+        }
+        val speaking = state.showingReply && state.playing
+        val status = state.status.takeUnless { speaking && it == activity.getString(R.string.voice_waiting) }.orEmpty()
+        headerWave.isVisible = status.isEmpty() && (speaking || state.dictating)
+        headerWave.showLevel(state.inputLevel)
+        headerWave.animatePlayback(headerWave.isVisible && speaking)
+        heading.text = if (status.isEmpty()) title else TextUtils.concat(title, " ",
+            SpannableString(status).apply {
+                setSpan(RelativeSizeSpan(0.8f), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(StyleSpan(Typeface.ITALIC), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            },
         )
-        replyMode.contentDescription = if (showText) activity.getString(R.string.voice_switch_to_audio)
-            else activity.getString(R.string.voice_switch_to_text)
-        TooltipCompat.setTooltipText(replyMode, replyMode.contentDescription)
+        TooltipCompat.setTooltipText(heading, status.takeIf { it.isNotEmpty() })
+    }
+
+    private fun renderReply() = with(state) {
+        replyScroll.isVisible = showingReply && reply.isNotBlank()
+        if (answer.text.toString() != reply) answer.text = reply
+        replyAudio.setImageResource(
+            if (replyAudioEnabled) R.drawable.ic_shell_speaker else R.drawable.voice_reply_muted
+        )
+        replyAudio.contentDescription = activity.getString(
+            if (replyAudioEnabled) R.string.voice_disable_reply_audio else R.string.voice_enable_reply_audio,
+        )
+        TooltipCompat.setTooltipText(replyAudio, replyAudio.contentDescription)
+    }
+
+    fun applyDisplaySettings() {
+        applyTextSizes()
+        view.keepScreenOn = isOpen && preferences.getBoolean(VoiceSettings.KEEP_VOICE_SCREEN_ON, true)
+        applyControlsAppearance()
+    }
+
+    private fun applyControlsAppearance() {
+        dock.applyAppearance()
+        val transparency = preferences.getInt(VoiceSettings.DOCK_TRANSPARENCY, 0)
+            .coerceIn(0, VoiceSettings.DOCK_MAX_TRANSPARENCY)
+        val opacity = 1f - transparency / 100f
+        buttonSurfaces.forEach { it.alpha = opacity }
     }
 
     fun applyTextSizes() {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_weights_download">Download voice predictor weights (%1$s)</string>
+    <string name="voice_weights_loading">Downloading voice weights…</string>
+    <string name="voice_weights_installed">Voice weights installed. Reopen voice chat to use them.</string>
+    <string name="voice_weights_current">The current voice weights are already installed.</string>
+    <string name="voice_weights_unavailable">No compatible voice weights are available for this language.</string>
+    <string name="voice_weights_failed">Could not download or verify voice weights. Your installed version is kept.</string>
+</resources>

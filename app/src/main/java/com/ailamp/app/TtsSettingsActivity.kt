@@ -15,11 +15,17 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import kotlinx.coroutines.*
+import java.io.File
 import java.text.Collator
 import java.util.Locale
 import kotlin.math.roundToInt
 
 class TtsSettingsActivity : AppCompatActivity() {
+    companion object {
+        const val PROFILE_ID = "profile_id"
+        const val PROFILE_NAME = "profile_name"
+    }
+
     private data class Catalogue(
         val engines: List<TextToSpeech.EngineInfo> = emptyList(),
         val locales: List<Locale> = emptyList(),
@@ -28,7 +34,7 @@ class TtsSettingsActivity : AppCompatActivity() {
     )
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    private val preferences by lazy { VoiceSettings.preferences(this) }
+    private lateinit var directory: File
     private val voiceData = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         connectEngine()
     }
@@ -46,6 +52,14 @@ class TtsSettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val profileDirectory = runCatching {
+            AgentProfileFiles.configDirectory(this, requireNotNull(intent.getStringExtra(PROFILE_ID)))
+        }.getOrNull()
+        if (profileDirectory == null || !File(profileDirectory, "alamp_config.json").isFile) {
+            finish()
+            return
+        }
+        directory = profileDirectory
         setContentView(R.layout.activity_tts_settings)
         engineButton = findViewById(R.id.voice_engine)
         languageButton = findViewById(R.id.voice_language)
@@ -54,11 +68,11 @@ class TtsSettingsActivity : AppCompatActivity() {
         dataButton = findViewById(R.id.voice_data)
         status = findViewById(R.id.voice_status)
         findViewById<View>(R.id.voice_back).setOnClickListener { finish() }
-        val settings = VoiceSettings.read(this)
+        val settings = readVoice()
         findViewById<SwitchCompat>(R.id.voice_enabled).apply {
             isChecked = settings.enabled
             setOnCheckedChangeListener { _, checked ->
-                preferences.edit().putBoolean("tts_enabled", checked).apply()
+                saveVoice("tts_enabled" to checked)
             }
         }
         bindSlider(R.id.voice_rate, R.id.voice_rate_label, getString(R.string.tts_speed), "tts_speed", settings.rate, 3, 30)
@@ -69,6 +83,12 @@ class TtsSettingsActivity : AppCompatActivity() {
         previewButton.setOnClickListener { preview() }
         dataButton.setOnClickListener { openVoiceData() }
         connectEngine()
+    }
+
+    private fun readVoice() = VoiceSettings.read(this, directory)
+
+    private fun saveVoice(vararg changes: Pair<String, Any?>) {
+        VoiceSettings.save(this, *changes, directory = directory)
     }
 
     private fun connectEngine() {
@@ -110,7 +130,7 @@ class TtsSettingsActivity : AppCompatActivity() {
                     render()
                 }
             }
-        }, VoiceSettings.read(this).engine)
+        }, readVoice().engine)
     }
 
     private val displayLocale get() = resources.configuration.locales[0]
@@ -120,7 +140,7 @@ class TtsSettingsActivity : AppCompatActivity() {
     private fun localizedLabel(label: String, value: String) = getString(R.string.tts_value_label, label, value)
 
     private fun render() {
-        val settings = VoiceSettings.read(this)
+        val settings = readVoice()
         val systemName = catalogue.engines.firstOrNull { it.name == catalogue.defaultEngine }?.label
         val engineName = catalogue.engines.firstOrNull { it.name == settings.engine }?.label
         val engineLabel = if (settings.engine == null) systemName ?: getString(R.string.tts_system)
@@ -140,13 +160,13 @@ class TtsSettingsActivity : AppCompatActivity() {
     }
 
     private fun chooseEngine() {
-        val settings = VoiceSettings.read(this)
+        val settings = readVoice()
         val engines = catalogue.engines
         choose(getString(R.string.tts_engine_title), listOf(getString(R.string.tts_system_engine)) + engines.map { it.label },
             engines.indexOfFirst { it.name == settings.engine } + 1) { index ->
             val selected = engines.getOrNull(index - 1)?.name
             if (selected != settings.engine) {
-                VoiceSettings.save(this, "tts_engine" to selected, "tts_voice" to null)
+                saveVoice("tts_engine" to selected, "tts_voice" to null)
                 connectEngine()
             }
         }
@@ -154,23 +174,23 @@ class TtsSettingsActivity : AppCompatActivity() {
 
     private fun chooseLanguage() {
         val languages = catalogue.locales
-        val settings = VoiceSettings.read(this)
+        val settings = readVoice()
         choose(getString(R.string.tts_language_title), languages.map { it.getDisplayName(displayLocale) },
             languages.indexOfFirst { it.toLanguageTag() == settings.language }) { index ->
             val selected = languages[index].toLanguageTag()
             if (selected != settings.language) {
-                VoiceSettings.save(this, "tts_lang" to selected, "tts_voice" to null)
+                saveVoice("tts_lang" to selected, "tts_voice" to null)
                 render()
             }
         }
     }
 
     private fun chooseVoice() {
-        val settings = VoiceSettings.read(this)
+        val settings = readVoice()
         val voices = voicesFor(settings.language)
         choose(getString(R.string.tts_voice), listOf(getString(R.string.tts_default)) + voices.map(::voiceLabel),
             voices.indexOfFirst { it.name == settings.voice } + 1) { index ->
-            VoiceSettings.save(this, "tts_voice" to voices.getOrNull(index - 1)?.name)
+            saveVoice("tts_voice" to voices.getOrNull(index - 1)?.name)
             render()
         }
     }
@@ -212,7 +232,7 @@ class TtsSettingsActivity : AppCompatActivity() {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     val updated = (progress + min) / 10f
                     caption.text = localizedLabel(title, String.format(displayLocale, "%.1f×", updated))
-                    if (fromUser) VoiceSettings.save(this@TtsSettingsActivity, key to updated)
+                    if (fromUser) saveVoice(key to updated)
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
                 override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
@@ -222,22 +242,23 @@ class TtsSettingsActivity : AppCompatActivity() {
 
     private fun preview() {
         val engine = tts ?: return
-        val settings = VoiceSettings.read(this)
+        val settings = readVoice()
         if (!settings.applyTo(engine)) {
             showStatus(getString(R.string.tts_unavailable_language))
             return
         }
         val locale = Locale.forLanguageTag(settings.language)
+        val name = intent.getStringExtra(PROFILE_NAME)?.trim()?.takeIf(String::isNotBlank) ?: "AI-Lamp"
         val text = when (locale.language) {
-            "ru" -> "Привет! Я AI-Lamp. Так звучит этот голос."
-            "en" -> "Hello! I'm AI-Lamp. This is how this voice sounds."
-            "pl" -> "Cześć! Jestem AI-Lamp. Tak brzmi ten głos."
-            "uk" -> "Привіт! Я AI-Lamp. Так звучить цей голос."
-            "de" -> "Hallo! Ich bin AI-Lamp. So klingt diese Stimme."
-            "fr" -> "Bonjour ! Je suis AI-Lamp. Voici ma voix."
-            "es" -> "¡Hola! Soy AI-Lamp. Así suena esta voz."
-            "el" -> "Γεια σας! Είμαι το AI-Lamp. Έτσι ακούγεται αυτή η φωνή."
-            else -> "AI-Lamp. ${locale.getDisplayLanguage(locale)}."
+            "ru" -> "Привет! Меня зовут $name. Так звучит мой голос."
+            "en" -> "Hello! My name is $name. This is what my voice sounds like."
+            "pl" -> "Cześć! Mam na imię $name. Tak brzmi mój głos."
+            "uk" -> "Привіт! Мене звати $name. Так звучить мій голос."
+            "de" -> "Hallo! Ich heiße $name. So klingt meine Stimme."
+            "fr" -> "Bonjour ! Je m’appelle $name. Voici ma voix."
+            "es" -> "¡Hola! Me llamo $name. Así suena mi voz."
+            "el" -> "Γεια σας! Με λένε $name. Έτσι ακούγεται η φωνή μου."
+            else -> "$name. ${locale.getDisplayLanguage(locale)}."
         }
         val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "voice-preview")
         showStatus(if (result == TextToSpeech.SUCCESS) "" else getString(R.string.tts_preview_failed))
@@ -257,7 +278,7 @@ class TtsSettingsActivity : AppCompatActivity() {
 
     private fun openVoiceData() {
         val intent = Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
-        (VoiceSettings.read(this).engine ?: catalogue.defaultEngine)?.let(intent::setPackage)
+        (readVoice().engine ?: catalogue.defaultEngine)?.let(intent::setPackage)
         try {
             voiceData.launch(intent)
         } catch (_: ActivityNotFoundException) {

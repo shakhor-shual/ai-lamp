@@ -11,33 +11,96 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <com.ailamp.app.ChatWebView
-            android:id="@+id/webview"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/local_chat_header"
+                layout="@layout/chat_session_header"
+                android:visibility="gone" />
+
+            <com.ailamp.app.ChatWebView
+                android:id="@+id/webview"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
 
         <include layout="@layout/gateway_startup" />
+        <FrameLayout
+            android:id="@+id/remote_chat_host"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
         <include layout="@layout/agent_management" />
         <include layout="@layout/shell_settings" />
+        <include layout="@layout/my_assistants" />
         <include layout="@layout/voice_chat" />
         <FrameLayout
             android:id="@+id/service_diagnostics_host"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clickable="true"
             android:visibility="gone" />
 
         <include layout="@layout/agent_permissions" />
 
+        <LinearLayout
+            android:id="@+id/remote_chat_progress"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/remote_surface"
+            android:clickable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/remote_chat_progress_spinner"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <ProgressBar
+                android:id="@+id/remote_chat_transfer_bar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/remote_chat_progress_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center" />
+        </LinearLayout>
+
     </FrameLayout>
 
     <!-- Выдвижная шторка -->
-    <com.google.android.material.navigation.NavigationView
-        android:id="@+id/nav_view"
+    <LinearLayout
+        android:id="@+id/drawer_surface"
         android:layout_width="280dp"
         android:layout_height="match_parent"
         android:layout_gravity="right"
         android:background="@color/shell_surface"
-        app:menu="@menu/drawer_menu"
-        app:headerLayout="@layout/nav_header" />
+        android:orientation="vertical">
+
+        <com.google.android.material.navigation.NavigationView
+            android:id="@+id/nav_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/shell_surface"
+            app:menu="@menu/drawer_menu"
+            app:headerLayout="@layout/nav_header" />
+
+        <include layout="@layout/drawer_remote_chat_switch" />
+    </LinearLayout>
 
 </androidx.drawerlayout.widget.DrawerLayout>

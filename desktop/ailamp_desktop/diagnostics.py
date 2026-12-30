@@ -14,7 +14,7 @@ import httpx
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton, QTabWidget, QTableWidget,
+    QComboBox, QHBoxLayout, QLabel, QPushButton, QTabWidget, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 from nanobot.audio.transcription import (
@@ -214,13 +214,11 @@ async def check_audio(label, transcription):
         return Result(label, "", key, status if isinstance(status, int) else 0)
 
 
-class DiagnosticsDialog(QDialog):
+class DiagnosticsPage(QWidget):
     def __init__(self, window):
         super().__init__(window)
         self.window = window
         self.text = window.text
-        self.setWindowTitle(self.text("service_diagnostics_title"))
-        self.resize(800, 490)
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.task = None
         self.results = SimpleQueue()
@@ -246,6 +244,8 @@ class DiagnosticsDialog(QDialog):
         tabs.addTab(presets_page, self.text("diag_presets_tab"))
 
         layout = QVBoxLayout(self)
+        header, _ = window.panel_header(self.text("service_diagnostics_title"), window.close_service_page)
+        layout.addWidget(header)
         layout.addWidget(tabs)
         layout.addWidget(self.notice)
         actions = QHBoxLayout()
@@ -381,8 +381,7 @@ class DiagnosticsDialog(QDialog):
             from PySide6.QtCore import QUrl
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
-    def done(self, result):
+    def shutdown(self):
         self.window.gateway_start_changed.disconnect(self.update_gateway)
         self.timer.stop()
         self.pool.shutdown(wait=False, cancel_futures=True)
-        super().done(result)

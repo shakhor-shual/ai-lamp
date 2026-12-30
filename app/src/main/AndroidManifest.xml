@@ -8,6 +8,8 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -21,6 +23,11 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <package android:name="com.whatsapp" />
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
@@ -53,6 +60,10 @@
         </provider>
 
         <activity
+            android:name=".WireGuardActivity"
+            android:exported="false" />
+
+        <activity
             android:name="com.ailamp.app.MainActivity"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
@@ -62,6 +73,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity-alias
+            android:name="com.ailamp.app.HomeScreen"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity="com.ailamp.app.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.HOME" />
+            </intent-filter>
+        </activity-alias>
 
         <activity android:name=".LanTransferActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
@@ -88,15 +111,6 @@
             android:name="com.ailamp.app.TtsSettingsActivity"
             android:exported="false"
             android:parentActivityName="com.ailamp.app.MainActivity" />
-
-        <activity
-            android:name=".SttSettingsActivity"
-            android:exported="false"
-            android:parentActivityName="com.ailamp.app.MainActivity" />
-
-        <activity
-            android:name=".TextSizeSettingsActivity"
-            android:exported="false" />
 
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

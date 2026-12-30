@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "language": "ru",
+      "version": 1,
+      "format": "lamp-reaction-weights-v2",
+      "runtimeProfile": "ru-reactive-v1",
+      "release": "voice-weights-v1",
+      "asset": "lana-weights.ru.v2.json.gz",
+      "sizeBytes": 2171684,
+      "sha256": "ad6fda34a25690959c162176e22e4dd0774b3fa3566b867f28a08f75498b8734"
+    }
+  ]
+}

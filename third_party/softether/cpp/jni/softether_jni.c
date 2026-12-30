@@ -497,6 +497,11 @@ JNIEXPORT jintArray JNICALL Java_vn_unlimit_softether_client_SoftEtherClient_nat
 
     int ret = softether_do_dhcp(conn, &result);
 
+    if (ret == 0 && result.success) {
+        conn->assigned_ip = result.assigned_ip;
+        conn->subnet_mask = result.subnet_mask;
+    }
+
     // After DHCP success, resolve gateway MAC via ARP
     if (ret == 0 && result.success && result.gateway != 0) {
         conn->assigned_ip = result.assigned_ip;

@@ -51,7 +51,20 @@ private fun MainActivity.openIntroLink(uri: Uri) {
     }
 }
 
-internal fun MainActivity.showFirstRunApiKeyHelp(onBack: () -> Unit, onContinue: () -> Unit) {
+internal fun MainActivity.confirmModelSetupLater(onConfirm: () -> Unit) {
+    AlertDialog.Builder(this)
+        .setTitle(R.string.intro_setup_later)
+        .setMessage(R.string.intro_setup_later_warning)
+        .setNegativeButton(android.R.string.cancel, null)
+        .setPositiveButton(R.string.intro_setup_later) { _, _ -> onConfirm() }
+        .show()
+}
+
+internal fun MainActivity.showFirstRunApiKeyHelp(
+    onBack: () -> Unit,
+    onLater: () -> Unit,
+    onContinue: () -> Unit,
+) {
     val content = setupColumn()
     content.setupText(R.string.intro_api_key_body)
     val dialog = AlertDialog.Builder(this)
@@ -79,12 +92,23 @@ internal fun MainActivity.showFirstRunApiKeyHelp(onBack: () -> Unit, onContinue:
             onContinue()
         }
     })
+    content.addView(Button(this).apply {
+        isAllCaps = false
+        setText(R.string.intro_setup_later)
+        setOnClickListener {
+            confirmModelSetupLater {
+                dialog.dismiss()
+                onLater()
+            }
+        }
+    })
     dialog.show()
 }
 
 internal fun MainActivity.showFirstRunIntro(
     returning: Boolean,
     onStart: () -> Unit,
+    onLater: () -> Unit,
     onImport: () -> Unit,
     onReceive: () -> Unit,
 ) {
@@ -92,7 +116,7 @@ internal fun MainActivity.showFirstRunIntro(
         IntroPage(R.string.intro_welcome, R.string.intro_welcome_body, R.mipmap.ic_launcher),
         IntroPage(R.string.intro_menu, R.string.intro_menu_body, android.R.drawable.ic_menu_preferences),
         IntroPage(R.string.voice_chat_title, R.string.intro_voice_body, android.R.drawable.ic_btn_speak_now),
-        IntroPage(R.string.intro_begin, R.string.intro_begin_body, R.drawable.ic_agent_settings),
+        IntroPage(R.string.intro_begin, R.string.intro_begin_body, R.drawable.ic_assistant_profile),
     )
     val menuItems = listOf(
         R.string.voice_chat_title to R.string.intro_menu_voice,
@@ -176,28 +200,36 @@ internal fun MainActivity.showFirstRunIntro(
             }
             column.addView(indicator, LinearLayout.LayoutParams(-2, dp(36)).apply { topMargin = dp(12) })
             if (position == pages.lastIndex) {
+                val actionsColumn = LinearLayout(this@showFirstRunIntro).apply {
+                    orientation = LinearLayout.VERTICAL
+                }
+                column.addView(actionsColumn, LinearLayout.LayoutParams(-2, -2).apply {
+                    topMargin = dp(16)
+                })
                 val actions = listOf(
                     R.string.intro_start to onStart,
                     R.string.intro_import_agent to onImport,
                     R.string.intro_receive_agent to onReceive,
+                    R.string.intro_setup_later to onLater,
                 )
                 for ((label, action) in actions) {
-                    val primary = label == R.string.intro_start
-                    column.addView(Button(this@showFirstRunIntro).apply {
+                    actionsColumn.addView(Button(this@showFirstRunIntro).apply {
                         setText(label)
                         isAllCaps = false
                         textSize = 16f
-                        if (primary) {
+                        if (label == R.string.intro_start) {
                             backgroundTintList = ColorStateList.valueOf(accent)
                             setTextColor(Color.WHITE)
                         }
                         setOnClickListener {
-                            dialog.dismiss()
-                            action()
+                            val proceed = {
+                                dialog.dismiss()
+                                action()
+                            }
+                            if (label == R.string.intro_setup_later) confirmModelSetupLater(proceed)
+                            else proceed()
                         }
-                    }, LinearLayout.LayoutParams(MATCH_PARENT, -2).apply {
-                        if (primary) topMargin = dp(16)
-                    })
+                    }, LinearLayout.LayoutParams(MATCH_PARENT, -2))
                 }
             }
             (holder.itemView as ScrollView).scrollTo(0, 0)

@@ -1,5 +1,6 @@
 package com.ailamp.app
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
@@ -18,7 +19,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.LocaleManagerCompat
 import androidx.core.view.isVisible
 import com.chaquo.python.Python
 import kotlinx.coroutines.CancellationException
@@ -30,12 +30,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
-import java.text.Collator
-import java.util.Locale
 
 class AgentProfileActivity : AppCompatActivity() {
     companion object {
         const val EDIT_USER = "edit_user"
+        const val TARGET_PROFILE = "target_profile"
     }
 
     private data class Profile(val fields: JSONObject, val avatar: Bitmap?)
@@ -56,6 +55,8 @@ class AgentProfileActivity : AppCompatActivity() {
     private lateinit var uuid: TextView
     private lateinit var status: TextView
     private lateinit var choose: Button
+    private lateinit var chooseVoice: Button
+    private var profileId: String? = null
     private lateinit var save: Button
     private var avatarBytes: ByteArray? = null
     private var avatarPreview: Bitmap? = null
@@ -83,6 +84,7 @@ class AgentProfileActivity : AppCompatActivity() {
         uuid = findViewById(R.id.profile_uuid)
         status = findViewById(R.id.profile_status)
         choose = findViewById(R.id.profile_choose_avatar)
+        chooseVoice = findViewById(R.id.profile_choose_voice)
         save = findViewById(R.id.profile_save)
 
         findViewById<View>(R.id.profile_close).setOnClickListener { requestClose() }
@@ -90,6 +92,12 @@ class AgentProfileActivity : AppCompatActivity() {
             override fun handleOnBackPressed() = requestClose()
         })
         choose.setOnClickListener { picker.launch(arrayOf("image/*")) }
+        chooseVoice.setOnClickListener {
+            val id = profileId ?: return@setOnClickListener
+            startActivity(Intent(this, TtsSettingsActivity::class.java)
+                .putExtra(TtsSettingsActivity.PROFILE_ID, id)
+                .putExtra(TtsSettingsActivity.PROFILE_NAME, originalFields?.firstOrNull()))
+        }
         save.setOnClickListener { saveProfile() }
         showStatus(R.string.profile_loading)
         perform {
@@ -104,14 +112,18 @@ class AgentProfileActivity : AppCompatActivity() {
     }
 
     private fun saveProfile() {
-        val payload = JSONObject()
+        val payload = if (editUser) JSONObject() else VoiceSettings.speechLanguageFields(this, languageCode)
         payload.put(nameKey, nameField.text.toString().trim().ifEmpty { null } ?: JSONObject.NULL)
-        if (!editUser) payload.put("agent_language", languageCode ?: JSONObject.NULL)
-        genderCodes[gender.checkedRadioButtonId]?.let { payload.put(genderKey, it) }
+        if (!editUser) {
+            payload.put(genderKey, genderCodes[gender.checkedRadioButtonId] ?: JSONObject.NULL)
+        } else {
+            genderCodes[gender.checkedRadioButtonId]?.let { payload.put(genderKey, it) }
+        }
         val bytes = avatarBytes
         val action = if (bytes == null) "keep" else "replace"
         perform {
             renderProfile(withContext(Dispatchers.IO) { queryProfile("save", payload.toString(), action, bytes) })
+            if (!editUser) setResult(RESULT_OK)
             showStatus(R.string.profile_saved)
         }
     }
@@ -120,7 +132,8 @@ class AgentProfileActivity : AppCompatActivity() {
         operation: String, payload: String = "{}", avatarAction: String = "keep", bytes: ByteArray? = null,
     ): Profile {
         val profile = Python.getInstance().getModule("start_gateway")
-            .callAttr("agent_profile", operation, payload, avatarAction, bytes).asList()
+            .callAttr("agent_profile", operation, payload, avatarAction, bytes,
+                filesDir.absolutePath, intent.getStringExtra(TARGET_PROFILE)).asList()
         val metadata = JSONObject(profile[0].toString())
         val image = if (editUser) null else profile[1]?.toJava(ByteArray::class.java)
         return Profile(metadata, image?.let(::decodeAgentAvatar))
@@ -142,45 +155,20 @@ class AgentProfileActivity : AppCompatActivity() {
 
     private fun renderUuid(profile: JSONObject) {
         val id = if (profile.isNull("ami_uuid")) "" else profile.optString("ami_uuid")
+        profileId = id.takeIf { it.isNotBlank() }
         uuid.isVisible = id.isNotBlank()
         if (uuid.isVisible) uuid.text = getString(R.string.profile_uuid_value, id)
     }
 
     private fun renderLanguage() {
-        val code = languageCode
-        val locale = code?.let { Locale.forLanguageTag(it.replace('_', '-')) }
-        val label = locale?.takeIf { it.language.isNotEmpty() && it.hasKnownLanguage() }
-            ?.getDisplayName(resources.configuration.locales[0])
-        languageButton.text = label ?: code ?: systemLanguageLabel()
+        languageButton.showSpeechLanguage(languageCode)
     }
-
-    private fun systemLanguageLabel(): String {
-        val locale = LocaleManagerCompat.getSystemLocales(this)[0]
-        val language = locale?.getDisplayLanguage(resources.configuration.locales[0])
-        return if (language.isNullOrBlank()) getString(R.string.profile_language_system)
-        else getString(R.string.profile_language_system_named, language)
-    }
-
-    private fun Locale.hasKnownLanguage(): Boolean =
-        runCatching { getISO3Language().isNotEmpty() }.getOrDefault(false)
 
     private fun chooseLanguage() {
-        val displayLocale = resources.configuration.locales[0]
-        val languages = Locale.getISOLanguages().map(Locale::forLanguageTag)
-            .distinctBy { it.toLanguageTag() }
-            .sortedWith(compareBy(Collator.getInstance(displayLocale)) { it.getDisplayLanguage(displayLocale) })
-        val labels = listOf(systemLanguageLabel()) +
-            languages.map { it.getDisplayLanguage(displayLocale) }
-        val selected = languages.indexOfFirst { it.toLanguageTag().equals(languageCode, ignoreCase = true) } + 1
-        AlertDialog.Builder(this)
-            .setTitle(R.string.profile_language)
-            .setSingleChoiceItems(labels.toTypedArray(), selected) { dialog, index ->
-                languageCode = languages.getOrNull(index - 1)?.toLanguageTag()
-                renderLanguage()
-                dialog.dismiss()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        showSpeechLanguagePicker(this, languageCode) { selected ->
+            languageCode = selected
+            renderLanguage()
+        }
     }
 
     private fun renderAvatar() {
@@ -286,6 +274,7 @@ class AgentProfileActivity : AppCompatActivity() {
         nameField.isEnabled = enabled
         genderCodes.keys.forEach { gender.findViewById<View>(it).isEnabled = enabled }
         listOf(choose, languageButton, save).forEach { it.isEnabled = enabled }
+        chooseVoice.isEnabled = enabled && profileId != null
     }
 
     private fun showStatus(message: Int? = null) {

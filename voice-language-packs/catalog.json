@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "language": "ru",
+      "version": 2,
+      "format": "lamp-reaction-ready-pack-v1",
+      "runtimeProfile": "ru-reactive-v1",
+      "path": "ru/current.zip",
+      "sizeBytes": 1361572,
+      "sha256": "ae07e3db4567cca2cdfb0de09a86695a20307bc891975c323d5fa6418911860e"
+    }
+  ]
+}

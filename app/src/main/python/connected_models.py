@@ -15,17 +15,14 @@ def _load(path, fallback):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else fallback
 
 
-def _embedding_path(data_dir):
-    return Path(data_dir) / "nanobot" / "alamp_config.json"
-
-
 def _embedding_id(index, service):
     identity = (index, embedding_endpoint(service["url"]), service.get("model", EMBED_MODEL))
     return hashlib.sha256(json.dumps(identity).encode()).hexdigest()
 
 
-def list_models(data_dir):
-    config = _validate(_load(_config_path(data_dir), {"agents": {"defaults": {"model": ""}}}))
+def list_models(data_dir, config_path=None):
+    path = Path(config_path) if config_path is not None else _config_path(data_dir)
+    config = _validate(_load(path, {"agents": {"defaults": {"model": ""}}}))
     active = config.agents.defaults.model_preset or "default"
     presets = list(config.model_presets.items())
     original = config.resolve_default_preset()
@@ -42,7 +39,7 @@ def list_models(data_dir):
             "provider": urlsplit(service["url"]).hostname or "",
             "active": index == 0,
         }
-        for index, service in enumerate(_load(_embedding_path(data_dir), {}).get("embedding_services", []))
+        for index, service in enumerate(_load(path.with_name("alamp_config.json"), {}).get("embedding_services", []))
     ]
     return json.dumps({"chat": chat, "embedding": embeddings}, ensure_ascii=False)
 
@@ -86,9 +83,9 @@ def _set_gateway_chat_preset(identifier):
         raise TimeoutError("NanoBot did not confirm the chat preset")
 
 
-def set_primary(data_dir, kind, identifier):
+def set_primary(data_dir, kind, identifier, config_path=None):
+    path = Path(config_path) if config_path is not None else _config_path(data_dir)
     if kind == "chat":
-        path = _config_path(data_dir)
         config = _load(path, {})
         parsed = _validate(config)
         if identifier == "default":
@@ -96,10 +93,15 @@ def set_primary(data_dir, kind, identifier):
                 raise ValueError("Legacy model is unavailable")
         elif identifier not in parsed.model_presets:
             raise ValueError("Chat preset is unavailable")
-        _set_gateway_chat_preset(identifier)
-        return
+        if config_path is None:
+            _set_gateway_chat_preset(identifier)
+            return
+        defaults = config.setdefault("agents", {}).setdefault("defaults", {})
+        defaults.pop("model_preset", None)
+        defaults["modelPreset"] = identifier
+        _validate(config)
     elif kind == "embedding":
-        path = _embedding_path(data_dir)
+        path = path.with_name("alamp_config.json")
         config = _load(path, {})
         services = config.get("embedding_services", [])
         index = next((i for i, service in enumerate(services) if _embedding_id(i, service) == identifier), None)
@@ -111,9 +113,10 @@ def set_primary(data_dir, kind, identifier):
     _write_config(path, config)
 
 
-def remove_model(data_dir, kind, identifier):
+def remove_model(data_dir, kind, identifier, config_path=None):
+    path = Path(config_path) if config_path is not None else _config_path(data_dir)
     if kind == "embedding":
-        path = _embedding_path(data_dir)
+        path = path.with_name("alamp_config.json")
         config = _load(path, {})
         services = config.get("embedding_services", [])
         index = next((i for i, service in enumerate(services) if _embedding_id(i, service) == identifier), None)
@@ -121,7 +124,6 @@ def remove_model(data_dir, kind, identifier):
             raise ValueError("Embedding service is unavailable")
         services.pop(index)
     elif kind == "chat":
-        path = _config_path(data_dir)
         config = _load(path, {})
         parsed = _validate(config)
         defaults = config.setdefault("agents", {}).setdefault("defaults", {})

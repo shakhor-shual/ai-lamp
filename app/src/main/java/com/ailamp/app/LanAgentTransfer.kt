@@ -38,22 +38,65 @@ internal object LanAgentTransfer {
     private const val PROTOCOL = "ailamp-transfer-v1"
     private const val ALIAS = "alamp-lan-transfer-v1"
 
-    data class Wifi(val network: Network, val address: String, val prefix: Int, val port: Int)
+    data class Wifi(val network: Network, val address: String, val prefix: Int, val port: Int,
+                    val isVpn: Boolean = false)
     data class Peer(val address: String, val name: String, val id: String = "")
 
-    fun wifi(context: Context): Wifi? {
+    fun interfaces(context: Context): List<Wifi> {
         val manager = context.getSystemService(ConnectivityManager::class.java)
+        val port = (PortableAgentSettings.readDeviceConfig(context).opt("lan_transfer_port") as? Int)
+            ?.takeIf { it in 1024..65535 } ?: DEFAULT_PORT
+        val app = context.applicationContext as AiLampApplication
+        val trustedWifi = app.trustedWifi
         @Suppress("DEPRECATION")
-        return manager.allNetworks.firstNotNullOfOrNull { network ->
-            val caps = manager.getNetworkCapabilities(network) ?: return@firstNotNullOfOrNull null
-            if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return@firstNotNullOfOrNull null
-            val link = manager.getLinkProperties(network)?.linkAddresses?.firstOrNull {
-                it.address is Inet4Address && !it.address.isLoopbackAddress && !it.address.isLinkLocalAddress
-            } ?: return@firstNotNullOfOrNull null
-            val port = (PortableAgentSettings.readConfig(context).opt("lan_transfer_port") as? Int)
-                ?.takeIf { it in 1024..65535 } ?: DEFAULT_PORT
-            Wifi(network, link.address.hostAddress ?: return@firstNotNullOfOrNull null, link.prefixLength, port)
+        return manager.allNetworks.flatMap { network ->
+            val caps = manager.getNetworkCapabilities(network) ?: return@flatMap emptyList()
+            val vpn = caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+            val ethernet = caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+            val wifi = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+            if (!vpn && !ethernet && !(wifi && trustedWifi.allows(network))) return@flatMap emptyList()
+            manager.getLinkProperties(network)?.linkAddresses.orEmpty().mapNotNull { link ->
+                val address = link.address as? Inet4Address ?: return@mapNotNull null
+                if (address.isLoopbackAddress || address.isLinkLocalAddress || address.isAnyLocalAddress)
+                    return@mapNotNull null
+                val host = address.hostAddress ?: return@mapNotNull null
+                // The AI-Lamp WireGuard client has a /32 address and a routed VPN peer.
+                // Apply the same tunnel subnet policy as the WebUI for archive traffic.
+                val prefix = if (vpn && app.isWireGuardAddress(host)) AgentWireGuard.SUBNET_PREFIX
+                    else link.prefixLength
+                Wifi(network, host, prefix, port, vpn)
+            }
+        }.distinctBy { it.address }.sortedBy { it.isVpn }
+    }
+
+    fun wifi(context: Context): Wifi? = interfaces(context).firstOrNull { !it.isVpn }
+        ?: interfaces(context).firstOrNull()
+
+    fun bindingsJson(interfaces: List<Wifi>): String = org.json.JSONArray().apply {
+        interfaces.forEach { put(org.json.JSONArray().put(it.address).put(it.prefix)) }
+    }.toString()
+
+    fun forAddress(context: Context, address: String): Wifi? =
+        forAddress(interfaces(context), address)
+
+    fun forAddress(interfaces: List<Wifi>, address: String): Wifi? =
+        interfaces.firstOrNull { containsAddress(it, address) }
+
+    private fun containsAddress(network: Wifi, address: String): Boolean {
+        fun number(value: String): Long? {
+            val parts = value.split('.')
+            if (parts.size != 4) return null
+            var result = 0L
+            for (part in parts) {
+                val octet = part.toIntOrNull()?.takeIf { it in 0..255 } ?: return null
+                result = (result shl 8) or octet.toLong()
+            }
+            return result
         }
+        val local = number(network.address) ?: return false
+        val remote = number(address) ?: return false
+        val mask = (0xffffffffL shl (32 - network.prefix.coerceIn(0, 32))) and 0xffffffffL
+        return local != remote && (local and mask) == (remote and mask)
     }
 
     private fun candidates(wifi: Wifi): List<String> {
@@ -98,7 +141,8 @@ internal object LanAgentTransfer {
         consume: (HttpURLConnection) -> T,
     ): T {
         val url = URL("http://$address:${wifi.port}$path")
-        val connection = wifi.network.openConnection(url, Proxy.NO_PROXY) as HttpURLConnection
+        val connection = (if (wifi.isVpn) url.openConnection(Proxy.NO_PROXY)
+            else wifi.network.openConnection(url, Proxy.NO_PROXY)) as HttpURLConnection
         try {
             connection.connectTimeout = timeout
             connection.readTimeout = readTimeout
@@ -155,15 +199,24 @@ internal object LanAgentTransfer {
 
     fun signPairResponse(nonce: String): String {
         require(nonce.matches(Regex("[a-f0-9]{48}")))
+        return signIdentity("$PROTOCOL:pair-response:$nonce")
+    }
+
+    fun signManagementChallenge(serverId: String, nonce: String): String {
+        require(serverId.matches(Regex("[a-f0-9]{64}")) && nonce.matches(Regex("[a-f0-9]{48}")))
+        return signIdentity("ailamp-remote-v1:$serverId:${id()}:$nonce")
+    }
+
+    private fun signIdentity(message: String): String {
         val signature = Signature.getInstance("SHA256withECDSA").run {
             initSign(identity().privateKey)
-            update("$PROTOCOL:pair-response:$nonce".toByteArray(Charsets.UTF_8))
+            update(message.toByteArray(Charsets.UTF_8))
             sign()
         }
         return Base64.encodeToString(signature, Base64.NO_WRAP)
     }
 
-    private fun verifyPairResponse(peer: Peer, nonce: String, data: JSONObject) {
+    internal fun verifyPairResponse(peer: Peer, nonce: String, data: JSONObject) {
         val key = Base64.decode(data.getString("key"), Base64.NO_WRAP)
         if (fingerprint(key) != peer.id) throw IOException("Pairing identity changed")
         val verified = Signature.getInstance("SHA256withECDSA").run {
@@ -174,8 +227,17 @@ internal object LanAgentTransfer {
         if (!verified) throw IOException("Pairing identity could not be verified")
     }
 
+    suspend fun discoverAll(context: Context): List<Peer> = coroutineScope {
+        interfaces(context).map { network -> async { discover(network) } }
+            .awaitAll().flatten().filter { it.id != id() }.distinctBy { it.id }
+    }
+
+    fun probeAny(context: Context, address: String, timeout: Int = 700): Peer? =
+        interfaces(context).filter { containsAddress(it, address) }
+            .firstNotNullOfOrNull { probe(it, address, timeout) }
+
     fun probe(wifi: Wifi, address: String, timeout: Int = 700): Peer? {
-        if (address !in candidates(wifi)) return null
+        if (!containsAddress(wifi, address)) return null
         return try {
             request(wifi, address, "/info", timeout = timeout) {
                 val info = json(it)
@@ -212,7 +274,7 @@ internal object LanAgentTransfer {
         }
     }
 
-    suspend fun pair(wifi: Wifi, peer: Peer, stillOnWifi: () -> Boolean) {
+    suspend fun pair(context: Context, wifi: Wifi, peer: Peer, stillOnWifi: () -> Boolean) {
         repeat(50) {
             if (!stillOnWifi()) throw IOException("Wi-Fi changed")
             val data = signed(wifi, peer, "/pair")
@@ -221,11 +283,30 @@ internal object LanAgentTransfer {
                 if (code == 200) verifyPairResponse(peer, data.getString("nonce"), json(connection))
                 code
             }
-            if (result == 200) return
+            if (result == 200) {
+                exchangeFamily(context, wifi, peer)
+                return
+            }
             if (result != 202) throw IOException("Pairing rejected ($result)")
             delay(1800)
         }
         throw IOException("Pairing timed out")
+    }
+
+    internal fun exchangeFamily(context: Context, wifi: Wifi, peer: Peer) {
+        try {
+            val family = UserFamily.read(context)
+            val id = family.getString("user_uuid")
+            val created = family.getLong("user_created_at")
+            val requestBody = signed(wifi, peer, "/family", "$id:$created")
+            request(wifi, peer.address, "/family", requestBody) { connection ->
+                if (connection.responseCode == 200) {
+                    UserFamily.accept(context, peer, requestBody.getString("nonce"), json(connection))
+                }
+            }
+        } catch (error: Exception) {
+            android.util.Log.w("AI-Lamp", "Could not synchronize user identity over LAN", error)
+        }
     }
 
     suspend fun offer(wifi: Wifi, peer: Peer, stillOnWifi: () -> Boolean, accepted: () -> Unit): String {
@@ -293,8 +374,17 @@ internal object LanAgentTransfer {
     fun databaseRequest(wifi: Wifi, peer: Peer): String =
         signed(wifi, peer, "/sqlite-sync").toString()
 
-    fun download(wifi: Wifi, peer: Peer, output: File, stillOnWifi: () -> Boolean, progress: (Int) -> Unit) {
-        val payload = signed(wifi, peer, "/bundle-secure").toString()
+    fun restore(wifi: Wifi, peer: Peer, archive: File, agentId: String, password: String?,
+                stillOnWifi: () -> Boolean, progress: (Int) -> Unit): String {
+        val payload = signed(wifi, peer, "/bundle-restore", agentId).toString()
+        return Python.getInstance().getModule("agent_sync_wire").callAttr("upload_archive",
+            wifi.address, peer.address, wifi.port, payload, peer.id, LanSigningIdentity {},
+            archive.absolutePath, password, LanArchiveReporter(stillOnWifi, progress)).toString()
+    }
+
+    fun download(wifi: Wifi, peer: Peer, output: File, stillOnWifi: () -> Boolean,
+                 agentId: String = "", progress: (Int) -> Unit) {
+        val payload = signed(wifi, peer, "/bundle-secure", agentId).toString()
         Python.getInstance().getModule("agent_sync_wire").callAttr("receive_archive",
             wifi.address, peer.address, wifi.port, payload, peer.id, LanSigningIdentity {},
             output.absolutePath, LanArchiveReporter(stillOnWifi, progress))

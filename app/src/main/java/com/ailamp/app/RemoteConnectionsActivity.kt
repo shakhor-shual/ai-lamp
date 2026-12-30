@@ -39,6 +39,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -47,8 +49,8 @@ import org.json.JSONObject
 
 class RemoteConnectionsActivity : AppCompatActivity() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    private val permissionsUi by lazy { ConnectionPermissionsUi(this, scope) }
     private lateinit var list: LinearLayout
+    private var ddnsPage: DdnsProfilesPage? = null
     private var addButton: ImageButton? = null
     private var groups = emptyList<String>()
     private data class VpnRequest(val config: ConnectionConfig, val pin: String, val reconnect: Boolean)
@@ -104,7 +106,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
 
     private val kind by lazy {
         when (val value = intent.getStringExtra(EXTRA_KIND)) {
-            "http", "vpn", "smb", "mail", "permissions" -> value
+            "http", "vpn", "smb", "mail", "permissions", "ddns" -> value
             else -> "ssh"
         }
     }
@@ -114,6 +116,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         "mail" -> R.string.remote_mail
         "http" -> R.string.remote_http_services
         "vpn" -> R.string.remote_vpn_connections
+        "ddns" -> R.string.wireguard_ddns_title
         "smb" -> R.string.remote_smb_networks
         else -> R.string.remote_ssh
     }
@@ -162,32 +165,57 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             addView(list)
         }, FrameLayout.LayoutParams(-1, -1))
         if (kind != "permissions") {
-            val add = ImageButton(this).apply {
-                setImageResource(android.R.drawable.ic_input_add)
-                imageTintList = ColorStateList.valueOf(Color.WHITE)
-                contentDescription = getString(if (kind == "smb") R.string.remote_smb_discover else R.string.remote_add)
-                background = RippleDrawable(
-                    ColorStateList.valueOf(0x33FFFFFF),
-                    GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(ContextCompat.getColor(this@RemoteConnectionsActivity, R.color.shell_accent))
-                    },
-                    null,
-                )
-                elevation = dp(6).toFloat()
-                scaleType = android.widget.ImageView.ScaleType.CENTER
-                setOnClickListener { if (kind == "smb") discoverSmb() else edit(JSONObject()) }
+            val add = floatingAction(android.R.drawable.ic_input_add,
+                if (kind == "smb") R.string.remote_smb_discover else R.string.remote_add) {
+                when (kind) {
+                    "smb" -> discoverSmb()
+                    "vpn" -> chooseNewVpnProfile()
+                    "ddns" -> ddnsPage?.edit()
+                    else -> edit(JSONObject())
+                }
             }
             addButton = add
-            content.addView(add, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.BOTTOM or Gravity.END).apply {
-                marginEnd = dp(16)
-                bottomMargin = dp(16)
-            })
+            content.addView(add, floatingPosition(16))
         }
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
-        refresh()
+        when (kind) {
+            "vpn" -> scope.launch {
+                (application as AiLampApplication).wireGuard.clientRevision.drop(1).collect { refresh() }
+            }
+            "ddns" -> {
+                val refresh = floatingAction(R.drawable.ic_diagnostic_refresh, R.string.ddns_update_now) {
+                    ddnsPage?.updateActive()
+                }
+                content.addView(refresh, floatingPosition(84))
+                ddnsPage = DdnsProfilesPage(this, list, refresh).also { it.bind() }
+            }
+            else -> refresh()
+        }
     }
+
+    private fun floatingAction(icon: Int, label: Int, action: () -> Unit) = ImageButton(this).apply {
+        setImageResource(icon)
+        imageTintList = ColorStateList.valueOf(Color.WHITE)
+        contentDescription = getString(label)
+        background = RippleDrawable(
+            ColorStateList.valueOf(0x33FFFFFF),
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(ContextCompat.getColor(this@RemoteConnectionsActivity, R.color.shell_accent))
+            },
+            null,
+        )
+        elevation = dp(6).toFloat()
+        scaleType = android.widget.ImageView.ScaleType.CENTER
+        setOnClickListener { action() }
+    }
+
+    private fun floatingPosition(end: Int) =
+        FrameLayout.LayoutParams(dp(56), dp(56), Gravity.BOTTOM or Gravity.END).apply {
+            marginEnd = dp(end)
+            bottomMargin = dp(16)
+        }
 
     private fun discoverSmb() {
         val content = column()
@@ -255,15 +283,13 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         }.orEmpty()
         addButton?.isEnabled = true
         list.removeAllViews()
+        val wireGuard = (application as AiLampApplication).wireGuard
+        val managedVpn = if (kind == "vpn") wireGuard.clientProfiles() else emptyList()
+        val importedVpn = kind == "vpn" && runCatching { wireGuard.readClient() != null }.getOrDefault(false)
+        val hasServer = kind == "vpn" && wireGuard.hasListener()
         val matching = profiles?.let { items ->
             (0 until items.length()).map(items::getJSONObject).filter { it.optString("kind") == kind }
         }.orEmpty()
-        if (matching.isEmpty()) {
-            list.addView(TextView(this@RemoteConnectionsActivity).apply {
-                setText(if (profiles == null) R.string.remote_unavailable else R.string.remote_empty)
-            })
-            return@launch
-        }
         val selected = intent.getStringExtra(EXTRA_VPN_PROFILE)
         if (selected != null) {
             intent.removeExtra(EXTRA_VPN_PROFILE)
@@ -272,14 +298,19 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         if (kind == "vpn") {
             val available = matching.filter(AgentVpn::isConfigured)
             val preferred = AgentVpn.preferredProfile(this@RemoteConnectionsActivity)
-            val selectedIndex = available.indexOfFirst { it.optString("id") == preferred }
+            val vpnIds = available.map { it.getString("id") } + managedVpn.map { "wg:${it.id}" } +
+                listOfNotNull("wg:import".takeIf { importedVpn }, AgentWireGuard.SERVER_PROFILE.takeIf { hasServer })
+            val selectedIndex = vpnIds.indexOf(preferred)
             val names = available.map { item ->
                 listOf(item.optString("group"), item.getString("name")).filter(String::isNotBlank).joinToString(" / ")
-            }
+            } + managedVpn.map { "WireGuard · ${it.name}" } +
+                listOfNotNull(getString(R.string.wireguard_client_title).takeIf { importedVpn },
+                    getString(R.string.wireguard_server_title).takeIf { hasServer })
             list.addView(Button(this@RemoteConnectionsActivity).apply {
                 setText(R.string.remote_vpn_pick_action)
                 isAllCaps = false
-                isEnabled = available.isNotEmpty()
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_settings_destination, 0)
+                isEnabled = vpnIds.isNotEmpty()
                 backgroundTintList = android.content.res.ColorStateList.valueOf(
                     ContextCompat.getColor(this@RemoteConnectionsActivity, R.color.shell_accent)
                 )
@@ -288,8 +319,8 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 setOnClickListener {
                     AlertDialog.Builder(this@RemoteConnectionsActivity)
                         .setTitle(R.string.remote_vpn_pick_action)
-                        .setSingleChoiceItems(names.toTypedArray(), if (available.size == 1) 0 else selectedIndex) { dialog, index ->
-                            AgentVpn.selectProfile(this@RemoteConnectionsActivity, available[index].getString("id"))
+                        .setSingleChoiceItems(names.toTypedArray(), if (vpnIds.size == 1) 0 else selectedIndex) { dialog, index ->
+                            AgentVpn.selectProfile(this@RemoteConnectionsActivity, vpnIds[index])
                             dialog.dismiss()
                             refresh()
                         }
@@ -297,6 +328,32 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                         .show()
                 }
             })
+            if (hasServer) list.addView(Button(this@RemoteConnectionsActivity).apply {
+                setText(R.string.wireguard_server_title)
+                isAllCaps = false
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_settings_destination, 0)
+                setOnClickListener { openWireGuard(Intent().putExtra(WireGuardActivity.EXTRA_SERVER, true)) }
+            })
+            managedVpn.forEach { profile ->
+                list.addView(Button(this@RemoteConnectionsActivity).apply {
+                    text = "WireGuard · ${profile.name}"
+                    isAllCaps = false
+                    setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_settings_destination, 0)
+                    setOnClickListener { openWireGuard(Intent().putExtra(WireGuardActivity.EXTRA_CLIENT_ID, profile.id)) }
+                })
+            }
+            if (importedVpn) list.addView(Button(this@RemoteConnectionsActivity).apply {
+                setText(R.string.wireguard_client_title)
+                isAllCaps = false
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_settings_destination, 0)
+                setOnClickListener { openWireGuard(Intent()) }
+            })
+        }
+        if (matching.isEmpty() && managedVpn.isEmpty() && !importedVpn && !hasServer) {
+            list.addView(TextView(this@RemoteConnectionsActivity).apply {
+                setText(if (profiles == null) R.string.remote_unavailable else R.string.remote_empty)
+            })
+            return@launch
         }
         for (item in matching) {
             val title = listOf(item.optString("group"), item.getString("name")).filter(String::isNotBlank)
@@ -304,10 +361,36 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             list.addView(Button(this@RemoteConnectionsActivity).apply {
                 isAllCaps = false
                 gravity = Gravity.CENTER
-                text = permissionsUi.profileCardText(title, item)
+                text = title
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_settings_destination, 0)
                 setOnClickListener { edit(item) }
             })
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (kind == "vpn" && ::list.isInitialized) refresh()
+    }
+
+    private fun chooseNewVpnProfile() {
+        val hasServer = (application as AiLampApplication).wireGuard.hasListener()
+        val entries = listOf(R.string.vpn_add_softether) +
+            listOfNotNull(R.string.wireguard_server_title.takeUnless { hasServer })
+        if (entries.size == 1) {
+            edit(JSONObject())
+            return
+        }
+        AlertDialog.Builder(this).setTitle(R.string.remote_add)
+            .setItems(entries.map { getString(it) }.toTypedArray()) { _, index ->
+                if (entries[index] == R.string.wireguard_server_title) {
+                    openWireGuard(Intent().putExtra(WireGuardActivity.EXTRA_SERVER, true))
+                } else edit(JSONObject())
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun openWireGuard(options: Intent) {
+        startActivity(options.setClass(this, WireGuardActivity::class.java))
     }
 
     private fun edit(item: JSONObject, connectVpn: Boolean = false, browseShares: Boolean = false) {
@@ -421,8 +504,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         val smtpSecurity = Spinner(this)
         val mailPasswordHelp = TextView(this)
         val mailSetupGuide = Button(this).apply { setText(R.string.remote_mail_setup_guide) }
-        var mailDelete: (() -> String)? = null
-        var mailSend: (() -> String)? = null
         if (kind == "mail") {
             mailPreset.contentDescription = getString(R.string.remote_mail_provider)
             mailPreset.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
@@ -459,8 +540,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             form.addView(mailPasswordHelp)
             form.addView(mailSetupGuide)
             secret("password", R.string.remote_mail_password, showLabel = R.string.remote_show_password)
-            mailDelete = permissionsUi.permissionControl(form, R.string.remote_mail_delete, permissionsUi.mailModes, item.optString("mail_delete"))
-            mailSend = permissionsUi.permissionControl(form, R.string.remote_mail_send, permissionsUi.mailModes, item.optString("mail_send"))
             fun updateMailFields() {
                 val provider = availableMailPresets[mailPreset.selectedItemPosition.coerceAtLeast(0)]
                 val custom = provider.id == "custom"
@@ -573,15 +652,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
         }
         updateAuthFields()
 
-        val sshAccess = if (kind == "ssh") permissionsUi.permissionControl(
-            form, R.string.remote_ssh_access, permissionsUi.sshModes, item.optString("access_mode"),
-        ) else null
-        fun smbAccess(label: Int, key: String) = if (kind == "smb") {
-            permissionsUi.permissionControl(form, label, permissionsUi.binaryModes, if (item.optBoolean(key)) "allow" else "none")
-        } else null
-        val smbRead = smbAccess(R.string.remote_smb_allow_agent_read, "smb_read")
-        val smbWrite = smbAccess(R.string.remote_smb_allow_agent_write, "smb_write")
-
         val autoReconnect = Switch(this).apply {
             setText(R.string.remote_vpn_auto_reconnect)
             isChecked = settings.optBoolean("auto_reconnect")
@@ -627,7 +697,7 @@ class RemoteConnectionsActivity : AppCompatActivity() {
             copyLog.isEnabled = journal.text.isNotEmpty()
         }
         val builder = AlertDialog.Builder(this)
-            .setTitle(formTitle)
+            .setTitle(if (kind == "vpn") R.string.softether_client_title else formTitle)
             .setView(ScrollView(this).apply { addView(form) })
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.remote_save, null)
@@ -704,11 +774,6 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                 .put("name", name.text.toString()).put("group", group)
                 .put("description", description.text.toString()).put("kind", kind)
                 .put("settings", publicSettings).put("secrets", privateSettings)
-                .put("mail_delete", mailDelete?.invoke() ?: "none")
-                .put("mail_send", mailSend?.invoke() ?: "none")
-                .put("smb_read", smbRead?.invoke() == "allow")
-                .put("smb_write", smbWrite?.invoke() == "allow")
-                .put("access_mode", sshAccess?.invoke() ?: "none")
         }
 
         val statusDefaultColor = status.textColors
@@ -945,17 +1010,22 @@ class RemoteConnectionsActivity : AppCompatActivity() {
                         val profileName = data.optString("name").ifBlank { host }
                         val storedPin = vpn.optString("certificate_pin")
                         status.setText(R.string.remote_vpn_reading_certificate)
+                        var certificateError: String? = null
                         val pin = withContext(Dispatchers.IO) {
                             try {
                                 VpnServerCertificate.fingerprint(host, port)
-                            } catch (_: java.io.IOException) {
+                            } catch (error: java.io.IOException) {
+                                certificateError = "${error.javaClass.simpleName}: ${error.message.orEmpty()}"
                                 null
                             }
                         }
                         if (!dialog.isShowing) return@launch
                         test.isEnabled = true
                         if (pin == null) {
-                            status.text = getString(R.string.remote_vpn_certificate_failed, host, port)
+                            status.text = listOfNotNull(
+                                getString(R.string.remote_vpn_certificate_failed, host, port),
+                                certificateError
+                            ).joinToString("\n")
                             return@launch
                         }
                         if (payload().toString() != data.toString()) {

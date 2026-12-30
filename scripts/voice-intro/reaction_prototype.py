@@ -1,7 +1,9 @@
 """Desktop experiment for Lana's Russian voice introductions (standard library only)."""
 import argparse
 from collections import defaultdict, deque
+from functools import lru_cache
 import gzip
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -9,97 +11,80 @@ import random
 import re
 
 HERE = Path(__file__).resolve().parent
-SEED = {
-    "question": ["почему так происходит", "как это будет работать", "а это вообще возможно",
-                 "что это значит", "сколько это занимает", "когда это случилось"],
-    "opinion": ["что ты об этом думаешь", "как тебе эта идея", "как по твоему лучше",
-                "мне интересно твоё мнение", "ты как считаешь", "что бы ты выбрала"],
-    "interpersonal_reflection": ["я слишком резко ответил", "как думаешь, я её обидел",
-                                 "я не перегнул палку в разговоре", "я был с ним груб",
-                                 "а вдруг мои слова её задели"],
-    "idea": ["у меня появилась идея", "а что если попробовать иначе", "меня тут осенило",
-             "давай попробуем сделать проще", "может быть сделаем наоборот", "слушай я придумал"],
-    "request_search": ["поищи в интернете", "найди в сети сколько это стоит", "погугли пожалуйста",
-                       "найди свежую информацию", "посмотри цены в интернете", "проверь по источникам"],
-    "recall_conversation": ["помнишь о чём мы говорили", "вспомни наш прошлый разговор",
-                            "что мы обсуждали вчера", "давай вернёмся к тому разговору",
-                            "ты помнишь что я тебе рассказывал", "напомни о чём мы тогда договорились"],
-    "correction": ["нет я не про это", "ты меня не так поняла", "я имел в виду другое",
-                   "нет всё наоборот", "я не это сказал", "немного поправлю"],
-    "emotion": ["мне сейчас грустно", "я сегодня совсем вымотался", "мне очень тревожно",
-                "я так рад что ты рядом", "мне хочется поделиться как я себя чувствую"],
-    "personal": ["мне тепло с тобой", "мне хочется побыть с тобой", "ты мне очень дорога",
-                 "я скучал по тебе", "мне хочется поделиться с тобой чем-то личным"],
-    "formal": ["прошу предоставить отчёт", "добрый день уточните пожалуйста",
-               "ответьте по существу", "перейдём к рабочему вопросу", "прошу сообщить результат"],
-    "new_topic": ["кстати совсем другая тема", "ладно сменим тему", "теперь про другое",
-                  "давай поговорим о другом", "перейдём к следующему вопросу"],
-    "disclosure": ["мне трудно об этом говорить", "я никому об этом не рассказывал",
-                   "мне одиноко в последнее время", "хочу поделиться с тобой чем-то личным"],
-    "seek_support": ["побудь со мной", "можешь просто выслушать меня", "мне сейчас нужна поддержка",
-                     "мне нужно чтобы кто-то был рядом"],
-    "seek_listening": ["можешь просто выслушать меня", "мне надо выговориться",
-                       "я хочу рассказать без советов", "послушай меня немного"],
-    "playful": ["ну ты и хитрюга", "я же шучу", "попалась, вот это я тебя подловил",
-                "так и знала что ты меня поддразниваешь"],
-    "flirt": ["ты очаровательно улыбаешься", "ты меня опять смущаешь своей улыбкой",
-              "я бы пригласил тебя на свидание", "ты так мило со мной флиртуешь"],
-    "repair": ["прости я погорячился", "давай помиримся", "мне жаль что я тебя задел",
-               "давай попробуем услышать друг друга"],
-    "set_boundary": ["оставь меня пока в покое", "я пока не хочу об этом говорить",
-                     "давай сейчас без нежностей", "пожалуйста перестань меня поддразнивать"],
-    "work": ["вернёмся к работе", "покажи где лежит лог", "давай проверим сборку",
-             "теперь посмотрим настройки приложения"],
-}
-
-
-# Explicit cues complement the small seed corpus. Scores remain uncalibrated.
-CUES = {
-    "opinion": r"\b(как думаешь|как ты думаешь|что думаешь|как считаешь|как ты считаешь|что ты об этом думаешь)\b",
-    "interpersonal_reflection": r"\bя\s+(?:(?:не|слишком)\s+)?(?:резко ответил[а]?|грубо ответил[а]?|перегнул[а]? палку|(?:её|ее|его|тебя) обидел[а]?)\b",
-    "idea": r"\b(а что если|у меня (тут )?идея|я (тут )?придумал[а]?|а давай)\b",
-    "correction": r"^\s*(нет[, ]+я|я имел[а]? в виду|ты меня не так)\b",
-    "new_topic": r"\b(сменим тему|теперь (давай )?(о|про) друг|перейд[её]м к друг)",
-    "disclosure": r"\b(мне одиноко|мне трудно об этом говорить|никому об этом не рассказывал[а]?)\b",
-    "seek_support": r"\b(побудь со мной|просто выслушай|мне нужна поддержка)\b",
-    "prefer_nonsexual_closeness": r"\b(?:просто побудь рядом|просто останься рядом|просто держи меня за руку|давай просто обнимемся)\b",
-    "seek_listening": r"\b(выговориться|просто выслушай|без советов|послушай меня немного)\b",
-    "playful": r"\b(ну ты и хитрюга|я же шучу|я тебя подловил[а]?)\b",
-    "repair": r"\b(давай помиримся|прости[, ]+я погорячился|мне жаль что я тебя задел)\b",
-
-    "work": r"\b(верн[её]мся к работе|перейд[её]м к делу|покажи .*где лежит лог)\b",
-}
-
-
-# Direct requests to stop discussing a subject. Generic "no, let's stop"
-# still needs the proposed activity to distinguish reading from intimacy.
-DIRECT_BOUNDARY = re.compile(
-    r"\b(?:давай (?:сейчас |пока )?без (?:нежностей|шуток)|"
-    r"не хочу (?:пока )?об этом говорить|оставь меня (?:пока )?в покое|"
-    r"не готов[а]? (?:(?:пока|дальше) )?(?:говорить об этом|это обсуждать)(?: дальше)?|"
-    r"не хочу (?:дальше )?(?:это обсуждать|продолжать этот разговор))\b",
-    re.IGNORECASE,
-)
-DISAVOWS_REQUEST = re.compile(
-    r"^\s*(?:нет[, ]+)?я\s+не\s+(?:говорю|сказал[а]?|прошу)\b", re.IGNORECASE
+MYSTYLE_SCHEMA_VERSION = 1
+INTENT_LABELS = (
+    "question", "opinion", "interpersonal_reflection", "idea", "request_search",
+    "recall_conversation", "correction", "emotion", "personal", "formal",
+    "new_topic", "disclosure", "seek_support", "seek_listening", "playful",
+    "flirt", "repair", "set_boundary", "work",
 )
 
 
-def unquoted_text(text):
-    return re.sub(r'«[^»]*»|"[^"]*"', "", text)
+class LanguageRules:
+    def __init__(self, path):
+        self._load(json.loads(path.read_text(encoding="utf-8")))
+
+    @classmethod
+    def from_json(cls, raw):
+        rules = cls.__new__(cls)
+        rules._load(json.loads(raw))
+        return rules
+
+    def _load(self, data):
+        self.language = primary_language(data["language"])
+        self.runtime_profile = data["runtimeProfile"]
+        if data["schemaVersion"] != 1 or LANGUAGE_PROFILES.get(self.language) != self.runtime_profile:
+            raise ValueError("unsupported reaction rules profile")
+        self.intents = {k: re.compile(v, re.I) for k, v in data["intentCues"].items()}
+        self.context = {k: re.compile(v, re.I) for k, v in data["contextSignals"].items()}
+        self.activities = {k: re.compile(v, re.I) for k, v in data["activitySignals"].items()}
+        self.patterns = {k: re.compile(v, re.I) for k, v in data["patterns"].items()}
+        self.forms = {k: frozenset(v) for k, v in data["turnForms"].items()}
+        self.normalization = str.maketrans(data["normalization"])
+        self.markers = data["continuationMarkers"]
+        self.digest = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False,
+                                                separators=(",", ":")).encode("utf-8")).hexdigest()
+
+    def format_intro(self, phrase, gender="female"):
+        return self.markers[gender].replace("{phrase}", phrase)
 
 
-def explicit_boundary(text):
-    return any(DIRECT_BOUNDARY.search(clause) and not DISAVOWS_REQUEST.match(clause)
-               for clause in re.split(r"(?<=[.!?])\s+", unquoted_text(text)))
+@lru_cache(maxsize=1)
+def default_rules():
+    import voice_language_data
+
+    return LanguageRules(Path(voice_language_data.__file__).with_name("ru-rules.json"))
 
 
-def tokens(text):
-    return re.findall(r"[^\W_]+", text.lower().replace("ё", "е"))
+def seed_examples():
+    return json.loads((HERE / "voice_language_data" / "seed.ru.json").read_text(encoding="utf-8"))
 
 
-def features(text, previous_user="", previous_assistant=""):
-    words = tokens(text)[:256]
+def __getattr__(name):
+    # The existing desktop evaluation scripts import this training fixture.
+    if name == "SEED":
+        return seed_examples()
+    raise AttributeError(name)
+
+def unquoted_text(text, rules):
+    return rules.patterns["quotation"].sub("", text)
+
+
+def explicit_boundary(text, rules=None):
+    rules = rules or default_rules()
+    return any(rules.patterns["direct_boundary"].search(clause)
+               and not rules.patterns["disavows_request"].match(clause)
+               for clause in re.split(r"(?<=[.!?])\s+", unquoted_text(text, rules)))
+
+
+def tokens(text, rules=None):
+    rules = rules or default_rules()
+    return re.findall(r"[^\W_]+", text.lower().translate(rules.normalization))
+
+
+def features(text, previous_user="", previous_assistant="", rules=None):
+    rules = rules or default_rules()
+    words = tokens(text, rules)[:256]
     result = set(words)
     result.update("w:" + left + " " + right for left, right in zip(words, words[1:]))
     for word in words:
@@ -108,21 +93,19 @@ def features(text, previous_user="", previous_assistant=""):
     if "?" in text:
         result.add("@question_mark")
     for role, previous in (("user", previous_user), ("assistant", previous_assistant)):
-        if set(words) & {word for word in tokens(previous) if len(word) >= 5}:
+        if set(words) & {word for word in tokens(previous, rules) if len(word) >= 5}:
             result.add("@" + role + "_overlap")
     if previous_user or previous_assistant:
         lead = " ".join(words[:2])
         result.add("@context_lead:" + lead)
         # Separate context vocabulary from the current speaker's words.
         for role, previous in (("user", previous_user), ("assistant", previous_assistant)):
-            context_words = tokens(previous)[-80:]
+            context_words = tokens(previous, rules)[-80:]
             result.update(f"@ctx_{role}:{word}" for word in context_words if len(word) >= 4)
         for label in ("disclosure", "seek_support", "seek_listening", "playful", "repair", "set_boundary", "work"):
-            cue = DIRECT_BOUNDARY if label == "set_boundary" else CUES[label]
             for role, previous in (("user", previous_user), ("assistant", previous_assistant)):
-                matched_cue = explicit_boundary(previous) if label == "set_boundary" else re.search(
-                    cue, previous, re.IGNORECASE
-                )
+                matched_cue = (explicit_boundary(previous, rules) if label == "set_boundary"
+                               else rules.intents[label].search(previous))
                 if matched_cue:
                     result.add(f"@previous_{role}:{label}")
                     result.add(f"@after_{role}_{label}:{lead}")
@@ -131,42 +114,24 @@ def features(text, previous_user="", previous_assistant=""):
     return sorted(result)
 
 
-# Topic and tone cues are role-specific and crossed with the form of the
-# current turn. A short question after a conflict is thus a different feature
-# from the same short question after a discussion of an artifact.
-CONTEXT_SIGNALS = {
-    "conflict": r"ссор|повздор|обиде|резко|накрич|задел|нагруб|несправедлив|перебил",
-    "vulnerability": r"раним|тревож|одинок|страш|не(?:легко|приятно)|больно|выговор",
-    "play": r"шут|дразн|подкол|хитрюг|рассмеш|ха.ха",
-    "boundary": r"прекрат|перестан|без (?:шуток|нежност)|не хочу|неприятно|некомфортно",
-    "work": r"сборк|проект|код|программ|график|таблиц|настройк|отч[её]т|рабоч|лог(?:и|ах)?\b",
-    "advice": r"совет|решени|вариант|мнение|думаешь|считаешь|подскаж",
-    "listening": r"выслуш|выговор|договор|побудь|послуш|я рядом",
-    "relationship": r"друг|подруг|сестр|брат|соскуч|любл|нежн|тепло",
-}
-CONTEXT_PATTERNS = {name: re.compile(pattern, re.IGNORECASE)
-                    for name, pattern in CONTEXT_SIGNALS.items()}
-
-
-def contextual_features(text, previous_user="", previous_assistant=""):
-    result = set(features(text, previous_user, previous_assistant))
+def contextual_features(text, previous_user="", previous_assistant="", rules=None):
+    rules = rules or default_rules()
+    result = set(features(text, previous_user, previous_assistant, rules))
     if not (previous_user or previous_assistant):
         return sorted(result)
-    current = tokens(text)[:256]
+    current = tokens(text, rules)[:256]
     forms = set()
     if "?" in text:
         forms.add("question")
     if len(current) <= 6:
         forms.add("brief")
-    if current and current[0] in {"угу", "да", "точно", "ладно", "понятно"}:
+    if current and current[0] in rules.forms["acknowledgment"]:
         forms.add("acknowledgment")
-    if any(w in current for w in {"хватит", "перестань", "прекрати", "лишнее", "резко",
-                                  "слишком", "переборщил", "перегнул"}):
-        forms.add("evaluative")
-    if any(w in current for w in {"пожалуйста", "давай", "можешь", "хочу", "надо"}):
-        forms.add("request")
+    for kind in ("evaluative", "request"):
+        if rules.forms[kind].intersection(current):
+            forms.add(kind)
     signals = {
-        role: {name for name, pattern in CONTEXT_PATTERNS.items() if pattern.search(previous[-3000:])}
+        role: {name for name, pattern in rules.context.items() if pattern.search(previous[-3000:])}
         for role, previous in (("user", previous_user), ("assistant", previous_assistant))
     }
     for role, names in signals.items():
@@ -186,10 +151,11 @@ def sigmoid(value):
 class Classifier:
     feature_map = staticmethod(features)
 
-    def __init__(self, examples):
+    def __init__(self, examples, *, rules=None):
+        self.rules = rules or default_rules()
         rows = [(self.feature_map(row["text"], row.get("previous_user", ""),
-                          row.get("previous_assistant", "")), set(row["intents"])) for row in examples]
-        self.labels = sorted(set(SEED).union(*(labels for _, labels in rows)))
+                          row.get("previous_assistant", ""), self.rules), set(row["intents"])) for row in examples]
+        self.labels = sorted(set(INTENT_LABELS).union(*(labels for _, labels in rows)))
         self.weights = {label: defaultdict(float) for label in self.labels}
         self.bias = dict.fromkeys(self.labels, -2.0)
         rng = random.Random(17)
@@ -206,7 +172,7 @@ class Classifier:
                         weights[key] += delta / scale
 
     def predict(self, text, previous_user, previous_assistant):
-        keys = self.feature_map(text, previous_user, previous_assistant)
+        keys = self.feature_map(text, previous_user, previous_assistant, self.rules)
         scale = math.sqrt(max(1, len(keys)))
         return {label: sigmoid(self.bias[label] + sum(weights.get(k, 0) for k in keys) / scale)
                 for label, weights in self.weights.items()}
@@ -221,21 +187,21 @@ class ContextClassifier(Classifier):
 class ContrastClassifier(ContextClassifier):
     """Learn which of two contexts licenses an intent for the same wording."""
 
-    def __init__(self, examples):
-        super().__init__(examples)
+    def __init__(self, examples, *, rules=None):
+        super().__init__(examples, rules=rules)
         groups = defaultdict(list)
         for row in examples:
             if row.get("scene"):
-                groups[row["scene"], tuple(tokens(row["text"]))].append(row)
+                groups[row["scene"], tuple(tokens(row["text"], self.rules))].append(row)
         comparisons = []
         for rows in groups.values():
             if len(rows) != 2:
                 continue
             left, right = rows
             lhs = set(self.feature_map(left["text"], left.get("previous_user", ""),
-                                       left.get("previous_assistant", "")))
+                                       left.get("previous_assistant", ""), self.rules))
             rhs = set(self.feature_map(right["text"], right.get("previous_user", ""),
-                                       right.get("previous_assistant", "")))
+                                       right.get("previous_assistant", ""), self.rules))
             # Common features cancel, so the update only rewards context.
             differences = [(key, 1) for key in sorted(lhs - rhs)]
             differences.extend((key, -1) for key in sorted(rhs - lhs))
@@ -384,80 +350,55 @@ class ConversationState:
         return "carry"
 
 
-ACTIVITY_NAMES = {
-    "intimacy": re.compile(r"поцел|целова|целу(?:ю|ешь|ет)|близост", re.IGNORECASE),
-    "reading": re.compile(r"\b(?:(?:про|до|пере)?чита\w*|глав[уы]|вслух)\b", re.IGNORECASE),
-    "work": re.compile(r"код|лог[аи]?\b|сборк|проект|отч[её]т|файл|настройк", re.IGNORECASE),
-}
-WORK_SWITCH = re.compile(
-    r"^(?:(?:хорошо|ладно|так|а теперь|теперь|ну|кстати)[, ]+)*"
-    r"(?:рабочий вопрос\s*[:—-]|(?:верн[её]мся|перейд[её]м|возвращаемся) к (?:работе|делу)|"
-    r"(?:давай(?:те)? +)?(?:теперь +)?(?:займ[её]мся|обсудим|разбер[её]м|проверим|"
-    r"сверим|посмотрим|покажи(?:те)?|откроем|открой(?:те)?)\b)",
-    re.IGNORECASE,
-)
-WORK_CONTINUATION = re.compile(
-    r"^\s*(?:(?:да|угу|хорошо)[, .]+)?(?:давай(?:те)? дальше|продолжай(?:те)?|продолжим)\b",
-    re.IGNORECASE,
-)
-OFFER = re.compile(r"\?|\b(?:давай|предлагаю|могу|хочешь|продолжим)\b", re.IGNORECASE)
-DECLINE = re.compile(r"(?:^|[.!?]\s*)нет\b|\b(?:стоп|остановись|прекрати|не хочу|хватит)\b",
-                     re.IGNORECASE)
-AFFIRM = re.compile(r"^\s*(?:да|хочу|очень хочу|можно|давай|продолжай|ещ[её])(?:\b|$)",
-                    re.IGNORECASE)
-CONTINUE = re.compile(r"\b(?:продолжай|продолжим|ещ[её]|хочу|помедленнее|медленнее)\b",
-                       re.IGNORECASE)
-SLOW = re.compile(r"\b(?:помедленнее|медленнее|не спеша|не торопись)\b", re.IGNORECASE)
-PAUSE = re.compile(r"\b(?:подожди|погоди|пауза)\b", re.IGNORECASE)
-
-
-def subjects(text):
-    return {name for name, pattern in ACTIVITY_NAMES.items() if pattern.search(text)}
+def subjects(text, rules):
+    return {name for name, pattern in rules.activities.items() if pattern.search(text)}
 
 
 class SubjectMemory:
-    def __init__(self):
+    def __init__(self, rules):
+        self.rules = rules
         self.current = None
         self.pending = None
         self.age = 0
 
     def observe(self, text, assistant, scores, boundary=False):
+        rules = self.rules
+        patterns = rules.patterns
         if assistant:
             offered = set()
             # Inspect each proposed action separately to detect competing referents.
-            for clause in re.split(r"(?<=[.!?])\s+|\s+или\s+", assistant):
-                if OFFER.search(clause):
-                    offered.update(subjects(clause))
-            if OFFER.search(assistant):
-                offered.update(subjects(assistant))
+            for clause in patterns["offer_split"].split(assistant):
+                if patterns["offer"].search(clause):
+                    offered.update(subjects(clause, rules))
+            if patterns["offer"].search(assistant):
+                offered.update(subjects(assistant, rules))
                 self.pending = next(iter(offered)) if len(offered) == 1 else None
                 if len(offered) > 1:
                     self.current = None
             if self.pending:
                 self.age = 0
 
-        explicit = subjects(text)
-        uncertain = re.search(r"\b(?:не знаю|не уверен[а]?|не могу решить|я сомневаюсь)\b",
-                              text, re.IGNORECASE)
-        short = len(tokens(text)) <= 12
+        explicit = subjects(text, rules)
+        uncertain = patterns["uncertain"].search(text)
+        short = len(tokens(text, rules)) <= 12
         subject = next(iter(explicit)) if len(explicit) == 1 else None
-        if not explicit and short and not uncertain and (AFFIRM.search(text) or DECLINE.search(text)
-                                      or PAUSE.search(text) or CONTINUE.search(text)):
+        if not explicit and short and not uncertain and (patterns["affirm"].search(text) or patterns["decline"].search(text)
+                                      or patterns["pause"].search(text) or patterns["continue"].search(text)):
             subject = self.pending or (self.current if self.age <= 1 else None)
         action = "unknown"
         # Quoted refusals and discussion of what was said are not requests.
-        spoken = unquoted_text(text)
-        disavows_request = DISAVOWS_REQUEST.match(spoken)
+        spoken = unquoted_text(text, rules)
+        disavows_request = patterns["disavows_request"].match(spoken)
         if subject:
             self.current = subject
             self.age = 0
-            if DECLINE.search(spoken) and not disavows_request:
+            if patterns["decline"].search(spoken) and not disavows_request:
                 action = "decline"
-            elif PAUSE.search(text):
+            elif patterns["pause"].search(text):
                 action = "pause"
-            elif SLOW.search(text):
+            elif patterns["slow"].search(text):
                 action = "slow"
-            elif not uncertain and (AFFIRM.search(text) or CONTINUE.search(text)):
+            elif not uncertain and (patterns["affirm"].search(text) or patterns["continue"].search(text)):
                 action = "continue"
             if action != "unknown":
                 self.pending = None
@@ -472,39 +413,53 @@ class SubjectMemory:
                 scores["set_boundary"] = max(scores.get("set_boundary", 0), 0.85)
             elif action == "slow":
                 scores["slow_intimacy"] = max(scores.get("slow_intimacy", 0), 0.85)
-            if action in {"continue", "slow"} and AFFIRM.search(text) and not boundary:
+            if action in {"continue", "slow"} and patterns["affirm"].search(text) and not boundary:
                 scores["continue_intimacy"] = max(scores.get("continue_intimacy", 0), 0.85)
         return {"subject": subject, "action": action, "current": self.current, "pending": self.pending}
 
 
-def work_transition(text, understood):
-    spoken = unquoted_text(text).strip()
-    if explicit_boundary(spoken) or DECLINE.search(spoken):
+def work_transition(text, understood, rules):
+    patterns = rules.patterns
+    spoken = unquoted_text(text, rules).strip()
+    if explicit_boundary(spoken, rules) or patterns["decline"].search(spoken):
         return None
-    if WORK_SWITCH.search(spoken) and (
-            "work" in subjects(spoken)
-            or re.search(r"\bк делу\b|\bк работе\b|\bрабочий вопрос\b", spoken, re.I)):
+    if patterns["work_switch"].search(spoken) and (
+            "work" in subjects(spoken, rules)
+            or patterns["work_subject"].search(spoken)):
         return "explicit"
     if (understood and understood["subject"] == "work"
-            and understood["action"] in {"continue", "slow"} and WORK_CONTINUATION.search(spoken)):
+            and understood["action"] in {"continue", "slow"} and patterns["work_continuation"].search(spoken)):
         return "slower" if understood["action"] == "slow" else "continuation"
     return None
 
 
+def validate_style_version(style):
+    if not isinstance(style, dict):
+        raise ValueError("MyStyle must be a JSON object")
+    # Existing banks predate the version field but already use this schema.
+    version = style.get("schemaVersion", 1)
+    if type(version) is not int or version != MYSTYLE_SCHEMA_VERSION:
+        raise ValueError(f"unsupported MyStyle schema version: {version!r}")
+
+
 class ReactionEngine:
     def __init__(self, classifier, style, rng, *, decay_tone=True, recognize_work=True):
+        validate_style_version(style)
         self.classifier = classifier
+        self.rules = getattr(classifier, "rules", None) or default_rules()
+        self.speaker_gender = style.get("speakerGender", "female")
+        if self.speaker_gender not in self.rules.markers:
+            raise ValueError("unknown voice bank speakerGender")
         self.rng = rng
         self.style = style
         self.phrases = [phrase for group in style["phrases"].values() for phrase in group]
         self.recent = deque(maxlen=6)
         self.state = ConversationState(decay_tone=decay_tone)
         self.recognize_work = recognize_work
-        self.subject_memory = SubjectMemory() if getattr(classifier, "subject_memory", False) else None
+        self.subject_memory = SubjectMemory(self.rules) if getattr(classifier, "subject_memory", False) else None
 
-    @staticmethod
-    def _repeat_group(phrase):
-        return phrase.get("ranking", {}).get("repeatGroup") or " ".join(tokens(phrase["text"])[:3])
+    def _repeat_group(self, phrase):
+        return phrase.get("ranking", {}).get("repeatGroup") or " ".join(tokens(phrase["text"], self.rules)[:3])
 
     def remember_introduction(self, text):
         phrase = next((p for p in self.phrases if p["text"] == text), {"text": text})
@@ -513,12 +468,12 @@ class ReactionEngine:
     def react(self, text, previous_user="", previous_assistant="", ready_in=None, *, remember=True):
         scores = self.classifier.predict(text, previous_user, previous_assistant)
         raw_boundary_score = scores.get("set_boundary", 0)
-        direct_boundary = explicit_boundary(text)
+        direct_boundary = explicit_boundary(text, self.rules)
         if direct_boundary:
             scores["set_boundary"] = max(raw_boundary_score, 0.85)
-        for label, cue in CUES.items():
-            observed = unquoted_text(text) if label == "work" else text
-            if re.search(cue, observed, re.IGNORECASE):
+        for label, cue in self.rules.intents.items():
+            observed = unquoted_text(text, self.rules) if label == "work" else text
+            if cue.search(observed):
                 scores[label] = max(scores.get(label, 0), 0.65)
         if "?" in text:
             scores["question"] = max(scores["question"], 0.53)
@@ -527,36 +482,32 @@ class ReactionEngine:
             relation = "new_topic"
         elif scores["correction"] >= 0.45 and previous_assistant:
             relation = "correction"
-        elif previous_assistant.rstrip().endswith("?") and len(tokens(text)) <= 6:
+        elif previous_assistant.rstrip().endswith("?") and len(tokens(text, self.rules)) <= 6:
             relation = "answer"
         elif previous_assistant and (
-            re.match(r"^\s*(а если|а тогда|и ещё|и еще|а как же)\b", text.lower())
-            or "@user_overlap" in features(text, previous_user, previous_assistant)
+            self.rules.patterns["turn_continuation"].match(text)
+            or "@user_overlap" in features(text, previous_user, previous_assistant, self.rules)
         ):
             relation = "continuation"
 
         understood = (self.subject_memory.observe(text, previous_assistant, scores, self.state.boundary)
                       if self.subject_memory else None)
         raw_work_score = scores.get("work", 0)
-        work_signal = work_transition(text, understood) if self.recognize_work else None
+        work_signal = work_transition(text, understood, self.rules) if self.recognize_work else None
         if work_signal and scores["set_boundary"] < 0.55:
             scores["work"] = max(raw_work_score, 0.82)
         ordinary_decline = bool(understood and understood["action"] == "decline"
                                 and understood["subject"] in {"reading", "work"} and not direct_boundary)
-        brief_ack = bool(re.fullmatch(
-            r"[\s,.!…]*(?:угу|да|ага|понятно|точно|хорошо|верно|спасибо)"
-            r"(?:[\s,.!…]+(?:да|точно|вот именно|спасибо(?: тебе)?|понятно))?[\s,.!…]*",
-            text, re.IGNORECASE,
-        ))
+        brief_ack = bool(self.rules.patterns["brief_ack"].fullmatch(text))
         before = self.state.snapshot()
         signal = self.state.update(scores, relation, ordinary_decline=ordinary_decline, brief_ack=brief_ack)
         after = self.state.snapshot()
         delta = after["distance"] - before["distance"]
         shift = "closer" if delta > 0 else "cooler" if delta < 0 else "steady"
 
-        boundary_acknowledged = self.state.boundary and signal in {"boundary_held", "carry", "tone_expired"} and bool(
-            re.fullmatch(r"[\s,.!…]*(?:(?:угу|да)[\s,.!…]+)?спасибо(?: тебе)?[\s,.!…]*",
-                         text, re.IGNORECASE)
+        boundary_acknowledged = (
+            self.state.boundary and signal in {"boundary_held", "carry", "tone_expired"}
+            and self.rules.patterns["boundary_ack"].fullmatch(text)
         )
         candidates = []
         fallback = []
@@ -641,7 +592,7 @@ class ReactionEngine:
             "fallback": not candidates, "introduction": chosen["text"],
             "estimatedSeconds": chosen["estimatedSeconds"],
             "candidates": [p["text"] for _, p in shortlist],
-            "annotated": f'{text}\n\n[Я уже сказала: «{chosen["text"]}»]',
+            "annotated": text + "\n\n" + self.rules.format_intro(chosen["text"], self.speaker_gender),
         }
 
 
@@ -649,7 +600,8 @@ class ReactionEngine:
 WEIGHTS_FORMAT = "lamp-reaction-weights-v2"
 LEGACY_WEIGHTS_FORMAT = "lamp-reaction-weights-v1"
 DEFAULT_LANGUAGE = "ru"
-SUPPORTED_LANGUAGES = frozenset({DEFAULT_LANGUAGE})
+LANGUAGE_PROFILES = {"ru": "ru-reactive-v1"}
+SUPPORTED_LANGUAGES = frozenset(LANGUAGE_PROFILES)
 
 
 def primary_language(tag):
@@ -664,7 +616,8 @@ def export_weights(path, classifier, model, training_rows, *, language=DEFAULT_L
         raise ValueError(f"unsupported analysis language: {language}")
     payload = {
         "format": WEIGHTS_FORMAT, "language": language, "model": model,
-        "trainingRows": training_rows, "bias": classifier.bias, "weights": classifier.weights,
+        "trainingRows": training_rows, "rulesSha256": classifier.rules.digest,
+        "bias": classifier.bias, "weights": classifier.weights,
     }
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False,
                          separators=(",", ":"), sort_keys=True).encode("utf-8")
@@ -673,10 +626,14 @@ def export_weights(path, classifier, model, training_rows, *, language=DEFAULT_L
         file.write(compressed)
 
 
-def load_weights(path, *, expected_language=DEFAULT_LANGUAGE):
+def load_weights(path, *, expected_language=DEFAULT_LANGUAGE, rules=None, require_rules_digest=False):
     expected_language = primary_language(expected_language)
-    with gzip.open(path, "rt", encoding="utf-8") as file:
-        payload = json.load(file)
+    limit = 32 * 1024 * 1024
+    with gzip.open(path, "rb") as file:
+        raw = file.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("reaction weights exceed decoded size limit")
+    payload = json.loads(raw)
     if not isinstance(payload, dict) or payload.get("format") not in {WEIGHTS_FORMAT, LEGACY_WEIGHTS_FORMAT}:
         raise ValueError("unsupported reaction weights format")
     # Version 1 was shipped only for Russian and has no language field.
@@ -686,13 +643,17 @@ def load_weights(path, *, expected_language=DEFAULT_LANGUAGE):
         raise ValueError(f"weights are for {language}, requested language is {expected_language}")
     if language not in SUPPORTED_LANGUAGES:
         raise ValueError(f"unsupported analysis language: {language}")
+    rules = rules or default_rules()
+    fallback_digest = None if require_rules_digest else rules.digest
+    if rules.language != language or payload.get("rulesSha256", fallback_digest) != rules.digest:
+        raise ValueError("reaction weights and language rules do not match")
     model = payload.get("model")
     if not isinstance(model, str) or model not in CLASSIFIERS:
         raise ValueError("unknown classifier in reaction weights")
     bias, weights = payload.get("bias"), payload.get("weights")
     if not isinstance(bias, dict) or not isinstance(weights, dict):
         raise ValueError("reaction weights must contain bias and weights objects")
-    if bias.keys() != weights.keys() or not set(SEED).issubset(bias):
+    if bias.keys() != weights.keys() or not set(INTENT_LABELS).issubset(bias):
         raise ValueError("classifier labels and weight tables do not match")
 
     def finite_number(value):
@@ -709,6 +670,7 @@ def load_weights(path, *, expected_language=DEFAULT_LANGUAGE):
     classifier.bias = bias
     classifier.weights = weights
     classifier.language = language
+    classifier.rules = rules
     return classifier
 
 
@@ -726,7 +688,9 @@ def main():
     source.add_argument("--text")
     source.add_argument("--archive", type=Path, help="Session-ordered JSONL messages")
     source.add_argument("--export-weights", type=Path, help="Train and save compressed model weights")
-    parser.add_argument("--style", type=Path, default=HERE / "lana-prototype-style.json")
+    source.add_argument("--install-style", type=Path, metavar="WORKSPACE",
+                        help="Install the selected pack template as the agent's MyStyle.json")
+    parser.add_argument("--style", type=Path, help="Override the voice bank")
     parser.add_argument("--train", type=Path, action="append", default=[],
                         help="Additional labeled JSONL examples; repeat for multiple files")
     parser.add_argument("--previous-user", default="")
@@ -734,13 +698,40 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--model", choices=CLASSIFIERS)
     parser.add_argument("--desktop", action="store_true", help="Train from the bundled desktop profile")
-    parser.add_argument("--load-weights", type=Path, help="Load ready weights without training")
+    model_source = parser.add_mutually_exclusive_group()
+    model_source.add_argument("--load-weights", type=Path, help="Load ready weights without training")
+    model_source.add_argument("--language-pack", type=Path, help="Language pack ZIP or unpacked directory")
+    parser.add_argument("--agent-db", type=Path, help="Agent SQLite database with its grammatical gender")
+    parser.add_argument("--replace-style", action="store_true", help="Replace an existing MyStyle.json when installing")
+    parser.add_argument("--weights-cache", type=Path, default=Path.home() / ".cache" / "ailamp" / "voice")
     parser.add_argument("--language", default=DEFAULT_LANGUAGE, help="Language tag for training or saved weights")
     parser.add_argument("--legacy-tone", action="store_true", help="Keep the old indefinitely sticky tone")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--ready-in", type=float, help="Seconds until the main reply is ready")
     args = parser.parse_args()
-    if args.load_weights:
+    if args.install_style and (not args.language_pack or not args.agent_db or args.style):
+        parser.error("--install-style requires --language-pack and --agent-db and selects its own style")
+    if args.agent_db and not args.language_pack:
+        parser.error("--agent-db requires --language-pack")
+    if args.replace_style and not args.install_style:
+        parser.error("--replace-style requires --install-style")
+    style = None
+    if args.language_pack:
+        if args.desktop or args.train or args.model or args.export_weights:
+            parser.error("--language-pack cannot be combined with training options")
+        import sqlite3
+        from reaction_language_pack import install_style, load_language_pack, read_agent_gender
+
+        try:
+            gender = read_agent_gender(args.agent_db) if args.agent_db else "female"
+            classifier, style = load_language_pack(args.language_pack, args.weights_cache,
+                                                   language=args.language, gender=gender)
+            if args.install_style:
+                print(install_style(args.install_style, style, replace=args.replace_style))
+                return
+        except (OSError, ValueError, KeyError, TypeError, re.error, sqlite3.Error) as exc:
+            parser.error(f"{args.language_pack}: {exc}")
+    elif args.load_weights:
         if args.desktop or args.train or args.model or args.export_weights:
             parser.error("--load-weights cannot be combined with training options")
         try:
@@ -755,7 +746,7 @@ def main():
         if language not in SUPPORTED_LANGUAGES:
             parser.error(f"unsupported analysis language: {language}")
         examples = [{"text": text, "intents": [label]}
-                    for label, texts in SEED.items() for text in texts]
+                    for label, texts in seed_examples().items() for text in texts]
         profile = desktop_profile() if args.desktop else None
         for path in (desktop_training_paths(profile) if profile else []) + args.train:
             examples.extend(load_jsonl(path))
@@ -767,7 +758,8 @@ def main():
             except OSError as exc:
                 parser.error(f"{args.export_weights}: {exc}")
             return
-    style = json.loads(args.style.read_text(encoding="utf-8"))
+    if args.style is not None or style is None:
+        style = json.loads((args.style or HERE / "lana-prototype-style.json").read_text(encoding="utf-8"))
     rng = random.Random(args.seed)
     if args.text is not None:
         engine = ReactionEngine(classifier, style, rng, decay_tone=not args.legacy_tone)

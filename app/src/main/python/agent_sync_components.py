@@ -10,13 +10,41 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 
 import agent_sync_wire as wire
-from agent_export import portable_files, snapshot_database
+from agent_export import portable_files
 from agent_import import _allowed, install_files
-from remote_credentials import FILENAME, convert_store, initialize_store, store_path, validate_store
+from remote_credentials import FILENAME, convert_store, store_path, validate_store
+from shared_connections import portable_connections
 
 
 _CONFIGS = {"config.json", "alamp_config.json"}
 _CRON_FILES = {"workspace/cron/jobs.json", "workspace/cron/action.jsonl"}
+_CONNECTIONS_LIMIT = 16 * 1024 * 1024
+
+
+def send_role_connections(secure, data_dir, database, agent, codec, cache_dir):
+    from remote_catalog import prepare_catalog
+
+    with tempfile.TemporaryDirectory(prefix="lan-connections-", dir=cache_dir) as directory:
+        catalog = Path(directory) / "connections.sqlite3"
+        credentials = Path(directory) / FILENAME
+        catalog.touch()
+        prepare_catalog(catalog, assign_identity=False)
+        with closing(sqlite3.connect(catalog)) as db, db:
+            db.execute("INSERT INTO alamp_meta VALUES ('ami_uuid',?)", (agent,))
+        portable_connections(data_dir, database, agent, codec, target=catalog, credentials=credentials)
+        wire.send_database(secure, catalog)
+        wire.send_database(secure, credentials)
+
+
+def receive_role_connections(stream, data_dir, database, agent, codec):
+    from shared_connections import merge_portable_connections
+
+    with tempfile.TemporaryDirectory(prefix=".agent-connections-", dir=data_dir) as directory:
+        catalog = Path(directory) / "connections.sqlite3"
+        credentials = Path(directory) / FILENAME
+        for path in (catalog, credentials):
+            wire.receive_database(stream, path, min(_CONNECTIONS_LIMIT, shutil.disk_usage(path.parent).free))
+        merge_portable_connections(data_dir, database, agent, codec, catalog, credentials)
 
 
 def _file_info(path):
@@ -37,13 +65,8 @@ def _credential_fingerprint(path):
     return digest.hexdigest()
 
 
-def _credential_snapshot(data_dir, agent, codec, path):
-    target = store_path(data_dir, agent)
-    if target.is_file():
-        snapshot_database(target, path)
-    else:
-        initialize_store(path, agent)
-    convert_store(path, agent, codec, exporting=True)
+def _credential_snapshot(data_dir, database, agent, codec, path):
+    portable_connections(data_dir, database, agent, codec, credentials=path)
     return _credential_fingerprint(path)
 
 
@@ -81,7 +104,7 @@ def _manifest(stream, include_cron):
 def send_components(secure, stream, paths, data_dir, agent, codec, cache_dir, *, include_cron=False):
     with tempfile.TemporaryDirectory(prefix="lan-components-", dir=cache_dir) as directory:
         credentials = Path(directory) / FILENAME
-        fingerprint = _credential_snapshot(data_dir, agent, codec, credentials)
+        fingerprint = _credential_snapshot(data_dir, paths[1], agent, codec, credentials)
         sources = _paths(paths, include_cron)
         sources[FILENAME] = credentials
         wire.send_json(secure, {"components": len(sources)})
@@ -122,7 +145,7 @@ def stage_components(secure, stream, paths, data_dir, agent, codec, *, include_c
     with tempfile.TemporaryDirectory(prefix=".agent-components-", dir=data_dir) as directory:
         stage = Path(directory)
         probe = stage / ".credentials-probe.sqlite3"
-        fingerprint = _credential_snapshot(data_dir, agent, codec, probe)
+        fingerprint = _credential_snapshot(data_dir, paths[1], agent, codec, probe)
         probe.unlink()
         needed = sorted(name for name, entry in manifest.items() if not _matches(local, name, entry, fingerprint))
         if sum(manifest[name]["size"] for name in needed) > shutil.disk_usage(stage).free:
@@ -168,6 +191,8 @@ def stage_components(secure, stream, paths, data_dir, agent, codec, *, include_c
                         apply_database(credential_copy, target)
                     else:
                         credential_copy.replace(target)
+                    with closing(sqlite3.connect(paths[1])) as db, db:
+                        db.execute("DELETE FROM alamp_meta WHERE key='shared_remote_catalog_id'")
             install_files(stage, moves, after_install=apply_credentials)
             print(f"LAN bundle: applied {len(needed)} components, removed {len(removed)}", flush=True)
 

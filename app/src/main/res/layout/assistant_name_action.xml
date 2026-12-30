@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/ShellSettingsAction"
+    android:drawableStart="@drawable/ic_assistant_running"
+    android:text="@string/voice_assistant"
+    android:textSize="24sp"
+    android:textStyle="bold" />

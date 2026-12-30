@@ -166,6 +166,34 @@ def _apply_database(staged, database):
             source.backup(target, pages=128, progress=progress, sleep=0.1)
 
 
+def restore_paired_database(data_dir, archive_path, local_id, expected_agent):
+    """Replace the owner's database from a paired copy without a role handoff."""
+    from agent_import import retarget_session_workspaces, unpack_archive
+    from start_gateway import database_transfer
+
+    journal = _journal(data_dir)
+    with database_transfer(data_dir) as (workspace, database):
+        agent = _identity(database)
+        owner = journal.owner(agent)
+        if agent != expected_agent or owner is None or owner[0] != local_id:
+            raise ValueError("Only the confirmed owner can restore this agent's database")
+        with tempfile.TemporaryDirectory(prefix="db-restore-", dir=database.parent) as directory:
+            stage = Path(directory)
+            unpack_archive(Path(archive_path), stage, only={"config.json", "sessions.sqlite3"})
+            staged = stage / "sessions.sqlite3"
+            _check_database(staged, agent)
+            source_workspace = json.loads((stage / "config.json").read_text(encoding="utf-8"))
+            source_workspace = source_workspace.get("agents", {}).get("defaults", {}).get("workspace")
+            if isinstance(source_workspace, str):
+                retarget_session_workspaces(staged, workspace, [source_workspace])
+            backup = journal.path.parent / f"database-before-restore-{uuid4().hex}.sqlite3"
+            backup_stage = stage / "previous.sqlite3"
+            snapshot_database(database, backup_stage)
+            backup_stage.replace(backup)
+            _apply_database(staged, database)
+    return True
+
+
 def current_agent():
     from start_gateway import _gateway_paths
 
@@ -237,6 +265,7 @@ def serve(handler, peer, nonce, peer_key):
         incoming = wire.authenticate_client(
             secure, stream, peer_key, fingerprint=True,
             components=server.credential_codec is not None, cron_components=True, role_only=True, independent_role=True,
+            role_connections=server.credential_codec is not None,
         )
         journal = _journal(server.data_dir)
         transfer = incoming["transfer"]
@@ -262,6 +291,7 @@ def serve(handler, peer, nonce, peer_key):
                 role_only = True
             components = not role_only and incoming.get("components") is True and server.credential_codec is not None
             cron_components = components and incoming.get("cron_components") is True
+            role_connections = role_only and incoming.get("role_connections") is True and server.credential_codec is not None
             with database_transfer(server.data_dir, include_files=components) as paths:
                 workspace, database = paths[:2]
                 agent = _identity(database)
@@ -269,10 +299,15 @@ def serve(handler, peer, nonce, peer_key):
                     raise ValueError("The paired device carries a different agent")
                 owner, epoch = journal.bootstrap(agent, server.identity)
                 if owner != server.identity:
-                    raise ValueError("This device does not own the active role")
+                    wire.send_json(secure, {"error": "source_not_owner"})
+                    return
                 proposal = (agent, owner, peer, epoch, uuid4().hex)
                 journal.prepare(transfer, *proposal)
                 try:
+                    if components:
+                        from shared_connections import portable_connections
+
+                        portable_connections(server.data_dir, database, agent, server.credential_codec, target=database)
                     direct = incoming.get("direct") is True
                     remote_fingerprint = incoming.get("database_fingerprint")
                     unchanged = (
@@ -284,7 +319,7 @@ def serve(handler, peer, nonce, peer_key):
                     wire.send_json(secure, {"proposal": proposal, "workspace": str(workspace),
                                            "direct": direct, "unchanged": unchanged,
                                            "components": components, "cron_components": cron_components,
-                                           "role_only": role_only})
+                                           "role_only": role_only, "role_connections": role_connections})
                     if components:
                         from agent_sync_components import send_components
 
@@ -292,6 +327,11 @@ def serve(handler, peer, nonce, peer_key):
                                         server.credential_codec, server.cache_dir, include_cron=cron_components)
                     if role_only:
                         _send_history(secure, database)
+                        if role_connections:
+                            from agent_sync_components import send_role_connections
+
+                            send_role_connections(secure, server.data_dir, database, agent,
+                                                  server.credential_codec, server.cache_dir)
                     elif unchanged:
                         print("LAN SQLite unchanged: rsync skipped (source)", flush=True)
                     else:
@@ -379,10 +419,13 @@ def receive(data_dir, executable, local_ip, address, port, local_id, peer, paylo
                                         "components": not role_only and codec is not None and hello.get("components") is True,
                                         "role_only": role_only,
                                         "independent_role": True,
+                                        "role_connections": codec is not None and hello.get("role_connections") is True,
                                         "cron_components": hello.get("cron_components") is True,
                                         "database_fingerprint": fingerprint,
                                         "proof": str(signer.signPairResponse(challenge))})
                 response = wire.read_json(stream)
+                if response.get("error") == "source_not_owner":
+                    raise ValueError("The source does not own the active role")
                 if response.get("aborted"):
                     journal.abort(transfer)
                     raise ValueError("Previous handoff was not committed; retry migration")
@@ -412,6 +455,12 @@ def receive(data_dir, executable, local_ip, address, port, local_id, peer, paylo
                         divergent = not _contains_history(stream, database)
                         if divergent:
                             journal.preserve_divergent_history(agent)
+                        if response.get("role_connections") is True:
+                            if codec is None or hello.get("role_connections") is not True:
+                                raise ValueError("Role transfer credential codec is unavailable")
+                            from agent_sync_components import receive_role_connections
+
+                            receive_role_connections(stream, data_dir, database, agent, codec)
                         print("LAN role handoff: local database retained", flush=True)
                     else:
                         component_stage = nullcontext()

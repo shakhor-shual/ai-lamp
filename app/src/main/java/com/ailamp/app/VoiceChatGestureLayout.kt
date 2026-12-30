@@ -24,7 +24,6 @@ class VoiceChatGestureLayout(context: Context, attrs: AttributeSet) : LinearLayo
     private var startY = 0f
     private var recording: View? = null
     private var dock: View? = null
-    private var autoSend: View? = null
     private var canSwipe: (VoiceChatSwipe) -> Boolean = { false }
     internal var onTouchActive: (Boolean) -> Unit = {}
     private var onSwipe: (VoiceChatSwipe) -> Unit = {}
@@ -33,7 +32,6 @@ class VoiceChatGestureLayout(context: Context, attrs: AttributeSet) : LinearLayo
         super.onFinishInflate()
         recording = findViewById(R.id.voice_chat_recording)
         dock = findViewById(R.id.voice_chat_dock)
-        autoSend = findViewById(R.id.voice_chat_autosend)
     }
 
     internal fun setSwipeActions(canSwipe: (VoiceChatSwipe) -> Boolean, onSwipe: (VoiceChatSwipe) -> Unit) {
@@ -48,7 +46,7 @@ class VoiceChatGestureLayout(context: Context, attrs: AttributeSet) : LinearLayo
                 startX = event.rawX
                 startY = event.rawY
                 trackingSwipe = recording?.isShown == true &&
-                    !contains(dock, startX, startY) && !contains(autoSend, startX, startY)
+                    !contains(dock, startX, startY)
             }
             MotionEvent.ACTION_POINTER_DOWN -> trackingSwipe = false
             MotionEvent.ACTION_CANCEL -> {

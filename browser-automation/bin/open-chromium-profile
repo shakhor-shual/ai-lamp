@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PROFILE="${STEALTH_CHROMIUM_PROFILE:-$HOME/.config/stealth-chromium-mcp}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/browser-automation"
+mkdir -p "$STATE_DIR"
+exec >>"$STATE_DIR/profile.log" 2>&1
+
+# Reuse the open profile so Chromium does not try to lock it a second time.
+WINDOW_ID="$(wmctrl -lx 2>/dev/null | awk -v profile="$PROFILE" 'index($0, profile) && tolower($0) ~ /chromium/ { print $1; exit }' || true)"
+if [[ -n "$WINDOW_ID" ]]; then
+    wmctrl -ia "$WINDOW_ID"
+    exit 0
+fi
+
+export STEALTH_CHROMIUM_PROFILE="$PROFILE"
+exec "$PROJECT_ROOT/.venv/bin/python3" "$PROJECT_ROOT/server/open_chromium_profile.py"

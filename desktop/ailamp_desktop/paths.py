@@ -8,6 +8,9 @@ from tempfile import NamedTemporaryFile
 
 
 def app_paths() -> tuple[Path, Path]:
+    if profile := os.environ.get("ALAMP_PROFILE_DIR"):
+        root = Path(profile).expanduser().resolve()
+        return root / "config", root / "data"
     if os.name == "nt":
         config = Path(os.environ.get("APPDATA") or Path.home() / "AppData/Roaming")
         data = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local")

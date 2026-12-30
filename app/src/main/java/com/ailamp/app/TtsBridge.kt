@@ -123,11 +123,13 @@ class TtsBridge(
     }
 
     @JavascriptInterface
-    fun speak(text: String) {
+    fun speak(text: String) = speakIfCurrent(text) { true }
+
+    internal fun speakIfCurrent(text: String, isCurrent: () -> Boolean) {
         val clean = SpeechText.clean(text)
         if (clean.isBlank()) return
         main.post {
-            if (!destroyed && (settings.enabled || voiceChat)) {
+            if (isCurrent() && !destroyed && (settings.enabled || voiceChat)) {
                 if (engineFailed) return@post
                 queue.addLast(Speech(clean))
                 flushQueue()

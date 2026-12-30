@@ -11,10 +11,19 @@
     android:padding="24dp">
 
     <ProgressBar
+        android:id="@+id/chat_handoff_spinner"
         android:layout_width="36dp"
         android:layout_height="36dp"
         android:importantForAccessibility="no"
         android:indeterminateTint="@color/shell_accent" />
+
+    <ProgressBar
+        android:id="@+id/chat_handoff_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/chat_handoff_label"

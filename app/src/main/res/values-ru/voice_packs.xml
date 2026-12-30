@@ -1,0 +1,10 @@
+<resources>
+    <string name="profile_voice_pack">Найти и установить языковой пакет</string>
+    <string name="profile_voice_pack_gender">Выберите, в каком роде ассистент говорит о себе.</string>
+    <string name="profile_voice_pack_save">Сначала сохраните язык и форму речи ассистента.</string>
+    <string name="profile_voice_pack_loading">Ищем и скачиваем совместимый языковой пакет…</string>
+    <string name="profile_voice_pack_installed">Языковой пакет готов. Откройте голосовой чат заново.</string>
+    <string name="profile_voice_pack_current">Актуальный языковой пакет уже установлен.</string>
+    <string name="profile_voice_pack_unavailable">Для этого языка пока нет совместимого пакета.</string>
+    <string name="profile_voice_pack_failed">Не удалось установить пакет. Ранее установленная версия сохранена.</string>
+</resources>

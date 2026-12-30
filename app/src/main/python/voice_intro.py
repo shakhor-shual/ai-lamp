@@ -10,16 +10,22 @@ import re
 import sqlite3
 import threading
 
-from reaction_prototype import ReactionEngine, load_weights, primary_language
+from reaction_prototype import LanguageRules, ReactionEngine, load_weights, primary_language, validate_style_version
+from voice_pack_store import enabled_for, installed_model
+from voice_weight_store import installed_path
 
 LOG = logging.getLogger(__name__)
 _ASSETS = None  # Test override; Android extracts the package on first import.
 _LOCK = threading.Lock()
 _MODELS = {}
+_MODEL_FILES = {}
 _STYLES = {}
 _SESSIONS = OrderedDict()
 _CHAT_ID = re.compile(r"[A-Za-z0-9_:-]{1,64}")
-_INTRO_MARKER = re.compile(r'\n\n\[Я уже сказала: «[^\n]*?»\]\s*$')
+_CONTINUE_PROMPT = "Продолжи ответ после уже произнесённой фразы. Не повторяй её."
+_INTRO_MARKER = re.compile(
+    r"(?:\n\n" + re.escape(_CONTINUE_PROMPT) + r")?\n\n\[Я уже сказал(?:а)?: «[^\n]*?»\]\s*$"
+)
 _LIMIT = 12
 
 
@@ -53,17 +59,22 @@ def _recent(database, chat_id):
     return list(reversed(recent))
 
 
-def _style(workspace, language):
+def _style(workspace, model):
     workspace = Path(workspace)
+    language = model.rules.language
+    pack = getattr(model, "installed_pack", False) and enabled_for(workspace, language)
     source = workspace / "MyStyle.json"
     stat = source.stat()
-    stamp = stat.st_mtime_ns, stat.st_size, (workspace / "AGENTS.md").stat().st_mtime_ns
-    key = workspace, language
+    prompt = workspace / "AGENTS.md"
+    stamp = stat.st_mtime_ns, stat.st_size, None if pack else prompt.stat().st_mtime_ns
+    key = workspace, language, pack
     if key in _STYLES and _STYLES[key][0] == stamp:
         return _STYLES[key][1]
-    if "[Я уже сказала:" not in (workspace / "AGENTS.md").read_text(encoding="utf-8"):
-        raise ValueError("Agent does not advertise voice continuation")
     data = json.loads(source.read_text(encoding="utf-8"))
+    validate_style_version(data)
+    marker = model.rules.format_intro("{phrase}", data.get("speakerGender", "female")).split(" «", 1)[0]
+    if not pack and marker not in prompt.read_text(encoding="utf-8"):
+        raise ValueError("Agent does not advertise voice continuation")
     if primary_language(data.get("language")) != language:
         raise ValueError("Voice bank language mismatch")
     phrases = [p for group in data["phrases"].values() for p in group]
@@ -97,7 +108,8 @@ class _Chat:
 
 
 def _new_chat(workspace, language):
-    return _Chat(ReactionEngine(_MODELS[language], _style(workspace, language), random.Random()))
+    model = _MODELS[language]
+    return _Chat(ReactionEngine(model, _style(workspace, model), random.Random()))
 
 
 def _key(workspace, database, chat_id, language):
@@ -111,20 +123,35 @@ def _remember(key, chat):
         _SESSIONS.popitem(last=False)
 
 
-def warm(workspace, database, chat_id, language):
+def warm(workspace, database, chat_id, language, weights_directory=None):
     try:
         lang = primary_language(language)
         with _LOCK:
-            if lang not in _MODELS:
-                if lang != "ru":
-                    return False
+            pack_dir = Path(weights_directory).parent / "voice-language-packs" if weights_directory else None
+            package = installed_model(pack_dir, lang)
+            path, rules_path = package or (installed_path(weights_directory, lang), None)
+            if path is None and lang == "ru":
                 asset_dir = _ASSETS
                 if asset_dir is None:
                     # Chaquopy extracts non-Python files when their package is imported.
                     import voice_reaction_assets
                     asset_dir = Path(voice_reaction_assets.__file__).parent
-                _MODELS[lang] = load_weights(asset_dir / "lana-weights.ru.v2.json.gz",
-                                             expected_language=lang)
+                bundled = asset_dir / "lana-weights.ru.v2.json.gz"
+                if bundled.is_file():
+                    path = bundled
+            if path is None:
+                _MODELS.pop(lang, None)
+                _MODEL_FILES.pop(lang, None)
+                return False
+            stat = path.stat()
+            identity = path, stat.st_mtime_ns, stat.st_size, rules_path
+            if lang not in _MODELS or identity != _MODEL_FILES.get(lang):
+                _MODELS.pop(lang, None)
+                rules = LanguageRules(rules_path) if rules_path else None
+                model = load_weights(path, expected_language=lang, rules=rules)
+                model.installed_pack = rules_path is not None
+                _MODELS[lang] = model
+                _MODEL_FILES[lang] = identity
             chat = _new_chat(workspace, lang)
             if chat_id:
                 key = _key(workspace, database, chat_id, lang)
@@ -149,7 +176,8 @@ def prepare_turn(workspace, database, chat_id, message, language):
         if lang not in _MODELS:
             return None
         current = _SESSIONS.get(_key(workspace, database, chat_id, lang)) if chat_id else _new_chat(workspace, lang)
-        if current is None or current.engine.style is not _style(workspace, lang):
+        if (current is None or current.engine.classifier is not _MODELS[lang]
+                or current.engine.style is not _style(workspace, current.engine.classifier)):
             return None
         preview = copy(current.engine)
         preview.rng = copy(preview.rng)
@@ -157,7 +185,10 @@ def prepare_turn(workspace, database, chat_id, message, language):
         preview.subject_memory = deepcopy(preview.subject_memory)
         preview.recent = preview.recent.copy()
         result = preview.react(message, *current.context())
-        return result["introduction"], result["annotated"]
+        annotated = result["annotated"]
+        if current.engine.classifier.installed_pack and enabled_for(workspace, lang):
+            annotated = message + "\n\n" + _CONTINUE_PROMPT + annotated[len(message):]
+        return result["introduction"], annotated
     except Exception as exc:
         LOG.debug("Voice introduction unavailable: %s", type(exc).__name__)
         return None

@@ -166,6 +166,14 @@ typedef struct softether_connection {
     int gateway_mac_resolved;  // 1 if gateway MAC has been resolved via ARP
     uint32_t gateway_ip;       // Gateway IP in host byte order (from DHCP)
     uint32_t assigned_ip;      // Our assigned IP in host byte order (from DHCP)
+    uint32_t subnet_mask;
+    struct {
+        uint32_t ip;
+        uint8_t mac[6];
+        uint64_t learned_ms;
+        uint64_t requested_ms;
+    } arp_peers[256];           // Protected by write_mutex
+
     // Receive frame queue (for multi-block messages)
     queued_frame_t recv_queue[RECV_QUEUE_SIZE];
     int recv_queue_head;       // read position

@@ -62,14 +62,6 @@
                     android:text="@string/assistant_activity"
                     android:textAppearance="@style/ShellMenuText" />
 
-                <TextView
-                    android:id="@+id/shell_settings_agent_background_summary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="12dp"
-                    android:paddingBottom="8dp"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
                 <Button
                     android:id="@+id/shell_section_interface_heading"
                     style="@style/AgentSectionToggle"

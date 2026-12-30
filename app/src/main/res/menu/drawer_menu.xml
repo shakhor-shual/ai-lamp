@@ -13,7 +13,7 @@
 
     <item
         android:id="@+id/action_shell_settings"
-        android:icon="@android:drawable/ic_menu_preferences"
+        android:icon="@drawable/ic_settings_destination"
         android:title="@string/shell_settings_title" />
 
     <item

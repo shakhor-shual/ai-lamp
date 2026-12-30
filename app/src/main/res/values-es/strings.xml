@@ -289,7 +289,7 @@
     <string name="connected_models_delete">Eliminar</string>
     <string name="model_setup_reuse_key">Usar la clave guardada del proveedor</string>
     <string name="agent_context_window_title">Ventana de contexto</string>
-    <string name="agent_context_window_value">Ventana de contexto: %1$s mil tokens</string>
+    <string name="agent_context_window_value">%1$s mil tokens</string>
     <string name="agent_context_window_read_failed">No se pudo leer el tamaño de la ventana de contexto.</string>
     <string name="agent_context_window_save_failed">No se pudo guardar el tamaño de la ventana de contexto.</string>
     <string name="diag_presets_failed">No se pudo comprobar la configuración del modelo.</string>

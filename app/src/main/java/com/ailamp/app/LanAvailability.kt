@@ -109,6 +109,8 @@ internal class LanAvailability(private val app: Application) : Application.Activ
             val pairing = wifi != null && foreground is LanTransferActivity
             val allowed = wifi != null
             if (activeWifi != null && (!allowed || activeWifi?.port != wifi?.port)) {
+                android.util.Log.i("AILampLanTransfer", "Stopping discovery listener: port=${activeWifi?.port} " +
+                    "reason=${if (allowed) "port-changed" else "no-eligible-interface"}")
                 module().callAttr("stop")
                 activeWifi = null
             }
@@ -130,6 +132,7 @@ internal class LanAvailability(private val app: Application) : Application.Activ
                     LanAgentTransfer.bindingsJson(bindings), wifi.port, android.os.Build.MODEL, LanAgentTransfer.id(), listenerBridge,
                     RemoteCredentialCodec(), java.io.File(app.applicationInfo.nativeLibraryDir,
                         "libsqlite_rsync.so").absolutePath, pairing).toBoolean())
+                android.util.Log.i("AILampLanTransfer", "Discovery listening: port=${wifi.port} addresses=${bindings.map { it.address }}")
                 activeWifi = wifi
                 activeBindings = bindings
                 pairingAllowed = pairing
@@ -139,13 +142,14 @@ internal class LanAvailability(private val app: Application) : Application.Activ
             }
             if (activeBindings != bindings) {
                 module().callAttr("update_bindings_json", LanAgentTransfer.bindingsJson(bindings))
+                android.util.Log.i("AILampLanTransfer", "Discovery bindings changed: addresses=${bindings.map { it.address }}")
                 activeBindings = bindings
                 activeWifi = wifi
             }
             state.value = State.AVAILABLE
             return JSONObject(module().callAttr("status").toString())
         } catch (error: Exception) {
-            if (state.value != State.FAILED) android.util.Log.w("AI-Lamp", "LAN listener failed", error)
+            if (state.value != State.FAILED) android.util.Log.w("AILampLanTransfer", "Discovery listener failed", error)
             retryAt = android.os.SystemClock.elapsedRealtime() + 3000
             state.value = State.FAILED
             return null

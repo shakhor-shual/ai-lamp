@@ -231,18 +231,6 @@
                         android:minHeight="48dp"
                         android:paddingHorizontal="16dp"
                         android:saveEnabled="false" />
-                    <EditText
-                        android:id="@+id/agent_context_window_input"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:contentDescription="@string/agent_context_window_title"
-                        android:ems="6"
-                        android:gravity="center"
-                        android:imeOptions="actionDone"
-                        android:inputType="number"
-                        android:saveEnabled="false"
-                        android:singleLine="true" />
                 </LinearLayout>
 
                 <Button

@@ -13,7 +13,7 @@
     <string name="remote_chat_device_row">%1$s · %2$s</string>
     <string name="remote_chat_address">Private address, for example 192.168.1.20:8768</string>
     <string name="remote_chat_pairing_code">Six-digit PIN</string>
-    <string name="remote_chat_pairing_hint">On the device already in the group, open My assistants and tap Show group pairing PIN. Enter that PIN here.</string>
+    <string name="remote_chat_pairing_hint">On the device already in the group, open My assistants and tap Group pairing PIN. Enter that PIN here.</string>
     <string name="remote_chat_pin_rejected">The PIN is incorrect or expired. Get a new PIN on the receiving device.</string>
     <string name="remote_chat_invalid_address">Enter a private IPv4 address and an optional port.</string>
     <string name="remote_chat_manage_devices">Manage devices</string>
@@ -58,7 +58,6 @@
     <string name="wireguard_add_device">Set up a device from the group</string>
     <string name="wireguard_remove_device">Revoke WireGuard access</string>
     <string name="trusted_wifi_title">Trusted Wi-Fi networks</string>
-    <string name="trusted_wifi_current">(%1$s)</string>
     <string name="trusted_wifi_disconnected">No Wi-Fi connection</string>
     <string name="trusted_wifi_unknown">Wi-Fi network name is unavailable. Connect to Wi-Fi and allow access to precise location with location services on.</string>
     <string name="trusted_wifi_allow">Allow Wi-Fi name access</string>
@@ -394,10 +393,9 @@
     <string name="connected_models_delete">Remove</string>
     <string name="model_setup_reuse_key">Use saved provider key</string>
     <string name="agent_context_window_title">Context window</string>
-    <string name="agent_context_window_value">Context window: %1$sK tokens</string>
+    <string name="agent_context_window_value">%1$sK tokens</string>
     <string name="agent_context_window_read_failed">Could not read the context window.</string>
     <string name="agent_context_window_save_failed">Could not save the context window.</string>
-    <string name="agent_context_window_range">Enter a value between %1$d and %2$d tokens.</string>
     <string name="context_mark_64" translatable="false">64K</string>
     <string name="context_mark_128" translatable="false">128K</string>
     <string name="context_mark_256" translatable="false">256K</string>
@@ -712,7 +710,6 @@
     <string name="assistant_activity">Assistant activity in the background</string>
     <string name="assistant_activity_background">Even when the app is closed</string>
     <string name="assistant_activity_open">Only while the app is open</string>
-    <string name="assistant_activity_summary" translatable="false">(%1$s)</string>
     <string name="agent_background_starting">Starting AI assistant…</string>
     <string name="agent_notification_unnamed">Assistant</string>
     <string name="agent_notification_name">Assistant: %1$s</string>
@@ -806,9 +803,8 @@
     <string name="assistant_profile_missing">No available device has this assistant\'s profile.</string>
     <string name="ai_group_nearby">Nearby</string>
     <string name="group_devices">Group assistants and devices</string>
-    <string name="group_wifi">Trust the current Wi-Fi network</string>
+    <string name="group_wifi">Trust the Wi-Fi network</string>
     <string name="group_inactive_profiles">Other assistants</string>
-    <string name="group_other_local_profiles">Other local assistants</string>
     <string name="group_local_profiles">Assistants on this device</string>
     <string name="group_devices_empty">No other devices in the group</string>
     <string name="group_active_profile">Current profile</string>
@@ -817,13 +813,13 @@
     <string name="group_device_online">Online</string>
     <string name="group_device_roster_unavailable">Online · assistant list temporarily unavailable</string>
     <string name="group_device_offline">Offline</string>
-    <string name="group_add_other_device">Add another device</string>
-    <string name="group_trusted_devices">Trusted group devices</string>
+    <string name="group_add_other_device">Add device</string>
+    <string name="group_trusted_devices">Trusted devices</string>
     <string name="group_trusted_device">Trusted device</string>
     <string name="group_device_display_name">Display name on this device</string>
     <string name="group_device_current_address">Last known address</string>
     <string name="group_device_address_unknown">Address unavailable</string>
-    <string name="group_show_join_pin">Show group pairing PIN</string>
+    <string name="group_show_join_pin">Group pairing PIN</string>
     <string name="group_hide_pin">Hide PIN</string>
     <string name="group_pin_hint">Enter this PIN on the device you’re adding. It expires in 5 minutes.</string>
     <string name="group_toggle_browser">Browser access</string>

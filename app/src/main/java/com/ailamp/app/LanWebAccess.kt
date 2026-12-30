@@ -75,6 +75,8 @@ internal class LanWebAccess(private val app: AiLampApplication) {
                     app.groupRegistry.networkChanged(discoveryNetworks())
                     val target = desiredBindings()
                     if (target == bound && !mutableStatus.value.failed) continue
+                    android.util.Log.i("AILampLanWeb", "Updating WebUI listener port=$PORT " +
+                        "previous=${bound.map { it.address }} target=${target.map { it.address }}")
                     mutableStatus.value = Status()
                     if (target.isEmpty()) {
                         if (Python.isStarted()) Python.getInstance().getModule("lan_web_proxy").callAttr("configure")
@@ -87,6 +89,7 @@ internal class LanWebAccess(private val app: AiLampApplication) {
                                 target.forEach { put(org.json.JSONArray().put(it.address).put(it.prefixLength).put(it.allowBrowser)) }
                             }.toString(), target.first().upstreamPort, PORT,
                         ).toString()
+                        android.util.Log.i("AILampLanWeb", "WebUI listening: port=$PORT addresses=${target.map { it.address }}")
                         bound = target
                         if (desiredBindings() == target) {
                             val browserUrl = target.firstOrNull { it.allowBrowser }?.let {

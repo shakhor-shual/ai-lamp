@@ -289,7 +289,7 @@
     <string name="connected_models_delete">Αφαίρεση</string>
     <string name="model_setup_reuse_key">Χρήση αποθηκευμένου κλειδιού παρόχου</string>
     <string name="agent_context_window_title">Παράθυρο συμφραζομένων</string>
-    <string name="agent_context_window_value">Παράθυρο συμφραζομένων: %1$s χιλ. token</string>
+    <string name="agent_context_window_value">%1$s χιλ. token</string>
     <string name="agent_context_window_read_failed">Δεν ήταν δυνατή η ανάγνωση του μεγέθους του παραθύρου συμφραζομένων.</string>
     <string name="agent_context_window_save_failed">Δεν ήταν δυνατή η αποθήκευση του μεγέθους του παραθύρου συμφραζομένων.</string>
     <string name="diag_presets_failed">Δεν ήταν δυνατός ο έλεγχος της ρύθμισης του μοντέλου.</string>

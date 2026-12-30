@@ -4,9 +4,10 @@ import android.graphics.Typeface
 import android.os.Build
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.TextPaint
 import android.text.TextUtils
 import android.text.style.RelativeSizeSpan
-import android.text.style.StyleSpan
+import android.text.style.MetricAffectingSpan
 import android.util.Log
 import android.view.View
 import android.widget.Button
@@ -235,9 +236,9 @@ internal class ShellSettingsControls(
             val profile = withContext(Dispatchers.IO) { VoiceSettings.assistantSpeechProfile() }
             val language = VoiceSettings.speechLocale(activity, profile?.language)
                 .getDisplayName(activity.resources.configuration.locales[0])
-            languageButton.showCurrentLanguage(activity.getString(R.string.stt_language), language)
+            languageButton.showMenuSummary(activity.getString(R.string.stt_language), language)
             if (componentsButton.isEnabled) {
-                componentsButton.showCurrentLanguage(activity.getString(R.string.shell_voice_components), language)
+                componentsButton.showMenuSummary(activity.getString(R.string.shell_voice_components), language)
             }
         }
     }
@@ -317,7 +318,7 @@ internal class ShellSettingsControls(
 
 internal fun Button.showSpeechLanguage(language: String?) {
     val locale = VoiceSettings.speechLocale(context, language)
-    showCurrentLanguage(context.getString(R.string.stt_language), locale.getDisplayName(resources.configuration.locales[0]))
+    showMenuSummary(context.getString(R.string.stt_language), locale.getDisplayName(resources.configuration.locales[0]))
 }
 
 internal fun showSpeechLanguagePicker(activity: AppCompatActivity, current: String?, onSelected: (String?) -> Unit) {
@@ -334,11 +335,21 @@ internal fun showSpeechLanguagePicker(activity: AppCompatActivity, current: Stri
     }
 }
 
-internal fun Button.showCurrentLanguage(title: String, language: String) {
-    val value = SpannableString("($language)")
+internal fun TextView.showMenuSummary(title: String, summary: String) {
+    val value = SpannableString("($summary)")
     value.setSpan(RelativeSizeSpan(0.82f), 0, value.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    value.setSpan(StyleSpan(Typeface.ITALIC), 0, value.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    value.setSpan(MenuSummaryItalic(), 0, value.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     text = TextUtils.concat(title, "\n", value)
+}
+
+private class MenuSummaryItalic : MetricAffectingSpan() {
+    override fun updateMeasureState(paint: TextPaint) = applyTypeface(paint)
+    override fun updateDrawState(paint: TextPaint) = applyTypeface(paint)
+
+    private fun applyTypeface(paint: TextPaint) {
+        paint.typeface = Typeface.create(paint.typeface, Typeface.ITALIC)
+        paint.isFakeBoldText = false
+    }
 }
 
 internal fun showSettingsLanguagePicker(

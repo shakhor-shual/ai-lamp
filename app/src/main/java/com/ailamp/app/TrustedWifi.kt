@@ -27,6 +27,7 @@ internal class TrustedWifi(context: Context) {
     private var lastTrusted: Snapshot? = null
     private var knownNetwork: Network? = null
     private var knownSsid: String? = null
+    private var lastDiagnostic: String? = null
 
     init {
         connectivity.registerNetworkCallback(
@@ -39,6 +40,7 @@ internal class TrustedWifi(context: Context) {
                 }
 
                 override fun onLost(network: Network) {
+                    android.util.Log.i("AILampWifi", "Wi-Fi network lost: network=$network")
                     forget(network)
                     if (app is AiLampApplication) app.refreshLanAccess()
                 }
@@ -62,17 +64,21 @@ internal class TrustedWifi(context: Context) {
     fun refreshSsid(retry: Boolean = true) {
         val network = wifiNetwork()
         if (network != null) refreshSsidFor(network, retry)
+        else logState("No unique Wi-Fi network in Android connectivity snapshot")
         publishCurrent()
     }
 
     @Suppress("DEPRECATION")
     private fun refreshSsidFor(network: Network, retry: Boolean) {
         val current = connection(network) ?: return
-        if (lastTrusted?.address != current.address) lastTrusted = null
+        lastTrusted?.takeIf { it.address != current.address }?.let {
+            android.util.Log.i("AILampWifi", "Trust snapshot cleared: IPv4 changed from ${it.address.hostAddress} to ${current.address.hostAddress}")
+            lastTrusted = null
+        }
         if (!retry && lastAttempt == current) return
         val previousSsid = knownSsid.takeIf { knownNetwork == network && lastAttempt == current }
-        val ssid = runCatching { app.getSystemService(WifiManager::class.java)?.connectionInfo?.ssid }
-            .getOrNull()?.takeUnless { it == WifiManager.UNKNOWN_SSID }
+        val read = runCatching { app.getSystemService(WifiManager::class.java)?.connectionInfo?.ssid }
+        val ssid = read.getOrNull()?.takeUnless { it == WifiManager.UNKNOWN_SSID }
             ?.removeSurrounding("\"")?.takeIf { it.isNotBlank() }
         if (wifiNetwork() != network || connection(network) != current) return
 
@@ -80,6 +86,20 @@ internal class TrustedWifi(context: Context) {
         knownNetwork = network
         knownSsid = ssid ?: previousSsid
         if (knownSsid != null) rememberTrust(knownSsid, current.address)
+        val result = read.exceptionOrNull()?.javaClass?.simpleName ?: if (ssid == null) "unavailable" else "available"
+        val source = when {
+            ssid != null -> "live"
+            previousSsid != null -> "connection-cache"
+            ssidFor(network) != null -> "ipv4-snapshot"
+            else -> "none"
+        }
+        logState("network=$network ipv4=${current.address.hostAddress} ssidRead=$result source=$source trusted=${allows(network)}")
+    }
+
+    private fun logState(message: String) {
+        if (message == lastDiagnostic) return
+        lastDiagnostic = message
+        android.util.Log.i("AILampWifi", message)
     }
 
     private fun rememberTrust(ssid: String?, address: Inet4Address) {
@@ -133,6 +153,7 @@ internal class TrustedWifi(context: Context) {
         if (trusted && knownSsid == ssid && knownNetwork == wifiNetwork()) {
             knownNetwork?.let(::connection)?.let { rememberTrust(ssid, it.address) }
         }
+        android.util.Log.i("AILampWifi", "User changed current Wi-Fi trust: trusted=$trusted")
         publishCurrent()
     }
 }

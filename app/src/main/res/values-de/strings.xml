@@ -289,7 +289,7 @@
     <string name="connected_models_delete">Entfernen</string>
     <string name="model_setup_reuse_key">Gespeicherten Anbieterschlüssel verwenden</string>
     <string name="agent_context_window_title">Kontextfenster</string>
-    <string name="agent_context_window_value">Kontextfenster: %1$s Tsd. Token</string>
+    <string name="agent_context_window_value">%1$s Tsd. Token</string>
     <string name="agent_context_window_read_failed">Die Größe des Kontextfensters konnte nicht gelesen werden.</string>
     <string name="agent_context_window_save_failed">Die Größe des Kontextfensters konnte nicht gespeichert werden.</string>
     <string name="diag_presets_failed">Die Modellkonfiguration konnte nicht geprüft werden.</string>

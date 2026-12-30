@@ -1310,14 +1310,8 @@ class MainActivity : AppCompatActivity() {
         contextWindowJob?.cancel()
         val slider = findViewById<SeekBar>(R.id.agent_context_window_slider)
         val label = findViewById<TextView>(R.id.agent_context_window_label)
-        val input = findViewById<EditText>(R.id.agent_context_window_input)
         slider.setOnSeekBarChangeListener(null)
-        input.onFocusChangeListener = null
-        input.setOnEditorActionListener(null)
         slider.isEnabled = false
-        input.isEnabled = false
-        input.error = null
-        input.text.clear()
         label.setText(R.string.agent_context_window_title)
         val profile = editingProfile
         val remote = isRemoteChatActive
@@ -1355,7 +1349,6 @@ class MainActivity : AppCompatActivity() {
     private fun configureContextSlider(tokens: Int, request: suspend (Int?) -> Int) {
         val slider = findViewById<SeekBar>(R.id.agent_context_window_slider)
         val label = findViewById<TextView>(R.id.agent_context_window_label)
-        val input = findViewById<EditText>(R.id.agent_context_window_input)
         val minimum = 64_000
         val maximum = 512_000
         val step = 1_000
@@ -1364,9 +1357,8 @@ class MainActivity : AppCompatActivity() {
         val numberFormat = java.text.NumberFormat.getNumberInstance(resources.configuration.locales[0])
 
         fun showValue(value: Int) {
-            label.text = getString(R.string.agent_context_window_value, numberFormat.format(value / 1_000.0))
-            input.error = null
-            input.setText(value.toString())
+            val summary = getString(R.string.agent_context_window_value, numberFormat.format(value / 1_000.0))
+            label.showMenuSummary(getString(R.string.agent_context_window_title), summary)
         }
 
         fun showSaved() {
@@ -1377,7 +1369,6 @@ class MainActivity : AppCompatActivity() {
         fun save(value: Int) {
             if (value == saved) return
             slider.isEnabled = false
-            input.isEnabled = false
             contextWindowJob = lifecycleScope.launch {
                 try {
                     saved = request(value)
@@ -1388,33 +1379,11 @@ class MainActivity : AppCompatActivity() {
                 }
                 showSaved()
                 slider.isEnabled = true
-                input.isEnabled = true
             }
-        }
-
-        fun saveInput(): Boolean {
-            if (!input.isEnabled) return false
-            val value = input.text.toString().toIntOrNull()
-            if (value == null || value !in minimum..maximum) {
-                input.error = getString(R.string.agent_context_window_range, minimum, maximum)
-                return false
-            }
-            save(value)
-            return true
         }
 
         showSaved()
         slider.isEnabled = true
-        input.isEnabled = true
-        input.setOnEditorActionListener { _, action, _ ->
-            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
-            if (saveInput()) {
-                getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(input.windowToken, 0)
-                input.clearFocus()
-            }
-            true
-        }
-        input.setOnFocusChangeListener { _, focused -> if (!focused) saveInput() }
 
         var tracking = false
         var changed = false
@@ -1691,10 +1660,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.agent_management_configs).isVisible = !isRemoteChatActive
         findViewById<View>(R.id.agent_management_import).isVisible = scoped != null
         findViewById<View>(R.id.agent_management_export).isVisible = scoped != null || !isRemoteChatActive
-        if (!open) {
-            findViewById<EditText>(R.id.agent_context_window_input).onFocusChangeListener = null
-            contextWindowJob?.cancel()
-        }
+        if (!open) contextWindowJob?.cancel()
         agentManagement.isVisible = open
         watchPermissionRequests(open && scoped?.active != false)
         if (!open && previous != null) {
@@ -3345,15 +3311,16 @@ class MainActivity : AppCompatActivity() {
         val language = selectedAppLanguage() ?: systemLanguage().takeIf(::supportedAppLanguage) ?: "en"
         val name = appLanguages.firstOrNull { it.first == language }?.second
             ?: getString(R.string.app_language_system)
-        findViewById<Button>(R.id.shell_settings_language).showCurrentLanguage(getString(R.string.app_language), name)
+        findViewById<Button>(R.id.shell_settings_language).showMenuSummary(getString(R.string.app_language), name)
     }
 
     private fun updateAssistantActivityMode() {
         val background = AgentBackgroundService.isEnabled(this)
-        findViewById<SwitchCompat>(R.id.shell_settings_agent_background).isChecked = background
         val mode = if (background) R.string.assistant_activity_background else R.string.assistant_activity_open
-        findViewById<TextView>(R.id.shell_settings_agent_background_summary)
-            .text = getString(R.string.assistant_activity_summary, getString(mode))
+        findViewById<SwitchCompat>(R.id.shell_settings_agent_background).apply {
+            isChecked = background
+            showMenuSummary(getString(R.string.assistant_activity), getString(mode))
+        }
     }
 
     private fun chooseAppLanguage() {

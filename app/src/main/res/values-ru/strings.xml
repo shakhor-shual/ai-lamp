@@ -13,7 +13,7 @@
     <string name="remote_chat_device_row">%1$s · %2$s</string>
     <string name="remote_chat_address">Локальный адрес, например 192.168.1.20:8768</string>
     <string name="remote_chat_pairing_code">Шестизначный PIN</string>
-    <string name="remote_chat_pairing_hint">На устройстве, которое уже в группе, откройте «Мои ассистенты» и нажмите «Показать PIN подключения к группе». Введите этот PIN здесь.</string>
+    <string name="remote_chat_pairing_hint">На устройстве, которое уже в группе, откройте «Мои ассистенты» и нажмите «PIN подключения к группе». Введите этот PIN здесь.</string>
     <string name="remote_chat_pin_rejected">PIN неверен или истёк. Получите новый PIN на принимающем устройстве.</string>
     <string name="remote_chat_invalid_address">Введите частный IPv4-адрес. Порт можно указать после адреса.</string>
     <string name="remote_chat_manage_devices">Управление устройствами</string>
@@ -58,7 +58,6 @@
     <string name="wireguard_add_device">Настроить устройство из группы</string>
     <string name="wireguard_remove_device">Отозвать доступ WireGuard</string>
     <string name="trusted_wifi_title">Доверенные сети Wi-Fi</string>
-    <string name="trusted_wifi_current">(%1$s)</string>
     <string name="trusted_wifi_disconnected">Wi-Fi не подключён</string>
     <string name="trusted_wifi_unknown">Имя сети недоступно. Подключитесь к Wi-Fi, включите геолокацию и разрешите приложению доступ к точному местоположению.</string>
     <string name="trusted_wifi_allow">Разрешить чтение имени сети</string>
@@ -393,10 +392,9 @@
     <string name="connected_models_delete">Удалить</string>
     <string name="model_setup_reuse_key">Использовать сохранённый ключ провайдера</string>
     <string name="agent_context_window_title">Контекстное окно</string>
-    <string name="agent_context_window_value">Контекстное окно: %1$s тыс. токенов</string>
+    <string name="agent_context_window_value">%1$s тыс. токенов</string>
     <string name="agent_context_window_read_failed">Не удалось прочитать размер контекстного окна.</string>
     <string name="agent_context_window_save_failed">Не удалось сохранить размер контекстного окна.</string>
-    <string name="agent_context_window_range">Введите число токенов от %1$d до %2$d.</string>
     <string name="diag_presets_failed">Не удалось проверить конфигурацию модели.</string>
     <string name="diag_check_preset">Проверить модель</string>
     <string name="diag_preset_checking">Отправляем пробный запрос…</string>
@@ -798,9 +796,8 @@
     <string name="assistant_profile_missing">На доступных устройствах нет профиля этого ассистента.</string>
     <string name="ai_group_nearby">Найдено рядом</string>
     <string name="group_devices">Ассистенты и устройства группы</string>
-    <string name="group_wifi">Доверие к текущей сети Wi-Fi</string>
+    <string name="group_wifi">Доверие к сети Wi-Fi</string>
     <string name="group_inactive_profiles">Другие ассистенты</string>
-    <string name="group_other_local_profiles">Другие локальные ассистенты</string>
     <string name="group_local_profiles">Ассистенты на этом устройстве</string>
     <string name="group_devices_empty">В группе пока нет других устройств</string>
     <string name="group_active_profile">Текущий профиль</string>
@@ -809,13 +806,13 @@
     <string name="group_device_online">В сети</string>
     <string name="group_device_roster_unavailable">В сети · список ассистентов временно недоступен</string>
     <string name="group_device_offline">Не в сети</string>
-    <string name="group_add_other_device">Добавить другое устройство</string>
-    <string name="group_trusted_devices">Доверенные устройства группы</string>
+    <string name="group_add_other_device">Добавить устройство</string>
+    <string name="group_trusted_devices">Доверенные устройства</string>
     <string name="group_trusted_device">Доверенное устройство</string>
     <string name="group_device_display_name">Отображаемое имя на этом устройстве</string>
     <string name="group_device_current_address">Последний известный адрес</string>
     <string name="group_device_address_unknown">Адрес недоступен</string>
-    <string name="group_show_join_pin">Показать PIN подключения к группе</string>
+    <string name="group_show_join_pin">PIN подключения к группе</string>
     <string name="group_hide_pin">Скрыть PIN</string>
     <string name="group_pin_hint">Введите этот PIN на подключаемом устройстве. Код действует 5 минут.</string>
     <string name="group_toggle_browser">Доступ из браузера</string>

@@ -180,18 +180,19 @@ internal class MyAssistantsPage(
         wifiTrust.setOnCheckedChangeListener(null)
         wifiTrust.isEnabled = ssid != null
         wifiTrust.isChecked = current.trusted
+        val title = activity.getString(R.string.group_wifi)
         if (ssid != null) {
+            wifiTrust.showMenuSummary(title, ssid)
             wifiTrust.setOnCheckedChangeListener { _, checked ->
                 wifi.setCurrentTrusted(ssid, checked)
                 renderWifi(wifi.current.value)
                 onWifiTrustChanged()
             }
+        } else {
+            wifiTrust.text = title
+            wifiStatus.setText(if (current.connected) R.string.trusted_wifi_unknown else R.string.trusted_wifi_disconnected)
         }
-        wifiStatus.text = when {
-            ssid != null -> activity.getString(R.string.trusted_wifi_current, ssid)
-            current.connected -> activity.getString(R.string.trusted_wifi_unknown)
-            else -> activity.getString(R.string.trusted_wifi_disconnected)
-        }
+        wifiStatus.isVisible = ssid == null
         wifiPermission.isVisible = current.connected && ssid == null &&
             ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
     }
@@ -324,9 +325,7 @@ internal class MyAssistantsPage(
         val inactive = profileRows.filter { it != current }
             .sortedWith { first, second -> collator.compare(first.name, second.name) }
         val list = column().apply { setPaddingRelative(dp(12), 0, 0, 0) }
-        val headingLabel = if (remoteHost() == null) R.string.group_other_local_profiles
-            else R.string.group_inactive_profiles
-        val heading = button(headingLabel) {}
+        val heading = button(R.string.group_inactive_profiles) {}
         heading.setOnClickListener {
             inactiveProfilesExpanded = !inactiveProfilesExpanded
             list.isVisible = inactiveProfilesExpanded
@@ -539,7 +538,7 @@ internal class MyAssistantsPage(
         setPadding(dp(12), dp(8), dp(12), dp(8))
         addView(TextView(activity).apply {
             text = name
-            textSize = 16f
+            applyListNameStyle()
             if (opensSettings) {
                 compoundDrawablePadding = dp(8)
                 setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_settings_destination, 0)
@@ -556,7 +555,13 @@ internal class MyAssistantsPage(
         setOnClickListener { clicked() }
     }
 
+    private fun TextView.applyListNameStyle() {
+        textSize = 16f
+        setTypeface(typeface, Typeface.BOLD)
+    }
+
     private fun addButton(id: Int, clicked: () -> Unit) = button(id, clicked).apply {
+        applyListNameStyle()
         setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_add_small, 0, 0, 0)
     }
 

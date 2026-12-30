@@ -8,7 +8,12 @@ Uruchamiaj asystentów na własnych urządzeniach i korzystaj z nich w jednej ap
 
 [Pobierz AI-Lamp na Androida](https://github.com/shakhor-shual/ai-lamp/releases/latest)
 
-![Czat NanoBot w AI-Lamp na Androidzie](docs/screenshots/nanobot-chat.jpg)
+<p align="center">
+<a href="docs/screenshots/s1.jpg"><img src="docs/screenshots/s1.jpg" width="23%" alt="Zdalny czat z Eriką"></a>
+<a href="docs/screenshots/s2.jpg"><img src="docs/screenshots/s2.jpg" width="23%" alt="Menu czatu NanoBot"></a>
+<a href="docs/screenshots/s3.jpg"><img src="docs/screenshots/s3.jpg" width="23%" alt="Sterowanie sesją zdalną"></a>
+<a href="docs/screenshots/s4.jpg"><img src="docs/screenshots/s4.jpg" width="23%" alt="Ustawienia aplikacji"></a>
+</p>
 
 ## Co dodaje AI-Lamp
 

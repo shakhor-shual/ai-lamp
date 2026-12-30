@@ -8,7 +8,12 @@
 
 [Скачать AI-Lamp для Android](https://github.com/shakhor-shual/ai-lamp/releases/latest)
 
-![Чат NanoBot в AI-Lamp для Android](docs/screenshots/nanobot-chat.jpg)
+<p align="center">
+<a href="docs/screenshots/s1.jpg"><img src="docs/screenshots/s1.jpg" width="23%" alt="Удалённый чат с Эрикой"></a>
+<a href="docs/screenshots/s2.jpg"><img src="docs/screenshots/s2.jpg" width="23%" alt="Меню чата NanoBot"></a>
+<a href="docs/screenshots/s3.jpg"><img src="docs/screenshots/s3.jpg" width="23%" alt="Управление удалённым сеансом"></a>
+<a href="docs/screenshots/s4.jpg"><img src="docs/screenshots/s4.jpg" width="23%" alt="Настройки приложения"></a>
+</p>
 
 ## Что добавляет AI-Lamp
 

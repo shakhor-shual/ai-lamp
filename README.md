@@ -8,7 +8,12 @@ Run your assistants on your own devices and reach them from one app. For example
 
 [Download AI-Lamp for Android](https://github.com/shakhor-shual/ai-lamp/releases/latest)
 
-![NanoBot chat in AI-Lamp for Android](docs/screenshots/nanobot-chat.jpg)
+<p align="center">
+<a href="docs/screenshots/s1.jpg"><img src="docs/screenshots/s1.jpg" width="23%" alt="Remote chat with Erika"></a>
+<a href="docs/screenshots/s2.jpg"><img src="docs/screenshots/s2.jpg" width="23%" alt="NanoBot chat menu"></a>
+<a href="docs/screenshots/s3.jpg"><img src="docs/screenshots/s3.jpg" width="23%" alt="Remote session controls"></a>
+<a href="docs/screenshots/s4.jpg"><img src="docs/screenshots/s4.jpg" width="23%" alt="App settings"></a>
+</p>
 
 ## What AI-Lamp adds
 
